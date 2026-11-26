@@ -8,8 +8,8 @@ import {
   MapPin,
   Sparkles,
 } from 'lucide-react';
-import { AuthShell } from '@/components/auth/AuthShell';
-import { loadAuthDraft, navigateTo } from '@/components/auth/authHelpers';
+import { AuthShell } from '@/features/auth/components/AuthShell';
+import { loadAuthDraft, navigateTo } from '@/features/auth/components/authHelpers';
 
 const TECH_STACK_CHOICES = [
   'Python',
@@ -83,7 +83,6 @@ export default function OnboardingPage() {
 
   return (
     <AuthShell
-      activePath="/onboarding"
       asideTitle="Bienvenue sur Sangisa !"
       asideSubtitle="Prenez un instant pour vous présenter aux autres membres et rejoindre les groupes qui correspondent à vos centres d'intérêt."
     >
@@ -105,9 +104,8 @@ export default function OnboardingPage() {
             {[1, 2, 3].map((idx) => (
               <span
                 key={idx}
-                className={`h-2 w-8 rounded-full transition-colors ${
-                  step >= idx ? 'bg-blue-700' : 'bg-slate-200'
-                }`}
+                className={`h-2 w-8 rounded-full transition-colors ${step >= idx ? 'bg-blue-700' : 'bg-slate-200'
+                  }`}
               />
             ))}
           </div>
@@ -212,11 +210,10 @@ export default function OnboardingPage() {
                     key={tech}
                     type="button"
                     onClick={() => toggleTech(tech)}
-                    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
-                      selected
-                        ? 'border-blue-700 bg-blue-50 text-blue-800'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                    }`}
+                    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${selected
+                      ? 'border-blue-700 bg-blue-50 text-blue-800'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
                   >
                     {selected && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
                     <span>{tech}</span>
@@ -262,11 +259,10 @@ export default function OnboardingPage() {
                     key={col.id}
                     type="button"
                     onClick={() => toggleCollective(col.id)}
-                    className={`flex w-full items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition-colors ${
-                      joined
-                        ? 'border-blue-700 bg-blue-50/70'
-                        : 'border-slate-200 bg-white hover:bg-slate-50'
-                    }`}
+                    className={`flex w-full items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition-colors ${joined
+                      ? 'border-blue-700 bg-blue-50/70'
+                      : 'border-slate-200 bg-white hover:bg-slate-50'
+                      }`}
                   >
                     <div>
                       <p className="font-display text-sm font-semibold text-slate-900">
@@ -275,11 +271,10 @@ export default function OnboardingPage() {
                       <p className="mt-0.5 text-xs text-slate-600">{col.description}</p>
                     </div>
                     <span
-                      className={`whitespace-nowrap shrink-0 rounded-lg px-3 py-1 text-xs font-semibold ${
-                        joined
-                          ? 'bg-blue-700 text-white'
-                          : 'border border-slate-200 bg-white text-slate-700'
-                      }`}
+                      className={`whitespace-nowrap shrink-0 rounded-lg px-3 py-1 text-xs font-semibold ${joined
+                        ? 'bg-blue-700 text-white'
+                        : 'border border-slate-200 bg-white text-slate-700'
+                        }`}
                     >
                       {joined ? 'Rejoint' : 'Rejoindre'}
                     </span>

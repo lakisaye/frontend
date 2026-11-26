@@ -10,11 +10,11 @@ import {
   EyeOff,
   Lock,
 } from 'lucide-react';
-import { AuthShell } from '@/components/auth/AuthShell';
+import { AuthShell } from '@/features/auth/components/AuthShell';
 import {
   evaluatePasswordStrength,
   loadAuthDraft,
-} from '@/components/auth/authHelpers';
+} from '@/features/auth/components/authHelpers';
 
 /**
  * Page Réinitialisation du mot de passe (/reset-password).
@@ -46,7 +46,6 @@ export default function ResetPasswordPage() {
 
   return (
     <AuthShell
-      activePath="/reset-password"
       asideTitle="Choisissez un nouveau mot de passe."
       asideSubtitle="Protégez votre compte personnel, vos échanges et vos réalisations avec un mot de passe unique."
     >
@@ -120,9 +119,8 @@ export default function ResetPasswordPage() {
                       {[1, 2, 3, 4].map((step) => (
                         <span
                           key={step}
-                          className={`h-1.5 flex-1 rounded-full ${
-                            strength.score >= step ? strength.barClass : 'bg-slate-200'
-                          }`}
+                          className={`h-1.5 flex-1 rounded-full ${strength.score >= step ? strength.barClass : 'bg-slate-200'
+                            }`}
                         />
                       ))}
                       <span className="ml-2 text-[11px] font-medium text-slate-600">

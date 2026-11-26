@@ -9,8 +9,8 @@ import {
   KeyRound,
   ShieldCheck,
 } from 'lucide-react';
-import { AuthShell } from '@/components/auth/AuthShell';
-import { navigateTo } from '@/components/auth/authHelpers';
+import { AuthShell } from '@/features/auth/components/AuthShell';
+import { navigateTo } from '@/features/auth/components/authHelpers';
 
 /**
  * Page Double Authentification (/verify-2fa) — Code TOTP ou code de secours.
@@ -69,11 +69,10 @@ export default function Verify2faPage() {
               setCode('');
               setError(null);
             }}
-            className={`flex-1 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-              mode === 'totp'
+            className={`flex-1 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${mode === 'totp'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
-            }`}
+              }`}
           >
             Application d&apos;authentification
           </button>
@@ -84,11 +83,10 @@ export default function Verify2faPage() {
               setCode('');
               setError(null);
             }}
-            className={`flex-1 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-              mode === 'backup'
+            className={`flex-1 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${mode === 'backup'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
-            }`}
+              }`}
           >
             Code de secours
           </button>

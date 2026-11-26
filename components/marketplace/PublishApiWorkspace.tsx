@@ -36,7 +36,7 @@ import {
   parseSimulatedOpenApiSpec,
   slugifyApiName,
 } from '@/components/marketplace/marketplaceUtils';
-import { navigateTo } from '@/components/auth/authHelpers';
+import { navigateTo } from '@/features/auth/components/authHelpers';
 
 const STEPS = [
   { id: 1, label: 'Informations générales' },
@@ -415,22 +415,20 @@ export function PublishApiWorkspace() {
               key={item.id}
               type="button"
               onClick={() => setStep(item.id)}
-              className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
-                isCurrent
+              className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-colors ${isCurrent
                   ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500 dark:bg-blue-950/60 dark:text-blue-200'
                   : isCompleted
                     ? 'border-emerald-200 bg-emerald-50/70 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300'
                     : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400'
-              }`}
+                }`}
             >
               <span
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold ${
-                  isCurrent
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold ${isCurrent
                     ? 'bg-blue-700 text-white'
                     : isCompleted
                       ? 'bg-emerald-600 text-white'
                       : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
-                }`}
+                  }`}
               >
                 {isCompleted ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : item.id}
               </span>
@@ -503,11 +501,10 @@ export function PublishApiWorkspace() {
                         key={tone}
                         type="button"
                         onClick={() => setMonogramTone(tone)}
-                        className={`rounded-md border px-2.5 py-1.5 text-xs font-medium capitalize ${
-                          monogramTone === tone
+                        className={`rounded-md border px-2.5 py-1.5 text-xs font-medium capitalize ${monogramTone === tone
                             ? 'border-blue-600 bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300'
                             : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-400'
-                        }`}
+                          }`}
                       >
                         {tone}
                       </button>
@@ -625,11 +622,10 @@ export function PublishApiWorkspace() {
                       key={p}
                       type="button"
                       onClick={() => setProtocol(p)}
-                      className={`flex-1 rounded-lg border py-2 font-mono text-xs font-bold ${
-                        protocol === p
+                      className={`flex-1 rounded-lg border py-2 font-mono text-xs font-bold ${protocol === p
                           ? 'border-blue-600 bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
                           : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300'
-                      }`}
+                        }`}
                     >
                       {p}
                     </button>
@@ -715,11 +711,10 @@ export function PublishApiWorkspace() {
                       key={lang}
                       type="button"
                       onClick={() => handleToggleLanguage(lang)}
-                      className={`rounded-lg border px-3 py-1.5 font-mono text-xs font-medium ${
-                        checked
+                      className={`rounded-lg border px-3 py-1.5 font-mono text-xs font-medium ${checked
                           ? 'border-blue-600 bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
                           : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-400'
-                      }`}
+                        }`}
                     >
                       {lang}
                     </button>
@@ -747,22 +742,20 @@ export function PublishApiWorkspace() {
                 <button
                   type="button"
                   onClick={() => setDocMode('openapi')}
-                  className={`rounded-md px-3 py-1.5 ${
-                    docMode === 'openapi'
+                  className={`rounded-md px-3 py-1.5 ${docMode === 'openapi'
                       ? 'bg-white font-semibold text-slate-900 shadow-xs dark:bg-slate-700 dark:text-white'
                       : 'text-slate-600 dark:text-slate-400'
-                  }`}
+                    }`}
                 >
                   Importer OpenAPI
                 </button>
                 <button
                   type="button"
                   onClick={() => setDocMode('manual')}
-                  className={`rounded-md px-3 py-1.5 ${
-                    docMode === 'manual'
+                  className={`rounded-md px-3 py-1.5 ${docMode === 'manual'
                       ? 'bg-white font-semibold text-slate-900 shadow-xs dark:bg-slate-700 dark:text-white'
                       : 'text-slate-600 dark:text-slate-400'
-                  }`}
+                    }`}
                 >
                   Éditeur manuel
                 </button>
@@ -929,11 +922,10 @@ export function PublishApiWorkspace() {
                   <button
                     type="button"
                     onClick={() => setVisibility('Public')}
-                    className={`flex items-start gap-2.5 rounded-xl border p-4 text-left ${
-                      visibility === 'Public'
+                    className={`flex items-start gap-2.5 rounded-xl border p-4 text-left ${visibility === 'Public'
                         ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-950/50'
                         : 'border-slate-200 dark:border-slate-700'
-                    }`}
+                      }`}
                   >
                     <Globe className="mt-0.5 h-4 w-4 text-blue-600" aria-hidden="true" />
                     <div>
@@ -946,11 +938,10 @@ export function PublishApiWorkspace() {
                   <button
                     type="button"
                     onClick={() => setVisibility('Private')}
-                    className={`flex items-start gap-2.5 rounded-xl border p-4 text-left ${
-                      visibility === 'Private'
+                    className={`flex items-start gap-2.5 rounded-xl border p-4 text-left ${visibility === 'Private'
                         ? 'border-amber-600 bg-amber-50/70 dark:bg-amber-950/40'
                         : 'border-slate-200 dark:border-slate-700'
-                    }`}
+                      }`}
                   >
                     <Lock className="mt-0.5 h-4 w-4 text-amber-600" aria-hidden="true" />
                     <div>
@@ -979,11 +970,10 @@ export function PublishApiWorkspace() {
                       key={p.id}
                       type="button"
                       onClick={() => setPricing(p.id)}
-                      className={`rounded-xl border py-3 text-xs font-semibold ${
-                        pricing === p.id
+                      className={`rounded-xl border py-3 text-xs font-semibold ${pricing === p.id
                           ? 'border-blue-600 bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
                           : 'border-slate-200 text-slate-700 dark:border-slate-700 dark:text-slate-300'
-                      }`}
+                        }`}
                     >
                       {p.label}
                     </button>

@@ -17,7 +17,7 @@ import {
   type MarketplaceApi,
   type SavedPlaygroundRequest,
 } from '@/data/marketplaceData';
-import { navigateTo } from '@/components/auth/authHelpers';
+import { navigateTo } from '@/features/auth/components/authHelpers';
 
 const STORAGE_KEY = 'sangisa_api_marketplace_v1';
 const SYNC_EVENT = 'sangisa-marketplace-sync';
@@ -249,11 +249,11 @@ export function useMarketplaceStore() {
         collections: prev.collections.map((c) =>
           c.id === id
             ? {
-                ...c,
-                name: patch.name.trim() || c.name,
-                description: patch.description.trim(),
-                updatedAt: 'À l’instant',
-              }
+              ...c,
+              name: patch.name.trim() || c.name,
+              description: patch.description.trim(),
+              updatedAt: 'À l’instant',
+            }
             : c,
         ),
       }));
@@ -347,10 +347,10 @@ export function useMarketplaceStore() {
           apis: prev.apis.map((api) =>
             api.slug === slug
               ? {
-                  ...api,
-                  reviewsCount: api.reviewsCount + 1,
-                  rating: Number(((api.rating * 4 + avg) / 5).toFixed(1)),
-                }
+                ...api,
+                reviewsCount: api.reviewsCount + 1,
+                rating: Number(((api.rating * 4 + avg) / 5).toFixed(1)),
+              }
               : api,
           ),
         };
@@ -416,19 +416,19 @@ export function useMarketplaceStore() {
           [slug]: (prev.discussionsBySlug[slug] ?? []).map((d) =>
             d.id === discussionId
               ? {
-                  ...d,
-                  replies: [
-                    ...d.replies,
-                    {
-                      id: `rep-${Date.now()}`,
-                      authorName: 'Marcus K.',
-                      authorHandle: '@marcus.dev',
-                      authorInitials: 'MK',
-                      content: content.trim(),
-                      createdAt: 'À l’instant',
-                    },
-                  ],
-                }
+                ...d,
+                replies: [
+                  ...d.replies,
+                  {
+                    id: `rep-${Date.now()}`,
+                    authorName: 'Marcus K.',
+                    authorHandle: '@marcus.dev',
+                    authorInitials: 'MK',
+                    content: content.trim(),
+                    createdAt: 'À l’instant',
+                  },
+                ],
+              }
               : d,
           ),
         },

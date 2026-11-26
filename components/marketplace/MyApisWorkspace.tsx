@@ -15,7 +15,7 @@ import {
 import { useMarketplaceStore } from '@/components/marketplace/useMarketplaceStore';
 import { MarketplaceShell } from '@/components/marketplace/MarketplaceShell';
 import { formatCompactNumber } from '@/components/marketplace/marketplaceUtils';
-import { navigateTo } from '@/components/auth/authHelpers';
+import { navigateTo } from '@/features/auth/components/authHelpers';
 
 export function MyApisWorkspace() {
   const {
@@ -91,22 +91,20 @@ export function MyApisWorkspace() {
             <button
               type="button"
               onClick={() => setViewMode('table')}
-              className={`rounded-md px-3 py-1.5 ${
-                viewMode === 'table'
+              className={`rounded-md px-3 py-1.5 ${viewMode === 'table'
                   ? 'bg-white font-semibold text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
                   : 'text-slate-600 dark:text-slate-400'
-              }`}
+                }`}
             >
               Gestion ({myApis.length})
             </button>
             <button
               type="button"
               onClick={() => setViewMode('analytics')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 ${
-                viewMode === 'analytics'
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 ${viewMode === 'analytics'
                   ? 'bg-white font-semibold text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
                   : 'text-slate-600 dark:text-slate-400'
-              }`}
+                }`}
             >
               <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Statistiques détaillées</span>
@@ -222,13 +220,12 @@ export function MyApisWorkspace() {
                       </td>
                       <td className="px-4 py-3.5">
                         <span
-                          className={`font-semibold ${
-                            api.status === 'Active'
+                          className={`font-semibold ${api.status === 'Active'
                               ? 'text-emerald-700 dark:text-emerald-400'
                               : api.status === 'Draft'
                                 ? 'text-amber-700 dark:text-amber-400'
                                 : 'text-slate-500 dark:text-slate-400'
-                          }`}
+                            }`}
                         >
                           {api.status}
                         </span>
@@ -319,11 +316,10 @@ export function MyApisWorkspace() {
                   key={p}
                   type="button"
                   onClick={() => setPeriod(p)}
-                  className={`rounded-md px-3 py-1 ${
-                    period === p
+                  className={`rounded-md px-3 py-1 ${period === p
                       ? 'bg-white font-semibold text-slate-900 shadow-xs dark:bg-slate-700 dark:text-white'
                       : 'text-slate-600 dark:text-slate-400'
-                  }`}
+                    }`}
                 >
                   {p}
                 </button>
