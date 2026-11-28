@@ -2,6 +2,7 @@ import { AuthShell } from '@/features/auth/components/AuthShell';
 import RegisterForm from '@/features/auth/components/register/register-form';
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { redirectAuthenticatedUser } from '@/features/auth/server';
 
 // const ROLE_OPTIONS = [
 //   'Développeur Backend & API',
@@ -17,6 +18,15 @@ import { Suspense } from 'react';
  * Page Inscription (/register) — Design humain et accueillant inspiré des réseaux sociaux.
  */
 export default function RegisterPage() {
+  return (
+    <Suspense fallback={<SessionCheckFallback />}>
+      <RegisterPageContent />
+    </Suspense>
+  );
+}
+
+async function RegisterPageContent() {
+  await redirectAuthenticatedUser();
 
   return (
     <AuthShell
@@ -46,5 +56,13 @@ export default function RegisterPage() {
         </p>
       </div>
     </AuthShell>
+  );
+}
+
+function SessionCheckFallback() {
+  return (
+    <div className="flex min-h-[50vh] items-center justify-center text-sm text-slate-500" role="status">
+      Vérification de la session…
+    </div>
   );
 }

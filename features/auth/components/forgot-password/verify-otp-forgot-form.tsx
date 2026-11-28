@@ -1,3 +1,7 @@
+'use client';
+
+import { Button } from "@/components/ui/button";
+import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/components/ui/input-otp";
 import { ArrowRight, CheckCircle2, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -10,7 +14,7 @@ export default function VerifyOtpForgotForm({ email }: { email: string }) {
         return () => clearTimeout(timer);
     }, [cooldown]);
 
-    return <div>
+    return <div className="text-center">
         <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
             <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
         </div>
@@ -24,13 +28,38 @@ export default function VerifyOtpForgotForm({ email }: { email: string }) {
         </p>
 
         <div className="mt-6 space-y-3">
-            <a
-                href="/reset-password"
-                className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800"
+            <div className="flex justify-center">
+                <InputOTP
+                    maxLength={6}
+                    id="otp-verification"
+                    required
+                    // value={code}
+                    // onChange={setCode}
+                    // disabled={submitting}
+                    containerClassName="justify-center"
+                    aria-label="Code de vérification à 6 chiffres"
+                >
+                    <InputOTPGroup className="*:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:w-11 *:data-[slot=input-otp-slot]:text-xl">
+                        <InputOTPSlot index={0} />
+                        <InputOTPSlot index={1} />
+                        <InputOTPSlot index={2} />
+                    </InputOTPGroup>
+                    <InputOTPSeparator className="mx-2" />
+                    <InputOTPGroup className="*:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:w-11 *:data-[slot=input-otp-slot]:text-xl">
+                        <InputOTPSlot index={3} />
+                        <InputOTPSlot index={4} />
+                        <InputOTPSlot index={5} />
+                    </InputOTPGroup>
+                </InputOTP>
+            </div>
+
+            <Button type="submit" variant="auth"
+            // disabled={submitting || code.length !== 6}
             >
-                <span>Ouvrir la page de réinitialisation</span>
+                {/* {submitting && <Spinner />} */}
+                <span>Valider et continuer</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+            </Button>
 
             <button
                 type="button"

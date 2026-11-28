@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+const forbiddenUsernames = ["admin", "root", "support", "moderator"];
 export const registerSchema = z
     .object({
         username: z
@@ -24,7 +25,12 @@ export const registerSchema = z
     .refine((data) => data.password === data.password2, {
         message: "Le mot de passe doivent être identique",
         path: ["password2"],
-    });
+    })
+    .refine((val) => !forbiddenUsernames.includes(val.toLowerCase()), {
+        message: "Ce nom d'utilisateur est réservé",
+        path: ["username"],
+    }
+    );
 
 export const uniqueUsernameSchema = registerSchema.refine(
     async (username) => {

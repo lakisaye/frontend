@@ -63,7 +63,7 @@ export default function LoginForm() {
             const result = (await loginService(data)) as AllauthBody;
 
             if (result.meta?.is_authenticated) {
-                router.push("/home");
+                router.replace("/home");
                 return;
             }
 

@@ -1,5 +1,5 @@
 import React from "react";
-import HomePage from "@/app/home/page";
+import HomePage from "@/app/(dashboard)/home/page";
 
 /**
  * Page d'entrée racine (/) affichant le fil d'actualité principal.

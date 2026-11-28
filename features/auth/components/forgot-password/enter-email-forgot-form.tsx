@@ -1,7 +1,11 @@
+'use client';
+
 import { AlertCircle, ArrowRight, Mail } from "lucide-react";
 import { useEffect, useState } from "react";
 import { saveAuthDraft } from "../authHelpers";
 import { Button } from "@/components/ui/button";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 
 export default function EnterEmailForgotForm() {
     const [email, setEmail] = useState('');
@@ -49,29 +53,16 @@ export default function EnterEmailForgotForm() {
         )}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            <div>
-                <label
-                    htmlFor="forgot-email"
-                    className="block text-xs font-semibold text-slate-700"
-                >
-                    Adresse e-mail du compte
-                </label>
-                <div className="relative mt-1.5">
-                    <Mail
-                        className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
-                        aria-hidden="true"
-                    />
-                    <input
-                        id="forgot-email"
-                        type="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="vous@domaine.com"
-                        className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pr-3.5 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:ring-3 focus:ring-blue-600/15 focus:outline-none"
-                    />
-                </div>
-            </div>
+            <Field>
+                <FieldLabel htmlFor="email">Adresse e-mail du compte</FieldLabel>
+                <InputGroup>
+                    <InputGroupInput id="email" placeholder="vous@domaine.com" />
+                    <InputGroupAddon align="inline-start">
+                        <Mail className="text-muted-foreground" />
+                    </InputGroupAddon>
+                </InputGroup>
+                {/* <FieldDescription>{errors.email && errors.email.message}</FieldDescription> */}
+            </Field>
 
             <Button type="submit" variant="auth">
                 <span>Envoyer le code de vérification</span>

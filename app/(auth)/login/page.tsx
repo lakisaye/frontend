@@ -4,12 +4,22 @@ import Link from 'next/link';
 import { GoogleLogo } from '@/components/googleLogo';
 import { GitHubLogo } from '@/components/githubLogo';
 import { Suspense } from 'react';
+import { redirectAuthenticatedUser } from '@/features/auth/server';
 
 /**
  * Page Connexion (/login) — Design social humain inspiré de Facebook,
  * avec connexions récentes, champs épurés, OAuth et création de compte mise en avant.
  */
 export default function LoginPage() {
+  return (
+    <Suspense fallback={<SessionCheckFallback />}>
+      <LoginPageContent />
+    </Suspense>
+  );
+}
+
+async function LoginPageContent() {
+  await redirectAuthenticatedUser();
 
   return (
     <AuthShell
@@ -62,5 +72,13 @@ export default function LoginPage() {
         </div>
       </div>
     </AuthShell>
+  );
+}
+
+function SessionCheckFallback() {
+  return (
+    <div className="flex min-h-[50vh] items-center justify-center text-sm text-slate-500" role="status">
+      Vérification de la session…
+    </div>
   );
 }
