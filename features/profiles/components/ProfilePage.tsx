@@ -29,7 +29,14 @@ import {
 } from "./ProfileSections";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-type ProfileTab = "overview" | "competences" | "experience" | "formations";
+type ProfileTab = string; // "overview" | "competences" | "experience" | "formations" | onglets fournis
+
+/** Onglet supplémentaire fourni par un autre module (ex. « Publications »), sans dépendance du profil. */
+export interface ExtraProfileTab {
+    value: string;
+    label: string;
+    content: ReactNode;
+}
 
 type Dialog =
     | { kind: "general" }
@@ -47,7 +54,7 @@ type Dialog =
  * `aside` : contenu additionnel de la colonne latérale fourni par d'autres modules
  * (ex. organisations), sans que le profil en dépende.
  */
-export function ProfilePage({ username, aside }: { username?: string; aside?: ReactNode }) {
+export function ProfilePage({ username, aside, extraTabs = [] }: { username?: string; aside?: ReactNode; extraTabs?: ExtraProfileTab[] }) {
     const { profile, setProfile, status, error, reload } = useProfile(username);
 
     if (status === "loading") return <ProfileSkeleton />;
@@ -73,10 +80,10 @@ export function ProfilePage({ username, aside }: { username?: string; aside?: Re
             </div>
         );
     }
-    return <ProfileContent profile={profile} setProfile={setProfile} aside={aside} />;
+    return <ProfileContent profile={profile} setProfile={setProfile} aside={aside} extraTabs={extraTabs} />;
 }
 
-function ProfileContent({ profile, setProfile, aside }: { profile: Profile; setProfile: (p: Profile) => void; aside?: ReactNode }) {
+function ProfileContent({ profile, setProfile, aside, extraTabs }: { profile: Profile; setProfile: (p: Profile) => void; aside?: ReactNode; extraTabs: ExtraProfileTab[] }) {
     const { refresh } = useSession();
     const [dialog, setDialog] = useState<Dialog>(null);
     const [reorderError, setReorderError] = useState<string | null>(null);
@@ -142,6 +149,7 @@ function ProfileContent({ profile, setProfile, aside }: { profile: Profile; setP
                             <TabsTrigger value="competences">Compétences <Count n={profile.skills.length} /></TabsTrigger>
                             <TabsTrigger value="experience">Expériences <Count n={profile.experiences.length} /></TabsTrigger>
                             <TabsTrigger value="formations">Formations <Count n={profile.educations.length} /></TabsTrigger>
+                            {extraTabs.map((t) => <TabsTrigger key={t.value} value={t.value}>{t.label}</TabsTrigger>)}
                         </TabsList>
 
                         <TabsContent value="overview" className="space-y-5">
@@ -183,6 +191,8 @@ function ProfileContent({ profile, setProfile, aside }: { profile: Profile; setP
                                 onEdit={(item) => setDialog({ kind: "education", item })}
                                 onReorder={(items) => void reorder("educations", items)} />
                         </TabsContent>
+
+                        {extraTabs.map((t) => <TabsContent key={t.value} value={t.value}>{t.content}</TabsContent>)}
                     </Tabs>
                 </div>
             </div>

@@ -1,9 +1,16 @@
-import React from 'react';
-import { HomeWorkspace } from '@/components/HomeWorkspace';
+import { Suspense } from "react";
+import type { Metadata } from "next";
 
-/**
- * Page d'accueil (/home) — Fil d'actualité social et technique interactif des développeurs.
- */
+import { HomeFeed } from "@/features/posts";
+
+export const metadata: Metadata = { title: "Fil d'actualité · Lakisaye" };
+
+/** Page d'accueil (/home) — fil d'actualité des développeurs. */
 export default function HomePage() {
-  return <HomeWorkspace />;
+  // ?tag=… est lu côté client : Suspense requis pour useSearchParams.
+  return (
+    <Suspense fallback={<div className="mx-auto h-96 max-w-7xl animate-pulse px-4 py-6" />}>
+      <HomeFeed />
+    </Suspense>
+  );
 }

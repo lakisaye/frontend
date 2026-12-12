@@ -269,6 +269,124 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/posts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Fil des publications (filtres : type, hashtag, auteur, enregistrées, recherche) et publication. */
+        get: operations["posts_list"];
+        put?: never;
+        /** @description Fil des publications (filtres : type, hashtag, auteur, enregistrées, recherche) et publication. */
+        post: operations["posts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/posts/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["posts_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["posts_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["posts_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/posts/{id}/comments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["posts_comments_list"];
+        put?: never;
+        post: operations["posts_comments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/posts/{id}/like/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description PUT = activer, DELETE = retirer (idempotent) ; renvoie la publication à jour. */
+        put: operations["posts_like_update"];
+        post?: never;
+        /** @description PUT = activer, DELETE = retirer (idempotent) ; renvoie la publication à jour. */
+        delete: operations["posts_like_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/posts/{id}/save/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description PUT = activer, DELETE = retirer (idempotent) ; renvoie la publication à jour. */
+        put: operations["posts_save_update"];
+        post?: never;
+        /** @description PUT = activer, DELETE = retirer (idempotent) ; renvoie la publication à jour. */
+        delete: operations["posts_save_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/posts/comments/{comment_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["posts_comments_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["posts_comments_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/posts/hashtags/trending/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["posts_hashtags_trending_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profiles/{username}/": {
         parameters: {
             query?: never;
@@ -540,6 +658,21 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description Auteur affiché sur une publication (photo et titre lus sur son profil s'il existe). */
+        Author: {
+            /** Format: uuid */
+            id: string;
+            username: string;
+            readonly display_name: string;
+            readonly avatar: string | null;
+            readonly headline: string;
+        };
+        /** @description Auteur affiché sur une publication (photo et titre lus sur son profil s'il existe). */
+        AuthorRequest: {
+            /** Format: uuid */
+            id: string;
+            username: string;
+        };
         AvatarUploadRequest: {
             /** Format: binary */
             avatar: string;
@@ -555,6 +688,21 @@ export interface components {
         BannerToneEnum: "blue" | "orange" | "emerald" | "slate" | "violet";
         /** @enum {unknown} */
         BlankEnum: "";
+        Comment: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly author: components["schemas"]["Author"];
+            content: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly edited_at: string | null;
+            readonly is_author: boolean;
+            readonly can_delete: boolean;
+        };
+        CommentRequest: {
+            content: string;
+        };
         Education: {
             /** Format: uuid */
             readonly id: string;
@@ -631,6 +779,10 @@ export interface components {
              */
             end_date?: string | null;
             description?: string;
+        };
+        HashtagTrend: {
+            name: string;
+            posts_count: number;
         };
         InviteRequest: {
             username: string;
@@ -909,6 +1061,19 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["OrganizationSummary"][];
         };
+        PaginatedPostList: {
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cD00ODY%3D"
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+             */
+            previous?: string | null;
+            results: components["schemas"]["Post"][];
+        };
         PaginatedTechnologyList: {
             /** @example 123 */
             count: number;
@@ -923,6 +1088,9 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Technology"][];
+        };
+        PatchedCommentRequest: {
+            content?: string;
         };
         PatchedEducationRequest: {
             /** Établissement */
@@ -1008,6 +1176,18 @@ export interface components {
              */
             accepts_requests?: boolean;
         };
+        PatchedPostWriteRequest: {
+            /** Type */
+            kind?: components["schemas"]["PostKindEnum"];
+            /** Texte */
+            content?: string;
+            /** Fichier */
+            code_filename?: string;
+            /** Langage */
+            code_language?: string;
+            code?: string;
+            hashtags?: string[];
+        };
         PatchedProfileLinkRequest: {
             /** Type */
             kind?: components["schemas"]["LinkKindEnum"];
@@ -1038,6 +1218,85 @@ export interface components {
              * @description Affiche un badge « Disponible » sur le profil.
              */
             open_to_opportunities?: boolean;
+        };
+        Post: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly author: components["schemas"]["Author"];
+            /** Type */
+            kind?: components["schemas"]["PostKindEnum"];
+            readonly kind_label: string;
+            /** Texte */
+            content: string;
+            /** Fichier */
+            code_filename?: string;
+            /** Langage */
+            code_language?: string;
+            code?: string;
+            readonly images: components["schemas"]["PostImage"][];
+            readonly hashtags: string[];
+            /** @default 0 */
+            readonly likes_count: number;
+            /** @default 0 */
+            readonly comments_count: number;
+            /** @default false */
+            readonly liked: boolean;
+            /** @default false */
+            readonly saved: boolean;
+            readonly is_author: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /**
+             * Modifiée le
+             * Format: date-time
+             */
+            edited_at?: string | null;
+        };
+        /** @description Création en multipart : champs texte + jusqu'à 4 images (et leurs textes alternatifs). */
+        PostCreateRequest: {
+            /** Type */
+            kind?: components["schemas"]["PostKindEnum"];
+            /** Texte */
+            content: string;
+            /** Fichier */
+            code_filename?: string;
+            /** Langage */
+            code_language?: string;
+            code?: string;
+            hashtags?: string[];
+            images?: string[];
+            alts?: string[];
+        };
+        PostImage: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uri */
+            readonly image: string | null;
+            /** Format: int64 */
+            width?: number;
+            /** Format: int64 */
+            height?: number;
+            /** Texte alternatif */
+            alt?: string;
+        };
+        /**
+         * @description * `classic` - Publication
+         *     * `code` - Extrait de code
+         *     * `question` - Question technique
+         * @enum {string}
+         */
+        PostKindEnum: "classic" | "code" | "question";
+        PostWriteRequest: {
+            /** Type */
+            kind?: components["schemas"]["PostKindEnum"];
+            /** Texte */
+            content: string;
+            /** Fichier */
+            code_filename?: string;
+            /** Langage */
+            code_language?: string;
+            code?: string;
+            hashtags?: string[];
         };
         /** @description Profil public complet. */
         Profile: {
@@ -1731,6 +1990,326 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    posts_list: {
+        parameters: {
+            query?: {
+                author?: string;
+                /** @description La valeur du curseur de pagination. */
+                cursor?: string;
+                /**
+                 * @description * `classic` - Publication
+                 *     * `code` - Extrait de code
+                 *     * `question` - Question technique
+                 */
+                kind?: "classic" | "code" | "question" | "";
+                saved?: boolean;
+                search?: string;
+                tag?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPostList"];
+                };
+            };
+        };
+    };
+    posts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PostCreateRequest"];
+                "application/json": components["schemas"]["PostWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Post"];
+                };
+            };
+        };
+    };
+    posts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Post"];
+                };
+            };
+        };
+    };
+    posts_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    posts_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPostWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPostWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPostWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Post"];
+                };
+            };
+        };
+    };
+    posts_comments_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comment"][];
+                };
+            };
+        };
+    };
+    posts_comments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CommentRequest"];
+                "multipart/form-data": components["schemas"]["CommentRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comment"];
+                };
+            };
+        };
+    };
+    posts_like_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Post"];
+                };
+            };
+        };
+    };
+    posts_like_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    posts_save_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Post"];
+                };
+            };
+        };
+    };
+    posts_save_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    posts_comments_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    posts_comments_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCommentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCommentRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCommentRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comment"];
+                };
+            };
+        };
+    };
+    posts_hashtags_trending_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HashtagTrend"][];
+                };
             };
         };
     };

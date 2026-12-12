@@ -1,0 +1,158 @@
+import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
+
+import { signupAndVerify } from "./helpers/auth";
+import { deleteUsers } from "./helpers/backend";
+import { pngBuffer } from "./helpers/images";
+
+/**
+ * Module posts, contre le vrai backend : publier (texte, hashtags, image, code, question),
+ * filtrer, réagir (j'aime, commentaire, enregistrement), modifier, supprimer, partager.
+ */
+
+const PREFIX = "e2epst_";
+const SHOTS = process.env.E2E_SCREENSHOTS;
+const stamp = Date.now().toString(36);
+const AUTHOR = `${PREFIX}aut_${stamp}`;
+const READER = `${PREFIX}lec_${stamp}`;
+const TAG = `e2e${stamp}`;
+
+test.describe.configure({ mode: "serial" });
+test.setTimeout(120_000);
+test.afterAll(() => deleteUsers(PREFIX));
+
+let author: Page;
+let reader: Page;
+let permalink = "";
+
+async function newUser(browser: Browser, username: string) {
+    const page = await (await browser.newContext()).newPage();
+    await signupAndVerify(page, username);
+    return page;
+}
+
+const card = (page: Page, text: string): Locator => page.locator("article").filter({ hasText: text });
+
+test("l'auteur publie un post avec hashtags et image, un extrait de code et une question", async ({ browser }) => {
+    author = await newUser(browser, AUTHOR);
+    reader = await newUser(browser, READER);
+
+    await author.goto("/home");
+    const composer = author.locator("#composer");
+    await expect(composer.getByRole("button", { name: "Publier" })).toBeDisabled();
+
+    await author.locator("#composer-input").fill(`Premier post ${stamp} : notre API de paiement est en bêta !`);
+    await composer.getByLabel("Hashtags de la publication").fill(`#${TAG} #Django`);
+    await composer.getByLabel("Ajouter des images").setInputFiles({ name: "capture.png", mimeType: "image/png", buffer: pngBuffer() });
+    await expect(composer.getByRole("img", { name: "Image 1" })).toBeVisible();
+    await composer.getByRole("button", { name: "Publier" }).click();
+    await expect(composer.getByRole("status")).toHaveText(/Publié/, { timeout: 20_000 });
+
+    const first = card(author, `Premier post ${stamp}`);
+    await expect(first).toBeVisible();
+    await expect(first.getByRole("img", { name: "Image de la publication" })).toBeVisible();
+    await expect(first.getByRole("button", { name: `#${TAG}` })).toBeVisible();
+    await expect(author.getByRole("button", { name: new RegExp(`#${TAG}`) }).last()).toBeVisible(); // tendances
+
+    // Extrait de code : le code est obligatoire
+    await composer.getByRole("tab", { name: "Extrait de code" }).click();
+    await author.locator("#composer-input").fill(`Astuce ${stamp} : pagination par curseur`);
+    await composer.getByRole("button", { name: "Publier" }).click();
+    await expect(composer.getByRole("alert")).toHaveText("Ajoutez l'extrait de code.");
+    await composer.getByLabel("Nom du fichier").fill("pagination.py");
+    await composer.getByLabel("Code", { exact: true }).fill("class FeedPagination(CursorPagination):\n    ordering = '-created_at'");
+    await composer.getByRole("button", { name: "Publier" }).click();
+    const snippet = card(author, `Astuce ${stamp}`);
+    await expect(snippet.getByText("pagination.py")).toBeVisible();
+    await expect(snippet.getByText("Extrait technique")).toBeVisible();
+
+    // Question
+    await composer.getByRole("button", { name: "Question" }).click();
+    await author.locator("#composer-input").fill(`Question ${stamp} : quel ORM pour du multi-tenant ?`);
+    await composer.getByRole("button", { name: "Publier" }).click();
+    await expect(card(author, `Question ${stamp}`).getByText("Question technique")).toBeVisible();
+
+    // Filtres : onglet Questions, puis hashtag
+    await author.getByRole("tab", { name: "Questions" }).click();
+    await expect(card(author, `Question ${stamp}`)).toBeVisible();
+    await expect(card(author, `Astuce ${stamp}`)).toHaveCount(0);
+    await author.getByRole("tab", { name: "Pour vous" }).click();
+    await first.getByRole("button", { name: `#${TAG}` }).click();
+    await expect(author).toHaveURL(new RegExp(`tag=${TAG}`));
+    await expect(card(author, `Astuce ${stamp}`)).toHaveCount(0);
+    await expect(card(author, `Premier post ${stamp}`)).toBeVisible();
+    if (SHOTS) await author.screenshot({ path: `${SHOTS}/home-feed.png`, fullPage: true });
+    await author.getByRole("button", { name: "Tout afficher" }).click();
+    await expect(card(author, `Astuce ${stamp}`)).toBeVisible();
+});
+
+test("un lecteur aime, commente et enregistre", async () => {
+    await reader.goto("/home");
+    await reader.getByLabel("Rechercher dans les publications").fill(`Premier post ${stamp}`);
+    const post = card(reader, `Premier post ${stamp}`);
+    await expect(post).toBeVisible();
+
+    await post.getByRole("button", { name: /J'aime/ }).click();
+    await expect(post.getByRole("button", { name: "1 J'aime" })).toHaveAttribute("aria-pressed", "true");
+
+    await post.getByRole("button", { name: /Commentaire/ }).click();
+    await expect(post.getByText("Soyez le premier à commenter")).toBeVisible();
+    await post.getByLabel("Ajouter un commentaire").fill("Bravo, hâte de tester !");
+    await post.getByRole("button", { name: "Envoyer" }).click();
+    await expect(post.getByText("Bravo, hâte de tester !")).toBeVisible();
+    await expect(post.getByRole("button", { name: "1 Commentaire" })).toBeVisible();
+
+    await post.getByRole("button", { name: "Enregistrer la publication" }).click();
+    await expect(post.getByRole("button", { name: "Enregistrer la publication" })).toHaveAttribute("aria-pressed", "true");
+    await reader.getByLabel("Rechercher dans les publications").fill("");
+    await reader.getByRole("tab", { name: "Enregistrés" }).click();
+    const saved = card(reader, `Premier post ${stamp}`);
+    await expect(saved).toBeVisible();
+    await expect(reader.locator("article")).toHaveCount(1);
+
+    // Pas de menu d'édition sur la publication d'un autre
+    await expect(saved.getByRole("button", { name: "Options de la publication" })).toHaveCount(0);
+
+    // Partager : copie le lien permanent
+    await saved.getByRole("link", { name: /il y a|à l'instant/ }).click();
+    await reader.waitForURL(/\/posts\//);
+    permalink = new URL(reader.url()).pathname;
+});
+
+test("l'auteur modifie son post, voit ses publications sur son profil et supprime une question", async () => {
+    await author.goto("/home");
+    const post = card(author, `Premier post ${stamp}`);
+    await post.getByRole("button", { name: "Options de la publication" }).click();
+    await post.getByRole("menuitem", { name: "Modifier" }).click();
+    await author.locator("#edit-content").fill(`Premier post ${stamp} : notre API de paiement est disponible !`);
+    await author.getByRole("dialog").getByRole("button", { name: "Enregistrer", exact: true }).click();
+    await expect(post.getByText("disponible !")).toBeVisible();
+    await expect(post.getByText("· modifiée")).toBeVisible();
+    await expect(post.getByRole("button", { name: "1 J'aime" })).toBeVisible();
+
+    const question = card(author, `Question ${stamp}`);
+    await question.getByRole("button", { name: "Options de la publication" }).click();
+    await question.getByRole("menuitem", { name: "Supprimer" }).click();
+    await question.getByRole("menuitem", { name: "Confirmer la suppression" }).click();
+    await expect(card(author, `Question ${stamp}`)).toHaveCount(0);
+
+    await author.goto("/profile");
+    await author.getByRole("tab", { name: "Publications" }).click();
+    await expect(card(author, `Premier post ${stamp}`)).toBeVisible();
+    await expect(card(author, `Astuce ${stamp}`)).toBeVisible();
+    await expect(card(author, `Question ${stamp}`)).toHaveCount(0);
+});
+
+test("un visiteur anonyme lit une publication partagée", async ({ page }) => {
+    await page.goto(permalink);
+    const post = card(page, `Premier post ${stamp}`);
+    await expect(post).toBeVisible();
+    await expect(post.getByText("Bravo, hâte de tester !")).toBeVisible(); // commentaires ouverts
+    await expect(post.getByRole("link", { name: "Connectez-vous" })).toBeVisible();
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/post-public.png`, fullPage: true });
+
+    await post.getByRole("button", { name: /J'aime/ }).click();
+    await page.waitForURL(/\/login\?next=%2Fposts%2F/);
+
+    await page.goto("/home");
+    await page.waitForURL(/\/login/);
+});

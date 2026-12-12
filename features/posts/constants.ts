@@ -1,0 +1,57 @@
+import type { PostKind } from "./types";
+
+export const POST_KINDS: { id: PostKind; label: string; badge: string; placeholder: string }[] = [
+    {
+        id: "classic",
+        label: "Publication libre",
+        badge: "Publication",
+        placeholder: "Partagez un retour technique, une avancée produit ou une ressource utile à la communauté…",
+    },
+    {
+        id: "code",
+        label: "Extrait de code",
+        badge: "Extrait technique",
+        placeholder: "Décrivez le contexte de votre extrait (astuce, middleware, optimisation SQL, hook)…",
+    },
+    {
+        id: "question",
+        label: "Question",
+        badge: "Question technique",
+        placeholder: "Posez une question technique précise (stack, sécurité, schéma OpenAPI, déploiement)…",
+    },
+];
+
+export const CODE_LANGUAGES = [
+    "Python", "TypeScript", "JavaScript", "Go", "Rust", "Java", "Kotlin", "PHP", "C#", "SQL", "Bash", "Autre",
+];
+
+export const MAX_IMAGES = 4;
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+export const MAX_HASHTAGS = 5;
+
+/** « #Django, api  BuildInPublic » → ["django", "api", "buildinpublic"] (dédoublonnés). */
+export function parseHashtags(input: string): string[] {
+    const tags: string[] = [];
+    for (const raw of input.split(/[\s,]+/)) {
+        const tag = raw.replace(/^#+/, "").toLowerCase();
+        if (tag && !tags.includes(tag)) tags.push(tag);
+    }
+    return tags;
+}
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+/** Date relative : « à l'instant », « il y a 5 min », « il y a 3 h », « il y a 2 j », puis la date. */
+export function timeAgo(iso: string, now: Date = new Date()): string {
+    const date = new Date(iso);
+    const diff = now.getTime() - date.getTime();
+    if (diff < MINUTE) return "à l'instant";
+    if (diff < HOUR) return `il y a ${Math.floor(diff / MINUTE)} min`;
+    if (diff < DAY) return `il y a ${Math.floor(diff / HOUR)} h`;
+    if (diff < 7 * DAY) return `il y a ${Math.floor(diff / DAY)} j`;
+    return date.toLocaleDateString("fr-FR", {
+        day: "numeric", month: "short", year: date.getFullYear() === now.getFullYear() ? undefined : "numeric",
+    });
+}
