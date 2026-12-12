@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, RotateCcw, UserX } from "lucide-react";
 
@@ -43,7 +43,11 @@ type Dialog =
  * Page de profil. Sans `username` : mon profil (éditable).
  * Avec `username` : profil public d'un membre (éditable si c'est le mien).
  */
-export function ProfilePage({ username }: { username?: string }) {
+/**
+ * `aside` : contenu additionnel de la colonne latérale fourni par d'autres modules
+ * (ex. organisations), sans que le profil en dépende.
+ */
+export function ProfilePage({ username, aside }: { username?: string; aside?: ReactNode }) {
     const { profile, setProfile, status, error, reload } = useProfile(username);
 
     if (status === "loading") return <ProfileSkeleton />;
@@ -69,10 +73,10 @@ export function ProfilePage({ username }: { username?: string }) {
             </div>
         );
     }
-    return <ProfileContent profile={profile} setProfile={setProfile} />;
+    return <ProfileContent profile={profile} setProfile={setProfile} aside={aside} />;
 }
 
-function ProfileContent({ profile, setProfile }: { profile: Profile; setProfile: (p: Profile) => void }) {
+function ProfileContent({ profile, setProfile, aside }: { profile: Profile; setProfile: (p: Profile) => void; aside?: ReactNode }) {
     const { refresh } = useSession();
     const [dialog, setDialog] = useState<Dialog>(null);
     const [reorderError, setReorderError] = useState<string | null>(null);
@@ -128,6 +132,7 @@ function ProfileContent({ profile, setProfile }: { profile: Profile; setProfile:
                         onAdd={() => setDialog({ kind: "link", item: null })}
                         onEdit={(item) => setDialog({ kind: "link", item })}
                         onReorder={(items) => void reorder("links", items)} />
+                    {aside}
                 </aside>
 
                 <div className="lg:col-span-8">

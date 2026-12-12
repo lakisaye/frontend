@@ -9,8 +9,8 @@ import { getErrorMessage } from "@/lib/api/errors";
 import { SKILL_LEVELS } from "../../constants";
 import { replaceSkills } from "../../services/profiles-service";
 import type { ProfileSkill, SkillLevel } from "../../types";
-import { ErrorBanner, FormActions } from "./fields";
-import { Modal } from "./Modal";
+import { ErrorBanner, FormActions } from "@/components/forms/fields";
+import { Modal } from "@/components/forms/Modal";
 import { SortableList } from "./SortableList";
 
 const MAX_SKILLS = 30;

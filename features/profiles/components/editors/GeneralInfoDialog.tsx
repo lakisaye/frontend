@@ -10,8 +10,8 @@ import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 import { BANNER_TONES } from "../../constants";
 import { updateMyProfile } from "../../services/profiles-service";
 import type { BannerTone, Profile } from "../../types";
-import { Modal } from "./Modal";
-import { applyServerErrors, ErrorBanner, FormActions, Input, Textarea } from "./fields";
+import { Modal } from "@/components/forms/Modal";
+import { applyServerErrors, ErrorBanner, FormActions, Input, Textarea } from "@/components/forms/fields";
 
 const schema = z.object({
     headline: z.string().trim().max(120, "120 caractères maximum"),

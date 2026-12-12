@@ -6,8 +6,8 @@ import { z } from "zod";
 
 import type { Experience } from "../../types";
 import { DeleteButton } from "./DeleteButton";
-import { ErrorBanner, FormActions, Input, Textarea } from "./fields";
-import { Modal } from "./Modal";
+import { ErrorBanner, FormActions, Input, Textarea } from "@/components/forms/fields";
+import { Modal } from "@/components/forms/Modal";
 import { useSectionMutation } from "./useSectionMutation";
 
 const month = /^\d{4}-\d{2}$/;

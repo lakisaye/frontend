@@ -7,8 +7,8 @@ import { z } from "zod";
 import { guessLinkKind, LINK_KINDS } from "../../constants";
 import type { LinkKind, ProfileLink } from "../../types";
 import { DeleteButton } from "./DeleteButton";
-import { ErrorBanner, FormActions, Input, Select } from "./fields";
-import { Modal } from "./Modal";
+import { ErrorBanner, FormActions, Input, Select } from "@/components/forms/fields";
+import { Modal } from "@/components/forms/Modal";
 import { useSectionMutation } from "./useSectionMutation";
 
 const schema = z.object({

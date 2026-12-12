@@ -6,7 +6,7 @@ import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
 import { createSectionItem, deleteSectionItem, updateSectionItem } from "../../services/profiles-service";
 import type { SectionKey } from "../../types";
-import { applyServerErrors } from "./fields";
+import { applyServerErrors } from "@/components/forms/fields";
 
 /** Création / modification / suppression d'un élément de section, avec gestion des erreurs. */
 export function useSectionMutation<T extends { id: string }>(section: SectionKey, fields: readonly string[]) {

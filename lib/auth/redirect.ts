@@ -8,7 +8,11 @@ export const PUBLIC_ROUTES = [
     "/verify-2fa",
     "/onboarding",
     "/technologies",
+    "/organizations",
 ];
+
+/** Exceptions privées à l'intérieur des routes publiques. */
+export const PRIVATE_ROUTES = ["/organizations/new"];
 
 export const LOGIN_ROUTE = "/login";
 export const DEFAULT_AUTHENTICATED_ROUTE = "/home";
@@ -17,6 +21,7 @@ export const DEFAULT_AUTHENTICATED_ROUTE = "/home";
 export const PUBLIC_PREFIXES = ["/profile/"];
 
 export function isPublicRoute(pathname: string): boolean {
+    if (PRIVATE_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))) return false;
     return (
         PUBLIC_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))
         || PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix) && pathname.length > prefix.length)

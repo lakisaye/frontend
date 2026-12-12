@@ -22,6 +22,253 @@ export interface paths {
         patch: operations["accounts_me_partial_update"];
         trace?: never;
     };
+    "/api/v1/organizations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Annuaire des organisations (recherche, type, membre) et création. */
+        get: operations["organizations_list"];
+        put?: never;
+        /** @description Annuaire des organisations (recherche, type, membre) et création. */
+        post: operations["organizations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["organizations_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["organizations_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["organizations_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/organizations/{slug}/invitations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["organizations_invitations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{slug}/join/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["organizations_join_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{slug}/leave/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["organizations_leave_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{slug}/logo/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["organizations_logo_update"];
+        post?: never;
+        delete: operations["organizations_logo_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{slug}/members/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Membres d'une organisation (public). */
+        get: operations["organizations_members_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{slug}/members/{member_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["organizations_members_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["organizations_members_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/organizations/{slug}/requests/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Invitations envoyées et demandes reçues, en attente (gestionnaires). */
+        get: operations["organizations_requests_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/me/invitations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["organizations_me_invitations_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/me/memberships/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["organizations_me_memberships_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/me/requests/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["organizations_me_requests_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/requests/{request_id}/accept/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Accepter, refuser ou annuler une invitation / demande. */
+        post: operations["organizations_requests_accept_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/requests/{request_id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Accepter, refuser ou annuler une invitation / demande. */
+        post: operations["organizations_requests_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/requests/{request_id}/decline/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Accepter, refuser ou annuler une invitation / demande. */
+        post: operations["organizations_requests_decline_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profiles/{username}/": {
         parameters: {
             query?: never;
@@ -306,6 +553,8 @@ export interface components {
          * @enum {string}
          */
         BannerToneEnum: "blue" | "orange" | "emerald" | "slate" | "violet";
+        /** @enum {unknown} */
+        BlankEnum: "";
         Education: {
             /** Format: uuid */
             readonly id: string;
@@ -383,6 +632,23 @@ export interface components {
             end_date?: string | null;
             description?: string;
         };
+        InviteRequest: {
+            username: string;
+            /** @default member */
+            role: components["schemas"]["InviteRoleEnum"];
+            /** @default  */
+            message: string;
+        };
+        /**
+         * @description * `member` - member
+         *     * `admin` - admin
+         * @enum {string}
+         */
+        InviteRoleEnum: "member" | "admin";
+        JoinRequestRequest: {
+            /** @default  */
+            message: string;
+        };
         /**
          * @description * `github` - GitHub
          *     * `gitlab` - GitLab
@@ -395,6 +661,10 @@ export interface components {
          * @enum {string}
          */
         LinkKindEnum: "github" | "gitlab" | "linkedin" | "stackoverflow" | "x" | "website" | "blog" | "other";
+        LogoUploadRequest: {
+            /** Format: binary */
+            logo: string;
+        };
         /**
          * @description Compte de l'utilisateur connecté.
          *
@@ -423,6 +693,221 @@ export interface components {
              * Format: date-time
              */
             readonly date_joined: string;
+        };
+        /**
+         * @description * `owner` - Propriétaire
+         *     * `admin` - Administrateur
+         *     * `member` - Membre
+         * @enum {string}
+         */
+        MemberRoleEnum: "owner" | "admin" | "member";
+        /** @description Membre tel qu'affiché dans une organisation (avatar et titre lus sur le profil s'il existe). */
+        MemberUser: {
+            /** Format: uuid */
+            id: string;
+            username: string;
+            readonly display_name: string;
+            readonly avatar: string | null;
+            readonly headline: string;
+        };
+        Membership: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly user: components["schemas"]["MemberUser"];
+            /** Rôle */
+            role?: components["schemas"]["MemberRoleEnum"];
+            readonly role_label: string;
+            /**
+             * Fonction
+             * @description Ex. CTO, Développeuse backend…
+             */
+            title?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        MembershipRequest: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Type */
+            kind: components["schemas"]["RequestKindEnum"];
+            readonly kind_label: string;
+            /**
+             * Statut
+             * @default pending
+             */
+            status: components["schemas"]["RequestStatusEnum"];
+            /** Rôle proposé */
+            role?: components["schemas"]["MembershipRoleEnum"];
+            readonly role_label: string;
+            message?: string;
+            readonly user: components["schemas"]["MemberUser"];
+            readonly organization: components["schemas"]["OrganizationSummary"];
+            readonly invited_by: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `admin` - Administrateur
+         *     * `member` - Membre
+         * @enum {string}
+         */
+        MembershipRoleEnum: "admin" | "member";
+        /** @description Une de mes organisations (onglet « Mes organisations »). */
+        MyMembership: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly organization: components["schemas"]["OrganizationSummary"];
+            /** Rôle */
+            role?: components["schemas"]["MemberRoleEnum"];
+            readonly role_label: string;
+            /**
+             * Fonction
+             * @description Ex. CTO, Développeuse backend…
+             */
+            title?: string;
+            readonly can_manage: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /** @enum {unknown} */
+        NullEnum: null;
+        Organization: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Nom */
+            name: string;
+            /** Identifiant */
+            slug: string;
+            /** Type */
+            kind?: components["schemas"]["OrganizationKindEnum"];
+            readonly kind_label: string;
+            /**
+             * Visibilité
+             * @description Privée : visible uniquement par ses membres et les personnes invitées ; adhésion sur invitation.
+             *
+             *     * `public` - Publique
+             *     * `private` - Privée
+             */
+            visibility?: components["schemas"]["VisibilityEnum"];
+            /** Accroche */
+            tagline?: string;
+            /** Localisation */
+            location?: string;
+            /** Format: uri */
+            readonly logo: string | null;
+            /** @default 0 */
+            readonly members_count: number;
+            description?: string;
+            /** Site web */
+            website?: string;
+            /** Taille */
+            size?: components["schemas"]["OrganizationSizeEnum"] | components["schemas"]["BlankEnum"];
+            readonly size_label: string;
+            /** Année de création */
+            founded_year?: number | null;
+            readonly technologies: components["schemas"]["TechnologySummary"][];
+            /**
+             * Accepte les demandes d'adhésion
+             * @description Sinon, on ne rejoint l'organisation que sur invitation.
+             */
+            accepts_requests?: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly viewer: components["schemas"]["Viewer"];
+        };
+        /**
+         * @description * `company` - Entreprise
+         *     * `startup` - Startup
+         *     * `community` - Communauté
+         *     * `school` - École / université
+         *     * `nonprofit` - Association / ONG
+         *     * `public` - Administration publique
+         *     * `other` - Autre
+         * @enum {string}
+         */
+        OrganizationKindEnum: "company" | "startup" | "community" | "school" | "nonprofit" | "public" | "other";
+        /**
+         * @description * `1-10` - 1 à 10 personnes
+         *     * `11-50` - 11 à 50 personnes
+         *     * `51-200` - 51 à 200 personnes
+         *     * `201-1000` - 201 à 1 000 personnes
+         *     * `1000+` - Plus de 1 000 personnes
+         * @enum {string}
+         */
+        OrganizationSizeEnum: "1-10" | "11-50" | "51-200" | "201-1000" | "1000+";
+        OrganizationSummary: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Nom */
+            name: string;
+            /** Identifiant */
+            slug: string;
+            /** Type */
+            kind?: components["schemas"]["OrganizationKindEnum"];
+            readonly kind_label: string;
+            /**
+             * Visibilité
+             * @description Privée : visible uniquement par ses membres et les personnes invitées ; adhésion sur invitation.
+             *
+             *     * `public` - Publique
+             *     * `private` - Privée
+             */
+            visibility?: components["schemas"]["VisibilityEnum"];
+            /** Accroche */
+            tagline?: string;
+            /** Localisation */
+            location?: string;
+            /** Format: uri */
+            readonly logo: string | null;
+            /** @default 0 */
+            readonly members_count: number;
+        };
+        OrganizationWriteRequest: {
+            /** Nom */
+            name: string;
+            slug: string;
+            /** Type */
+            kind?: components["schemas"]["OrganizationKindEnum"];
+            /** Accroche */
+            tagline?: string;
+            description?: string;
+            /** Site web */
+            website?: string;
+            /** Localisation */
+            location?: string;
+            /** Taille */
+            size?: components["schemas"]["OrganizationSizeEnum"] | components["schemas"]["BlankEnum"];
+            /** Année de création */
+            founded_year?: number | null;
+            technologies?: string[];
+            /**
+             * Visibilité
+             * @description Privée : visible uniquement par ses membres et les personnes invitées ; adhésion sur invitation.
+             *
+             *     * `public` - Publique
+             *     * `private` - Privée
+             */
+            visibility?: components["schemas"]["VisibilityEnum"];
+            /**
+             * Accepte les demandes d'adhésion
+             * @description Sinon, on ne rejoint l'organisation que sur invitation.
+             */
+            accepts_requests?: boolean;
+        };
+        PaginatedOrganizationSummaryList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["OrganizationSummary"][];
         };
         PaginatedTechnologyList: {
             /** @example 123 */
@@ -486,6 +971,42 @@ export interface components {
             first_name?: string;
             /** Nom */
             last_name?: string;
+        };
+        PatchedMembershipUpdateRequest: {
+            role?: components["schemas"]["MemberRoleEnum"];
+            title?: string;
+        };
+        PatchedOrganizationWriteRequest: {
+            /** Nom */
+            name?: string;
+            slug?: string;
+            /** Type */
+            kind?: components["schemas"]["OrganizationKindEnum"];
+            /** Accroche */
+            tagline?: string;
+            description?: string;
+            /** Site web */
+            website?: string;
+            /** Localisation */
+            location?: string;
+            /** Taille */
+            size?: components["schemas"]["OrganizationSizeEnum"] | components["schemas"]["BlankEnum"];
+            /** Année de création */
+            founded_year?: number | null;
+            technologies?: string[];
+            /**
+             * Visibilité
+             * @description Privée : visible uniquement par ses membres et les personnes invitées ; adhésion sur invitation.
+             *
+             *     * `public` - Publique
+             *     * `private` - Privée
+             */
+            visibility?: components["schemas"]["VisibilityEnum"];
+            /**
+             * Accepte les demandes d'adhésion
+             * @description Sinon, on ne rejoint l'organisation que sur invitation.
+             */
+            accepts_requests?: boolean;
         };
         PatchedProfileLinkRequest: {
             /** Type */
@@ -595,6 +1116,20 @@ export interface components {
         ReorderRequest: {
             ids: string[];
         };
+        /**
+         * @description * `invitation` - Invitation
+         *     * `request` - Demande d'adhésion
+         * @enum {string}
+         */
+        RequestKindEnum: "invitation" | "request";
+        /**
+         * @description * `pending` - En attente
+         *     * `accepted` - Acceptée
+         *     * `declined` - Refusée
+         *     * `cancelled` - Annulée
+         * @enum {string}
+         */
+        RequestStatusEnum: "pending" | "accepted" | "declined" | "cancelled";
         SkillInputRequest: {
             /** Format: uuid */
             technology: string;
@@ -661,6 +1196,20 @@ export interface components {
             name: string;
             slug: string;
         };
+        /** @description Situation du visiteur vis-à-vis de l'organisation. */
+        Viewer: {
+            role: (components["schemas"]["MemberRoleEnum"] | components["schemas"]["NullEnum"]) | null;
+            can_manage: boolean;
+            /** Format: uuid */
+            pending_request_id: string | null;
+            pending_kind: string | null;
+        };
+        /**
+         * @description * `public` - Publique
+         *     * `private` - Privée
+         * @enum {string}
+         */
+        VisibilityEnum: "public" | "private";
     };
     responses: never;
     parameters: never;
@@ -711,6 +1260,477 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Me"];
                 };
+            };
+        };
+    };
+    organizations_list: {
+        parameters: {
+            query?: {
+                kind?: string;
+                member?: string;
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedOrganizationSummaryList"];
+                };
+            };
+        };
+    };
+    organizations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrganizationWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrganizationWriteRequest"];
+                "multipart/form-data": components["schemas"]["OrganizationWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+        };
+    };
+    organizations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+        };
+    };
+    organizations_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    organizations_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedOrganizationWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedOrganizationWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedOrganizationWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+        };
+    };
+    organizations_invitations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InviteRequest"];
+                "multipart/form-data": components["schemas"]["InviteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembershipRequest"];
+                };
+            };
+        };
+    };
+    organizations_join_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["JoinRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["JoinRequestRequest"];
+                "multipart/form-data": components["schemas"]["JoinRequestRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembershipRequest"];
+                };
+            };
+        };
+    };
+    organizations_leave_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    organizations_logo_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["LogoUploadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+        };
+    };
+    organizations_logo_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    organizations_members_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Membership"][];
+                };
+            };
+        };
+    };
+    organizations_members_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    organizations_members_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedMembershipUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedMembershipUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedMembershipUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Membership"];
+                };
+            };
+        };
+    };
+    organizations_requests_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembershipRequest"][];
+                };
+            };
+        };
+    };
+    organizations_me_invitations_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembershipRequest"][];
+                };
+            };
+        };
+    };
+    organizations_me_memberships_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyMembership"][];
+                };
+            };
+        };
+    };
+    organizations_me_requests_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembershipRequest"][];
+                };
+            };
+        };
+    };
+    organizations_requests_accept_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Membership"];
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    organizations_requests_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Membership"];
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    organizations_requests_decline_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Membership"];
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

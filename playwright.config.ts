@@ -12,6 +12,9 @@ export default defineConfig({
   testDir: "./e2e",
   timeout: 60_000,
   fullyParallel: false,
+  // Un seul worker : les specs écrivent sur le même serveur Django de dev (inscriptions,
+  // hachage de mots de passe, images) ; en parallèle elles le saturent et échouent par timeout.
+  workers: 1,
   retries: 0,
   reporter: "list",
   use: {

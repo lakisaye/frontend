@@ -1,6 +1,6 @@
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
-/** Champs de formulaire du profil (même style que les paramètres du compte). */
+/** Champs de formulaire partagés (profil, organisations…), même style que les paramètres du compte. */
 
 const control =
     "w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 aria-invalid:border-red-400 disabled:bg-slate-50";

@@ -13,6 +13,7 @@ import {
   Headset,
   Home,
   Kanban,
+  Landmark,
   LayoutDashboard,
   LayoutGrid,
   LogOut,
@@ -58,6 +59,7 @@ const QUICK_ACTIVITIES = [
   { label: 'Mes API & Stats', href: '/explore/my-apis', icon: LayoutDashboard },
   { label: 'Mes Collections', href: '/explore/collections', icon: Bookmark },
   { label: 'Catalogue des technologies', href: '/technologies', icon: Cpu },
+  { label: 'Organisations', href: '/organizations', icon: Landmark },
 ];
 
 const ECOSYSTEM_SHORTCUTS = [
@@ -75,6 +77,11 @@ const ECOSYSTEM_SHORTCUTS = [
     title: 'Mes activités pro',
     desc: 'Suivre vos participations, candidatures, favoris et publications',
     href: '/opportunites/activites',
+  },
+  {
+    title: 'Organisations',
+    desc: 'Entreprises, startups, communautés et écoles de l’écosystème',
+    href: '/organizations',
   },
   {
     title: 'API Explorer',
@@ -298,6 +305,10 @@ export function Navbar({ activePath = '/home' }: NavbarProps) {
                 <DropdownMenuItem>
                   <FolderGit2 />
                   Mes projets
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => router.push('/organizations')}>
+                  <Landmark />
+                  Mes organisations
                 </DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />

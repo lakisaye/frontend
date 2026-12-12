@@ -13,6 +13,10 @@ describe("redirections d'authentification", () => {
         expect(isPublicRoute("/profile/ada")).toBe(true);
         expect(isPublicRoute("/profile")).toBe(false);
         expect(isPublicRoute("/profile/")).toBe(false);
+        // Organisations : annuaire et pages publics, création privée
+        expect(isPublicRoute("/organizations")).toBe(true);
+        expect(isPublicRoute("/organizations/acme")).toBe(true);
+        expect(isPublicRoute("/organizations/new")).toBe(false);
     });
 
     it("n'accepte que des chemins internes comme destination de retour", () => {
