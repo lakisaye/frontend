@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+
+import { isPublicRoute, loginUrlFor, safeNextPath } from "./redirect";
+
+describe("redirections d'authentification", () => {
+    it("reconnaît les routes publiques et leurs sous-chemins", () => {
+        expect(isPublicRoute("/login")).toBe(true);
+        expect(isPublicRoute("/technologies")).toBe(true);
+        expect(isPublicRoute("/technologies/python")).toBe(true);
+        expect(isPublicRoute("/home")).toBe(false);
+        expect(isPublicRoute("/loginx")).toBe(false);
+    });
+
+    it("n'accepte que des chemins internes comme destination de retour", () => {
+        expect(safeNextPath("/settings/account")).toBe("/settings/account");
+        expect(safeNextPath("https://evil.com")).toBeNull();
+        expect(safeNextPath("//evil.com")).toBeNull();
+        expect(safeNextPath("/\\evil.com")).toBeNull();
+        expect(safeNextPath(null)).toBeNull();
+    });
+
+    it("construit l'URL de connexion avec ?next pour une page privée", () => {
+        expect(loginUrlFor("/settings/account")).toBe("/login?next=%2Fsettings%2Faccount");
+        expect(loginUrlFor("/")).toBe("/login");
+        expect(loginUrlFor("/login")).toBe("/login");
+    });
+});

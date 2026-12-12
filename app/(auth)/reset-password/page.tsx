@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useSyncExternalStore } from 'react';
+import Link from 'next/link';
 import {
   AlertCircle,
   ArrowRight,
@@ -11,27 +12,45 @@ import {
   Lock,
 } from 'lucide-react';
 import { AuthShell } from '@/features/auth/components/AuthShell';
+import { evaluatePasswordStrength } from '@/features/auth/components/authHelpers';
 import {
-  evaluatePasswordStrength,
-  loadAuthDraft,
-} from '@/features/auth/components/authHelpers';
+  clearResetDraft,
+  loadResetDraft,
+} from '@/features/auth/components/forgot-password/reset-code-storage';
+import { isResetProcessMissing, resetPassword } from '@/features/auth/services/auth-service';
+import { Spinner } from '@/components/ui/spinner';
+import { getErrorMessage, isApiError } from '@/lib/api/errors';
+import type { AllauthResponse } from '@/features/auth/types/auth-type';
+
+// Lecture du code transmis par /forgot-password (sessionStorage, côté navigateur uniquement).
+const subscribeNoop = () => () => {};
+const readDraftSnapshot = () => JSON.stringify(loadResetDraft());
+const serverDraftSnapshot = () => 'undefined';
 
 /**
  * Page Réinitialisation du mot de passe (/reset-password).
+ * Étape finale du parcours « mot de passe oublié » (code déjà vérifié).
  */
 export default function ResetPasswordPage() {
-  const draft = useMemo(() => loadAuthDraft(), []);
+  const draftSnapshot = useSyncExternalStore(subscribeNoop, readDraftSnapshot, serverDraftSnapshot);
+  const draft = useMemo(
+    () => (draftSnapshot === 'undefined' ? undefined : (JSON.parse(draftSnapshot) as ReturnType<typeof loadResetDraft>)),
+    [draftSnapshot],
+  );
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [expired, setExpired] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
 
   const strength = useMemo(() => evaluatePasswordStrength(password), [password]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!draft) return;
 
     if (strength.score < 2) {
       setError('Veuillez choisir un mot de passe respectant au moins 2 critères de sécurité.');
@@ -41,8 +60,53 @@ export default function ResetPasswordPage() {
       setError('Les mots de passe saisis ne correspondent pas.');
       return;
     }
-    setSuccess(true);
+
+    setSubmitting(true);
+    try {
+      await resetPassword(draft.code, password);
+      clearResetDraft();
+      setSuccess(true);
+    } catch (err) {
+      if (isResetProcessMissing(err)) {
+        clearResetDraft();
+        setExpired(true);
+      } else if (isApiError(err) && err.status === 400) {
+        // Ex. mot de passe trop courant ou trop proche du nom d'utilisateur (validateurs Django).
+        const body = err.data as AllauthResponse | null;
+        setError(body?.errors?.map((item) => item.message).join(' ') || getErrorMessage(err));
+      } else {
+        setError(getErrorMessage(err));
+      }
+    } finally {
+      setSubmitting(false);
+    }
   };
+
+  // Pas de code valide (accès direct, onglet différent, demande expirée).
+  // (après un succès, le brouillon est effacé : l'écran de confirmation reste prioritaire)
+  if ((draft === null || expired) && !success) {
+    return (
+      <AuthShell
+        asideTitle="Choisissez un nouveau mot de passe."
+        asideSubtitle="Protégez votre compte personnel, vos échanges et vos réalisations avec un mot de passe unique."
+      >
+        <div role="alert" className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_12px_36px_rgba(15,23,42,0.08)] sm:p-7">
+          <h2 className="font-display text-xl font-bold text-slate-900">Demande expirée</h2>
+          <p className="mt-2 text-sm text-slate-600">
+            Le code de réinitialisation est manquant ou n&apos;est plus valable.
+            Demandez-en un nouveau pour continuer.
+          </p>
+          <Link
+            href="/forgot-password"
+            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+          >
+            <span>Recevoir un nouveau code</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </AuthShell>
+    );
+  }
 
   return (
     <AuthShell
@@ -57,7 +121,7 @@ export default function ResetPasswordPage() {
                 Nouveau mot de passe
               </h2>
               <p className="mt-1.5 text-sm text-slate-600">
-                {draft.email
+                {draft?.email
                   ? `Compte concerné : ${draft.email}`
                   : 'Saisissez et confirmez votre nouveau mot de passe.'}
               </p>
@@ -165,8 +229,10 @@ export default function ResetPasswordPage() {
 
               <button
                 type="submit"
-                className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800"
+                disabled={submitting || !draft}
+                className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 disabled:opacity-60"
               >
+                {submitting && <Spinner />}
                 <span>Mettre à jour le mot de passe</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -182,15 +248,15 @@ export default function ResetPasswordPage() {
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
               Votre nouveau mot de passe a bien été enregistré. Vous pouvez maintenant
-              vous reconnecter à votre espace Sangisa.
+              vous reconnecter.
             </p>
-            <a
+            <Link
               href="/login"
               className="mt-6 inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800"
             >
               <span>Aller à la connexion</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+            </Link>
           </div>
         )}
       </div>

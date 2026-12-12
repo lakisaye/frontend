@@ -27,9 +27,9 @@ import {
   Users,
 } from 'lucide-react';
 import { Avatar } from '@/components/Avatar';
-import { CURRENT_USER } from '@/data/sangisaData';
+import { initialsOf, useSession } from '@/features/auth/components/SessionProvider';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from '../ui/dropdown-menu';
 import Image from 'next/image';
 import logo from '@/public/logo.png';
@@ -103,8 +103,23 @@ const ECOSYSTEM_SHORTCUTS = [
  */
 export function Navbar({ activePath = '/home' }: NavbarProps) {
   const pathName = usePathname();
+  const router = useRouter();
+  const { user, logout } = useSession();
   const [openMenu, setOpenMenu] = useState<'profile' | 'plus' | null>(null);
+  const [loggingOut, setLoggingOut] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+
+  const userInitials = initialsOf(user);
+  const userName = user?.display || user?.username || '';
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await logout();
+    } finally {
+      setLoggingOut(false);
+    }
+  };
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -135,7 +150,7 @@ export function Navbar({ activePath = '/home' }: NavbarProps) {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         {/* Zone 1 : Marque Sangisa */}
         <div className="flex shrink-0 items-center md:flex-1">
-          <a
+          <Link
             href="/home"
             onClick={closeMenus}
             aria-label="Sangisa Accueil"
@@ -147,7 +162,7 @@ export function Navbar({ activePath = '/home' }: NavbarProps) {
               referrerPolicy="no-referrer"
               className="h-8 w-auto object-contain"
             />
-          </a>
+          </Link>
         </div>
 
         {/* Zone 2 : Onglets icône/texte centrés façon LinkedIn */}
@@ -200,7 +215,7 @@ export function Navbar({ activePath = '/home' }: NavbarProps) {
                     }`}
                 >
                   <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-700 font-display text-[10px] font-bold text-white">
-                    {CURRENT_USER.initials}
+                    {userInitials}
                   </span>
                   <span className="inline-flex items-center gap-0.5">
                     <span>Vous</span>
@@ -221,17 +236,17 @@ export function Navbar({ activePath = '/home' }: NavbarProps) {
                 >
                   <div className="flex min-w-0 items-start gap-3">
                     <Avatar
-                      initials={CURRENT_USER.initials}
-                      name={CURRENT_USER.name}
-                      tone={CURRENT_USER.avatarTone}
+                      initials={userInitials}
+                      name={userName}
+                      tone="blue"
                       size="md"
                     />
                     <div className="min-w-0">
                       <p className="truncate font-display text-sm font-bold text-slate-900 group-hover:text-blue-700">
-                        {CURRENT_USER.name}
+                        {userName}
                       </p>
-                      <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">
-                        {CURRENT_USER.role} · {CURRENT_USER.organization}
+                      <p className="mt-0.5 truncate text-xs text-slate-600">
+                        {user ? `@${user.username}` : ''}
                       </p>
                     </div>
                   </div>
@@ -280,13 +295,13 @@ export function Navbar({ activePath = '/home' }: NavbarProps) {
               <DropdownMenuGroup>
                 <DropdownMenuLabel>Compte</DropdownMenuLabel>
 
-                <DropdownMenuItem>
+                <DropdownMenuItem onClick={() => router.push('/settings/account#securite')}>
                   <ShieldCheck />
-                  Sécurité & MFA
+                  Sécurité & mot de passe
                 </DropdownMenuItem>
-                <DropdownMenuItem>
+                <DropdownMenuItem onClick={() => router.push('/settings/account')}>
                   <Settings />
-                  paramètre du compte
+                  Paramètres du compte
                 </DropdownMenuItem>
                 <DropdownMenuItem>
                   <Headset />
@@ -295,9 +310,14 @@ export function Navbar({ activePath = '/home' }: NavbarProps) {
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                <DropdownMenuItem variant="destructive" className="py-2">
+                <DropdownMenuItem
+                  variant="destructive"
+                  className="py-2"
+                  disabled={loggingOut}
+                  onClick={() => void handleLogout()}
+                >
                   <LogOut />
-                  <b>Se déconnecter</b>
+                  <b>{loggingOut ? 'Déconnexion…' : 'Se déconnecter'}</b>
                 </DropdownMenuItem>
               </DropdownMenuGroup>
             </DropdownMenuContent>

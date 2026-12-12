@@ -1,9 +1,9 @@
-import React from "react";
-import HomePage from "@/app/(dashboard)/home/page";
+import { redirect } from "next/navigation";
 
 /**
- * Page d'entrée racine (/) affichant le fil d'actualité principal.
+ * Racine (/) : le fil d'actualité vit sur /home, dans l'espace connecté
+ * (Navbar, session, protection). Le proxy envoie vers /login sans session.
  */
 export default function RootPage() {
-  return <HomePage />;
+  redirect("/home");
 }

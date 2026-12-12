@@ -9,6 +9,7 @@ import {
   KeyRound,
   ShieldCheck,
 } from 'lucide-react';
+import Link from 'next/link';
 import { AuthShell } from '@/features/auth/components/AuthShell';
 import { navigateTo } from '@/features/auth/components/authHelpers';
 
@@ -165,13 +166,13 @@ export default function Verify2faPage() {
         </form>
 
         <div className="mt-5 border-t border-slate-100 pt-4">
-          <a
+          <Link
             href="/login"
             className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Revenir à la connexion</span>
-          </a>
+          </Link>
         </div>
       </div>
     </AuthShell>

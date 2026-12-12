@@ -75,6 +75,12 @@ export interface components {
          * @enum {string}
          */
         KindEnum: "language" | "framework" | "library" | "database" | "tool" | "platform" | "practice";
+        /**
+         * @description Compte de l'utilisateur connecté.
+         *
+         *     Seuls le prénom et le nom sont modifiables ici. Le nom d'utilisateur est
+         *     l'identifiant public (stable) ; l'email et le mot de passe passent par allauth.
+         */
         Me: {
             /** Format: uuid */
             readonly id: string;
@@ -82,7 +88,7 @@ export interface components {
              * Nom d’utilisateur
              * @description Requis. 150 caractères maximum. Uniquement des lettres, nombres et les caractères « @ », « . », « + », « - » et « _ ».
              */
-            username: string;
+            readonly username: string;
             /**
              * Adresse email
              * Format: email
@@ -113,12 +119,13 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Technology"][];
         };
+        /**
+         * @description Compte de l'utilisateur connecté.
+         *
+         *     Seuls le prénom et le nom sont modifiables ici. Le nom d'utilisateur est
+         *     l'identifiant public (stable) ; l'email et le mot de passe passent par allauth.
+         */
         PatchedMeRequest: {
-            /**
-             * Nom d’utilisateur
-             * @description Requis. 150 caractères maximum. Uniquement des lettres, nombres et les caractères « @ », « . », « + », « - » et « _ ».
-             */
-            username?: string;
             /** Prénom */
             first_name?: string;
             /** Nom */

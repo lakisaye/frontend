@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Spinner } from "@/components/ui/spinner";
 import { resendVerificationEmail, verifyEmailCode } from "../../services/auth-service";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 type AllauthError = {
     message?: string;
@@ -149,9 +150,9 @@ export default function FormVerifyEmail() {
                 </span>
             </button>
 
-            <a href="/register" className="font-medium text-slate-500 hover:text-slate-900">
+            <Link href="/register" className="font-medium text-slate-500 hover:text-slate-900">
                 Modifier l&apos;e-mail
-            </a>
+            </Link>
         </div>
     </>;
 }

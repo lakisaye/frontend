@@ -1,34 +1,45 @@
 'use client';
 
 import { AlertCircle, ArrowRight, Mail } from "lucide-react";
-import { useEffect, useState } from "react";
-import { saveAuthDraft } from "../authHelpers";
+import { useState } from "react";
+import { z } from "zod";
+
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { Spinner } from "@/components/ui/spinner";
+import { getErrorMessage } from "@/lib/api/errors";
 
-export default function EnterEmailForgotForm() {
+import { requestPasswordReset } from "../../services/auth-service";
+
+const emailSchema = z.email("Veuillez saisir une adresse e-mail valide.");
+
+export default function EnterEmailForgotForm({ onSent }: { onSent: (email: string) => void }) {
     const [email, setEmail] = useState('');
-    const [sent, setSent] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-    const [cooldown, setCooldown] = useState(0);
+    const [fieldError, setFieldError] = useState<string | null>(null);
+    const [serverError, setServerError] = useState<string | null>(null);
+    const [submitting, setSubmitting] = useState(false);
 
-    useEffect(() => {
-        if (cooldown <= 0) return;
-        const timer = setTimeout(() => setCooldown((c) => c - 1), 1000);
-        return () => clearTimeout(timer);
-    }, [cooldown]);
-
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setError(null);
-        if (!email.includes('@') || !email.includes('.')) {
-            setError('Veuillez saisir une adresse e-mail valide.');
+        setServerError(null);
+
+        const parsed = emailSchema.safeParse(email.trim());
+        if (!parsed.success) {
+            setFieldError(parsed.error.issues[0].message);
             return;
         }
-        saveAuthDraft({ email: email.trim() });
-        setSent(true);
-        setCooldown(30);
+        setFieldError(null);
+        setSubmitting(true);
+
+        try {
+            await requestPasswordReset(parsed.data);
+            onSent(parsed.data);
+        } catch (error) {
+            setServerError(getErrorMessage(error));
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     return <>
@@ -37,34 +48,44 @@ export default function EnterEmailForgotForm() {
                 Retrouver votre compte
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                Indiquez l&apos;adresse e-mail liée à votre profil Sangisa. Nous vous
-                enverrons un lien pour définir un nouveau mot de passe.
+                Indiquez l&apos;adresse e-mail liée à votre compte. Nous vous
+                enverrons un code à 6 chiffres pour définir un nouveau mot de passe.
             </p>
         </div>
 
-        {error && (
+        {serverError && (
             <div
                 role="alert"
                 className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700"
             >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{error}</span>
+                <span>{serverError}</span>
             </div>
         )}
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
             <Field>
                 <FieldLabel htmlFor="email">Adresse e-mail du compte</FieldLabel>
                 <InputGroup>
-                    <InputGroupInput id="email" placeholder="vous@domaine.com" />
+                    <InputGroupInput
+                        id="email"
+                        type="email"
+                        autoComplete="email"
+                        placeholder="vous@domaine.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        aria-invalid={fieldError ? true : undefined}
+                        disabled={submitting}
+                    />
                     <InputGroupAddon align="inline-start">
                         <Mail className="text-muted-foreground" />
                     </InputGroupAddon>
                 </InputGroup>
-                {/* <FieldDescription>{errors.email && errors.email.message}</FieldDescription> */}
+                {fieldError && <FieldDescription className="text-rose-600">{fieldError}</FieldDescription>}
             </Field>
 
-            <Button type="submit" variant="auth">
+            <Button type="submit" variant="auth" disabled={submitting}>
+                {submitting && <Spinner />}
                 <span>Envoyer le code de vérification</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>

@@ -19,6 +19,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Spinner } from '@/components/ui/spinner';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
+import { DEFAULT_AUTHENTICATED_ROUTE, safeNextPath } from '@/lib/auth/redirect';
 
 
 type AllauthError = {
@@ -63,7 +64,9 @@ export default function LoginForm() {
             const result = (await loginService(data)) as AllauthBody;
 
             if (result.meta?.is_authenticated) {
-                router.replace("/home");
+                // Retour vers la page privée demandée avant la connexion (?next=), sinon l'accueil.
+                const next = new URLSearchParams(window.location.search).get("next");
+                router.replace(safeNextPath(next) ?? DEFAULT_AUTHENTICATED_ROUTE);
                 return;
             }
 
@@ -122,7 +125,7 @@ export default function LoginForm() {
 
         <FieldGroup>
             <Field data-invalid={errors.username ? true : undefined}>
-                <FieldLabel htmlFor="username">Nom d'utilisateur</FieldLabel>
+                <FieldLabel htmlFor="username">Nom d&apos;utilisateur</FieldLabel>
                 <InputGroup>
                     <InputGroupInput {...register('username')} aria-invalid={errors.username ? true : undefined} id="username" placeholder="Username" />
                     <InputGroupAddon align="inline-start">

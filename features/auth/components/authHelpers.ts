@@ -1,14 +1,15 @@
 'use client';
 
 /**
- * Helper de navigation compatible avec le routeur client Vite (src/App.tsx)
- * et les URLs Next.js App Router.
+ * Navigation vers une autre page.
+ *
+ * Hérité de l'ancien routeur Vite : un simple pushState changeait l'URL sans que
+ * Next.js affiche la page. On fait désormais une vraie navigation.
+ * Dans un composant, préférer `useRouter()` de next/navigation.
  */
 export function navigateTo(path: string) {
   if (typeof window === 'undefined') return;
-  window.history.pushState({}, '', path);
-  window.dispatchEvent(new PopStateEvent('popstate'));
-  window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  window.location.assign(path);
 }
 
 const AUTH_DRAFT_KEY = 'sangisa_auth_draft_v1';
