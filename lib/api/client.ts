@@ -1,3 +1,5 @@
+import { ApiError } from "./errors";
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 if (!API_URL) {
@@ -44,7 +46,8 @@ export async function apiFetch(
 
     headers.set("Accept", "application/json");
 
-    if (options.body) {
+    // FormData (upload de fichiers) : le navigateur pose lui-même le Content-Type multipart.
+    if (options.body && !(options.body instanceof FormData)) {
         headers.set("Content-Type", "application/json");
     }
 
@@ -63,4 +66,62 @@ export async function apiFetch(
         headers,
         credentials: "include",
     });
+}
+
+/**
+ * Requête API typée : renvoie le corps JSON, ou lève une `ApiError`
+ * (statut HTTP + corps) si la réponse n'est pas 2xx ou si le serveur est injoignable.
+ *
+ * C'est la fonction à utiliser dans les services `features/<domaine>/services`.
+ */
+export async function apiRequest<T>(
+    endpoint: string,
+    options: RequestInit = {}
+): Promise<T> {
+    let response: Response;
+
+    try {
+        response = await apiFetch(endpoint, options);
+    } catch (error) {
+        // Requête annulée volontairement (AbortController) : ce n'est pas une panne réseau.
+        if (error instanceof DOMException && error.name === "AbortError") {
+            throw error;
+        }
+        throw new ApiError(0, null);
+    }
+
+    // 204 No Content (ex. DELETE) : pas de corps à lire.
+    const data: unknown = response.status === 204
+        ? null
+        : await response.json().catch(() => null);
+
+    if (!response.ok) {
+        throw new ApiError(response.status, data);
+    }
+
+    return data as T;
+}
+
+/** Raccourcis par méthode HTTP. `body` est sérialisé en JSON, sauf FormData. */
+export const api = {
+    get: <T>(endpoint: string, options?: RequestInit) =>
+        apiRequest<T>(endpoint, { ...options, method: "GET" }),
+
+    post: <T>(endpoint: string, body?: unknown, options?: RequestInit) =>
+        apiRequest<T>(endpoint, { ...options, method: "POST", body: toBody(body) }),
+
+    patch: <T>(endpoint: string, body?: unknown, options?: RequestInit) =>
+        apiRequest<T>(endpoint, { ...options, method: "PATCH", body: toBody(body) }),
+
+    put: <T>(endpoint: string, body?: unknown, options?: RequestInit) =>
+        apiRequest<T>(endpoint, { ...options, method: "PUT", body: toBody(body) }),
+
+    delete: <T = null>(endpoint: string, options?: RequestInit) =>
+        apiRequest<T>(endpoint, { ...options, method: "DELETE" }),
+};
+
+function toBody(body: unknown): BodyInit | undefined {
+    if (body === undefined) return undefined;
+    if (body instanceof FormData) return body;
+    return JSON.stringify(body);
 }

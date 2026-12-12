@@ -42,7 +42,6 @@ export default function Verify2faPage() {
 
   return (
     <AuthShell
-      activePath="/verify-2fa"
       asideTitle="Votre sécurité passe avant tout."
       asideSubtitle="Un code de vérification rapide pour vous assurer que personne d'autre ne puisse accéder à votre compte."
     >

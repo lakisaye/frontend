@@ -26,7 +26,7 @@ export const registerSchema = z
         message: "Le mot de passe doivent être identique",
         path: ["password2"],
     })
-    .refine((val) => !forbiddenUsernames.includes(val.toLowerCase()), {
+    .refine((data) => !forbiddenUsernames.includes(data.username.toLowerCase()), {
         message: "Ce nom d'utilisateur est réservé",
         path: ["username"],
     }

@@ -16,31 +16,18 @@ export interface QuickProfileOption {
     statusNote: string;
 }
 
-export interface QuickProfileOption {
-    id: string;
-    name: string;
-    firstName: string;
-    email: string;
-    role: string;
-    city: string;
-    initials: string;
-    avatarTone: 'blue' | 'orange' | 'slate' | 'emerald' | 'indigo' | 'amber';
-    statusNote: string;
+interface RecentLoginProps {
+    /** Appelé quand l'utilisateur choisit un profil récent (ex. pour pré-remplir l'identifiant). */
+    onQuickSelectProfile?: (profile: QuickProfileOption) => void;
 }
 
-export default function recentLogin() {
-    const [identifier, setIdentifier] = useState('jonas@kivutech.dev');
-    const [selectedProfileName, setSelectedProfileName] = useState<string>('');
-    const [error, setError] = useState<string | null>(null);
-    const [statusMessage, setStatusMessage] = useState<string | null>(null);
+// Brouillon non branché : les profils récents sont encore fictifs (data/sangisaData).
+export default function RecentLogin({ onQuickSelectProfile }: RecentLoginProps) {
+    const [selectedQuickEmail, setSelectedQuickEmail] = useState<string | null>(null);
 
     const handleQuickProfile = (profile: QuickProfileOption) => {
-        setIdentifier(profile.email);
-        setSelectedProfileName(profile.firstName);
-        setError(null);
-        setStatusMessage(
-            `Profil de ${profile.name} sélectionné. Vous pouvez vous connecter directement.`,
-        );
+        setSelectedQuickEmail(profile.email);
+        onQuickSelectProfile?.(profile);
     };
 
     const RECENT_PROFILES: QuickProfileOption[] = [
@@ -87,7 +74,7 @@ export default function recentLogin() {
                         <button
                             key={profile.id}
                             type="button"
-                            onClick={() => onQuickSelectProfile?.(profile)}
+                            onClick={() => handleQuickProfile(profile)}
                             className={`group relative overflow-hidden rounded-2xl border bg-white p-4 text-left transition-all hover:-translate-y-0.5 hover:shadow-md ${isSelected
                                 ? 'border-blue-600 ring-2 ring-blue-600/20 shadow-sm'
                                 : 'border-slate-200/90 shadow-xs'

@@ -44,6 +44,11 @@ import {
   type DeveloperLanguageStat,
   type PostItem,
 } from '@/data/sangisaData';
+import { Button } from '../ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
+import { SkillsWorkspace } from './SkillsWorkspace';
+import { ProfessionalExperienceWorkspace } from './ProfessionalExperienceWorkspace';
+import { EducationWorkspace } from './EducationWorkspace';
 
 type ProfileTab =
   | 'overview'
@@ -426,27 +431,27 @@ export function ProfileWorkspace() {
       prev.map((dev) =>
         dev.id === activeProfile.id
           ? {
-              ...dev,
-              name: editName.trim() || dev.name,
-              handle: normalizedHandle,
-              initials: initials || dev.initials,
-              role: editRole.trim() || dev.role,
-              organization: editOrg.trim(),
-              location: editLocation.trim() ? editLocation.trim() : undefined,
-              bio: editBio.trim(),
-              bannerTone: editBannerTone,
-              specialties: editSpecialties
-                .split('\n')
-                .map((s) => s.trim())
-                .filter(Boolean),
-              skills: editSkills
-                .split(',')
-                .map((s) => s.trim())
-                .filter(Boolean),
-              languagesAndFrameworks:
-                parsedLangs.length > 0 ? parsedLangs : dev.languagesAndFrameworks,
-              links: parsedLinks,
-            }
+            ...dev,
+            name: editName.trim() || dev.name,
+            handle: normalizedHandle,
+            initials: initials || dev.initials,
+            role: editRole.trim() || dev.role,
+            organization: editOrg.trim(),
+            location: editLocation.trim() ? editLocation.trim() : undefined,
+            bio: editBio.trim(),
+            bannerTone: editBannerTone,
+            specialties: editSpecialties
+              .split('\n')
+              .map((s) => s.trim())
+              .filter(Boolean),
+            skills: editSkills
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean),
+            languagesAndFrameworks:
+              parsedLangs.length > 0 ? parsedLangs : dev.languagesAndFrameworks,
+            links: parsedLinks,
+          }
           : dev,
       ),
     );
@@ -501,6 +506,16 @@ export function ProfileWorkspace() {
     );
   };
 
+  const handleReorderExperience = (nextExperiences: DeveloperExperience[]) => {
+    setProfiles((prev) =>
+      prev.map((dev) =>
+        dev.id === activeProfile.id
+          ? { ...dev, experiences: nextExperiences }
+          : dev,
+      ),
+    );
+  };
+
   const handleAddEducation = (e: React.FormEvent) => {
     e.preventDefault();
     if (!eduDegree.trim() || !eduSchool.trim()) return;
@@ -528,6 +543,16 @@ export function ProfileWorkspace() {
       prev.map((dev) =>
         dev.id === activeProfile.id
           ? { ...dev, education: (dev.education ?? []).filter((ed) => ed.id !== eduId) }
+          : dev,
+      ),
+    );
+  };
+
+  const handleReorderEducation = (nextEducation: DeveloperEducation[]) => {
+    setProfiles((prev) =>
+      prev.map((dev) =>
+        dev.id === activeProfile.id
+          ? { ...dev, education: nextEducation }
           : dev,
       ),
     );
@@ -606,9 +631,9 @@ export function ProfileWorkspace() {
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
       {/* Barre de bascule Portfolio Public (comparer son profil et les profils publics de la communauté) */}
-      <div className="mb-5 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      {/* <div className="mb-5 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium text-slate-500">
             Portfolio public :
@@ -662,118 +687,158 @@ export function ProfileWorkspace() {
             )}
           </button>
         </div>
-      </div>
+      </div> */}
 
-      {/* En-tête Portfolio style GitHub / Sangisa : Bannière + Avatar + Identité + Onglets */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        {/* Bannière personnalisable */}
-        <div
-          className={`relative z-0 h-36 w-full overflow-hidden bg-gradient-to-r ${bannerConfig.gradient} sm:h-44`}
-        >
-          <svg
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full opacity-15"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <defs>
-              <pattern
-                id="sangisa-grid"
-                width="32"
-                height="32"
-                patternUnits="userSpaceOnUse"
+      {/* Corps principal 2 colonnes (Sidebar Portfolio GitHub à gauche + Workspace dynamique à droite) */}
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Colonne latérale gauche : Identité, Bio, Localisation facultative, Spécialités, Compétences, Langages, Réseau, Liens */}
+        <aside className="space-y-5 lg:col-span-4">
+
+          {/* En-tête Portfolio style GitHub / Sangisa : Bannière + Avatar + Identité + Onglets */}
+          <section className="overflow-hidden rounded-xl p-4 border border-slate-200 bg-white">
+            {/* Bannière personnalisable */}
+            <div
+              className={`relative z-0 h-36 w-full rounded-md overflow-hidden bg-gradient-to-r ${bannerConfig.gradient} sm:h-44`}
+            >
+              <svg
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full opacity-15"
+                xmlns="http://www.w3.org/2000/svg"
               >
-                <path
-                  d="M 32 0 L 0 0 0 32"
-                  fill="none"
-                  stroke="white"
-                  strokeWidth="1"
-                />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#sangisa-grid)" />
-          </svg>
-          <div className="absolute right-4 bottom-3 z-10 hidden items-center gap-2 text-xs font-medium text-white/85 sm:flex">
-            <span className="font-mono">{activeProfile.handle}</span>
-            <span aria-hidden="true">·</span>
-            <span>Portfolio Développeur Sangisa</span>
-          </div>
-        </div>
-
-        {/* Bloc Identité & Actions principales */}
-        <div className="relative z-10 bg-white px-6 pt-3 pb-0 sm:pt-4">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-5">
-              <div className="relative z-20 -mt-14 w-fit shrink-0 rounded-full bg-white p-1.5 shadow-sm ring-1 ring-slate-200/80 sm:-mt-16">
-                {customAvatarUrl ? (
-                  <img
-                    src={customAvatarUrl}
-                    alt={activeProfile.name}
-                    referrerPolicy="no-referrer"
-                    className="h-20 w-20 rounded-full border border-slate-200 object-cover"
-                  />
-                ) : (
-                  <Avatar
-                    initials={activeProfile.initials}
-                    name={activeProfile.name}
-                    tone={activeProfile.avatarTone}
-                    size="xl"
-                  />
-                )}
-              </div>
-
-              <div className="pt-0.5 pb-1">
-                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                  <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
-                    {activeProfile.name}
-                  </h1>
-                  <span className="font-mono text-sm font-medium text-slate-500">
-                    {activeProfile.handle}
-                  </span>
-                </div>
-                <p className="mt-0.5 text-sm font-medium text-slate-600">
-                  {activeProfile.role}
-                  {activeProfile.organization ? ` · ${activeProfile.organization}` : ''}
-                </p>
-              </div>
+                <defs>
+                  <pattern
+                    id="sangisa-grid"
+                    width="32"
+                    height="32"
+                    patternUnits="userSpaceOnUse"
+                  >
+                    <path
+                      d="M 32 0 L 0 0 0 32"
+                      fill="none"
+                      stroke="white"
+                      strokeWidth="1"
+                    />
+                  </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#sangisa-grid)" />
+              </svg>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 pb-1">
+            {/* Bloc Identité & Actions principales */}
+            <div className="relative z-10 bg-white px-6 pt-3 pb-0 sm:pt-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-5">
+                <div className="relative z-20 -mt-14 w-fit shrink-0 rounded-full bg-white p-1.5 shadow-sm ring-1 ring-slate-200/80 sm:-mt-16">
+                  {customAvatarUrl ? (
+                    <img
+                      src={customAvatarUrl}
+                      alt={activeProfile.name}
+                      referrerPolicy="no-referrer"
+                      className="h-20 w-20 rounded-full border border-slate-200 object-cover"
+                    />
+                  ) : (
+                    <Avatar
+                      initials={activeProfile.initials}
+                      name={activeProfile.name}
+                      tone={activeProfile.avatarTone}
+                      size="xl"
+                    />
+                  )}
+                </div>
+
+                <div className="pt-0.5 pb-1">
+                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                    <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
+                      {activeProfile.name}
+                    </h1>
+                    <span className="font-mono text-sm font-medium text-slate-500">
+                      {activeProfile.handle}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <p className="my-5 text-sm font-medium text-slate-600">
+                {activeProfile.role}
+                {activeProfile.organization ? ` · ${activeProfile.organization}` : ''}
+              </p>
+
+              {/* Barre d'onglets style GitHub */}
+              {/* <nav
+            aria-label="Sections du portfolio développeur"
+            className="mt-6 flex items-center gap-1 overflow-x-auto border-t border-slate-100 pt-1"
+          >
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex items-center gap-2 whitespace-nowrap shrink-0 border-b-2 px-3.5 py-3 text-xs font-medium transition-colors ${isActive
+                      ? 'border-blue-700 font-semibold text-blue-700'
+                      : 'border-transparent text-slate-600 hover:border-slate-200 hover:text-slate-900'
+                    }`}
+                >
+                  {tab.icon}
+                  <span>{tab.label}</span>
+                  {typeof tab.count === 'number' && (
+                    <span
+                      className={`font-mono text-[11px] tabular-nums ${isActive ? 'text-blue-700' : 'text-slate-400'
+                        }`}
+                    >
+                      {tab.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav> */}
+            </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 w-full">
               <button
                 type="button"
                 onClick={() => setIsShareModalOpen(true)}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                className="w-full inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
               >
                 <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Partager le profil</span>
               </button>
 
+              {/* <Button variant="outline">
+                <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Partager le profil</span>
+              </Button> */}
+
               {isOwnProfile ? (
                 <>
-                  <button
-                    type="button"
-                    onClick={openEditModal}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800"
-                  >
+                  {/* <button
+                      type="button"
+                      onClick={openEditModal}
+                      className="w-full inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800"
+                    >
+                      <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Modifier le profil</span>
+                    </button> */}
+                  <Button variant="auth" className="w-full">
                     <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Modifier le profil</span>
-                  </button>
-                  <a
-                    href="/login"
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-rose-200 bg-rose-50/70 px-3.5 py-2 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-100"
-                  >
-                    <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Se déconnecter</span>
-                  </a>
+                  </Button>
+                  {/* <a
+                      href="/login"
+                      className="md:col-span-2 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-rose-200 bg-rose-50/70 px-3.5 py-2 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-100"
+                    >
+                      <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Se déconnecter</span>
+                    </a> */}
                 </>
               ) : (
                 <button
                   type="button"
                   onClick={() => handleToggleFollowProfile(activeProfile.id)}
-                  className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
-                    activeProfile.isFollowing
-                      ? 'border border-slate-200 bg-slate-100 text-slate-800 hover:bg-slate-200'
-                      : 'bg-blue-700 text-white hover:bg-blue-800'
-                  }`}
+                  className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${activeProfile.isFollowing
+                    ? 'border border-slate-200 bg-slate-100 text-slate-800 hover:bg-slate-200'
+                    : 'bg-blue-700 text-white hover:bg-blue-800'
+                    }`}
                 >
                   {activeProfile.isFollowing ? (
                     <>
@@ -789,48 +854,8 @@ export function ProfileWorkspace() {
                 </button>
               )}
             </div>
-          </div>
+          </section>
 
-          {/* Barre d'onglets style GitHub */}
-          <nav
-            aria-label="Sections du portfolio développeur"
-            className="mt-6 flex items-center gap-1 overflow-x-auto border-t border-slate-100 pt-1"
-          >
-            {tabs.map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-2 whitespace-nowrap shrink-0 border-b-2 px-3.5 py-3 text-xs font-medium transition-colors ${
-                    isActive
-                      ? 'border-blue-700 font-semibold text-blue-700'
-                      : 'border-transparent text-slate-600 hover:border-slate-200 hover:text-slate-900'
-                  }`}
-                >
-                  {tab.icon}
-                  <span>{tab.label}</span>
-                  {typeof tab.count === 'number' && (
-                    <span
-                      className={`font-mono text-[11px] tabular-nums ${
-                        isActive ? 'text-blue-700' : 'text-slate-400'
-                      }`}
-                    >
-                      {tab.count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-      </section>
-
-      {/* Corps principal 2 colonnes (Sidebar Portfolio GitHub à gauche + Workspace dynamique à droite) */}
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Colonne latérale gauche : Identité, Bio, Localisation facultative, Spécialités, Compétences, Langages, Réseau, Liens */}
-        <aside className="space-y-5 lg:col-span-4">
           <section className="rounded-xl border border-slate-200 bg-white p-5">
             <h2 className="font-display text-sm font-semibold text-slate-900">
               Présentation
@@ -1001,902 +1026,931 @@ export function ProfileWorkspace() {
         </aside>
 
         {/* Colonne principale droite : Vue dynamique selon l'onglet */}
-        <div className="space-y-6 lg:col-span-8">
-          {/* ONGLET 1 : VUE D'ENSEMBLE (inspiré GitHub / TrackCodex) */}
-          {activeTab === 'overview' && (
-            <>
-              {/* Rangée 1 : À la une (3 cartes Highlights) */}
-              {activeProfile.highlights && (
-                <section aria-label="À la une sur le portfolio">
+        <div className="lg:col-span-8">
+          <Tabs defaultValue="overview" className="w-full space-y-6">
+            <TabsList className="w-full">
+              <TabsTrigger value="overview">Overview</TabsTrigger>
+              <TabsTrigger value="competances">Compétences</TabsTrigger>
+              <TabsTrigger value="experience">Experience</TabsTrigger>
+              <TabsTrigger value="projects">Projects</TabsTrigger>
+              <TabsTrigger value="formations">Formations</TabsTrigger>
+              {/* <TabsTrigger value="apis">Apis</TabsTrigger>
+              <TabsTrigger value="publications">Publications</TabsTrigger>
+              <TabsTrigger value="network">Network</TabsTrigger> */}
+            </TabsList>
+            <TabsContent value="overview" className="space-y-6">
+              <>
+                {/* Rangée 1 : À la une (3 cartes Highlights) */}
+                {activeProfile.highlights && (
+                  <section aria-label="À la une sur le portfolio">
+                    <div className="mb-3 flex items-center justify-between">
+                      <h2 className="font-display text-base font-semibold text-slate-900">
+                        À la une
+                      </h2>
+                      <span className="text-xs text-slate-500">
+                        Éléments sélectionnés du portfolio
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('publications')}
+                        className="group rounded-xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-slate-300"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-medium text-blue-700">Publication phare</span>
+                          <span className="font-mono text-slate-500 tabular-nums">
+                            {activeProfile.highlights.topPostMetric}
+                          </span>
+                        </div>
+                        <p className="mt-2 line-clamp-2 font-display text-sm font-semibold text-slate-900 group-hover:text-blue-700">
+                          {activeProfile.highlights.topPostTitle}
+                        </p>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('projects')}
+                        className="group rounded-xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-slate-300"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-medium text-emerald-700">Projet phare</span>
+                          <span className="font-mono text-slate-500 tabular-nums">
+                            {activeProfile.highlights.bestProjectMetric}
+                          </span>
+                        </div>
+                        <p className="mt-2 line-clamp-2 font-display text-sm font-semibold text-slate-900 group-hover:text-blue-700">
+                          {activeProfile.highlights.bestProjectName}
+                        </p>
+                      </button>
+
+                      <a
+                        href={`/apis/${activeProfile.highlights.featuredApiSlug}`}
+                        className="group rounded-xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-slate-300"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-medium text-orange-600">API exposée</span>
+                          <span className="font-mono text-slate-500 tabular-nums">
+                            {activeProfile.highlights.featuredApiMetric}
+                          </span>
+                        </div>
+                        <p className="mt-2 line-clamp-2 font-display text-sm font-semibold text-slate-900 group-hover:text-blue-700">
+                          {activeProfile.highlights.featuredApiName}
+                        </p>
+                      </a>
+                    </div>
+                  </section>
+                )}
+
+                {/* Rangée 2 : Synthèse technique (Donut Langages + Impact API & Communauté) */}
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <section className="rounded-xl border border-slate-200 bg-white p-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="inline-flex items-center gap-2 font-display text-sm font-semibold text-slate-900">
+                        <Code2 className="h-4 w-4 text-blue-700" aria-hidden="true" />
+                        <span>Répartition Langages &amp; Frameworks</span>
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('projects')}
+                        className="text-xs font-medium text-blue-700 hover:underline"
+                      >
+                        Voir projets
+                      </button>
+                    </div>
+
+                    <div className="mt-4 flex items-center gap-5">
+                      <DonutChart stats={languages} />
+                      <ul className="min-w-0 flex-1 space-y-2 text-xs">
+                        {languages.map((stat) => (
+                          <li
+                            key={stat.name}
+                            className="flex items-center justify-between gap-2"
+                          >
+                            <span className="flex min-w-0 items-center gap-2 text-slate-700">
+                              <span
+                                className={`h-2 w-2 shrink-0 rounded-xs ${LANG_COLORS[stat.tone].dot}`}
+                                aria-hidden="true"
+                              />
+                              <span className="truncate font-medium">{stat.name}</span>
+                            </span>
+                            <span className="font-mono text-slate-600 tabular-nums">
+                              {stat.percentage}%
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    {activeProfile.impactStats?.recentActivity && (
+                      <p className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
+                        <span className="font-medium text-slate-700">Activité récente :</span>{' '}
+                        {activeProfile.impactStats.recentActivity}
+                      </p>
+                    )}
+                  </section>
+
+                  <section className="rounded-xl border border-slate-200 bg-white p-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="inline-flex items-center gap-2 font-display text-sm font-semibold text-slate-900">
+                        <Award className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                        <span>Impact API &amp; Communauté</span>
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('apis')}
+                        className="text-xs font-medium text-blue-700 hover:underline"
+                      >
+                        Catalogue API
+                      </button>
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-2 gap-3">
+                      <div className="rounded-lg bg-slate-50 p-3.5">
+                        <p className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
+                          {activeProfile.impactStats?.endpointsPublished ?? 18}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-600">
+                          Endpoints documentés
+                        </p>
+                      </div>
+                      <div className="rounded-lg bg-slate-50 p-3.5">
+                        <p className="font-mono text-2xl font-bold text-blue-700 tabular-nums">
+                          {activeProfile.impactStats?.apiSubscribers ?? '500+'}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-600">
+                          Abonnés à ses API
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-600 tabular-nums">
+                      <span>
+                        <strong className="font-semibold text-emerald-700">
+                          {activeProfile.impactStats?.acceptedAnswers ?? 12}
+                        </strong>{' '}
+                        solutions acceptées en Q&amp;R
+                      </span>
+                      <span>
+                        <strong className="font-semibold text-slate-900">
+                          {activeProfile.projectsCount}
+                        </strong>{' '}
+                        projets publiés
+                      </span>
+                    </div>
+                  </section>
+                </div>
+
+                {/* Rangée 3 : Grille d'activité façon GitHub */}
+                <section className="rounded-xl border border-slate-200 bg-white p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="font-display text-sm font-semibold text-slate-900">
+                        Contributions techniques sur les 6 derniers mois
+                      </h2>
+                      <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
+                        {hoveredContribution ??
+                          `${activeProfile.contributionsCount ?? 320} contributions (publications, réponses acceptées, mises à jour OpenAPI et projets)`}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                      <span>Moins</span>
+                      {[0, 1, 2, 3, 4].map((lvl) => (
+                        <span
+                          key={lvl}
+                          aria-hidden="true"
+                          className={`h-2.5 w-2.5 rounded-[2px] border ${CONTRIBUTION_CELL_CLASS[lvl as 0 | 1 | 2 | 3 | 4]
+                            }`}
+                        />
+                      ))}
+                      <span>Plus</span>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 overflow-x-auto pb-1">
+                    <div
+                      className="grid min-w-[540px] grid-flow-col grid-rows-7 gap-1"
+                      role="grid"
+                      aria-label="Historique de contributions sur 26 semaines"
+                    >
+                      {contributionGrid.map((cell) => (
+                        <button
+                          key={`${cell.week}-${cell.day}`}
+                          type="button"
+                          onMouseEnter={() => setHoveredContribution(cell.label)}
+                          onFocus={() => setHoveredContribution(cell.label)}
+                          onMouseLeave={() => setHoveredContribution(null)}
+                          aria-label={cell.label}
+                          className={`h-3.5 w-3.5 rounded-[3px] border transition-transform hover:scale-110 ${CONTRIBUTION_CELL_CLASS[cell.level]
+                            }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </section>
+
+                {/* Rangée 4 : Projets & API épinglés */}
+                <section>
                   <div className="mb-3 flex items-center justify-between">
                     <h2 className="font-display text-base font-semibold text-slate-900">
-                      À la une
-                    </h2>
-                    <span className="text-xs text-slate-500">
-                      Éléments sélectionnés du portfolio
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('publications')}
-                      className="group rounded-xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-slate-300"
-                    >
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="font-medium text-blue-700">Publication phare</span>
-                        <span className="font-mono text-slate-500 tabular-nums">
-                          {activeProfile.highlights.topPostMetric}
-                        </span>
-                      </div>
-                      <p className="mt-2 line-clamp-2 font-display text-sm font-semibold text-slate-900 group-hover:text-blue-700">
-                        {activeProfile.highlights.topPostTitle}
-                      </p>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('projects')}
-                      className="group rounded-xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-slate-300"
-                    >
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="font-medium text-emerald-700">Projet phare</span>
-                        <span className="font-mono text-slate-500 tabular-nums">
-                          {activeProfile.highlights.bestProjectMetric}
-                        </span>
-                      </div>
-                      <p className="mt-2 line-clamp-2 font-display text-sm font-semibold text-slate-900 group-hover:text-blue-700">
-                        {activeProfile.highlights.bestProjectName}
-                      </p>
-                    </button>
-
-                    <a
-                      href={`/apis/${activeProfile.highlights.featuredApiSlug}`}
-                      className="group rounded-xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-slate-300"
-                    >
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="font-medium text-orange-600">API exposée</span>
-                        <span className="font-mono text-slate-500 tabular-nums">
-                          {activeProfile.highlights.featuredApiMetric}
-                        </span>
-                      </div>
-                      <p className="mt-2 line-clamp-2 font-display text-sm font-semibold text-slate-900 group-hover:text-blue-700">
-                        {activeProfile.highlights.featuredApiName}
-                      </p>
-                    </a>
-                  </div>
-                </section>
-              )}
-
-              {/* Rangée 2 : Synthèse technique (Donut Langages + Impact API & Communauté) */}
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <section className="rounded-xl border border-slate-200 bg-white p-5">
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="inline-flex items-center gap-2 font-display text-sm font-semibold text-slate-900">
-                      <Code2 className="h-4 w-4 text-blue-700" aria-hidden="true" />
-                      <span>Répartition Langages &amp; Frameworks</span>
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('projects')}
-                      className="text-xs font-medium text-blue-700 hover:underline"
-                    >
-                      Voir projets
-                    </button>
-                  </div>
-
-                  <div className="mt-4 flex items-center gap-5">
-                    <DonutChart stats={languages} />
-                    <ul className="min-w-0 flex-1 space-y-2 text-xs">
-                      {languages.map((stat) => (
-                        <li
-                          key={stat.name}
-                          className="flex items-center justify-between gap-2"
-                        >
-                          <span className="flex min-w-0 items-center gap-2 text-slate-700">
-                            <span
-                              className={`h-2 w-2 shrink-0 rounded-xs ${LANG_COLORS[stat.tone].dot}`}
-                              aria-hidden="true"
-                            />
-                            <span className="truncate font-medium">{stat.name}</span>
-                          </span>
-                          <span className="font-mono text-slate-600 tabular-nums">
-                            {stat.percentage}%
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {activeProfile.impactStats?.recentActivity && (
-                    <p className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                      <span className="font-medium text-slate-700">Activité récente :</span>{' '}
-                      {activeProfile.impactStats.recentActivity}
-                    </p>
-                  )}
-                </section>
-
-                <section className="rounded-xl border border-slate-200 bg-white p-5">
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="inline-flex items-center gap-2 font-display text-sm font-semibold text-slate-900">
-                      <Award className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-                      <span>Impact API &amp; Communauté</span>
+                      API exposées &amp; Projets épinglés
                     </h2>
                     <button
                       type="button"
                       onClick={() => setActiveTab('apis')}
                       className="text-xs font-medium text-blue-700 hover:underline"
                     >
-                      Catalogue API
+                      Tout voir →
                     </button>
                   </div>
 
-                  <div className="mt-4 grid grid-cols-2 gap-3">
-                    <div className="rounded-lg bg-slate-50 p-3.5">
-                      <p className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
-                        {activeProfile.impactStats?.endpointsPublished ?? 18}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-600">
-                        Endpoints documentés
-                      </p>
-                    </div>
-                    <div className="rounded-lg bg-slate-50 p-3.5">
-                      <p className="font-mono text-2xl font-bold text-blue-700 tabular-nums">
-                        {activeProfile.impactStats?.apiSubscribers ?? '500+'}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-600">
-                        Abonnés à ses API
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-600 tabular-nums">
-                    <span>
-                      <strong className="font-semibold text-emerald-700">
-                        {activeProfile.impactStats?.acceptedAnswers ?? 12}
-                      </strong>{' '}
-                      solutions acceptées en Q&amp;R
-                    </span>
-                    <span>
-                      <strong className="font-semibold text-slate-900">
-                        {activeProfile.projectsCount}
-                      </strong>{' '}
-                      projets publiés
-                    </span>
-                  </div>
-                </section>
-              </div>
-
-              {/* Rangée 3 : Grille d'activité façon GitHub */}
-              <section className="rounded-xl border border-slate-200 bg-white p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h2 className="font-display text-sm font-semibold text-slate-900">
-                      Contributions techniques sur les 6 derniers mois
-                    </h2>
-                    <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
-                      {hoveredContribution ??
-                        `${activeProfile.contributionsCount ?? 320} contributions (publications, réponses acceptées, mises à jour OpenAPI et projets)`}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
-                    <span>Moins</span>
-                    {[0, 1, 2, 3, 4].map((lvl) => (
-                      <span
-                        key={lvl}
-                        aria-hidden="true"
-                        className={`h-2.5 w-2.5 rounded-[2px] border ${
-                          CONTRIBUTION_CELL_CLASS[lvl as 0 | 1 | 2 | 3 | 4]
-                        }`}
-                      />
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    {profileApis.slice(0, 2).map((api) => (
+                      <ApiCard key={api.slug} api={api} />
                     ))}
-                    <span>Plus</span>
-                  </div>
-                </div>
-
-                <div className="mt-4 overflow-x-auto pb-1">
-                  <div
-                    className="grid min-w-[540px] grid-flow-col grid-rows-7 gap-1"
-                    role="grid"
-                    aria-label="Historique de contributions sur 26 semaines"
-                  >
-                    {contributionGrid.map((cell) => (
-                      <button
-                        key={`${cell.week}-${cell.day}`}
-                        type="button"
-                        onMouseEnter={() => setHoveredContribution(cell.label)}
-                        onFocus={() => setHoveredContribution(cell.label)}
-                        onMouseLeave={() => setHoveredContribution(null)}
-                        aria-label={cell.label}
-                        className={`h-3.5 w-3.5 rounded-[3px] border transition-transform hover:scale-110 ${
-                          CONTRIBUTION_CELL_CLASS[cell.level]
-                        }`}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </section>
-
-              {/* Rangée 4 : Projets & API épinglés */}
-              <section>
-                <div className="mb-3 flex items-center justify-between">
-                  <h2 className="font-display text-base font-semibold text-slate-900">
-                    API exposées &amp; Projets épinglés
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('apis')}
-                    className="text-xs font-medium text-blue-700 hover:underline"
-                  >
-                    Tout voir →
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  {profileApis.slice(0, 2).map((api) => (
-                    <ApiCard key={api.slug} api={api} />
-                  ))}
-                  {allProfileProjects.slice(0, 2).map((proj) => {
-                    const isStarred = starredProjectIds.includes(proj.id);
-                    const displayedStars = proj.stars + (isStarred ? 1 : 0);
-                    return (
-                      <article
-                        key={proj.id}
-                        className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300"
-                      >
-                        <div>
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0">
-                              <p className="text-xs font-medium text-slate-500">
-                                {proj.category} · {proj.status}
-                              </p>
-                              <h3 className="mt-1 truncate font-display text-base font-semibold text-slate-900">
-                                <a href="/projects" className="hover:text-blue-700">
-                                  {proj.name}
-                                </a>
-                              </h3>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => toggleProjectStar(proj.id)}
-                              className={`inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium tabular-nums transition-colors ${
-                                isStarred
+                    {allProfileProjects.slice(0, 2).map((proj) => {
+                      const isStarred = starredProjectIds.includes(proj.id);
+                      const displayedStars = proj.stars + (isStarred ? 1 : 0);
+                      return (
+                        <article
+                          key={proj.id}
+                          className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300"
+                        >
+                          <div>
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <p className="text-xs font-medium text-slate-500">
+                                  {proj.category} · {proj.status}
+                                </p>
+                                <h3 className="mt-1 truncate font-display text-base font-semibold text-slate-900">
+                                  <a href="/projects" className="hover:text-blue-700">
+                                    {proj.name}
+                                  </a>
+                                </h3>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => toggleProjectStar(proj.id)}
+                                className={`inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium tabular-nums transition-colors ${isStarred
                                   ? 'border-amber-200 bg-amber-50 text-amber-700'
                                   : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                              }`}
-                            >
-                              <Star className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>{displayedStars}</span>
-                            </button>
-                          </div>
-
-                          <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-slate-600">
-                            {proj.description}
-                          </p>
-                        </div>
-
-                        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
-                          <span className="truncate font-mono text-slate-700">
-                            {proj.technologies.slice(0, 3).join(' · ')}
-                          </span>
-                          <a
-                            href="/projects"
-                            className="whitespace-nowrap shrink-0 font-semibold text-blue-700 hover:underline"
-                          >
-                            Détails →
-                          </a>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </section>
-
-              {/* Rangée 5 : Aperçu Expériences & Formations (facultatif — affiché si renseigné) */}
-              {(experiences.length > 0 || education.length > 0) && (
-                <section className="rounded-xl border border-slate-200 bg-white p-5">
-                  <div className="flex items-center justify-between">
-                    <h2 className="font-display text-base font-semibold text-slate-900">
-                      Expériences &amp; Formations
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('experience')}
-                      className="text-xs font-medium text-blue-700 hover:underline"
-                    >
-                      Voir le parcours complet →
-                    </button>
-                  </div>
-                  <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
-                    {experiences.length > 0 && (
-                      <div className="space-y-3">
-                        <p className="text-xs font-semibold text-slate-500">
-                          Expériences récentes
-                        </p>
-                        {experiences.slice(0, 2).map((exp) => (
-                          <div key={exp.id} className="border-t border-slate-100 pt-2.5 text-xs">
-                            <p className="font-semibold text-slate-900">{exp.title}</p>
-                            <p className="mt-0.5 text-slate-600">
-                              {exp.organization}
-                              {exp.location ? ` · ${exp.location}` : ''}
-                            </p>
-                            <p className="mt-0.5 font-mono text-[11px] text-slate-400 tabular-nums">
-                              {exp.period}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    {education.length > 0 && (
-                      <div className="space-y-3">
-                        <p className="text-xs font-semibold text-slate-500">Formations</p>
-                        {education.slice(0, 2).map((edu) => (
-                          <div key={edu.id} className="border-t border-slate-100 pt-2.5 text-xs">
-                            <p className="font-semibold text-slate-900">{edu.degree}</p>
-                            <p className="mt-0.5 text-slate-600">{edu.school}</p>
-                            <p className="mt-0.5 font-mono text-[11px] text-slate-400 tabular-nums">
-                              {edu.period}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </section>
-              )}
-            </>
-          )}
-
-          {/* ONGLET 2 : API EXPOSÉES */}
-          {activeTab === 'apis' && (
-            <section className="space-y-4">
-              <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <h2 className="font-display text-base font-semibold text-slate-900">
-                    API exposées par {activeProfile.name}
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    Documentation OpenAPI, endpoints testables et visibilité publique ou privée.
-                  </p>
-                </div>
-                <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
-                  {(['Toutes', 'Public', 'Privé'] as const).map((vis) => (
-                    <button
-                      key={vis}
-                      type="button"
-                      onClick={() => setApiVisibilityFilter(vis)}
-                      className={`whitespace-nowrap shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                        apiVisibilityFilter === vis
-                          ? 'bg-white text-slate-900 shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
-                      {vis}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {profileApis.length > 0 ? (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {profileApis.map((api) => (
-                    <ApiCard key={api.slug} api={api} />
-                  ))}
-                </div>
-              ) : (
-                <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
-                  <p className="text-sm font-medium text-slate-700">
-                    Aucune API dans ce filtre de visibilité.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setApiVisibilityFilter('Toutes')}
-                    className="mt-3 text-xs font-semibold text-blue-700 hover:underline"
-                  >
-                    Réinitialiser le filtre
-                  </button>
-                </div>
-              )}
-            </section>
-          )}
-
-          {/* ONGLET 3 : PROJETS */}
-          {activeTab === 'projects' && (
-            <section className="space-y-4">
-              <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <h2 className="font-display text-base font-semibold text-slate-900">
-                    Réalisations &amp; Projets techniques
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    Applications, SDK et outils connectés aux API de la plateforme.
-                  </p>
-                </div>
-                <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
-                  {(['Tous', 'Terminé', 'En cours'] as const).map((status) => (
-                    <button
-                      key={status}
-                      type="button"
-                      onClick={() => setProjectStatusFilter(status)}
-                      className={`whitespace-nowrap shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                        projectStatusFilter === status
-                          ? 'bg-white text-slate-900 shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
-                      {status}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {filteredProfileProjects.length > 0 ? (
-                <div className="space-y-4">
-                  {filteredProfileProjects.map((proj) => {
-                    const isStarred = starredProjectIds.includes(proj.id);
-                    const displayedStars = proj.stars + (isStarred ? 1 : 0);
-                    return (
-                      <article
-                        key={proj.id}
-                        className="rounded-xl border border-slate-200 bg-white p-5"
-                      >
-                        <div className="flex flex-wrap items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
-                              <span className="font-medium text-blue-700">{proj.category}</span>
-                              <span aria-hidden="true">·</span>
-                              <span>{proj.status}</span>
-                              <span aria-hidden="true">·</span>
-                              <span>{proj.updatedAt}</span>
+                                  }`}
+                              >
+                                <Star className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>{displayedStars}</span>
+                              </button>
                             </div>
-                            <h3 className="mt-1 font-display text-lg font-semibold text-slate-900">
-                              {proj.name}
-                            </h3>
+
+                            <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-slate-600">
+                              {proj.description}
+                            </p>
                           </div>
 
-                          <div className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => toggleProjectStar(proj.id)}
-                              className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium tabular-nums transition-colors ${
-                                isStarred
-                                  ? 'border-amber-200 bg-amber-50 text-amber-700'
-                                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                              }`}
-                            >
-                              <Star className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>{displayedStars} étoiles</span>
-                            </button>
+                          <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
+                            <span className="truncate font-mono text-slate-700">
+                              {proj.technologies.slice(0, 3).join(' · ')}
+                            </span>
                             <a
                               href="/projects"
-                              className="whitespace-nowrap shrink-0 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+                              className="whitespace-nowrap shrink-0 font-semibold text-blue-700 hover:underline"
                             >
-                              Journal &amp; Tests
+                              Détails →
                             </a>
                           </div>
-                        </div>
-
-                        <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                          {proj.description}
-                        </p>
-
-                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5 text-xs">
-                          <span className="font-mono text-slate-600">
-                            {proj.technologies.join(' · ')}
-                          </span>
-                          <div className="flex flex-wrap items-center gap-4">
-                            <a
-                              href={proj.githubUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-blue-700"
-                            >
-                              <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Dépôt source</span>
-                            </a>
-                            <a
-                              href={proj.demoUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 font-medium text-blue-700 hover:underline"
-                            >
-                              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Démo en ligne</span>
-                            </a>
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-                  Aucun projet trouvé pour ce statut.
-                </div>
-              )}
-            </section>
-          )}
-
-          {/* ONGLET 4 : PUBLICATIONS */}
-          {activeTab === 'publications' && (
-            <section className="space-y-4">
-              {isOwnProfile && (
-                <form
-                  onSubmit={handlePublishFromProfile}
-                  className="rounded-xl border border-slate-200 bg-white p-5"
-                >
-                  <h2 className="font-display text-sm font-semibold text-slate-900">
-                    Publier une note technique sur votre portfolio
-                  </h2>
-                  <textarea
-                    rows={3}
-                    value={newPostContent}
-                    onChange={(e) => setNewPostContent(e.target.value)}
-                    placeholder="Partagez un retour d'expérience, une mise à jour d'API ou un extrait technique..."
-                    className="mt-3 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none"
-                  />
-                  <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <input
-                      type="text"
-                      value={newPostTags}
-                      onChange={(e) => setNewPostTags(e.target.value)}
-                      placeholder="Tags séparés par des virgules"
-                      className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-700 focus:border-blue-600 focus:outline-none sm:max-w-xs"
-                    />
-                    <button
-                      type="submit"
-                      className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
-                    >
-                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Publier sur mon profil</span>
-                    </button>
+                        </article>
+                      );
+                    })}
                   </div>
-                </form>
-              )}
+                </section>
 
-              {profilePosts.length > 0 ? (
-                profilePosts.map((post) => <PostCard key={post.id} post={post} />)
-              ) : (
-                <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-                  Aucune publication récente pour ce développeur.
-                </div>
-              )}
-            </section>
-          )}
-
-          {/* ONGLET 5 : EXPÉRIENCES & FORMATIONS (FACULTATIF) */}
-          {activeTab === 'experience' && (
-            <div className="space-y-6">
-              {/* Expériences professionnelles */}
-              <section className="rounded-xl border border-slate-200 bg-white p-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+                {/* Rangée 5 : Aperçu Expériences & Formations (facultatif — affiché si renseigné) */}
+                {(experiences.length > 0 || education.length > 0) && (
+                  <section className="rounded-xl border border-slate-200 bg-white p-5">
+                    <div className="flex items-center justify-between">
+                      <h2 className="font-display text-base font-semibold text-slate-900">
+                        Expériences &amp; Formations
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('experience')}
+                        className="text-xs font-medium text-blue-700 hover:underline"
+                      >
+                        Voir le parcours complet →
+                      </button>
+                    </div>
+                    <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
+                      {experiences.length > 0 && (
+                        <div className="space-y-3">
+                          <p className="text-xs font-semibold text-slate-500">
+                            Expériences récentes
+                          </p>
+                          {experiences.slice(0, 2).map((exp) => (
+                            <div key={exp.id} className="border-t border-slate-100 pt-2.5 text-xs">
+                              <p className="font-semibold text-slate-900">{exp.title}</p>
+                              <p className="mt-0.5 text-slate-600">
+                                {exp.organization}
+                                {exp.location ? ` · ${exp.location}` : ''}
+                              </p>
+                              <p className="mt-0.5 font-mono text-[11px] text-slate-400 tabular-nums">
+                                {exp.period}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {education.length > 0 && (
+                        <div className="space-y-3">
+                          <p className="text-xs font-semibold text-slate-500">Formations</p>
+                          {education.slice(0, 2).map((edu) => (
+                            <div key={edu.id} className="border-t border-slate-100 pt-2.5 text-xs">
+                              <p className="font-semibold text-slate-900">{edu.degree}</p>
+                              <p className="mt-0.5 text-slate-600">{edu.school}</p>
+                              <p className="mt-0.5 font-mono text-[11px] text-slate-400 tabular-nums">
+                                {edu.period}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </section>
+                )}
+              </>
+            </TabsContent>
+            <TabsContent value="competances">
+              <SkillsWorkspace skills={activeProfile.skills} />
+            </TabsContent>
+            <TabsContent value="apis">
+              <section className="space-y-4">
+                <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h2 className="font-display text-base font-semibold text-slate-900">
-                      Expériences professionnelles
+                      API exposées par {activeProfile.name}
                     </h2>
                     <p className="text-xs text-slate-500">
-                      Section facultative · Affichée sur votre portfolio public si renseignée.
+                      Documentation OpenAPI, endpoints testables et visibilité publique ou privée.
                     </p>
                   </div>
-                  {isOwnProfile && (
-                    <button
-                      type="button"
-                      onClick={() => setShowExpForm((v) => !v)}
-                      className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                    >
-                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{showExpForm ? 'Fermer' : 'Ajouter une expérience'}</span>
-                    </button>
-                  )}
+                  <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+                    {(['Toutes', 'Public', 'Privé'] as const).map((vis) => (
+                      <button
+                        key={vis}
+                        type="button"
+                        onClick={() => setApiVisibilityFilter(vis)}
+                        className={`whitespace-nowrap shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${apiVisibilityFilter === vis
+                          ? 'bg-white text-slate-900 shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                          }`}
+                      >
+                        {vis}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
-                {isOwnProfile && showExpForm && (
+                {profileApis.length > 0 ? (
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {profileApis.map((api) => (
+                      <ApiCard key={api.slug} api={api} />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+                    <p className="text-sm font-medium text-slate-700">
+                      Aucune API dans ce filtre de visibilité.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setApiVisibilityFilter('Toutes')}
+                      className="mt-3 text-xs font-semibold text-blue-700 hover:underline"
+                    >
+                      Réinitialiser le filtre
+                    </button>
+                  </div>
+                )}
+              </section>
+            </TabsContent>
+            <TabsContent value="projects">
+              <section className="space-y-4">
+                <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h2 className="font-display text-base font-semibold text-slate-900">
+                      Réalisations &amp; Projets techniques
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      Applications, SDK et outils connectés aux API de la plateforme.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+                    {(['Tous', 'Terminé', 'En cours'] as const).map((status) => (
+                      <button
+                        key={status}
+                        type="button"
+                        onClick={() => setProjectStatusFilter(status)}
+                        className={`whitespace-nowrap shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${projectStatusFilter === status
+                          ? 'bg-white text-slate-900 shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                          }`}
+                      >
+                        {status}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {filteredProfileProjects.length > 0 ? (
+                  <div className="space-y-4">
+                    {filteredProfileProjects.map((proj) => {
+                      const isStarred = starredProjectIds.includes(proj.id);
+                      const displayedStars = proj.stars + (isStarred ? 1 : 0);
+                      return (
+                        <article
+                          key={proj.id}
+                          className="rounded-xl border border-slate-200 bg-white p-5"
+                        >
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
+                                <span className="font-medium text-blue-700">{proj.category}</span>
+                                <span aria-hidden="true">·</span>
+                                <span>{proj.status}</span>
+                                <span aria-hidden="true">·</span>
+                                <span>{proj.updatedAt}</span>
+                              </div>
+                              <h3 className="mt-1 font-display text-lg font-semibold text-slate-900">
+                                {proj.name}
+                              </h3>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => toggleProjectStar(proj.id)}
+                                className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium tabular-nums transition-colors ${isStarred
+                                  ? 'border-amber-200 bg-amber-50 text-amber-700'
+                                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                                  }`}
+                              >
+                                <Star className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>{displayedStars} étoiles</span>
+                              </button>
+                              <a
+                                href="/projects"
+                                className="whitespace-nowrap shrink-0 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+                              >
+                                Journal &amp; Tests
+                              </a>
+                            </div>
+                          </div>
+
+                          <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                            {proj.description}
+                          </p>
+
+                          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5 text-xs">
+                            <span className="font-mono text-slate-600">
+                              {proj.technologies.join(' · ')}
+                            </span>
+                            <div className="flex flex-wrap items-center gap-4">
+                              <a
+                                href={proj.githubUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-blue-700"
+                              >
+                                <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Dépôt source</span>
+                              </a>
+                              <a
+                                href={proj.demoUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 font-medium text-blue-700 hover:underline"
+                              >
+                                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Démo en ligne</span>
+                              </a>
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+                    Aucun projet trouvé pour ce statut.
+                  </div>
+                )}
+              </section>
+            </TabsContent>
+            <TabsContent value="publications">
+              <section className="space-y-4">
+                {isOwnProfile && (
                   <form
-                    onSubmit={handleAddExperience}
-                    className="mt-4 space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4"
+                    onSubmit={handlePublishFromProfile}
+                    className="rounded-xl border border-slate-200 bg-white p-5"
                   >
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <input
-                        type="text"
-                        required
-                        value={expTitle}
-                        onChange={(e) => setExpTitle(e.target.value)}
-                        placeholder="Poste occupé (ex: Backend Engineer)"
-                        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                      />
-                      <input
-                        type="text"
-                        required
-                        value={expOrg}
-                        onChange={(e) => setExpOrg(e.target.value)}
-                        placeholder="Entreprise ou organisation"
-                        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                      />
-                      <input
-                        type="text"
-                        value={expLoc}
-                        onChange={(e) => setExpLoc(e.target.value)}
-                        placeholder="Lieu (facultatif)"
-                        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                      />
-                      <input
-                        type="text"
-                        value={expPeriod}
-                        onChange={(e) => setExpPeriod(e.target.value)}
-                        placeholder="Période (ex: 2024 — Présent)"
-                        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                      />
-                    </div>
+                    <h2 className="font-display text-sm font-semibold text-slate-900">
+                      Publier une note technique sur votre portfolio
+                    </h2>
                     <textarea
-                      rows={2}
-                      value={expSummary}
-                      onChange={(e) => setExpSummary(e.target.value)}
-                      placeholder="Réalisations clés, API conçues, architectures livrées..."
-                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                      rows={3}
+                      value={newPostContent}
+                      onChange={(e) => setNewPostContent(e.target.value)}
+                      placeholder="Partagez un retour d'expérience, une mise à jour d'API ou un extrait technique..."
+                      className="mt-3 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none"
                     />
-                    <div className="flex justify-end">
+                    <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <input
+                        type="text"
+                        value={newPostTags}
+                        onChange={(e) => setNewPostTags(e.target.value)}
+                        placeholder="Tags séparés par des virgules"
+                        className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-700 focus:border-blue-600 focus:outline-none sm:max-w-xs"
+                      />
                       <button
                         type="submit"
-                        className="whitespace-nowrap shrink-0 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+                        className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
                       >
-                        Enregistrer l&apos;expérience
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Publier sur mon profil</span>
                       </button>
                     </div>
                   </form>
                 )}
 
-                {experiences.length > 0 ? (
-                  <ul className="mt-4 divide-y divide-slate-100">
-                    {experiences.map((exp) => (
-                      <li key={exp.id} className="py-4 first:pt-2 last:pb-1">
-                        <div className="flex items-start justify-between gap-3">
+                {profilePosts.length > 0 ? (
+                  profilePosts.map((post) => <PostCard key={post.id} post={post} />)
+                ) : (
+                  <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+                    Aucune publication récente pour ce développeur.
+                  </div>
+                )}
+              </section>
+            </TabsContent>
+            <TabsContent value="experience">
+              <ProfessionalExperienceWorkspace
+                experiences={experiences}
+                isOwnProfile={isOwnProfile}
+                onAdd={(entry) => {
+                  setProfiles((prev) =>
+                    prev.map((dev) =>
+                      dev.id === activeProfile.id
+                        ? { ...dev, experiences: [entry, ...(dev.experiences ?? [])] }
+                        : dev,
+                    ),
+                  );
+                }}
+                onRemove={handleRemoveExperience}
+                onReorder={handleReorderExperience}
+              />
+              {false && (
+              <div className="space-y-6">
+                {/* Expériences professionnelles */}
+                <section className="rounded-xl border border-slate-200 bg-white p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="font-display text-base font-semibold text-slate-900">
+                        Expériences professionnelles
+                      </h2>
+                      <p className="text-xs text-slate-500">
+                        Section facultative · Affichée sur votre portfolio public si renseignée.
+                      </p>
+                    </div>
+                    {isOwnProfile && (
+                      <button
+                        type="button"
+                        onClick={() => setShowExpForm((v) => !v)}
+                        className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      >
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{showExpForm ? 'Fermer' : 'Ajouter une expérience'}</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {isOwnProfile && showExpForm && (
+                    <form
+                      onSubmit={handleAddExperience}
+                      className="mt-4 space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4"
+                    >
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <input
+                          type="text"
+                          required
+                          value={expTitle}
+                          onChange={(e) => setExpTitle(e.target.value)}
+                          placeholder="Poste occupé (ex: Backend Engineer)"
+                          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                        />
+                        <input
+                          type="text"
+                          required
+                          value={expOrg}
+                          onChange={(e) => setExpOrg(e.target.value)}
+                          placeholder="Entreprise ou organisation"
+                          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                        />
+                        <input
+                          type="text"
+                          value={expLoc}
+                          onChange={(e) => setExpLoc(e.target.value)}
+                          placeholder="Lieu (facultatif)"
+                          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                        />
+                        <input
+                          type="text"
+                          value={expPeriod}
+                          onChange={(e) => setExpPeriod(e.target.value)}
+                          placeholder="Période (ex: 2024 — Présent)"
+                          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                        />
+                      </div>
+                      <textarea
+                        rows={2}
+                        value={expSummary}
+                        onChange={(e) => setExpSummary(e.target.value)}
+                        placeholder="Réalisations clés, API conçues, architectures livrées..."
+                        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                      />
+                      <div className="flex justify-end">
+                        <button
+                          type="submit"
+                          className="whitespace-nowrap shrink-0 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+                        >
+                          Enregistrer l&apos;expérience
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
+                  {experiences.length > 0 ? (
+                    <ul className="mt-4 divide-y divide-slate-100">
+                      {experiences.map((exp) => (
+                        <li key={exp.id} className="py-4 first:pt-2 last:pb-1">
+                          <div className="flex items-start justify-between gap-3">
+                            <div>
+                              <h3 className="font-display text-sm font-semibold text-slate-900">
+                                {exp.title}
+                              </h3>
+                              <p className="mt-0.5 text-xs font-medium text-slate-600">
+                                {exp.organization}
+                                {exp.location ? ` · ${exp.location}` : ''}
+                                <span aria-hidden="true"> · </span>
+                                <span className="font-mono text-slate-500 tabular-nums">
+                                  {exp.period}
+                                </span>
+                              </p>
+                              {exp.summary && (
+                                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                                  {exp.summary}
+                                </p>
+                              )}
+                            </div>
+                            {isOwnProfile && (
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveExperience(exp.id)}
+                                aria-label={`Supprimer ${exp.title}`}
+                                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-rose-600"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-4 rounded-lg bg-slate-50 p-4 text-xs text-slate-500">
+                      Aucune expérience renseignée (champ facultatif).
+                    </p>
+                  )}
+                </section>
+
+                {/* Formations & Diplômes */}
+                <section className="rounded-xl border border-slate-200 bg-white p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="font-display text-base font-semibold text-slate-900">
+                        Formations &amp; Certifications
+                      </h2>
+                      <p className="text-xs text-slate-500">
+                        Section facultative · Parcours académique ou certifications techniques.
+                      </p>
+                    </div>
+                    {isOwnProfile && (
+                      <button
+                        type="button"
+                        onClick={() => setShowEduForm((v) => !v)}
+                        className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      >
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{showEduForm ? 'Fermer' : 'Ajouter une formation'}</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {isOwnProfile && showEduForm && (
+                    <form
+                      onSubmit={handleAddEducation}
+                      className="mt-4 space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4"
+                    >
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <input
+                          type="text"
+                          required
+                          value={eduDegree}
+                          onChange={(e) => setEduDegree(e.target.value)}
+                          placeholder="Diplôme ou certification"
+                          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                        />
+                        <input
+                          type="text"
+                          required
+                          value={eduSchool}
+                          onChange={(e) => setEduSchool(e.target.value)}
+                          placeholder="Établissement / Organisme"
+                          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                        />
+                        <input
+                          type="text"
+                          value={eduPeriod}
+                          onChange={(e) => setEduPeriod(e.target.value)}
+                          placeholder="Années (ex: 2018 — 2022)"
+                          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                        />
+                      </div>
+                      <div className="flex justify-end">
+                        <button
+                          type="submit"
+                          className="whitespace-nowrap shrink-0 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+                        >
+                          Enregistrer la formation
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
+                  {education.length > 0 ? (
+                    <ul className="mt-4 divide-y divide-slate-100">
+                      {education.map((edu) => (
+                        <li key={edu.id} className="flex items-start justify-between gap-3 py-3.5 first:pt-2 last:pb-1">
                           <div>
                             <h3 className="font-display text-sm font-semibold text-slate-900">
-                              {exp.title}
+                              {edu.degree}
                             </h3>
-                            <p className="mt-0.5 text-xs font-medium text-slate-600">
-                              {exp.organization}
-                              {exp.location ? ` · ${exp.location}` : ''}
+                            <p className="mt-0.5 text-xs text-slate-600">
+                              {edu.school}
                               <span aria-hidden="true"> · </span>
                               <span className="font-mono text-slate-500 tabular-nums">
-                                {exp.period}
+                                {edu.period}
                               </span>
                             </p>
-                            {exp.summary && (
-                              <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                                {exp.summary}
-                              </p>
-                            )}
                           </div>
                           {isOwnProfile && (
                             <button
                               type="button"
-                              onClick={() => handleRemoveExperience(exp.id)}
-                              aria-label={`Supprimer ${exp.title}`}
+                              onClick={() => handleRemoveEducation(edu.id)}
+                              aria-label={`Supprimer ${edu.degree}`}
                               className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-rose-600"
                             >
                               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
                           )}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-4 rounded-lg bg-slate-50 p-4 text-xs text-slate-500">
-                    Aucune expérience renseignée (champ facultatif).
-                  </p>
-                )}
-              </section>
-
-              {/* Formations & Diplômes */}
-              <section className="rounded-xl border border-slate-200 bg-white p-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-4 rounded-lg bg-slate-50 p-4 text-xs text-slate-500">
+                      Aucune formation renseignée (champ facultatif).
+                    </p>
+                  )}
+                </section>
+              </div>
+              )}
+            </TabsContent>
+            <TabsContent value="formations">
+              <EducationWorkspace
+                education={education}
+                isOwnProfile={isOwnProfile}
+                onAdd={(entry) => {
+                  setProfiles((prev) =>
+                    prev.map((dev) =>
+                      dev.id === activeProfile.id
+                        ? { ...dev, education: [entry, ...(dev.education ?? [])] }
+                        : dev,
+                    ),
+                  );
+                }}
+                onRemove={handleRemoveEducation}
+                onReorder={handleReorderEducation}
+              />
+            </TabsContent>
+            <TabsContent value="network">
+              <section className="space-y-4">
+                <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h2 className="font-display text-base font-semibold text-slate-900">
-                      Formations &amp; Certifications
+                      Réseau développeur de {activeProfile.name}
                     </h2>
-                    <p className="text-xs text-slate-500">
-                      Section facultative · Parcours académique ou certifications techniques.
+                    <p className="text-xs text-slate-500 tabular-nums">
+                      {activeProfile.followers} abonnés · {activeProfile.following} abonnements
                     </p>
                   </div>
-                  {isOwnProfile && (
+
+                  <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
                     <button
                       type="button"
-                      onClick={() => setShowEduForm((v) => !v)}
-                      className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      onClick={() => setNetworkTab('followers')}
+                      className={`whitespace-nowrap shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${networkTab === 'followers'
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                        }`}
                     >
-                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{showEduForm ? 'Fermer' : 'Ajouter une formation'}</span>
+                      Abonnés ({activeProfile.followers})
                     </button>
-                  )}
-                </div>
-
-                {isOwnProfile && showEduForm && (
-                  <form
-                    onSubmit={handleAddEducation}
-                    className="mt-4 space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4"
-                  >
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                      <input
-                        type="text"
-                        required
-                        value={eduDegree}
-                        onChange={(e) => setEduDegree(e.target.value)}
-                        placeholder="Diplôme ou certification"
-                        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                      />
-                      <input
-                        type="text"
-                        required
-                        value={eduSchool}
-                        onChange={(e) => setEduSchool(e.target.value)}
-                        placeholder="Établissement / Organisme"
-                        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                      />
-                      <input
-                        type="text"
-                        value={eduPeriod}
-                        onChange={(e) => setEduPeriod(e.target.value)}
-                        placeholder="Années (ex: 2018 — 2022)"
-                        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
-                      />
-                    </div>
-                    <div className="flex justify-end">
-                      <button
-                        type="submit"
-                        className="whitespace-nowrap shrink-0 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
-                      >
-                        Enregistrer la formation
-                      </button>
-                    </div>
-                  </form>
-                )}
-
-                {education.length > 0 ? (
-                  <ul className="mt-4 divide-y divide-slate-100">
-                    {education.map((edu) => (
-                      <li key={edu.id} className="flex items-start justify-between gap-3 py-3.5 first:pt-2 last:pb-1">
-                        <div>
-                          <h3 className="font-display text-sm font-semibold text-slate-900">
-                            {edu.degree}
-                          </h3>
-                          <p className="mt-0.5 text-xs text-slate-600">
-                            {edu.school}
-                            <span aria-hidden="true"> · </span>
-                            <span className="font-mono text-slate-500 tabular-nums">
-                              {edu.period}
-                            </span>
-                          </p>
-                        </div>
-                        {isOwnProfile && (
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveEducation(edu.id)}
-                            aria-label={`Supprimer ${edu.degree}`}
-                            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-rose-600"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-4 rounded-lg bg-slate-50 p-4 text-xs text-slate-500">
-                    Aucune formation renseignée (champ facultatif).
-                  </p>
-                )}
-              </section>
-            </div>
-          )}
-
-          {/* ONGLET 6 : ABONNÉS & ABONNEMENTS */}
-          {activeTab === 'network' && (
-            <section className="space-y-4">
-              <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <h2 className="font-display text-base font-semibold text-slate-900">
-                    Réseau développeur de {activeProfile.name}
-                  </h2>
-                  <p className="text-xs text-slate-500 tabular-nums">
-                    {activeProfile.followers} abonnés · {activeProfile.following} abonnements
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
-                  <button
-                    type="button"
-                    onClick={() => setNetworkTab('followers')}
-                    className={`whitespace-nowrap shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                      networkTab === 'followers'
+                    <button
+                      type="button"
+                      onClick={() => setNetworkTab('following')}
+                      className={`whitespace-nowrap shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${networkTab === 'following'
                         ? 'bg-white text-slate-900 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    Abonnés ({activeProfile.followers})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setNetworkTab('following')}
-                    className={`whitespace-nowrap shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                      networkTab === 'following'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    Abonnements ({activeProfile.following})
-                  </button>
+                        }`}
+                    >
+                      Abonnements ({activeProfile.following})
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {(networkTab === 'followers' ? followersList : followingList).map((member) => (
-                  <article
-                    key={member.id}
-                    className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5"
-                  >
-                    <div>
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-start gap-3 min-w-0">
-                          <Avatar
-                            initials={member.initials}
-                            name={member.name}
-                            tone={member.avatarTone}
-                            size="md"
-                          />
-                          <div className="min-w-0">
-                            <h3 className="truncate font-display text-sm font-semibold text-slate-900">
-                              {member.name}
-                            </h3>
-                            <p className="truncate font-mono text-xs text-slate-500">
-                              {member.handle}
-                            </p>
-                            <p className="mt-0.5 truncate text-xs text-slate-600">
-                              {member.role} · {member.organization}
-                            </p>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {(networkTab === 'followers' ? followersList : followingList).map((member) => (
+                    <article
+                      key={member.id}
+                      className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5"
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-start gap-3 min-w-0">
+                            <Avatar
+                              initials={member.initials}
+                              name={member.name}
+                              tone={member.avatarTone}
+                              size="md"
+                            />
+                            <div className="min-w-0">
+                              <h3 className="truncate font-display text-sm font-semibold text-slate-900">
+                                {member.name}
+                              </h3>
+                              <p className="truncate font-mono text-xs text-slate-500">
+                                {member.handle}
+                              </p>
+                              <p className="mt-0.5 truncate text-xs text-slate-600">
+                                {member.role} · {member.organization}
+                              </p>
+                            </div>
                           </div>
-                        </div>
 
-                        {member.id !== CURRENT_USER.id && (
-                          <button
-                            type="button"
-                            onClick={() => handleToggleFollowProfile(member.id)}
-                            className={`whitespace-nowrap shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                              member.isFollowing
+                          {member.id !== CURRENT_USER.id && (
+                            <button
+                              type="button"
+                              onClick={() => handleToggleFollowProfile(member.id)}
+                              className={`whitespace-nowrap shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${member.isFollowing
                                 ? 'border border-slate-200 bg-slate-100 text-slate-800 hover:bg-slate-200'
                                 : 'bg-blue-700 text-white hover:bg-blue-800'
-                            }`}
-                          >
-                            {member.isFollowing ? 'Abonné' : 'Suivre'}
-                          </button>
-                        )}
+                                }`}
+                            >
+                              {member.isFollowing ? 'Abonné' : 'Suivre'}
+                            </button>
+                          )}
+                        </div>
+
+                        <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                          {member.bio}
+                        </p>
                       </div>
 
-                      <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-slate-600">
-                        {member.bio}
-                      </p>
-                    </div>
-
-                    <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500 tabular-nums">
-                      <span>
-                        {member.apisCount} API · {member.projectsCount} projets
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActiveProfileId(member.id);
-                          setActiveTab('overview');
-                        }}
-                        className="font-semibold text-blue-700 hover:underline"
-                      >
-                        Voir le portfolio →
-                      </button>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
-          )}
+                      <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500 tabular-nums">
+                        <span>
+                          {member.apisCount} API · {member.projectsCount} projets
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveProfileId(member.id);
+                            setActiveTab('overview');
+                          }}
+                          className="font-semibold text-blue-700 hover:underline"
+                        >
+                          Voir le portfolio →
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
 
@@ -2089,11 +2143,10 @@ export function ProfileWorkspace() {
                         key={tone}
                         type="button"
                         onClick={() => setEditBannerTone(tone)}
-                        className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
-                          editBannerTone === tone
-                            ? 'border-blue-700 bg-blue-50 text-blue-800'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
-                        }`}
+                        className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${editBannerTone === tone
+                          ? 'border-blue-700 bg-blue-50 text-blue-800'
+                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                          }`}
                       >
                         <span
                           className={`h-2.5 w-2.5 rounded-xs ${BANNER_STYLES[tone].accent}`}
