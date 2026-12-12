@@ -22,6 +22,235 @@ export interface paths {
         patch: operations["accounts_me_partial_update"];
         trace?: never;
     };
+    "/api/v1/profiles/{username}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Profil public d'un membre, par nom d'utilisateur. */
+        get: operations["profiles_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/me/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Mon profil : lecture complète, modification des informations générales. */
+        get: operations["profiles_me_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Mon profil : lecture complète, modification des informations générales. */
+        patch: operations["profiles_me_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/profiles/me/avatar/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Photo de profil : envoi (recadrée en 400×400 WebP) ou suppression. */
+        put: operations["profiles_me_avatar_update"];
+        post?: never;
+        /** @description Photo de profil : envoi (recadrée en 400×400 WebP) ou suppression. */
+        delete: operations["profiles_me_avatar_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/me/educations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        get: operations["profiles_me_educations_list"];
+        put?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        post: operations["profiles_me_educations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/me/educations/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        delete: operations["profiles_me_educations_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        patch: operations["profiles_me_educations_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/profiles/me/educations/reorder/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        post: operations["profiles_me_educations_reorder_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/me/experiences/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        get: operations["profiles_me_experiences_list"];
+        put?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        post: operations["profiles_me_experiences_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/me/experiences/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        delete: operations["profiles_me_experiences_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        patch: operations["profiles_me_experiences_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/profiles/me/experiences/reorder/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        post: operations["profiles_me_experiences_reorder_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/me/links/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        get: operations["profiles_me_links_list"];
+        put?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        post: operations["profiles_me_links_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/me/links/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        delete: operations["profiles_me_links_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        patch: operations["profiles_me_links_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/profiles/me/links/reorder/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        post: operations["profiles_me_links_reorder_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/me/skills/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Compétences : la liste entière est remplacée (ordre inclus). */
+        put: operations["profiles_me_skills_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/technologies/": {
         parameters: {
             query?: never;
@@ -64,17 +293,108 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AvatarUploadRequest: {
+            /** Format: binary */
+            avatar: string;
+        };
         /**
-         * @description * `language` - Langage
-         *     * `framework` - Framework
-         *     * `library` - Bibliothèque
-         *     * `database` - Base de données
-         *     * `tool` - Outil
-         *     * `platform` - Plateforme
-         *     * `practice` - Pratique / méthode
+         * @description * `blue` - Bleu
+         *     * `orange` - Orange
+         *     * `emerald` - Émeraude
+         *     * `slate` - Ardoise
+         *     * `violet` - Violet
          * @enum {string}
          */
-        KindEnum: "language" | "framework" | "library" | "database" | "tool" | "platform" | "practice";
+        BannerToneEnum: "blue" | "orange" | "emerald" | "slate" | "violet";
+        Education: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Établissement */
+            school: string;
+            /** Diplôme */
+            degree: string;
+            /** Domaine */
+            field_of_study?: string;
+            /** Année de début */
+            start_year: number;
+            /**
+             * Année de fin
+             * @description Vide = en cours.
+             */
+            end_year?: number | null;
+            description?: string;
+        };
+        EducationRequest: {
+            /** Établissement */
+            school: string;
+            /** Diplôme */
+            degree: string;
+            /** Domaine */
+            field_of_study?: string;
+            /** Année de début */
+            start_year: number;
+            /**
+             * Année de fin
+             * @description Vide = en cours.
+             */
+            end_year?: number | null;
+            description?: string;
+        };
+        Experience: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Poste */
+            title: string;
+            /** Entreprise */
+            company: string;
+            /** Lieu */
+            location?: string;
+            /**
+             * Début
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * Fin
+             * Format: date
+             * @description Vide = poste actuel.
+             */
+            end_date?: string | null;
+            readonly is_current: boolean;
+            description?: string;
+        };
+        ExperienceRequest: {
+            /** Poste */
+            title: string;
+            /** Entreprise */
+            company: string;
+            /** Lieu */
+            location?: string;
+            /**
+             * Début
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * Fin
+             * Format: date
+             * @description Vide = poste actuel.
+             */
+            end_date?: string | null;
+            description?: string;
+        };
+        /**
+         * @description * `github` - GitHub
+         *     * `gitlab` - GitLab
+         *     * `linkedin` - LinkedIn
+         *     * `stackoverflow` - Stack Overflow
+         *     * `x` - X (Twitter)
+         *     * `website` - Site web
+         *     * `blog` - Blog
+         *     * `other` - Autre
+         * @enum {string}
+         */
+        LinkKindEnum: "github" | "gitlab" | "linkedin" | "stackoverflow" | "x" | "website" | "blog" | "other";
         /**
          * @description Compte de l'utilisateur connecté.
          *
@@ -119,6 +439,42 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Technology"][];
         };
+        PatchedEducationRequest: {
+            /** Établissement */
+            school?: string;
+            /** Diplôme */
+            degree?: string;
+            /** Domaine */
+            field_of_study?: string;
+            /** Année de début */
+            start_year?: number;
+            /**
+             * Année de fin
+             * @description Vide = en cours.
+             */
+            end_year?: number | null;
+            description?: string;
+        };
+        PatchedExperienceRequest: {
+            /** Poste */
+            title?: string;
+            /** Entreprise */
+            company?: string;
+            /** Lieu */
+            location?: string;
+            /**
+             * Début
+             * Format: date
+             */
+            start_date?: string;
+            /**
+             * Fin
+             * Format: date
+             * @description Vide = poste actuel.
+             */
+            end_date?: string | null;
+            description?: string;
+        };
         /**
          * @description Compte de l'utilisateur connecté.
          *
@@ -131,6 +487,131 @@ export interface components {
             /** Nom */
             last_name?: string;
         };
+        PatchedProfileLinkRequest: {
+            /** Type */
+            kind?: components["schemas"]["LinkKindEnum"];
+            /**
+             * Adresse
+             * Format: uri
+             */
+            url?: string;
+            /** Libellé */
+            label?: string;
+        };
+        PatchedProfileUpdateRequest: {
+            /**
+             * Titre
+             * @description Ex. « Développeuse backend Python · API & data ».
+             */
+            headline?: string;
+            /** Présentation */
+            bio?: string;
+            /** Localisation */
+            location?: string;
+            /** Entreprise actuelle */
+            company?: string;
+            /** Couleur de bannière */
+            banner_tone?: components["schemas"]["BannerToneEnum"];
+            /**
+             * Ouvert aux opportunités
+             * @description Affiche un badge « Disponible » sur le profil.
+             */
+            open_to_opportunities?: boolean;
+        };
+        /** @description Profil public complet. */
+        Profile: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly user: components["schemas"]["ProfileUser"];
+            /**
+             * Titre
+             * @description Ex. « Développeuse backend Python · API & data ».
+             */
+            headline?: string;
+            /** Présentation */
+            bio?: string;
+            /** Localisation */
+            location?: string;
+            /** Entreprise actuelle */
+            company?: string;
+            /** Format: uri */
+            readonly avatar: string | null;
+            /** Couleur de bannière */
+            banner_tone?: components["schemas"]["BannerToneEnum"];
+            /**
+             * Ouvert aux opportunités
+             * @description Affiche un badge « Disponible » sur le profil.
+             */
+            open_to_opportunities?: boolean;
+            readonly skills: components["schemas"]["ProfileSkill"][];
+            readonly experiences: components["schemas"]["Experience"][];
+            readonly educations: components["schemas"]["Education"][];
+            readonly links: components["schemas"]["ProfileLink"][];
+            readonly is_owner: boolean;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        ProfileLink: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Type */
+            kind?: components["schemas"]["LinkKindEnum"];
+            readonly kind_label: string;
+            /**
+             * Adresse
+             * Format: uri
+             */
+            url: string;
+            /** Libellé */
+            label?: string;
+        };
+        ProfileLinkRequest: {
+            /** Type */
+            kind?: components["schemas"]["LinkKindEnum"];
+            /**
+             * Adresse
+             * Format: uri
+             */
+            url: string;
+            /** Libellé */
+            label?: string;
+        };
+        ProfileSkill: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly technology: components["schemas"]["TechnologySummary"];
+            /** Niveau */
+            level?: components["schemas"]["SkillLevelEnum"];
+            readonly level_label: string;
+        };
+        ProfileUser: {
+            /** Format: uuid */
+            id: string;
+            username: string;
+            readonly display_name: string;
+            /** Format: date-time */
+            date_joined: string;
+        };
+        ReorderRequest: {
+            ids: string[];
+        };
+        SkillInputRequest: {
+            /** Format: uuid */
+            technology: string;
+            /** @default intermediate */
+            level: components["schemas"]["SkillLevelEnum"];
+        };
+        /**
+         * @description * `learning` - En apprentissage
+         *     * `intermediate` - Intermédiaire
+         *     * `advanced` - Avancé
+         *     * `expert` - Expert
+         * @enum {string}
+         */
+        SkillLevelEnum: "learning" | "intermediate" | "advanced" | "expert";
+        SkillsReplaceRequest: {
+            skills: components["schemas"]["SkillInputRequest"][];
+        };
         Technology: {
             /** Format: uuid */
             readonly id: string;
@@ -138,7 +619,7 @@ export interface components {
             name: string;
             slug: string;
             /** Type */
-            kind: components["schemas"]["KindEnum"];
+            kind: components["schemas"]["TechnologyKindEnum"];
             readonly kind_label: string;
             description?: string;
             /** Site officiel */
@@ -155,6 +636,25 @@ export interface components {
             readonly technologies_count: number;
         };
         TechnologyCategorySummary: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Nom */
+            name: string;
+            slug: string;
+        };
+        /**
+         * @description * `language` - Langage
+         *     * `framework` - Framework
+         *     * `library` - Bibliothèque
+         *     * `database` - Base de données
+         *     * `tool` - Outil
+         *     * `platform` - Plateforme
+         *     * `practice` - Pratique / méthode
+         * @enum {string}
+         */
+        TechnologyKindEnum: "language" | "framework" | "library" | "database" | "tool" | "platform" | "practice";
+        /** @description Représentation courte, à embarquer dans les autres apps (profils, collectifs...). */
+        TechnologySummary: {
             /** Format: uuid */
             readonly id: string;
             /** Nom */
@@ -210,6 +710,488 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Me"];
+                };
+            };
+        };
+    };
+    profiles_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+        };
+    };
+    profiles_me_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+        };
+    };
+    profiles_me_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedProfileUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedProfileUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedProfileUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+        };
+    };
+    profiles_me_avatar_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["AvatarUploadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+        };
+    };
+    profiles_me_avatar_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    profiles_me_educations_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Education"][];
+                };
+            };
+        };
+    };
+    profiles_me_educations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EducationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EducationRequest"];
+                "multipart/form-data": components["schemas"]["EducationRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Education"];
+                };
+            };
+        };
+    };
+    profiles_me_educations_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) Chaîne UUID identifiant ce(cette) formation. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    profiles_me_educations_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) Chaîne UUID identifiant ce(cette) formation. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedEducationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedEducationRequest"];
+                "multipart/form-data": components["schemas"]["PatchedEducationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Education"];
+                };
+            };
+        };
+    };
+    profiles_me_educations_reorder_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReorderRequest"];
+                "multipart/form-data": components["schemas"]["ReorderRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    profiles_me_experiences_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Experience"][];
+                };
+            };
+        };
+    };
+    profiles_me_experiences_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExperienceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExperienceRequest"];
+                "multipart/form-data": components["schemas"]["ExperienceRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Experience"];
+                };
+            };
+        };
+    };
+    profiles_me_experiences_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) Chaîne UUID identifiant ce(cette) expérience. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    profiles_me_experiences_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) Chaîne UUID identifiant ce(cette) expérience. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedExperienceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedExperienceRequest"];
+                "multipart/form-data": components["schemas"]["PatchedExperienceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Experience"];
+                };
+            };
+        };
+    };
+    profiles_me_experiences_reorder_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReorderRequest"];
+                "multipart/form-data": components["schemas"]["ReorderRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    profiles_me_links_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileLink"][];
+                };
+            };
+        };
+    };
+    profiles_me_links_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileLinkRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProfileLinkRequest"];
+                "multipart/form-data": components["schemas"]["ProfileLinkRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileLink"];
+                };
+            };
+        };
+    };
+    profiles_me_links_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) Chaîne UUID identifiant ce(cette) lien. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    profiles_me_links_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) Chaîne UUID identifiant ce(cette) lien. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedProfileLinkRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedProfileLinkRequest"];
+                "multipart/form-data": components["schemas"]["PatchedProfileLinkRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileLink"];
+                };
+            };
+        };
+    };
+    profiles_me_links_reorder_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReorderRequest"];
+                "multipart/form-data": components["schemas"]["ReorderRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    profiles_me_skills_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SkillsReplaceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SkillsReplaceRequest"];
+                "multipart/form-data": components["schemas"]["SkillsReplaceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileSkill"][];
                 };
             };
         };

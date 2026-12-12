@@ -1,0 +1,25 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+
+import { ProfilePage } from "@/features/profiles";
+import { ProfileSkeleton } from "@/features/profiles/components/ProfilePage";
+
+export async function generateMetadata(props: PageProps<"/profile/[username]">): Promise<Metadata> {
+  const { username } = await props.params;
+  return { title: `@${decodeURIComponent(username)} · Lakisaye` };
+}
+
+/** Profil public d'un membre (/profile/[username]) — lisible sans être connecté. */
+export default function PublicProfilePage(props: PageProps<"/profile/[username]">) {
+  // L'URL n'est connue qu'à la requête : lecture sous Suspense, squelette affiché tout de suite.
+  return (
+    <Suspense fallback={<ProfileSkeleton />}>
+      <ResolvedProfile params={props.params} />
+    </Suspense>
+  );
+}
+
+async function ResolvedProfile({ params }: { params: Promise<{ username: string }> }) {
+  const { username } = await params;
+  return <ProfilePage key={username} username={decodeURIComponent(username)} />;
+}

@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { Avatar } from '@/components/Avatar';
 import { initialsOf, useSession } from '@/features/auth/components/SessionProvider';
+import { loginUrlFor } from '@/lib/auth/redirect';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from '../ui/dropdown-menu';
@@ -104,7 +105,7 @@ const ECOSYSTEM_SHORTCUTS = [
 export function Navbar({ activePath = '/home' }: NavbarProps) {
   const pathName = usePathname();
   const router = useRouter();
-  const { user, logout } = useSession();
+  const { user, status, logout } = useSession();
   const [openMenu, setOpenMenu] = useState<'profile' | 'plus' | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -198,8 +199,16 @@ export function Navbar({ activePath = '/home' }: NavbarProps) {
         {/* Zone 3 : Profil (Vous) + Plus */}
         <div className="flex h-16 shrink-0 items-stretch justify-end gap-1 sm:gap-2 md:flex-1">
           {/* Bouton Dropdown Profil ("Vous ▾") */}
+          {status === 'unauthenticated' ? (
+            <Link
+              href={loginUrlFor(pathName)}
+              className="my-auto inline-flex h-9 items-center rounded-full bg-blue-700 px-4 text-sm font-semibold whitespace-nowrap text-white hover:bg-blue-800"
+            >
+              Se connecter
+            </Link>
+          ) : (
           <DropdownMenu>
-            <DropdownMenuTrigger render={
+            <DropdownMenuTrigger nativeButton={false} render={
               <div className='relative flex items-stretch'>
                 <button
                   // type="button"
@@ -322,10 +331,11 @@ export function Navbar({ activePath = '/home' }: NavbarProps) {
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
+          )}
 
           {/* Bouton Dropdown Plus ("Plus ▾" pour activités et raccourcis façon LinkedIn) */}
           <DropdownMenu>
-            <DropdownMenuTrigger render={
+            <DropdownMenuTrigger nativeButton={false} render={
               <div className='relative flex items-stretch'>
                 <button
                   aria-label="Plus d'activités et raccourcis"

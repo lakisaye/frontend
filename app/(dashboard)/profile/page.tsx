@@ -1,9 +1,6 @@
-import React from 'react';
-import { ProfileWorkspace } from '@/components/profile/ProfileWorkspace';
+import { ProfilePage } from "@/features/profiles";
 
-/**
- * Page Mon espace (/profile) — Profil développeur public et portfolio technique interactif.
- */
-export default function ProfilePage() {
-  return <ProfileWorkspace />;
+/** Mon profil (/profile) — page privée, éditable. */
+export default function MyProfilePage() {
+  return <ProfilePage />;
 }

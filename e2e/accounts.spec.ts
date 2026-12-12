@@ -1,6 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 import { deleteUsers, pendingCode } from "./helpers/backend";
+import { login, PASSWORD, signupAndVerify } from "./helpers/auth";
 
 /**
  * Parcours complets du module accounts, contre le vrai backend Django (localhost:8000).
@@ -8,7 +9,6 @@ import { deleteUsers, pendingCode } from "./helpers/backend";
  */
 
 const PREFIX = "e2eacc_";
-const PASSWORD = "Lakisaye-e2e-42!";
 const NEW_PASSWORD = "Lakisaye-neuf-77!";
 
 test.describe.configure({ mode: "serial" });
@@ -16,27 +16,6 @@ test.afterAll(() => deleteUsers(PREFIX));
 
 function newUsername() {
     return `${PREFIX}${Date.now().toString(36)}`;
-}
-
-async function signupAndVerify(page: Page, username: string) {
-    await page.goto("/register");
-    await page.locator("#username").fill(username);
-    await page.locator("#email").fill(`${username}@example.com`);
-    await page.locator("#password").fill(PASSWORD);
-    await page.locator("#password2").fill(PASSWORD);
-    await page.getByRole("button", { name: /S'inscrire/ }).click();
-
-    await page.waitForURL("**/verify-email");
-    await page.locator("#otp-verification").fill(await pendingCode(page.context()));
-    await page.getByRole("button", { name: "Valider et continuer" }).click();
-    await page.waitForURL("**/onboarding");
-}
-
-async function login(page: Page, username: string, password: string) {
-    await page.waitForURL(/\/login/);
-    await page.locator("#username").fill(username);
-    await page.getByPlaceholder("Votre mot de passe").fill(password);
-    await page.getByRole("button", { name: "Se connecter", exact: true }).click();
 }
 
 test("une page privée renvoie vers la connexion puis y revient", async ({ page }) => {

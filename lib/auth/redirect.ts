@@ -13,8 +13,14 @@ export const PUBLIC_ROUTES = [
 export const LOGIN_ROUTE = "/login";
 export const DEFAULT_AUTHENTICATED_ROUTE = "/home";
 
+/** Préfixes publics dont la racine reste privée : /profile/ada est public, /profile (mon profil) non. */
+export const PUBLIC_PREFIXES = ["/profile/"];
+
 export function isPublicRoute(pathname: string): boolean {
-    return PUBLIC_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
+    return (
+        PUBLIC_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))
+        || PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix) && pathname.length > prefix.length)
+    );
 }
 
 /**

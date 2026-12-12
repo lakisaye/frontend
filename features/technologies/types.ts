@@ -2,7 +2,7 @@ import type { Schemas } from "@/lib/api/types";
 
 export type Technology = Schemas["Technology"];
 export type TechnologyCategory = Schemas["TechnologyCategory"];
-export type TechnologyKind = Schemas["KindEnum"];
+export type TechnologyKind = Schemas["TechnologyKindEnum"];
 export type PaginatedTechnologies = Schemas["PaginatedTechnologyList"];
 
 /** Libellés affichés pour chaque type (identiques à ceux du backend). */

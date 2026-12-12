@@ -9,6 +9,10 @@ describe("redirections d'authentification", () => {
         expect(isPublicRoute("/technologies/python")).toBe(true);
         expect(isPublicRoute("/home")).toBe(false);
         expect(isPublicRoute("/loginx")).toBe(false);
+        // Profils : publics par nom d'utilisateur, mais « mon profil » reste privé
+        expect(isPublicRoute("/profile/ada")).toBe(true);
+        expect(isPublicRoute("/profile")).toBe(false);
+        expect(isPublicRoute("/profile/")).toBe(false);
     });
 
     it("n'accepte que des chemins internes comme destination de retour", () => {
