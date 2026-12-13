@@ -196,7 +196,7 @@ export function LockedContent({ collective, action }: { collective: Collective; 
             </div>
             <h3 className="mt-4 font-display text-base font-bold text-slate-900">Espace réservé aux membres de {collective.name}</h3>
             <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-600">
-                Les discussions et les ressources de ce collectif ne sont visibles qu&apos;une fois votre adhésion acceptée.
+                Les discussions, les Q&amp;R et les ressources de ce collectif ne sont visibles qu&apos;une fois votre adhésion acceptée.
             </p>
             <div className="mt-5 flex justify-center">{action}</div>
         </section>

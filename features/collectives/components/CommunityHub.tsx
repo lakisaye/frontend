@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Heart, Mail, MessageSquare, Plus, Search, Users } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Heart, HelpCircle, Layers, Mail, MessageSquare, Plus, Search, Users } from "lucide-react";
 
 import { Modal } from "@/components/forms/Modal";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
+import { PublicQaSpace } from "@/features/qa";
 import { getErrorMessage } from "@/lib/api/errors";
 import { isAbortError } from "@/lib/api/query";
 
@@ -28,8 +29,47 @@ const SCOPES: { id: CollectiveScope; label: string; auth?: boolean }[] = [
     { id: "restricted", label: "Sur invitation / approbation" },
 ];
 
-/** /community : collectifs (catalogue, activité de mes collectifs, invitations). */
+type Space = "collectives" | "questions";
+
+/** /community : deux espaces (maquette) — collectifs, et Questions & Réponses publiques (?space=questions). */
 export function CommunityHub() {
+    const router = useRouter();
+    const params = useSearchParams();
+    const space: Space = params.get("space") === "questions" ? "questions" : "collectives";
+    const spaces: { id: Space; label: string; icon: typeof Layers }[] = [
+        { id: "collectives", label: "Collectifs", icon: Layers },
+        { id: "questions", label: "Questions & Réponses publiques", icon: HelpCircle },
+    ];
+    return (
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+            <header className="flex flex-col gap-4 border-b border-slate-200 pb-6 md:flex-row md:items-end md:justify-between">
+                <div>
+                    <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Communauté &amp; Collectifs</h1>
+                    <p className="mt-1.5 text-sm text-slate-600">
+                        Rejoignez des collectifs (discussions, Q&amp;R internes, ressources) ou participez aux Questions &amp; Réponses publiques.
+                    </p>
+                </div>
+            </header>
+
+            <nav aria-label="Espaces du module Communauté"
+                className="mt-6 flex items-center gap-1.5 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1.5 text-xs font-medium">
+                {spaces.map(({ id, label, icon: Icon }) => (
+                    <button key={id} type="button" aria-pressed={space === id}
+                        onClick={() => router.replace(id === "questions" ? "/community?space=questions" : "/community", { scroll: false })}
+                        className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 whitespace-nowrap transition-colors ${
+                            space === id ? "bg-blue-700 font-semibold text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
+                        <Icon className="size-4" aria-hidden="true" /> {label}
+                    </button>
+                ))}
+            </nav>
+
+            {space === "questions" ? <div className="mt-6"><PublicQaSpace /></div> : <CollectivesSpace />}
+        </div>
+    );
+}
+
+/** Espace « Collectifs » : catalogue, activité de mes collectifs, invitations. */
+function CollectivesSpace() {
     const router = useRouter();
     const { status } = useSession();
     const authed = status === "authenticated";
@@ -75,16 +115,7 @@ export function CommunityHub() {
         setItems((list) => list.map((c) => (c.id === updated.id ? { ...c, ...updated } : c)));
 
     return (
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-            <header className="flex flex-col gap-4 border-b border-slate-200 pb-6 md:flex-row md:items-end md:justify-between">
-                <div>
-                    <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Communauté &amp; Collectifs</h1>
-                    <p className="mt-1.5 text-sm text-slate-600">
-                        Retrouvez les développeurs qui partagent vos sujets : discussions, astuces, ressources et entraide.
-                    </p>
-                </div>
-            </header>
-
+        <div>
             {authed && <MyActivity />}
 
             {/* Barre d'actions & recherche (maquette) */}

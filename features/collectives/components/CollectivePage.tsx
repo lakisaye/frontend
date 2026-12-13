@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Archive, ArrowLeft, BookOpen, Globe, Lock, MessageSquare, Settings, Users } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { Archive, ArrowLeft, BookOpen, Globe, HelpCircle, Lock, MessageSquare, Settings, Users } from "lucide-react";
 
 import { ProfileAvatar } from "@/features/profiles";
+import { QaBoard } from "@/features/qa";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 import { isAbortError } from "@/lib/api/query";
 
@@ -17,14 +19,15 @@ import { MembersTab } from "./MembersTab";
 import { ResourcesTab } from "./ResourcesTab";
 import { CollectiveBadge, FacePile, JoinButton } from "./shared";
 
-type Tab = "discussions" | "resources" | "members" | "about";
+type Tab = "discussions" | "qa" | "resources" | "members" | "about";
 
 /** Page d'un collectif (/community/[slug]) : en-tête de la maquette, onglets, colonne sociale. */
 export function CollectivePage({ slug }: { slug: string }) {
     const [collective, setCollective] = useState<Collective | null>(null);
     const [status, setStatus] = useState<"loading" | "ready" | "not-found" | "error">("loading");
     const [error, setError] = useState<string | null>(null);
-    const [tab, setTab] = useState<Tab>("discussions");
+    const params = useSearchParams();
+    const [tab, setTab] = useState<Tab>(params.get("tab") === "qa" ? "qa" : "discussions");
     const [version, setVersion] = useState(0);
 
     useEffect(() => {
@@ -56,6 +59,7 @@ export function CollectivePage({ slug }: { slug: string }) {
     const refresh = () => setVersion((v) => v + 1);
     const tabs: { id: Tab; label: string; icon: typeof MessageSquare }[] = [
         { id: "discussions", label: `Discussions (${collective.posts_count})`, icon: MessageSquare },
+        { id: "qa", label: "Questions & Réponses", icon: HelpCircle },
         { id: "resources", label: "Ressources", icon: BookOpen },
         { id: "members", label: `Membres (${collective.members_count})`, icon: Users },
         { id: "about", label: "Présentation & administration", icon: Settings },
@@ -123,10 +127,15 @@ export function CollectivePage({ slug }: { slug: string }) {
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <div className="space-y-5 lg:col-span-8">
-                    {locked && (tab === "discussions" || tab === "resources") ? (
+                    {locked && (tab === "discussions" || tab === "qa" || tab === "resources") ? (
                         <LockedContent collective={collective} action={join} />
                     ) : tab === "discussions" ? (
                         <DiscussionsTab key={version} collective={collective} onActivity={() => setCollective({ ...collective, posts_count: collective.posts_count + 1 })} />
+                    ) : tab === "qa" ? (
+                        <QaBoard collective={{
+                            slug: collective.slug, name: collective.name, isPrivate: collective.join_mode === "invite",
+                            canParticipate: isMember && !collective.is_archived, joinAction: collective.is_archived ? undefined : join,
+                        }} />
                     ) : tab === "resources" ? (
                         <ResourcesTab collective={collective} />
                     ) : tab === "members" ? (

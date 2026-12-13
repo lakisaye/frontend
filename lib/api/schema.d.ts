@@ -974,6 +974,199 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/qa/answers/{answer_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["qa_answers_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["qa_answers_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/qa/answers/{answer_id}/vote/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["qa_answers_vote_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/qa/collaborators/{collaborator_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["qa_collaborators_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/qa/questions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["qa_questions_list"];
+        put?: never;
+        post: operations["qa_questions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/qa/questions/{question_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["qa_questions_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["qa_questions_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["qa_questions_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/qa/questions/{question_id}/accept/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["qa_questions_accept_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/qa/questions/{question_id}/answers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["qa_questions_answers_list"];
+        put?: never;
+        post: operations["qa_questions_answers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/qa/questions/{question_id}/collaborators/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["qa_questions_collaborators_list"];
+        put?: never;
+        /** @description Se proposer comme collaborateur (accepte aussi une invitation reçue). */
+        post: operations["qa_questions_collaborators_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/qa/questions/{question_id}/collaborators/invite/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["qa_questions_collaborators_invite_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/qa/questions/{question_id}/follow/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["qa_questions_follow_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/qa/questions/{question_id}/vote/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["qa_questions_vote_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/qa/questions/stats/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["qa_questions_stats_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/social/members/": {
         parameters: {
             query?: never;
@@ -1114,6 +1307,42 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AcceptRequest: {
+            /**
+             * Format: uuid
+             * @description Réponse acceptée ; null pour retirer l'acceptation.
+             */
+            answer: string | null;
+        };
+        Answer: {
+            /** Format: uuid */
+            readonly id: string;
+            author: components["schemas"]["CollectiveUser"];
+            /** Contenu */
+            body: string;
+            /** Fichier */
+            code_filename?: string;
+            /** Langage */
+            code_language?: string;
+            code?: string;
+            score: number;
+            my_vote: number;
+            readonly is_accepted: boolean;
+            readonly is_author: boolean;
+            readonly can_delete: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            edited_at?: string | null;
+        };
+        AnswerWriteRequest: {
+            body: string;
+            /** Fichier */
+            code_filename?: string;
+            /** Langage */
+            code_language?: string;
+            code?: string;
+        };
         /** @description Auteur affiché sur une publication (photo et titre lus sur son profil s'il existe). */
         Author: {
             /** Format: uuid */
@@ -1144,6 +1373,25 @@ export interface components {
         BannerToneEnum: "blue" | "orange" | "emerald" | "slate" | "violet";
         /** @enum {unknown} */
         BlankEnum: "";
+        Collaborator: {
+            /** Format: uuid */
+            readonly id: string;
+            user: components["schemas"]["CollectiveUser"];
+            /** Rôle proposé */
+            role?: string;
+            status?: components["schemas"]["CollaboratorStatusEnum"];
+            readonly status_label: string;
+            invited_by?: string | null;
+            readonly can_remove: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `active` - Collaborateur
+         *     * `invited` - Invitation envoyée
+         * @enum {string}
+         */
+        CollaboratorStatusEnum: "active" | "invited";
         Collective: {
             /** Format: uuid */
             readonly id: string;
@@ -1518,9 +1766,20 @@ export interface components {
             end_date?: string | null;
             description?: string;
         };
+        Follow: {
+            following: boolean;
+        };
+        FollowRequest: {
+            following: boolean;
+        };
         HashtagTrend: {
             name: string;
             posts_count: number;
+        };
+        InviteCollaboratorRequest: {
+            /** @default  */
+            role: string;
+            username: string;
         };
         InviteRequest: {
             username: string;
@@ -1535,6 +1794,10 @@ export interface components {
          * @enum {string}
          */
         InviteRoleEnum: "member" | "admin";
+        JoinCollaboratorRequest: {
+            /** @default  */
+            role: string;
+        };
         /**
          * @description * `open` - Ouvert
          *     * `approval` - Sur approbation
@@ -1910,6 +2173,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Post"][];
         };
+        PaginatedQuestionSummaryList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["QuestionSummary"][];
+        };
         PaginatedTechnologyList: {
             /** @example 123 */
             count: number;
@@ -1924,6 +2202,14 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Technology"][];
+        };
+        PatchedAnswerWriteRequest: {
+            body?: string;
+            /** Fichier */
+            code_filename?: string;
+            /** Langage */
+            code_language?: string;
+            code?: string;
         };
         PatchedCollectivePostWriteRequest: {
             kind?: components["schemas"]["CollectivePostKindEnum"];
@@ -2088,6 +2374,20 @@ export interface components {
              */
             open_to_opportunities?: boolean;
         };
+        PatchedQuestionWriteRequest: {
+            /** Type */
+            kind?: components["schemas"]["QuestionKindEnum"];
+            title?: string;
+            body?: string;
+            /** Fichier */
+            code_filename?: string;
+            /** Langage */
+            code_language?: string;
+            code?: string;
+            technologies?: string[];
+            /** @description Identifiant du collectif ; vide pour une question publique. */
+            collective?: string;
+        };
         Post: {
             /** Format: uuid */
             readonly id: string;
@@ -2241,6 +2541,115 @@ export interface components {
             /** Format: date-time */
             date_joined: string;
         };
+        QaStats: {
+            total: number;
+            resolved: number;
+            unanswered: number;
+            by_kind: {
+                [key: string]: number;
+            };
+            technologies: components["schemas"]["TechnologyCount"][];
+            popular: components["schemas"]["QuestionSummary"][];
+        };
+        /** @description Détail : contenu complet, réponse acceptée et droits du visiteur. */
+        Question: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Type */
+            kind?: components["schemas"]["QuestionKindEnum"];
+            readonly kind_label: string;
+            /** Titre */
+            title: string;
+            readonly excerpt: string;
+            /** Fichier */
+            code_filename?: string;
+            /** Langage */
+            code_language?: string;
+            code?: string;
+            author: components["schemas"]["CollectiveUser"];
+            collective: components["schemas"]["CollectiveRef"] | null;
+            technologies: components["schemas"]["TechnologySummary"][];
+            score: number;
+            my_vote: number;
+            answers_count: number;
+            collaborators_count: number;
+            /**
+             * Vues
+             * Format: int64
+             */
+            views_count?: number;
+            following: boolean;
+            is_resolved: boolean;
+            readonly is_author: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            edited_at?: string | null;
+            /** Contenu */
+            body: string;
+            /** Format: uuid */
+            accepted_answer: string | null;
+            readonly can_participate: boolean;
+            readonly can_moderate: boolean;
+        };
+        /**
+         * @description * `question` - Question technique
+         *     * `architecture` - Question architecturale
+         *     * `collaboration` - Appel à collaborateurs
+         *     * `improvement` - Proposition d'amélioration
+         *     * `bug` - Signalement de bug
+         * @enum {string}
+         */
+        QuestionKindEnum: "question" | "architecture" | "collaboration" | "improvement" | "bug";
+        /** @description Carte d'une question dans une liste. */
+        QuestionSummary: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Type */
+            kind?: components["schemas"]["QuestionKindEnum"];
+            readonly kind_label: string;
+            /** Titre */
+            title: string;
+            readonly excerpt: string;
+            /** Fichier */
+            code_filename?: string;
+            /** Langage */
+            code_language?: string;
+            code?: string;
+            author: components["schemas"]["CollectiveUser"];
+            collective: components["schemas"]["CollectiveRef"] | null;
+            technologies: components["schemas"]["TechnologySummary"][];
+            score: number;
+            my_vote: number;
+            answers_count: number;
+            collaborators_count: number;
+            /**
+             * Vues
+             * Format: int64
+             */
+            views_count?: number;
+            following: boolean;
+            is_resolved: boolean;
+            readonly is_author: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            edited_at?: string | null;
+        };
+        QuestionWriteRequest: {
+            /** Type */
+            kind?: components["schemas"]["QuestionKindEnum"];
+            title: string;
+            body: string;
+            /** Fichier */
+            code_filename?: string;
+            /** Langage */
+            code_language?: string;
+            code?: string;
+            technologies?: string[];
+            /** @description Identifiant du collectif ; vide pour une question publique. */
+            collective?: string;
+        };
         ReorderRequest: {
             ids: string[];
         };
@@ -2322,6 +2731,13 @@ export interface components {
             name: string;
             slug: string;
         };
+        TechnologyCount: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            slug: string;
+            count: number;
+        };
         /**
          * @description * `language` - Langage
          *     * `framework` - Framework
@@ -2341,6 +2757,13 @@ export interface components {
             name: string;
             slug: string;
         };
+        /**
+         * @description * `-1` - -1
+         *     * `0` - 0
+         *     * `1` - 1
+         * @enum {integer}
+         */
+        ValueEnum: -1 | 0 | 1;
         /** @description Situation du visiteur vis-à-vis de l'organisation. */
         Viewer: {
             role: (components["schemas"]["MemberRoleEnum"] | components["schemas"]["NullEnum"]) | null;
@@ -2355,6 +2778,20 @@ export interface components {
          * @enum {string}
          */
         VisibilityEnum: "public" | "private";
+        VoteRequest: {
+            /**
+             * @description +1 pour, -1 contre, 0 pour retirer son vote.
+             *
+             *     * `-1` - -1
+             *     * `0` - 0
+             *     * `1` - 1
+             */
+            value: components["schemas"]["ValueEnum"];
+        };
+        VoteResult: {
+            score: number;
+            my_vote: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -4484,6 +4921,462 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileSkill"][];
+                };
+            };
+        };
+    };
+    qa_answers_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                answer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    qa_answers_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                answer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAnswerWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAnswerWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAnswerWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Answer"];
+                };
+            };
+        };
+    };
+    qa_answers_vote_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                answer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VoteRequest"];
+                "multipart/form-data": components["schemas"]["VoteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoteResult"];
+                };
+            };
+        };
+    };
+    qa_collaborators_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collaborator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    qa_questions_list: {
+        parameters: {
+            query?: {
+                /** @description Q&R d'un collectif (vide : publiques). */
+                collective?: string;
+                /**
+                 * @description * `question` - Question technique
+                 *     * `architecture` - Question architecturale
+                 *     * `collaboration` - Appel à collaborateurs
+                 *     * `improvement` - Proposition d'amélioration
+                 *     * `bug` - Signalement de bug
+                 */
+                kind?: "question" | "architecture" | "collaboration" | "improvement" | "bug" | "";
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+                search?: string;
+                /**
+                 * @description * `all` - all
+                 *     * `unanswered` - unanswered
+                 *     * `resolved` - resolved
+                 *     * `popular` - popular
+                 *     * `following` - following
+                 */
+                tab?: "all" | "unanswered" | "resolved" | "popular" | "following";
+                technology?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedQuestionSummaryList"];
+                };
+            };
+        };
+    };
+    qa_questions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["QuestionWriteRequest"];
+                "multipart/form-data": components["schemas"]["QuestionWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Question"];
+                };
+            };
+        };
+    };
+    qa_questions_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Question"];
+                };
+            };
+        };
+    };
+    qa_questions_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    qa_questions_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedQuestionWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedQuestionWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedQuestionWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Question"];
+                };
+            };
+        };
+    };
+    qa_questions_accept_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AcceptRequest"];
+                "multipart/form-data": components["schemas"]["AcceptRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Question"];
+                };
+            };
+        };
+    };
+    qa_questions_answers_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Answer"][];
+                };
+            };
+        };
+    };
+    qa_questions_answers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AnswerWriteRequest"];
+                "multipart/form-data": components["schemas"]["AnswerWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Answer"];
+                };
+            };
+        };
+    };
+    qa_questions_collaborators_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Collaborator"][];
+                };
+            };
+        };
+    };
+    qa_questions_collaborators_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["JoinCollaboratorRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["JoinCollaboratorRequest"];
+                "multipart/form-data": components["schemas"]["JoinCollaboratorRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Collaborator"];
+                };
+            };
+        };
+    };
+    qa_questions_collaborators_invite_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteCollaboratorRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InviteCollaboratorRequest"];
+                "multipart/form-data": components["schemas"]["InviteCollaboratorRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Collaborator"];
+                };
+            };
+        };
+    };
+    qa_questions_follow_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FollowRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["FollowRequest"];
+                "multipart/form-data": components["schemas"]["FollowRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Follow"];
+                };
+            };
+        };
+    };
+    qa_questions_vote_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VoteRequest"];
+                "multipart/form-data": components["schemas"]["VoteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoteResult"];
+                };
+            };
+        };
+    };
+    qa_questions_stats_retrieve: {
+        parameters: {
+            query?: {
+                collective?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QaStats"];
                 };
             };
         };
