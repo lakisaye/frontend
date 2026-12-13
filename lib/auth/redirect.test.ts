@@ -22,6 +22,9 @@ describe("redirections d'authentification", () => {
         expect(isPublicRoute("/posts")).toBe(false);
         // Annuaire des développeurs : public
         expect(isPublicRoute("/members")).toBe(true);
+        // Collectifs : lisibles sans compte (le contenu restreint est filtré par l'API)
+        expect(isPublicRoute("/community")).toBe(true);
+        expect(isPublicRoute("/community/django-kinshasa")).toBe(true);
     });
 
     it("n'accepte que des chemins internes comme destination de retour", () => {

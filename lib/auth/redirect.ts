@@ -10,6 +10,7 @@ export const PUBLIC_ROUTES = [
     "/technologies",
     "/organizations",
     "/members",
+    "/community",
 ];
 
 /** Exceptions privées à l'intérieur des routes publiques. */

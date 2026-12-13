@@ -22,6 +22,364 @@ export interface paths {
         patch: operations["accounts_me_partial_update"];
         trace?: never;
     };
+    "/api/v1/collectives/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["collectives_list"];
+        put?: never;
+        post: operations["collectives_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collectives/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["collectives_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["collectives_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["collectives_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/collectives/{slug}/comments/{comment_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Charge le collectif visible et ma participation (pour les droits affichés). */
+        delete: operations["collectives_comments_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collectives/{slug}/contributors/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Charge le collectif visible et ma participation (pour les droits affichés). */
+        get: operations["collectives_contributors_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collectives/{slug}/join/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["collectives_join_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collectives/{slug}/leave/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["collectives_leave_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collectives/{slug}/members/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Charge le collectif visible et ma participation (pour les droits affichés). */
+        get: operations["collectives_members_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collectives/{slug}/members/{member_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Charge le collectif visible et ma participation (pour les droits affichés). */
+        delete: operations["collectives_members_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Charge le collectif visible et ma participation (pour les droits affichés). */
+        patch: operations["collectives_members_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/collectives/{slug}/posts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Charge le collectif visible et ma participation (pour les droits affichés). */
+        get: operations["collectives_posts_list"];
+        put?: never;
+        /** @description Charge le collectif visible et ma participation (pour les droits affichés). */
+        post: operations["collectives_posts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collectives/{slug}/posts/{post_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Charge le collectif visible et ma participation (pour les droits affichés). */
+        get: operations["collectives_posts_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Charge le collectif visible et ma participation (pour les droits affichés). */
+        delete: operations["collectives_posts_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Charge le collectif visible et ma participation (pour les droits affichés). */
+        patch: operations["collectives_posts_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/collectives/{slug}/posts/{post_id}/comments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Charge le collectif visible et ma participation (pour les droits affichés). */
+        get: operations["collectives_posts_comments_list"];
+        put?: never;
+        /** @description Charge le collectif visible et ma participation (pour les droits affichés). */
+        post: operations["collectives_posts_comments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collectives/{slug}/posts/{post_id}/like/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description PUT active, DELETE désactive (j'aime / épingle). */
+        put: operations["collectives_posts_like_update"];
+        post?: never;
+        /** @description PUT active, DELETE désactive (j'aime / épingle). */
+        delete: operations["collectives_posts_like_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collectives/{slug}/posts/{post_id}/pin/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description PUT active, DELETE désactive (j'aime / épingle). */
+        put: operations["collectives_posts_pin_update"];
+        post?: never;
+        /** @description PUT active, DELETE désactive (j'aime / épingle). */
+        delete: operations["collectives_posts_pin_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collectives/{slug}/requests/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Invitations et demandes en attente (administrateurs) ; inviter un membre. */
+        get: operations["collectives_requests_list"];
+        put?: never;
+        /** @description Invitations et demandes en attente (administrateurs) ; inviter un membre. */
+        post: operations["collectives_requests_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collectives/{slug}/resources/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Charge le collectif visible et ma participation (pour les droits affichés). */
+        get: operations["collectives_resources_list"];
+        put?: never;
+        /** @description Charge le collectif visible et ma participation (pour les droits affichés). */
+        post: operations["collectives_resources_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collectives/{slug}/resources/{resource_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Charge le collectif visible et ma participation (pour les droits affichés). */
+        delete: operations["collectives_resources_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collectives/feed/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Dernières discussions de mes collectifs. */
+        get: operations["collectives_feed_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collectives/invitations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["collectives_invitations_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collectives/requests/{request_id}/accept/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["collectives_requests_accept_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collectives/requests/{request_id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["collectives_requests_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collectives/requests/{request_id}/decline/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["collectives_requests_decline_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/": {
         parameters: {
             query?: never;
@@ -786,6 +1144,288 @@ export interface components {
         BannerToneEnum: "blue" | "orange" | "emerald" | "slate" | "violet";
         /** @enum {unknown} */
         BlankEnum: "";
+        Collective: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Identifiant */
+            slug: string;
+            /** Nom */
+            name: string;
+            /** Accroche */
+            tagline?: string;
+            /** Catégorie */
+            category?: components["schemas"]["CollectiveCategoryEnum"];
+            readonly category_label: string;
+            /** Adhésion */
+            join_mode?: components["schemas"]["JoinModeEnum"];
+            /** Couleur */
+            cover_tone?: components["schemas"]["BannerToneEnum"];
+            /**
+             * Archivé
+             * @description Lecture seule : plus de publication.
+             */
+            is_archived?: boolean;
+            readonly technologies: components["schemas"]["TechnologySummary"][];
+            readonly members_count: number;
+            readonly posts_count: number;
+            /** Format: date-time */
+            readonly last_activity_at: string;
+            /** @description Derniers membres arrivés (avatars des cartes). */
+            readonly faces: components["schemas"]["CollectiveUser"][];
+            readonly viewer: components["schemas"]["CollectiveViewer"];
+            description?: string;
+            readonly rules: string[];
+            readonly created_by: components["schemas"]["CollectiveUser"] | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `languages` - Langages
+         *     * `frameworks` - Frameworks
+         *     * `mobile` - Mobile
+         *     * `data` - Bases de données & data
+         *     * `devops` - DevOps & cloud
+         *     * `ai` - Intelligence artificielle
+         *     * `security` - Sécurité
+         *     * `architecture` - Architecture
+         *     * `design` - Design & produit
+         *     * `career` - Carrière & freelance
+         *     * `other` - Autre
+         * @enum {string}
+         */
+        CollectiveCategoryEnum: "languages" | "frameworks" | "mobile" | "data" | "devops" | "ai" | "security" | "architecture" | "design" | "career" | "other";
+        CollectiveComment: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly author: components["schemas"]["CollectiveUser"];
+            /** Contenu */
+            content: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly can_delete: boolean;
+        };
+        CollectiveCommentWriteRequest: {
+            content: string;
+        };
+        CollectiveContributor: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly user: components["schemas"]["CollectiveUser"];
+            /** Rôle */
+            role?: components["schemas"]["CollectiveRoleEnum"];
+            readonly role_label: string;
+            /** Format: date-time */
+            readonly joined_at: string;
+            readonly activity: number;
+        };
+        CollectiveInviteRequest: {
+            username: string;
+            /** @default  */
+            message: string;
+        };
+        CollectiveJoinRequest: {
+            /** @default  */
+            message: string;
+        };
+        CollectiveJoinResult: {
+            status: components["schemas"]["CollectiveJoinResultStatusEnum"];
+            collective: components["schemas"]["Collective"];
+        };
+        /**
+         * @description * `member` - member
+         *     * `pending` - pending
+         * @enum {string}
+         */
+        CollectiveJoinResultStatusEnum: "member" | "pending";
+        CollectiveMember: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly user: components["schemas"]["CollectiveUser"];
+            /** Rôle */
+            role?: components["schemas"]["CollectiveRoleEnum"];
+            readonly role_label: string;
+            /** Format: date-time */
+            readonly joined_at: string;
+        };
+        CollectivePost: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly collective: components["schemas"]["CollectiveRef"];
+            kind?: components["schemas"]["CollectivePostKindEnum"];
+            readonly kind_label: string;
+            /** Titre */
+            title: string;
+            /** Contenu */
+            content: string;
+            code_filename?: string;
+            code_language?: string;
+            code?: string;
+            /** Épinglée */
+            is_pinned?: boolean;
+            readonly author: components["schemas"]["CollectiveUser"];
+            readonly likes_count: number;
+            readonly comments_count: number;
+            readonly liked: boolean;
+            /** @description Deux derniers commentaires (aperçu dans le fil). */
+            readonly latest_comments: components["schemas"]["CollectiveComment"][];
+            /** @description Avatars des participants à la conversation. */
+            readonly commenters: components["schemas"]["CollectiveUser"][];
+            readonly is_author: boolean;
+            readonly can_moderate: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            edited_at?: string | null;
+        };
+        /**
+         * @description * `debate` - Débat technique
+         *     * `feedback` - Retour d'expérience
+         *     * `tip` - Astuce
+         *     * `watch` - Veille
+         *     * `announcement` - Annonce
+         * @enum {string}
+         */
+        CollectivePostKindEnum: "debate" | "feedback" | "tip" | "watch" | "announcement";
+        CollectivePostWriteRequest: {
+            kind?: components["schemas"]["CollectivePostKindEnum"];
+            /** Titre */
+            title: string;
+            /** Contenu */
+            content: string;
+            code_filename?: string;
+            code_language?: string;
+            code?: string;
+        };
+        /** @description Référence courte d'un collectif (invitations, fil de mes collectifs). */
+        CollectiveRef: {
+            slug: string;
+            name: string;
+            cover_tone: string;
+        };
+        CollectiveRequest: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: components["schemas"]["RequestKindEnum"];
+            status?: components["schemas"]["RequestStatusEnum"];
+            message?: string;
+            readonly user: components["schemas"]["CollectiveUser"];
+            readonly created_by: components["schemas"]["CollectiveUser"] | null;
+            readonly collective: components["schemas"]["CollectiveRef"];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        CollectiveResource: {
+            /** Format: uuid */
+            readonly id: string;
+            kind?: components["schemas"]["ResourceKindEnum"];
+            readonly kind_label: string;
+            /** Titre */
+            title: string;
+            description?: string;
+            /**
+             * Lien
+             * Format: uri
+             */
+            url: string;
+            readonly author: components["schemas"]["CollectiveUser"] | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly can_delete: boolean;
+        };
+        CollectiveResourceRequest: {
+            kind?: components["schemas"]["ResourceKindEnum"];
+            /** Titre */
+            title: string;
+            description?: string;
+            /**
+             * Lien
+             * Format: uri
+             */
+            url: string;
+        };
+        /**
+         * @description * `creator` - Créateur
+         *     * `admin` - Administrateur
+         *     * `moderator` - Modérateur
+         *     * `member` - Membre
+         * @enum {string}
+         */
+        CollectiveRoleEnum: "creator" | "admin" | "moderator" | "member";
+        CollectiveSummary: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Identifiant */
+            slug: string;
+            /** Nom */
+            name: string;
+            /** Accroche */
+            tagline?: string;
+            /** Catégorie */
+            category?: components["schemas"]["CollectiveCategoryEnum"];
+            readonly category_label: string;
+            /** Adhésion */
+            join_mode?: components["schemas"]["JoinModeEnum"];
+            /** Couleur */
+            cover_tone?: components["schemas"]["BannerToneEnum"];
+            /**
+             * Archivé
+             * @description Lecture seule : plus de publication.
+             */
+            is_archived?: boolean;
+            readonly technologies: components["schemas"]["TechnologySummary"][];
+            readonly members_count: number;
+            readonly posts_count: number;
+            /** Format: date-time */
+            readonly last_activity_at: string;
+            /** @description Derniers membres arrivés (avatars des cartes). */
+            readonly faces: components["schemas"]["CollectiveUser"][];
+            readonly viewer: components["schemas"]["CollectiveViewer"];
+        };
+        /** @description Membre affiché (photo et titre lus sur son profil). */
+        CollectiveUser: {
+            /** Format: uuid */
+            id: string;
+            username: string;
+            readonly display_name: string;
+            readonly avatar: string | null;
+            readonly headline: string;
+        };
+        /** @description Membre affiché (photo et titre lus sur son profil). */
+        CollectiveUserRequest: {
+            /** Format: uuid */
+            id: string;
+            username: string;
+        };
+        CollectiveViewer: {
+            role: (components["schemas"]["CollectiveRoleEnum"] | components["schemas"]["NullEnum"]) | null;
+            /** @description « invitation » ou « request » en attente. */
+            request: string | null;
+            /**
+             * Format: uuid
+             * @description Pour accepter / annuler sans détour.
+             */
+            request_id: string | null;
+        };
+        CollectiveWriteRequest: {
+            /** Nom */
+            name: string;
+            /** Accroche */
+            tagline?: string;
+            description?: string;
+            /** Catégorie */
+            category?: components["schemas"]["CollectiveCategoryEnum"];
+            technologies?: string[];
+            /** Adhésion */
+            join_mode?: components["schemas"]["JoinModeEnum"];
+            /** Couleur */
+            cover_tone?: components["schemas"]["BannerToneEnum"];
+            rules?: string[];
+            /**
+             * Archivé
+             * @description Lecture seule : plus de publication.
+             */
+            is_archived?: boolean;
+        };
         Comment: {
             /** Format: uuid */
             readonly id: string;
@@ -895,6 +1535,13 @@ export interface components {
          * @enum {string}
          */
         InviteRoleEnum: "member" | "admin";
+        /**
+         * @description * `open` - Ouvert
+         *     * `approval` - Sur approbation
+         *     * `invite` - Sur invitation
+         * @enum {string}
+         */
+        JoinModeEnum: "open" | "approval" | "invite";
         JoinRequestRequest: {
             /** @default  */
             message: string;
@@ -1160,6 +1807,66 @@ export interface components {
              */
             accepts_requests?: boolean;
         };
+        PaginatedCollectiveMemberList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["CollectiveMember"][];
+        };
+        PaginatedCollectivePostList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["CollectivePost"][];
+        };
+        PaginatedCollectiveResourceList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["CollectiveResource"][];
+        };
+        PaginatedCollectiveSummaryList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["CollectiveSummary"][];
+        };
         PaginatedMemberList: {
             /** @example 123 */
             count: number;
@@ -1218,6 +1925,36 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Technology"][];
         };
+        PatchedCollectivePostWriteRequest: {
+            kind?: components["schemas"]["CollectivePostKindEnum"];
+            /** Titre */
+            title?: string;
+            /** Contenu */
+            content?: string;
+            code_filename?: string;
+            code_language?: string;
+            code?: string;
+        };
+        PatchedCollectiveWriteRequest: {
+            /** Nom */
+            name?: string;
+            /** Accroche */
+            tagline?: string;
+            description?: string;
+            /** Catégorie */
+            category?: components["schemas"]["CollectiveCategoryEnum"];
+            technologies?: string[];
+            /** Adhésion */
+            join_mode?: components["schemas"]["JoinModeEnum"];
+            /** Couleur */
+            cover_tone?: components["schemas"]["BannerToneEnum"];
+            rules?: string[];
+            /**
+             * Archivé
+             * @description Lecture seule : plus de publication.
+             */
+            is_archived?: boolean;
+        };
         PatchedCommentRequest: {
             content?: string;
         };
@@ -1268,6 +2005,9 @@ export interface components {
             first_name?: string;
             /** Nom */
             last_name?: string;
+        };
+        PatchedMemberRoleRequest: {
+            role?: components["schemas"]["CollectiveRoleEnum"];
         };
         PatchedMembershipUpdateRequest: {
             role?: components["schemas"]["MemberRoleEnum"];
@@ -1518,6 +2258,16 @@ export interface components {
          * @enum {string}
          */
         RequestStatusEnum: "pending" | "accepted" | "declined" | "cancelled";
+        /**
+         * @description * `documentation` - Documentation officielle
+         *     * `tutorial` - Tutoriel
+         *     * `repository` - Dépôt de code
+         *     * `example` - Exemple de projet
+         *     * `guide` - Guide communautaire
+         *     * `link` - Lien utile
+         * @enum {string}
+         */
+        ResourceKindEnum: "documentation" | "tutorial" | "repository" | "example" | "guide" | "link";
         SkillInputRequest: {
             /** Format: uuid */
             technology: string;
@@ -1655,6 +2405,812 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Me"];
                 };
+            };
+        };
+    };
+    collectives_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `languages` - Langages
+                 *     * `frameworks` - Frameworks
+                 *     * `mobile` - Mobile
+                 *     * `data` - Bases de données & data
+                 *     * `devops` - DevOps & cloud
+                 *     * `ai` - Intelligence artificielle
+                 *     * `security` - Sécurité
+                 *     * `architecture` - Architecture
+                 *     * `design` - Design & produit
+                 *     * `career` - Carrière & freelance
+                 *     * `other` - Autre
+                 */
+                category?: "languages" | "frameworks" | "mobile" | "data" | "devops" | "ai" | "security" | "architecture" | "design" | "career" | "other" | "";
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+                /**
+                 * @description * `all` - all
+                 *     * `mine` - mine
+                 *     * `open` - open
+                 *     * `restricted` - restricted
+                 */
+                scope?: "all" | "mine" | "open" | "restricted";
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCollectiveSummaryList"];
+                };
+            };
+        };
+    };
+    collectives_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectiveWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CollectiveWriteRequest"];
+                "multipart/form-data": components["schemas"]["CollectiveWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Collective"];
+                };
+            };
+        };
+    };
+    collectives_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Collective"];
+                };
+            };
+        };
+    };
+    collectives_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    collectives_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCollectiveWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCollectiveWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCollectiveWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Collective"];
+                };
+            };
+        };
+    };
+    collectives_comments_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    collectives_contributors_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectiveContributor"][];
+                };
+            };
+        };
+    };
+    collectives_join_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CollectiveJoinRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CollectiveJoinRequest"];
+                "multipart/form-data": components["schemas"]["CollectiveJoinRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectiveJoinResult"];
+                };
+            };
+        };
+    };
+    collectives_leave_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Collective"];
+                };
+            };
+        };
+    };
+    collectives_members_list: {
+        parameters: {
+            query?: {
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCollectiveMemberList"];
+                };
+            };
+        };
+    };
+    collectives_members_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    collectives_members_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedMemberRoleRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedMemberRoleRequest"];
+                "multipart/form-data": components["schemas"]["PatchedMemberRoleRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectiveMember"];
+                };
+            };
+        };
+    };
+    collectives_posts_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `debate` - Débat technique
+                 *     * `feedback` - Retour d'expérience
+                 *     * `tip` - Astuce
+                 *     * `watch` - Veille
+                 *     * `announcement` - Annonce
+                 */
+                kind?: "debate" | "feedback" | "tip" | "watch" | "announcement" | "";
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCollectivePostList"];
+                };
+            };
+        };
+    };
+    collectives_posts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectivePostWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CollectivePostWriteRequest"];
+                "multipart/form-data": components["schemas"]["CollectivePostWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectivePost"];
+                };
+            };
+        };
+    };
+    collectives_posts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectivePost"];
+                };
+            };
+        };
+    };
+    collectives_posts_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    collectives_posts_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCollectivePostWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCollectivePostWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCollectivePostWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectivePost"];
+                };
+            };
+        };
+    };
+    collectives_posts_comments_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectiveComment"][];
+                };
+            };
+        };
+    };
+    collectives_posts_comments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectiveCommentWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CollectiveCommentWriteRequest"];
+                "multipart/form-data": components["schemas"]["CollectiveCommentWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectiveComment"];
+                };
+            };
+        };
+    };
+    collectives_posts_like_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectivePost"];
+                };
+            };
+        };
+    };
+    collectives_posts_like_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    collectives_posts_pin_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectivePost"];
+                };
+            };
+        };
+    };
+    collectives_posts_pin_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    collectives_requests_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectiveRequest"][];
+                };
+            };
+        };
+    };
+    collectives_requests_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectiveInviteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CollectiveInviteRequest"];
+                "multipart/form-data": components["schemas"]["CollectiveInviteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectiveRequest"];
+                };
+            };
+        };
+    };
+    collectives_resources_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `documentation` - Documentation officielle
+                 *     * `tutorial` - Tutoriel
+                 *     * `repository` - Dépôt de code
+                 *     * `example` - Exemple de projet
+                 *     * `guide` - Guide communautaire
+                 *     * `link` - Lien utile
+                 */
+                kind?: "documentation" | "tutorial" | "repository" | "example" | "guide" | "link" | "";
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCollectiveResourceList"];
+                };
+            };
+        };
+    };
+    collectives_resources_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectiveResourceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CollectiveResourceRequest"];
+                "multipart/form-data": components["schemas"]["CollectiveResourceRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectiveResource"];
+                };
+            };
+        };
+    };
+    collectives_resources_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resource_id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    collectives_feed_list: {
+        parameters: {
+            query?: {
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCollectivePostList"];
+                };
+            };
+        };
+    };
+    collectives_invitations_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectiveRequest"][];
+                };
+            };
+        };
+    };
+    collectives_requests_accept_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    collectives_requests_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    collectives_requests_decline_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
