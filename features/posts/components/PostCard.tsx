@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
-    Bookmark, Check, Copy, ExternalLink, FolderGit2, Heart, Link2, Lock, MessageSquare, MoreHorizontal, Pencil, Terminal, Trash2,
+    ArrowUpRight, Bookmark, Check, Code2, Copy, ExternalLink, FolderGit2, Heart, Link2, Lock, MessageSquare, MoreHorizontal, Pencil, Terminal, Trash2,
 } from "lucide-react";
 
+import { ApiMonogram } from "@/features/apis/components/shared";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { ProfileAvatar } from "@/features/profiles";
 import { LOGIN_ROUTE } from "@/lib/auth/redirect";
@@ -24,6 +25,7 @@ const KIND_COLOR: Record<string, string> = {
     code: "text-emerald-700",
     question: "text-indigo-700",
     project: "text-violet-700",
+    api: "text-cyan-700",
 };
 
 /**
@@ -51,7 +53,7 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
     const [error, setError] = useState<string | null>(null);
     const menuRef = useRef<HTMLDivElement>(null);
     const kind = POST_KINDS.find((k) => k.id === post.kind) ?? POST_KINDS[0];
-    const badge = post.kind === "project" ? "Projet" : kind.badge;
+    const badge = post.kind === "project" ? "Projet" : post.kind === "api" ? "API" : kind.badge;
     const entry = post.project;
     const permalink = `/posts/${post.id}`;
 
@@ -192,6 +194,8 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
                 </div>
             )}
 
+            {post.api && <ApiAnnouncement api={post.api} />}
+
             {(post.kind === "code" || post.kind === "project") && post.code && (
                 <div className="mt-4 overflow-hidden rounded-lg bg-slate-950 text-slate-100">
                     <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2 text-xs text-slate-400">
@@ -249,6 +253,26 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
 
             {editing && <EditPostDialog post={post} onClose={() => setEditing(false)} onSaved={onChange} />}
         </article>
+    );
+}
+
+/** Carte de l'API annoncée (publication ou nouvelle version), avec lien vers sa fiche. */
+function ApiAnnouncement({ api }: { api: NonNullable<Post["api"]> }) {
+    return (
+        <Link href={`/apis/${api.slug}`}
+            className="mt-3 flex items-center gap-3 rounded-xl border border-cyan-200 bg-cyan-50/40 p-3.5 transition-colors hover:border-cyan-300 hover:bg-cyan-50">
+            <ApiMonogram name={api.name} tone={api.tone} />
+            <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-center gap-x-2 text-[11px] font-semibold text-cyan-800">
+                    <Code2 className="size-3.5" aria-hidden="true" /> {api.kind_label}
+                    <span className="font-mono text-slate-600">{api.version}</span>
+                </span>
+                <span className="block truncate font-display text-sm font-semibold text-slate-900">{api.name}</span>
+                <span className="block truncate text-xs text-slate-600">{api.tagline}</span>
+                <span className="text-[11px] text-slate-500">{api.protocol_label} · {api.category_label}</span>
+            </span>
+            <ArrowUpRight className="size-4 shrink-0 text-cyan-700" aria-hidden="true" />
+        </Link>
     );
 }
 

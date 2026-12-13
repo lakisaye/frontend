@@ -29,6 +29,7 @@ const EMPTY: Record<NotificationFilter, string> = {
     social: "Les nouveaux abonnés, j'aime et commentaires apparaîtront ici.",
     qa: "Les réponses à vos questions et les collaborations apparaîtront ici.",
     project: "Les nouvelles des projets que vous suivez apparaîtront ici.",
+    api: "Les avis, discussions et nouvelles versions de vos API apparaîtront ici.",
 };
 
 const GROUP_ORDER: DateGroup[] = ["Aujourd'hui", "Hier", "Cette semaine", "Plus ancien"];

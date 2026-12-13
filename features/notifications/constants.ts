@@ -1,5 +1,5 @@
 import {
-    AtSign, BadgeCheck, Bug, Building2, FlaskConical, FolderGit2, Handshake, Heart, type LucideIcon,
+    AtSign, BadgeCheck, Bug, Building2, Code2, GitBranch, FlaskConical, FolderGit2, Handshake, Heart, type LucideIcon,
     MessageCircle, MessageSquareReply, Rocket, Star, UserCheck, UserPlus, Users,
 } from "lucide-react";
 
@@ -13,6 +13,7 @@ export const NOTIFICATION_FILTERS: { id: NotificationFilter; label: string }[] =
     { id: "social", label: "Communauté" },
     { id: "qa", label: "Q&R" },
     { id: "project", label: "Projets" },
+    { id: "api", label: "API" },
 ];
 
 export const CATEGORY_META: Record<NotificationCategory, { label: string; hint: string; Icon: LucideIcon; color: string }> = {
@@ -21,6 +22,7 @@ export const CATEGORY_META: Record<NotificationCategory, { label: string; hint: 
     social: { label: "Communauté", hint: "Abonnés, j'aime, commentaires", Icon: Users, color: "bg-rose-100 text-rose-700" },
     qa: { label: "Questions & réponses", hint: "Réponses, collaborations, bugs", Icon: MessageSquareReply, color: "bg-sky-100 text-sky-700" },
     project: { label: "Projets", hint: "Journal, étoiles, testeurs", Icon: FolderGit2, color: "bg-violet-100 text-violet-700" },
+    api: { label: "API", hint: "Avis, discussions, versions", Icon: Code2, color: "bg-cyan-100 text-cyan-700" },
 };
 
 /** Pastille posée sur l'avatar : icône et couleur du type de notification. */
@@ -47,6 +49,11 @@ export const KIND_META: Record<NotificationKind, { Icon: LucideIcon; color: stri
     project_entry: { Icon: Rocket, color: "bg-violet-600" },
     project_star: { Icon: Star, color: "bg-amber-500" },
     project_tester: { Icon: FlaskConical, color: "bg-teal-600" },
+    api_review: { Icon: Star, color: "bg-amber-500" },
+    api_discussion: { Icon: MessageCircle, color: "bg-cyan-600" },
+    api_reply: { Icon: MessageSquareReply, color: "bg-cyan-600" },
+    api_version: { Icon: GitBranch, color: "bg-cyan-600" },
+    api_published: { Icon: Code2, color: "bg-cyan-600" },
 };
 
 /** Invitations et demandes : un bouton « Répondre » mène à la page où l'on accepte. */

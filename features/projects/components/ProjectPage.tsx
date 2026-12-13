@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ExternalLink, FlaskConical, FolderGit2, Image as ImageIcon, Layers, Lock, Pencil, Users } from "lucide-react";
+import { ArrowLeft, Code2, ExternalLink, FlaskConical, FolderGit2, Image as ImageIcon, Layers, Lock, Pencil, Users } from "lucide-react";
 
 import { Modal } from "@/components/forms/Modal";
+import { ProjectApisTab } from "@/features/apis/components/ProjectApis";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
@@ -22,10 +23,10 @@ import { ScreenshotsTab, TestersTab, TestLinksTab } from "./ProjectTabs";
 import { FollowProjectButton, StarButton } from "./StarButton";
 import { InvitationBanner, TeamPanel } from "./TeamPanel";
 
-type Tab = "journal" | "links" | "screenshots" | "testers";
+type Tab = "journal" | "links" | "screenshots" | "testers" | "apis";
 
-const HASH_TABS: Record<string, Tab> = { "#liens": "links", "#apercus": "screenshots", "#testeurs": "testers" };
-const TAB_HASH: Record<Tab, string> = { journal: "#journal", links: "#liens", screenshots: "#apercus", testers: "#testeurs" };
+const HASH_TABS: Record<string, Tab> = { "#liens": "links", "#apercus": "screenshots", "#testeurs": "testers", "#api": "apis" };
+const TAB_HASH: Record<Tab, string> = { journal: "#journal", links: "#liens", screenshots: "#apercus", testers: "#testeurs", apis: "#api" };
 const tabFromHash = (): Tab => HASH_TABS[window.location.hash] ?? "journal";
 
 /** Fiche d'un projet (/projects/[slug]) : en-tête, journal, liens de test, aperçus, testeurs, équipe. */
@@ -92,11 +93,12 @@ export function ProjectPage({ slug }: { slug: string }) {
         }
     };
 
-    const tabs: { id: Tab; label: string; count: number; Icon: typeof Layers }[] = [
+    const tabs: { id: Tab; label: string; count?: number; Icon: typeof Layers }[] = [
         { id: "journal", label: "Journal & Publications", count: project.entries_count, Icon: Layers },
         { id: "links", label: "Liens de test", count: project.test_links_count, Icon: FlaskConical },
         { id: "screenshots", label: "Aperçus", count: project.screenshots_count, Icon: ImageIcon },
         { id: "testers", label: "Testeurs & Retours", count: project.testers_count, Icon: Users },
+        { id: "apis", label: "API associées", Icon: Code2 },
     ];
 
     return (
@@ -193,7 +195,7 @@ export function ProjectPage({ slug }: { slug: string }) {
                         {tabs.map(({ id, label, count, Icon }) => (
                             <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => openTab(id)}
                                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 whitespace-nowrap transition-colors ${tab === id ? "bg-blue-700 font-semibold text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
-                                <Icon className="size-3.5" aria-hidden="true" /> {label} ({count})
+                                <Icon className="size-3.5" aria-hidden="true" /> {label}{count !== undefined && ` (${count})`}
                             </button>
                         ))}
                     </div>
@@ -206,6 +208,7 @@ export function ProjectPage({ slug }: { slug: string }) {
                     {tab === "links" && <TestLinksTab project={project} onChanged={reload} />}
                     {tab === "screenshots" && <ScreenshotsTab project={project} onChanged={reload} />}
                     {tab === "testers" && <TestersTab project={project} onChanged={reload} requireLogin={requireLogin} />}
+                    {tab === "apis" && <ProjectApisTab project={project} />}
                 </div>
 
                 <aside className="space-y-5 lg:col-span-4">

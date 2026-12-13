@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Building, Calendar, ExternalLink, Globe, MapPin, Users } from "lucide-react";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { OrganizationApis } from "@/features/apis/components/OrganizationApis";
 import { ProfileAvatar } from "@/features/profiles";
 
 import { ORGANIZATION_KINDS, prettyWebsite } from "../constants";
@@ -127,6 +128,7 @@ function OrganizationContent({ organization, members, onSaved, reload }: {
                                     <p className="mt-2.5 text-sm text-slate-500">Aucune description pour le moment.</p>
                                 )}
                             </section>
+                            <OrganizationApis organization={organization} canManage={canManage} />
                         </TabsContent>
 
                         <TabsContent value="members">

@@ -27,6 +27,13 @@ describe("redirections d'authentification", () => {
         expect(isPublicRoute("/community/django-kinshasa")).toBe(true);
         expect(isPublicRoute("/projects")).toBe(true);
         expect(isPublicRoute("/projects/biloko-pay")).toBe(true);
+        // Catalogue d'API : public ; publication, mes API et collections privées
+        expect(isPublicRoute("/explore")).toBe(true);
+        expect(isPublicRoute("/explore/providers")).toBe(true);
+        expect(isPublicRoute("/apis/kongo-pay")).toBe(true);
+        expect(isPublicRoute("/explore/publish")).toBe(false);
+        expect(isPublicRoute("/explore/my-apis")).toBe(false);
+        expect(isPublicRoute("/explore/collections/abc")).toBe(false);
     });
 
     it("n'accepte que des chemins internes comme destination de retour", () => {

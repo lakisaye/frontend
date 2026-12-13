@@ -1,9 +1,15 @@
-import React from 'react';
-import { ExploreWorkspace } from '@/components/marketplace/ExploreWorkspace';
+import { Suspense } from "react";
+import type { Metadata } from "next";
 
-/**
- * Page API Explorer (/explore) — Catalogue interactif et découverte des API.
- */
-export default function ExplorePage() {
-  return <ExploreWorkspace />;
+import { ApiCatalog } from "@/features/apis";
+
+export const metadata: Metadata = { title: "Explorer les API · Lakisaye" };
+
+/** Catalogue des API (/explore). */
+export default function Route() {
+  return (
+    <Suspense fallback={<div className="mx-auto h-72 max-w-7xl animate-pulse px-4 py-8" />}>
+      <ApiCatalog />
+    </Suspense>
+  );
 }

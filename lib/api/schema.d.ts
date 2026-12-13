@@ -22,6 +22,420 @@ export interface paths {
         patch: operations["accounts_me_partial_update"];
         trace?: never;
     };
+    "/api/v1/apis/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Catalogue des API (filtres, recherche, tri) et publication d'une API. */
+        get: operations["apis_list"];
+        put?: never;
+        /** @description Catalogue des API (filtres, recherche, tri) et publication d'une API. */
+        post: operations["apis_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["apis_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["apis_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["apis_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/apis/{slug}/discussions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["apis_discussions_list"];
+        put?: never;
+        post: operations["apis_discussions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/{slug}/endpoints/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["apis_endpoints_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/{slug}/favorite/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Mettre en favori */
+        put: operations["apis_favorite_update"];
+        post?: never;
+        /** Retirer des favoris */
+        delete: operations["apis_favorite_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/{slug}/plans/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["apis_plans_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/{slug}/reviews/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["apis_reviews_list"];
+        put?: never;
+        /** Publier ou mettre à jour mon avis */
+        post: operations["apis_reviews_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/{slug}/versions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["apis_versions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/categories/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catégories et nombre d'API */
+        get: operations["apis_categories_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/collections/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mes collections */
+        get: operations["apis_collections_list"];
+        put?: never;
+        post: operations["apis_collections_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/collections/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Collection (la mienne, ou partagée) */
+        get: operations["apis_collections_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["apis_collections_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["apis_collections_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/apis/collections/{id}/apis/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ajouter une API à la collection */
+        post: operations["apis_collections_apis_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/collections/{id}/apis/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Retirer une API de la collection */
+        delete: operations["apis_collections_apis_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/discussions/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["apis_discussions_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/discussions/{id}/replies/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["apis_discussions_replies_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/endpoints/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["apis_endpoints_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["apis_endpoints_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/apis/mine/stats/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Statistiques des API que je gère */
+        get: operations["apis_mine_stats_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/plans/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["apis_plans_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/project-links/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** API associées à un projet */
+        get: operations["apis_project_links_retrieve"];
+        put?: never;
+        post: operations["apis_project_links_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/project-links/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["apis_project_links_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/providers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Organisations et membres qui publient */
+        get: operations["apis_providers_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/providers/{slug}/follow/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Suivre une organisation qui publie des API */
+        put: operations["apis_providers_follow_update"];
+        post?: never;
+        delete: operations["apis_providers_follow_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/replies/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["apis_replies_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/reviews/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["apis_reviews_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/versions/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["apis_versions_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/collectives/": {
         parameters: {
             query?: never;
@@ -1726,6 +2140,278 @@ export interface components {
             code_language?: string;
             code?: string;
         };
+        Api: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Identifiant */
+            readonly slug: string;
+            /** Nom */
+            readonly name: string;
+            /** Accroche */
+            readonly tagline: string;
+            /** Catégorie */
+            readonly category: components["schemas"]["ApiCategoryEnum"];
+            category_label: string;
+            readonly protocol: components["schemas"]["ApiProtocolEnum"];
+            protocol_label: string;
+            /** Authentification */
+            readonly auth_method: components["schemas"]["ApiAuthMethodEnum"];
+            auth_label: string;
+            /** Modèle tarifaire */
+            readonly pricing: components["schemas"]["ApiPricingEnum"];
+            pricing_label: string;
+            readonly visibility: components["schemas"]["VisibilityEnum"];
+            /** Statut */
+            readonly status: components["schemas"]["ApiStatusEnum"];
+            status_label: string;
+            /** Version courante */
+            readonly version: string;
+            /** Couleur */
+            readonly tone: components["schemas"]["ApiToneEnum"];
+            technologies: components["schemas"]["TechnologySummary"][];
+            readonly publisher: components["schemas"]["Publisher"];
+            /** Format: double */
+            rating?: number | null;
+            /** @default 0 */
+            reviews_count: number;
+            /** @default 0 */
+            favorites_count: number;
+            /** @default 0 */
+            endpoints_count: number;
+            /** @default false */
+            is_favorite: boolean;
+            /** @default false */
+            can_manage: boolean;
+            /**
+             * Publiée le
+             * Format: date-time
+             */
+            readonly published_at: string | null;
+            /** Format: date-time */
+            readonly updated_at: string;
+            /** Présentation */
+            readonly description: string;
+            /** Format */
+            readonly data_format: components["schemas"]["ApiDataFormatEnum"];
+            data_format_label: string;
+            visibility_label: string;
+            /**
+             * URL de base
+             * Format: uri
+             */
+            readonly base_url: string;
+            /**
+             * Site officiel
+             * Format: uri
+             */
+            readonly website: string;
+            /**
+             * Spécification OpenAPI
+             * Format: uri
+             */
+            readonly openapi_url: string;
+            features: string[];
+            use_cases: string[];
+            /** Prise en main */
+            readonly getting_started: string;
+            /** Conditions d'utilisation */
+            readonly terms: string;
+            endpoints: components["schemas"]["Endpoint"][];
+            plans: components["schemas"]["Plan"][];
+            versions: components["schemas"]["Version"][];
+            /** @default 0 */
+            discussions_count: number;
+            /** @default 0 */
+            projects_count: number;
+            organization_slug?: string | null;
+            readonly rating_breakdown: {
+                [key: string]: number;
+            };
+            readonly collection_ids: string[];
+            readonly used_by: components["schemas"]["ProjectUsage"][];
+            /** Format: uuid */
+            readonly my_review: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `api_key` - Clé d'API
+         *     * `bearer` - Bearer JWT
+         *     * `oauth2` - OAuth 2.0
+         *     * `hmac` - HMAC
+         *     * `basic` - Basic / mTLS
+         *     * `none` - Aucune
+         * @enum {string}
+         */
+        ApiAuthMethodEnum: "api_key" | "bearer" | "oauth2" | "hmac" | "basic" | "none";
+        ApiCategory: {
+            id: components["schemas"]["ApiCategoryEnum"];
+            label: string;
+            apis_count: number;
+        };
+        /**
+         * @description * `ai` - Intelligence artificielle
+         *     * `payment` - Paiement & finance
+         *     * `communication` - Communication
+         *     * `geo` - Géolocalisation & cartes
+         *     * `data` - Données & analytique
+         *     * `auth` - Authentification
+         *     * `commerce` - E-commerce
+         *     * `education` - Éducation
+         *     * `health` - Santé
+         *     * `devtools` - Outils développeur
+         *     * `social` - Réseaux sociaux
+         *     * `cloud` - Cloud & infrastructure
+         * @enum {string}
+         */
+        ApiCategoryEnum: "ai" | "payment" | "communication" | "geo" | "data" | "auth" | "commerce" | "education" | "health" | "devtools" | "social" | "cloud";
+        /**
+         * @description * `json` - JSON
+         *     * `xml` - XML
+         *     * `graphql` - GraphQL JSON
+         * @enum {string}
+         */
+        ApiDataFormatEnum: "json" | "xml" | "graphql";
+        /**
+         * @description * `free` - Gratuite
+         *     * `freemium` - Freemium
+         *     * `paid` - Payante
+         * @enum {string}
+         */
+        ApiPricingEnum: "free" | "freemium" | "paid";
+        /**
+         * @description * `rest` - REST
+         *     * `graphql` - GraphQL
+         *     * `soap` - SOAP
+         * @enum {string}
+         */
+        ApiProtocolEnum: "rest" | "graphql" | "soap";
+        /**
+         * @description * `organization` - Organisation
+         *     * `member` - Membre
+         * @enum {string}
+         */
+        ApiPublisherKindEnum: "organization" | "member";
+        /**
+         * @description * `uses` - Utilise
+         *     * `exposes` - Expose
+         * @enum {string}
+         */
+        ApiRelationEnum: "uses" | "exposes";
+        /**
+         * @description * `draft` - Brouillon
+         *     * `active` - Publiée
+         *     * `archived` - Archivée
+         * @enum {string}
+         */
+        ApiStatusEnum: "draft" | "active" | "archived";
+        ApiSummary: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Identifiant */
+            readonly slug: string;
+            /** Nom */
+            readonly name: string;
+            /** Accroche */
+            readonly tagline: string;
+            /** Catégorie */
+            readonly category: components["schemas"]["ApiCategoryEnum"];
+            category_label: string;
+            readonly protocol: components["schemas"]["ApiProtocolEnum"];
+            protocol_label: string;
+            /** Authentification */
+            readonly auth_method: components["schemas"]["ApiAuthMethodEnum"];
+            auth_label: string;
+            /** Modèle tarifaire */
+            readonly pricing: components["schemas"]["ApiPricingEnum"];
+            pricing_label: string;
+            readonly visibility: components["schemas"]["VisibilityEnum"];
+            /** Statut */
+            readonly status: components["schemas"]["ApiStatusEnum"];
+            status_label: string;
+            /** Version courante */
+            readonly version: string;
+            /** Couleur */
+            readonly tone: components["schemas"]["ApiToneEnum"];
+            technologies: components["schemas"]["TechnologySummary"][];
+            readonly publisher: components["schemas"]["Publisher"];
+            /** Format: double */
+            rating?: number | null;
+            /** @default 0 */
+            reviews_count: number;
+            /** @default 0 */
+            favorites_count: number;
+            /** @default 0 */
+            endpoints_count: number;
+            /** @default false */
+            is_favorite: boolean;
+            /** @default false */
+            can_manage: boolean;
+            /**
+             * Publiée le
+             * Format: date-time
+             */
+            readonly published_at: string | null;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description * `blue` - Bleu
+         *     * `orange` - Orange
+         *     * `emerald` - Vert
+         *     * `indigo` - Indigo
+         *     * `rose` - Rose
+         *     * `slate` - Ardoise
+         * @enum {string}
+         */
+        ApiToneEnum: "blue" | "orange" | "emerald" | "indigo" | "rose" | "slate";
+        /**
+         * @description * `integration` - Intégration
+         *     * `auth` - Authentification
+         *     * `performance` - Performance
+         *     * `suggestion` - Suggestion
+         * @enum {string}
+         */
+        ApiTopicEnum: "integration" | "auth" | "performance" | "suggestion";
+        ApiWriteRequest: {
+            name: string;
+            tagline: string;
+            description: string;
+            /** Catégorie */
+            category: components["schemas"]["ApiCategoryEnum"];
+            protocol?: components["schemas"]["ApiProtocolEnum"];
+            /** Authentification */
+            auth_method?: components["schemas"]["ApiAuthMethodEnum"];
+            /** Modèle tarifaire */
+            pricing?: components["schemas"]["ApiPricingEnum"];
+            visibility?: components["schemas"]["VisibilityEnum"];
+            /** Statut */
+            status?: components["schemas"]["ApiStatusEnum"];
+            /** Format */
+            data_format?: components["schemas"]["ApiDataFormatEnum"];
+            /** Version courante */
+            version?: string;
+            /**
+             * URL de base
+             * Format: uri
+             */
+            base_url: string;
+            /** Site officiel */
+            website?: string;
+            /** Spécification OpenAPI */
+            openapi_url?: string;
+            technologies?: string[];
+            features?: string[];
+            use_cases?: string[];
+            /** Prise en main */
+            getting_started?: string;
+            /** Conditions d'utilisation */
+            terms?: string;
+            /** Couleur */
+            tone?: components["schemas"]["ApiToneEnum"];
+            /** @description Publier au nom d'une organisation que vous gérez (création). */
+            organization?: string;
+        };
         /** @description Auteur affiché sur une publication (photo et titre lus sur son profil s'il existe). */
         Author: {
             /** Format: uuid */
@@ -1775,6 +2461,52 @@ export interface components {
          * @enum {string}
          */
         CollaboratorStatusEnum: "active" | "invited";
+        Collection: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Nom */
+            readonly name: string;
+            readonly description: string;
+            /** Couleur */
+            readonly tone: components["schemas"]["ApiToneEnum"];
+            /** Partagée par lien */
+            readonly is_shared: boolean;
+            /** @default 0 */
+            apis_count: number;
+            owner: components["schemas"]["CollectiveUser"];
+            readonly is_owner: boolean;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        CollectionDetail: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Nom */
+            readonly name: string;
+            readonly description: string;
+            /** Couleur */
+            readonly tone: components["schemas"]["ApiToneEnum"];
+            /** Partagée par lien */
+            readonly is_shared: boolean;
+            /** @default 0 */
+            apis_count: number;
+            owner: components["schemas"]["CollectiveUser"];
+            readonly is_owner: boolean;
+            /** Format: date-time */
+            readonly updated_at: string;
+            readonly apis: components["schemas"]["ApiSummary"][];
+        };
+        CollectionItemWriteRequest: {
+            api: string;
+        };
+        CollectionWriteRequest: {
+            name: string;
+            description?: string;
+            /** @default blue */
+            tone: components["schemas"]["ApiToneEnum"];
+            /** Partagée par lien */
+            is_shared?: boolean;
+        };
         Collective: {
             /** Format: uuid */
             readonly id: string;
@@ -2072,6 +2804,29 @@ export interface components {
         CommentRequest: {
             content: string;
         };
+        Discussion: {
+            /** Format: uuid */
+            readonly id: string;
+            author: components["schemas"]["CollectiveUser"];
+            /** Sujet */
+            readonly topic: components["schemas"]["ApiTopicEnum"];
+            topic_label: string;
+            /** Titre */
+            readonly title: string;
+            /** Message */
+            readonly content: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            replies: components["schemas"]["Reply"][];
+            readonly is_team: boolean;
+            readonly can_delete: boolean;
+        };
+        DiscussionWriteRequest: {
+            /** @default integration */
+            topic: components["schemas"]["ApiTopicEnum"];
+            title: string;
+            content: string;
+        };
         EcosystemItem: {
             /** Format: uuid */
             readonly id: string;
@@ -2155,6 +2910,46 @@ export interface components {
             end_year?: number | null;
             description?: string;
         };
+        Endpoint: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Méthode */
+            method?: components["schemas"]["HttpMethodEnum"];
+            /** Chemin */
+            path: string;
+            /** Résumé */
+            summary: string;
+            description?: string;
+            /** Authentification requise */
+            auth_required?: boolean;
+            parameters?: components["schemas"]["Parameter"][];
+            /** Exemple de requête */
+            request_example?: string;
+            /** Exemple de réponse */
+            response_example?: string;
+            status_codes?: components["schemas"]["StatusCode"][];
+            /** Format: int64 */
+            position?: number;
+        };
+        EndpointRequest: {
+            /** Méthode */
+            method?: components["schemas"]["HttpMethodEnum"];
+            /** Chemin */
+            path: string;
+            /** Résumé */
+            summary: string;
+            description?: string;
+            /** Authentification requise */
+            auth_required?: boolean;
+            parameters?: components["schemas"]["ParameterRequest"][];
+            /** Exemple de requête */
+            request_example?: string;
+            /** Exemple de réponse */
+            response_example?: string;
+            status_codes?: components["schemas"]["StatusCodeRequest"][];
+            /** Format: int64 */
+            position?: number;
+        };
         /** @description Nouvelle entrée du journal (multipart si des images sont jointes). */
         EntryWriteRequest: {
             kind: components["schemas"]["ProjectEntryKindEnum"];
@@ -2216,6 +3011,10 @@ export interface components {
             end_date?: string | null;
             description?: string;
         };
+        FavoriteResult: {
+            is_favorite: boolean;
+            favorites_count: number;
+        };
         Follow: {
             following: boolean;
         };
@@ -2226,6 +3025,15 @@ export interface components {
             name: string;
             posts_count: number;
         };
+        /**
+         * @description * `GET` - GET
+         *     * `POST` - POST
+         *     * `PUT` - PUT
+         *     * `PATCH` - PATCH
+         *     * `DELETE` - DELETE
+         * @enum {string}
+         */
+        HttpMethodEnum: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
         InviteCollaboratorRequest: {
             /** @default  */
             role: string;
@@ -2279,6 +3087,32 @@ export interface components {
          * @enum {string}
          */
         LinkKindEnum: "github" | "gitlab" | "linkedin" | "stackoverflow" | "x" | "website" | "blog" | "other";
+        LinkedApi: {
+            /** Identifiant */
+            readonly slug: string;
+            /** Nom */
+            readonly name: string;
+            /** Accroche */
+            readonly tagline: string;
+            /** Couleur */
+            readonly tone: components["schemas"]["ApiToneEnum"];
+            /** Catégorie */
+            readonly category: components["schemas"]["ApiCategoryEnum"];
+            category_label: string;
+            /** Version courante */
+            readonly version: string;
+            /** Statut */
+            readonly status: components["schemas"]["ApiStatusEnum"];
+            readonly publisher: components["schemas"]["Publisher"];
+        };
+        /**
+         * @description * `path` - path
+         *     * `query` - query
+         *     * `header` - header
+         *     * `body` - body
+         * @enum {string}
+         */
+        LocationEnum: "path" | "query" | "header" | "body";
         LogoUploadRequest: {
             /** Format: binary */
             logo: string;
@@ -2393,6 +3227,17 @@ export interface components {
          * @enum {string}
          */
         MembershipRoleEnum: "admin" | "member";
+        MyApiStats: {
+            total: number;
+            active: number;
+            drafts: number;
+            private: number;
+            favorites: number;
+            reviews: number;
+            /** Format: double */
+            rating: number | null;
+            discussions: number;
+        };
         /** @description Une de mes organisations (onglet « Mes organisations »). */
         MyMembership: {
             /** Format: uuid */
@@ -2442,9 +3287,10 @@ export interface components {
          *     * `invitation` - Invitations
          *     * `qa` - Questions & réponses
          *     * `project` - Projets
+         *     * `api` - API
          * @enum {string}
          */
-        NotificationCategoryEnum: "social" | "mention" | "invitation" | "qa" | "project";
+        NotificationCategoryEnum: "social" | "mention" | "invitation" | "qa" | "project" | "api";
         NotificationCount: {
             unread: number;
             by_category: components["schemas"]["UnreadByCategory"];
@@ -2472,9 +3318,14 @@ export interface components {
          *     * `project_entry` - Nouvelle entrée de journal
          *     * `project_star` - Étoile sur un projet
          *     * `project_tester` - Nouveau testeur
+         *     * `api_review` - Avis sur une API
+         *     * `api_discussion` - Discussion sur une API
+         *     * `api_reply` - Réponse dans une discussion d'API
+         *     * `api_version` - Nouvelle version d'une API
+         *     * `api_published` - Nouvelle API d'un fournisseur suivi
          * @enum {string}
          */
-        NotificationKindEnum: "follow" | "post_like" | "post_comment" | "mention" | "collective_invitation" | "collective_request" | "collective_accepted" | "collective_like" | "collective_comment" | "org_invitation" | "org_request" | "org_accepted" | "qa_answer" | "qa_accepted" | "qa_collaborator_invite" | "qa_collaborator_joined" | "qa_ecosystem" | "project_invitation" | "project_joined" | "project_entry" | "project_star" | "project_tester";
+        NotificationKindEnum: "follow" | "post_like" | "post_comment" | "mention" | "collective_invitation" | "collective_request" | "collective_accepted" | "collective_like" | "collective_comment" | "org_invitation" | "org_request" | "org_accepted" | "qa_answer" | "qa_accepted" | "qa_collaborator_invite" | "qa_collaborator_joined" | "qa_ecosystem" | "project_invitation" | "project_joined" | "project_entry" | "project_star" | "project_tester" | "api_review" | "api_discussion" | "api_reply" | "api_version" | "api_published";
         NotificationReadAllRequest: {
             category?: (components["schemas"]["NotificationCategoryEnum"] | components["schemas"]["NullEnum"]) | null;
         };
@@ -2603,6 +3454,21 @@ export interface components {
              */
             accepts_requests?: boolean;
         };
+        PaginatedApiSummaryList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["ApiSummary"][];
+        };
         PaginatedCollectiveMemberList: {
             /** @example 123 */
             count: number;
@@ -2662,6 +3528,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["CollectiveSummary"][];
+        };
+        PaginatedDiscussionList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Discussion"][];
         };
         PaginatedMemberList: {
             /** @example 123 */
@@ -2749,6 +3630,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["QuestionSummary"][];
         };
+        PaginatedReviewList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Review"][];
+        };
         PaginatedTechnologyList: {
             /** @example 123 */
             count: number;
@@ -2764,6 +3660,32 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Technology"][];
         };
+        Parameter: {
+            name: string;
+            /** @default query */
+            location: components["schemas"]["LocationEnum"];
+            /** @default string */
+            type: string;
+            /** @default false */
+            required: boolean;
+            /** @default  */
+            description: string;
+            /** @default  */
+            example: string;
+        };
+        ParameterRequest: {
+            name: string;
+            /** @default query */
+            location: components["schemas"]["LocationEnum"];
+            /** @default string */
+            type: string;
+            /** @default false */
+            required: boolean;
+            /** @default  */
+            description: string;
+            /** @default  */
+            example: string;
+        };
         PatchedAnswerWriteRequest: {
             body?: string;
             /** Fichier */
@@ -2771,6 +3693,53 @@ export interface components {
             /** Langage */
             code_language?: string;
             code?: string;
+        };
+        PatchedApiWriteRequest: {
+            name?: string;
+            tagline?: string;
+            description?: string;
+            /** Catégorie */
+            category?: components["schemas"]["ApiCategoryEnum"];
+            protocol?: components["schemas"]["ApiProtocolEnum"];
+            /** Authentification */
+            auth_method?: components["schemas"]["ApiAuthMethodEnum"];
+            /** Modèle tarifaire */
+            pricing?: components["schemas"]["ApiPricingEnum"];
+            visibility?: components["schemas"]["VisibilityEnum"];
+            /** Statut */
+            status?: components["schemas"]["ApiStatusEnum"];
+            /** Format */
+            data_format?: components["schemas"]["ApiDataFormatEnum"];
+            /** Version courante */
+            version?: string;
+            /**
+             * URL de base
+             * Format: uri
+             */
+            base_url?: string;
+            /** Site officiel */
+            website?: string;
+            /** Spécification OpenAPI */
+            openapi_url?: string;
+            technologies?: string[];
+            features?: string[];
+            use_cases?: string[];
+            /** Prise en main */
+            getting_started?: string;
+            /** Conditions d'utilisation */
+            terms?: string;
+            /** Couleur */
+            tone?: components["schemas"]["ApiToneEnum"];
+            /** @description Publier au nom d'une organisation que vous gérez (création). */
+            organization?: string;
+        };
+        PatchedCollectionWriteRequest: {
+            name?: string;
+            description?: string;
+            /** @default blue */
+            tone: components["schemas"]["ApiToneEnum"];
+            /** Partagée par lien */
+            is_shared?: boolean;
         };
         PatchedCollectivePostWriteRequest: {
             kind?: components["schemas"]["CollectivePostKindEnum"];
@@ -2829,6 +3798,25 @@ export interface components {
              */
             end_year?: number | null;
             description?: string;
+        };
+        PatchedEndpointRequest: {
+            /** Méthode */
+            method?: components["schemas"]["HttpMethodEnum"];
+            /** Chemin */
+            path?: string;
+            /** Résumé */
+            summary?: string;
+            description?: string;
+            /** Authentification requise */
+            auth_required?: boolean;
+            parameters?: components["schemas"]["ParameterRequest"][];
+            /** Exemple de requête */
+            request_example?: string;
+            /** Exemple de réponse */
+            response_example?: string;
+            status_codes?: components["schemas"]["StatusCodeRequest"][];
+            /** Format: int64 */
+            position?: number;
         };
         PatchedEntryResolveRequest: {
             resolved?: boolean;
@@ -2981,6 +3969,42 @@ export interface components {
             /** @description Identifiant du collectif ; vide pour une question publique. */
             collective?: string;
         };
+        Plan: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Nom */
+            name: string;
+            /**
+             * Prix
+             * @description Ex. « Gratuit », « 25 $ / mois ».
+             */
+            price: string;
+            quota?: string;
+            /** Limite de débit */
+            rate_limit?: string;
+            features?: string[];
+            /** Mise en avant */
+            highlighted?: boolean;
+            /** Format: int64 */
+            position?: number;
+        };
+        PlanRequest: {
+            /** Nom */
+            name: string;
+            /**
+             * Prix
+             * @description Ex. « Gratuit », « 25 $ / mois ».
+             */
+            price: string;
+            quota?: string;
+            /** Limite de débit */
+            rate_limit?: string;
+            features?: string[];
+            /** Mise en avant */
+            highlighted?: boolean;
+            /** Format: int64 */
+            position?: number;
+        };
         Post: {
             /** Format: uuid */
             readonly id: string;
@@ -3007,6 +4031,7 @@ export interface components {
             readonly saved: boolean;
             readonly is_author: boolean;
             readonly project: components["schemas"]["PostProject"] | null;
+            readonly api: components["schemas"]["PostApi"] | null;
             /** Format: date-time */
             readonly created_at: string;
             /**
@@ -3014,6 +4039,21 @@ export interface components {
              * Format: date-time
              */
             edited_at?: string | null;
+        };
+        /**
+         * @description API annoncée par une publication de type « API » (mise en ligne ou nouvelle version).
+         *     Lue par la relation inverse `post.api_announcement` posée par l'app `apis`.
+         */
+        PostApi: {
+            slug: string;
+            name: string;
+            tagline: string;
+            tone: string;
+            category_label: string;
+            protocol_label: string;
+            kind: string;
+            kind_label: string;
+            version: string;
         };
         /** @description Création en multipart : champs texte + jusqu'à 4 images (et leurs textes alternatifs). */
         PostCreateRequest: {
@@ -3047,9 +4087,10 @@ export interface components {
          *     * `code` - Extrait de code
          *     * `question` - Question technique
          *     * `project` - Projet
+         *     * `api` - API
          * @enum {string}
          */
-        PostKindEnum: "classic" | "code" | "question" | "project";
+        PostKindEnum: "classic" | "code" | "question" | "project" | "api";
         /**
          * @description Projet et entrée de journal d'une publication de type « Projet ».
          *     Lus par la relation inverse `post.project_entry` posée par l'app `projects`.
@@ -3208,6 +4249,25 @@ export interface components {
             readonly can_edit: boolean;
             readonly is_owner: boolean;
         };
+        ProjectApi: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly relation: components["schemas"]["ApiRelationEnum"];
+            relation_label: string;
+            api: components["schemas"]["LinkedApi"];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        ProjectApiList: {
+            can_edit: boolean;
+            links: components["schemas"]["ProjectApi"][];
+        };
+        ProjectApiWriteRequest: {
+            project: string;
+            api: string;
+            /** @default uses */
+            relation: components["schemas"]["ApiRelationEnum"];
+        };
         /**
          * @description * `education` - Éducation
          *     * `payment` - Paiement
@@ -3315,6 +4375,12 @@ export interface components {
             slug: string;
             projects_count: number;
         };
+        ProjectUsage: {
+            slug: string;
+            name: string;
+            relation: components["schemas"]["ApiRelationEnum"];
+            relation_label: string;
+        };
         /**
          * @description * `public` - Public
          *     * `private` - Privé (équipe)
@@ -3337,6 +4403,31 @@ export interface components {
             demo_url?: string;
             /** Couleur */
             cover_tone?: components["schemas"]["ProjectCoverToneEnum"];
+        };
+        Provider: {
+            kind: components["schemas"]["ApiPublisherKindEnum"];
+            name: string;
+            handle: string;
+            avatar: string | null;
+            tagline: string;
+            url: string;
+            apis_count: number;
+            followers_count: number;
+            /** Format: double */
+            rating: number | null;
+            following: boolean;
+        };
+        ProviderFollowResult: {
+            following: boolean;
+            followers_count: number;
+        };
+        /** @description Éditeur affiché : l'organisation, sinon le membre auteur. */
+        Publisher: {
+            kind: components["schemas"]["ApiPublisherKindEnum"];
+            name: string;
+            handle: string;
+            avatar: string | null;
+            url: string;
         };
         QaStats: {
             total: number;
@@ -3462,6 +4553,20 @@ export interface components {
         ReorderRequest: {
             ids: string[];
         };
+        Reply: {
+            /** Format: uuid */
+            readonly id: string;
+            author: components["schemas"]["CollectiveUser"];
+            /** Réponse */
+            readonly content: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly is_team: boolean;
+            readonly can_delete: boolean;
+        };
+        ReplyWriteRequest: {
+            content: string;
+        };
         /**
          * @description * `invitation` - Invitation
          *     * `request` - Demande d'adhésion
@@ -3486,6 +4591,31 @@ export interface components {
          * @enum {string}
          */
         ResourceKindEnum: "documentation" | "tutorial" | "repository" | "example" | "guide" | "link";
+        Review: {
+            /** Format: uuid */
+            readonly id: string;
+            author: components["schemas"]["CollectiveUser"];
+            /** Note */
+            readonly rating: number;
+            /** Titre */
+            readonly title: string;
+            /** Avis */
+            readonly comment: string;
+            /** Version testée */
+            readonly version_tested: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+            readonly can_delete: boolean;
+        };
+        ReviewWriteRequest: {
+            rating: number;
+            title: string;
+            comment: string;
+            /** Version testée */
+            version_tested?: string;
+        };
         Screenshot: {
             /** Format: uuid */
             readonly id: string;
@@ -3532,6 +4662,16 @@ export interface components {
             following_count: number;
             is_following: boolean;
             follows_you: boolean;
+        };
+        StatusCode: {
+            code: number;
+            /** @default  */
+            description: string;
+        };
+        StatusCodeRequest: {
+            code: number;
+            /** @default  */
+            description: string;
         };
         TeamInviteRequest: {
             username: string;
@@ -3658,6 +4798,7 @@ export interface components {
             invitation: number;
             qa: number;
             project: number;
+            api: number;
         };
         /**
          * @description * `-1` - -1
@@ -3666,6 +4807,34 @@ export interface components {
          * @enum {integer}
          */
         ValueEnum: -1 | 0 | 1;
+        Version: {
+            /** Format: uuid */
+            readonly id: string;
+            version: string;
+            /** Résumé */
+            summary: string;
+            features?: string[];
+            fixes?: string[];
+            breaking?: string[];
+            /**
+             * Date
+             * Format: date
+             */
+            released_on?: string;
+        };
+        VersionRequest: {
+            version: string;
+            /** Résumé */
+            summary: string;
+            features?: string[];
+            fixes?: string[];
+            breaking?: string[];
+            /**
+             * Date
+             * Format: date
+             */
+            released_on?: string;
+        };
         /** @description Situation du visiteur vis-à-vis de l'organisation. */
         Viewer: {
             role: (components["schemas"]["MemberRoleEnum"] | components["schemas"]["NullEnum"]) | null;
@@ -3744,6 +4913,904 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Me"];
                 };
+            };
+        };
+    };
+    apis_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `api_key` - Clé d'API
+                 *     * `bearer` - Bearer JWT
+                 *     * `oauth2` - OAuth 2.0
+                 *     * `hmac` - HMAC
+                 *     * `basic` - Basic / mTLS
+                 *     * `none` - Aucune
+                 */
+                auth_method?: "api_key" | "bearer" | "oauth2" | "hmac" | "basic" | "none" | "";
+                /**
+                 * @description * `ai` - Intelligence artificielle
+                 *     * `payment` - Paiement & finance
+                 *     * `communication` - Communication
+                 *     * `geo` - Géolocalisation & cartes
+                 *     * `data` - Données & analytique
+                 *     * `auth` - Authentification
+                 *     * `commerce` - E-commerce
+                 *     * `education` - Éducation
+                 *     * `health` - Santé
+                 *     * `devtools` - Outils développeur
+                 *     * `social` - Réseaux sociaux
+                 *     * `cloud` - Cloud & infrastructure
+                 */
+                category?: "ai" | "payment" | "communication" | "geo" | "data" | "auth" | "commerce" | "education" | "health" | "devtools" | "social" | "cloud" | "";
+                favorites?: boolean;
+                mine?: boolean;
+                organization?: string;
+                owner?: string;
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+                /**
+                 * @description * `free` - Gratuite
+                 *     * `freemium` - Freemium
+                 *     * `paid` - Payante
+                 */
+                pricing?: "free" | "freemium" | "paid" | "";
+                /**
+                 * @description * `rest` - REST
+                 *     * `graphql` - GraphQL
+                 *     * `soap` - SOAP
+                 */
+                protocol?: "rest" | "graphql" | "soap" | "";
+                search?: string;
+                /**
+                 * @description * `recent` - recent
+                 *     * `popular` - popular
+                 *     * `rating` - rating
+                 *     * `name` - name
+                 */
+                sort?: "recent" | "popular" | "rating" | "name";
+                /**
+                 * @description * `draft` - Brouillon
+                 *     * `active` - Publiée
+                 *     * `archived` - Archivée
+                 */
+                status?: "draft" | "active" | "archived" | "";
+                technology?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedApiSummaryList"];
+                };
+            };
+        };
+    };
+    apis_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApiWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApiWriteRequest"];
+                "multipart/form-data": components["schemas"]["ApiWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api"];
+                };
+            };
+        };
+    };
+    apis_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api"];
+                };
+            };
+        };
+    };
+    apis_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apis_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedApiWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedApiWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedApiWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api"];
+                };
+            };
+        };
+    };
+    apis_discussions_list: {
+        parameters: {
+            query?: {
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedDiscussionList"];
+                };
+            };
+        };
+    };
+    apis_discussions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscussionWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DiscussionWriteRequest"];
+                "multipart/form-data": components["schemas"]["DiscussionWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Discussion"];
+                };
+            };
+        };
+    };
+    apis_endpoints_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EndpointRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EndpointRequest"];
+                "multipart/form-data": components["schemas"]["EndpointRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Endpoint"];
+                };
+            };
+        };
+    };
+    apis_favorite_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FavoriteResult"];
+                };
+            };
+        };
+    };
+    apis_favorite_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apis_plans_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PlanRequest"];
+                "multipart/form-data": components["schemas"]["PlanRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plan"];
+                };
+            };
+        };
+    };
+    apis_reviews_list: {
+        parameters: {
+            query?: {
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedReviewList"];
+                };
+            };
+        };
+    };
+    apis_reviews_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReviewWriteRequest"];
+                "multipart/form-data": components["schemas"]["ReviewWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Review"];
+                };
+            };
+        };
+    };
+    apis_versions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VersionRequest"];
+                "multipart/form-data": components["schemas"]["VersionRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Version"];
+                };
+            };
+        };
+    };
+    apis_categories_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiCategory"][];
+                };
+            };
+        };
+    };
+    apis_collections_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Collection"][];
+                };
+            };
+        };
+    };
+    apis_collections_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectionWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CollectionWriteRequest"];
+                "multipart/form-data": components["schemas"]["CollectionWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Collection"];
+                };
+            };
+        };
+    };
+    apis_collections_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionDetail"];
+                };
+            };
+        };
+    };
+    apis_collections_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apis_collections_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCollectionWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCollectionWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCollectionWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionDetail"];
+                };
+            };
+        };
+    };
+    apis_collections_apis_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectionItemWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CollectionItemWriteRequest"];
+                "multipart/form-data": components["schemas"]["CollectionItemWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionDetail"];
+                };
+            };
+        };
+    };
+    apis_collections_apis_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apis_discussions_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apis_discussions_replies_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplyWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReplyWriteRequest"];
+                "multipart/form-data": components["schemas"]["ReplyWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reply"];
+                };
+            };
+        };
+    };
+    apis_endpoints_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apis_endpoints_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedEndpointRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedEndpointRequest"];
+                "multipart/form-data": components["schemas"]["PatchedEndpointRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Endpoint"];
+                };
+            };
+        };
+    };
+    apis_mine_stats_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyApiStats"];
+                };
+            };
+        };
+    };
+    apis_plans_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apis_project_links_retrieve: {
+        parameters: {
+            query: {
+                project: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectApiList"];
+                };
+            };
+        };
+    };
+    apis_project_links_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectApiWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProjectApiWriteRequest"];
+                "multipart/form-data": components["schemas"]["ProjectApiWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectApi"];
+                };
+            };
+        };
+    };
+    apis_project_links_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apis_providers_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Provider"][];
+                };
+            };
+        };
+    };
+    apis_providers_follow_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderFollowResult"];
+                };
+            };
+        };
+    };
+    apis_providers_follow_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apis_replies_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apis_reviews_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apis_versions_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -4566,8 +6633,9 @@ export interface operations {
                  *     * `invitation` - invitation
                  *     * `qa` - qa
                  *     * `project` - project
+                 *     * `api` - api
                  */
-                filter?: "all" | "unread" | "social" | "mention" | "invitation" | "qa" | "project";
+                filter?: "all" | "unread" | "social" | "mention" | "invitation" | "qa" | "project" | "api";
             };
             header?: never;
             path?: never;
@@ -5159,8 +7227,9 @@ export interface operations {
                  *     * `code` - Extrait de code
                  *     * `question` - Question technique
                  *     * `project` - Projet
+                 *     * `api` - API
                  */
-                kind?: "classic" | "code" | "question" | "project" | "";
+                kind?: "classic" | "code" | "question" | "project" | "api" | "";
                 saved?: boolean;
                 search?: string;
                 tag?: string;
