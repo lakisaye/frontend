@@ -6,7 +6,7 @@ import type { CursorPage, FeedFilters, HashtagTrend, NewPost, Post, PostComment,
 const BASE = "/api/v1/posts";
 
 export function listPosts(filters: FeedFilters = {}, signal?: AbortSignal) {
-    return api.get<CursorPage<Post>>(withQuery(`${BASE}/`, { ...filters, saved: filters.saved || undefined }), { signal });
+    return api.get<CursorPage<Post>>(withQuery(`${BASE}/`, { ...filters, saved: filters.saved || undefined, following: filters.following || undefined }), { signal });
 }
 
 /** Page suivante du fil : l'URL `next` renvoyée par le backend (curseur). */

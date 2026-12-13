@@ -11,6 +11,8 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "./e2e",
   timeout: 60_000,
+  // Le serveur de dev compile les routes à la demande : 5 s par défaut ne suffisent pas toujours sous charge.
+  expect: { timeout: 10_000 },
   fullyParallel: false,
   // Un seul worker : les specs écrivent sur le même serveur Django de dev (inscriptions,
   // hachage de mots de passe, images) ; en parallèle elles le saturent et échouent par timeout.

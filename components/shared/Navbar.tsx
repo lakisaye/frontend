@@ -14,6 +14,7 @@ import {
   Home,
   Kanban,
   Landmark,
+  UserSearch,
   LayoutDashboard,
   LayoutGrid,
   LogOut,
@@ -60,6 +61,7 @@ const QUICK_ACTIVITIES = [
   { label: 'Mes Collections', href: '/explore/collections', icon: Bookmark },
   { label: 'Catalogue des technologies', href: '/technologies', icon: Cpu },
   { label: 'Organisations', href: '/organizations', icon: Landmark },
+  { label: 'Développeurs', href: '/members', icon: UserSearch },
 ];
 
 const ECOSYSTEM_SHORTCUTS = [

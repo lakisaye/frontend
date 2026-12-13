@@ -54,7 +54,13 @@ type Dialog =
  * `aside` : contenu additionnel de la colonne latérale fourni par d'autres modules
  * (ex. organisations), sans que le profil en dépende.
  */
-export function ProfilePage({ username, aside, extraTabs = [] }: { username?: string; aside?: ReactNode; extraTabs?: ExtraProfileTab[] }) {
+export function ProfilePage({ username, aside, headerExtra, extraTabs = [] }: {
+    username?: string;
+    aside?: ReactNode;
+    /** Bloc fourni par un autre module, juste sous la carte d'identité (ex. abonnés). */
+    headerExtra?: ReactNode;
+    extraTabs?: ExtraProfileTab[];
+}) {
     const { profile, setProfile, status, error, reload } = useProfile(username);
 
     if (status === "loading") return <ProfileSkeleton />;
@@ -80,10 +86,16 @@ export function ProfilePage({ username, aside, extraTabs = [] }: { username?: st
             </div>
         );
     }
-    return <ProfileContent profile={profile} setProfile={setProfile} aside={aside} extraTabs={extraTabs} />;
+    return <ProfileContent profile={profile} setProfile={setProfile} aside={aside} headerExtra={headerExtra} extraTabs={extraTabs} />;
 }
 
-function ProfileContent({ profile, setProfile, aside, extraTabs }: { profile: Profile; setProfile: (p: Profile) => void; aside?: ReactNode; extraTabs: ExtraProfileTab[] }) {
+function ProfileContent({ profile, setProfile, aside, headerExtra, extraTabs }: {
+    profile: Profile;
+    setProfile: (p: Profile) => void;
+    aside?: ReactNode;
+    headerExtra?: ReactNode;
+    extraTabs: ExtraProfileTab[];
+}) {
     const { refresh } = useSession();
     const [dialog, setDialog] = useState<Dialog>(null);
     const [reorderError, setReorderError] = useState<string | null>(null);
@@ -133,6 +145,7 @@ function ProfileContent({ profile, setProfile, aside, extraTabs }: { profile: Pr
                 <aside className="space-y-5 lg:col-span-4">
                     <ProfileHeader profile={profile} onEdit={() => setDialog({ kind: "general" })}
                         onChange={(p) => { setProfile(p); void refresh(); }} />
+                    {headerExtra}
                     <AboutSection profile={profile} onEdit={() => setDialog({ kind: "general" })} />
                     <SkillsSection skills={profile.skills} isOwner={isOwner} onEdit={() => setDialog({ kind: "skills" })} />
                     <LinksSection items={profile.links} isOwner={isOwner}

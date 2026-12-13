@@ -20,6 +20,8 @@ export interface FeedFilters {
     author?: string;
     saved?: boolean;
     search?: string;
+    /** Fil « Abonnements » : publications des membres que je suis. */
+    following?: boolean;
 }
 
 export interface NewPost extends PostWrite {

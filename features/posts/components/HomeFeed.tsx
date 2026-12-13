@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 
 import { getMyProfile, type Profile } from "@/features/profiles";
+import { SuggestionsCard } from "@/features/social";
 import { isAbortError } from "@/lib/api/query";
 
 import { useFeed } from "../hooks/use-feed";
@@ -13,10 +14,11 @@ import { MyProfileCard, TrendingHashtags } from "./HomeSidebars";
 import { PostCard } from "./PostCard";
 import { PostComposer } from "./PostComposer";
 
-type FeedTab = "all" | "code" | "question" | "saved";
+type FeedTab = "all" | "following" | "code" | "question" | "saved";
 
 const TABS: { id: FeedTab; label: string }[] = [
     { id: "all", label: "Pour vous" },
+    { id: "following", label: "Abonnements" },
     { id: "code", label: "Code" },
     { id: "question", label: "Questions" },
     { id: "saved", label: "Enregistrés" },
@@ -32,6 +34,7 @@ export function HomeFeed() {
     const tag = params.get("tag") ?? "";
     const [profile, setProfile] = useState<Profile | null>(null);
     const [trendsVersion, setTrendsVersion] = useState(0);
+    const [followVersion, setFollowVersion] = useState(0);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -47,10 +50,12 @@ export function HomeFeed() {
     const filters: FeedFilters = {
         kind: tab === "code" || tab === "question" ? (tab as PostKind) : "",
         saved: tab === "saved" || undefined,
+        following: tab === "following" || undefined,
         tag,
         search,
     };
-    const feed = useFeed(filters);
+    // Le fil « Abonnements » se recharge quand je suis / ne suis plus quelqu'un.
+    const feed = useFeed(filters, tab === "following" ? followVersion : 0);
 
     // Le hashtag actif vit dans l'URL (?tag=…) : partageable, et les liens #tag des cartes y mènent.
     const selectTag = (next: string) => {
@@ -82,7 +87,10 @@ export function HomeFeed() {
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <aside aria-label="Espace personnel" className="hidden lg:col-span-3 lg:block">
-                    <div className="sticky top-20"><MyProfileCard profile={profile} /></div>
+                    <div className="sticky top-20 space-y-5">
+                        <MyProfileCard profile={profile} />
+                        <SuggestionsCard onFollowChange={() => setFollowVersion((n) => n + 1)} />
+                    </div>
                 </aside>
 
                 <div className="space-y-5 lg:col-span-6">
@@ -93,7 +101,7 @@ export function HomeFeed() {
                             if (post.hashtags.length) setTrendsVersion((n) => n + 1);
                         }} />
 
-                    {filtered && (
+                    {(tag || search) && (
                         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs">
                             <div className="flex flex-wrap items-center gap-2 text-slate-600">
                                 <span className="font-medium text-slate-900">Fil filtré</span>
@@ -120,11 +128,13 @@ export function HomeFeed() {
                     ) : feed.posts.length === 0 ? (
                         <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
                             <p className="font-display text-base font-semibold text-slate-900">
-                                {tab === "saved" && !tag && !search ? "Aucune publication enregistrée"
+                                {tab === "following" && !tag && !search ? "Aucune publication de vos abonnements"
+                                    : tab === "saved" && !tag && !search ? "Aucune publication enregistrée"
                                     : filtered ? "Aucune publication ne correspond à ces critères" : "Le fil est encore vide"}
                             </p>
                             <p className="mt-1 text-sm text-slate-500">
-                                {tab === "saved" && !tag && !search ? "Utilisez « Enregistrer » sur une publication pour la retrouver ici."
+                                {tab === "following" && !tag && !search ? "Suivez des développeurs pour voir leurs publications ici."
+                                    : tab === "saved" && !tag && !search ? "Utilisez « Enregistrer » sur une publication pour la retrouver ici."
                                     : filtered ? "Essayez un autre mot-clé ou réinitialisez les filtres." : "Soyez le premier à partager quelque chose avec la communauté."}
                             </p>
                             {filtered && (

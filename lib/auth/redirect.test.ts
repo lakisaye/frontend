@@ -20,6 +20,8 @@ describe("redirections d'authentification", () => {
         // Publication partagée : publique ; le fil (/home) reste privé
         expect(isPublicRoute("/posts/0c9f6e7a-1b2c-4d5e-8f90-123456789abc")).toBe(true);
         expect(isPublicRoute("/posts")).toBe(false);
+        // Annuaire des développeurs : public
+        expect(isPublicRoute("/members")).toBe(true);
     });
 
     it("n'accepte que des chemins internes comme destination de retour", () => {

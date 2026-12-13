@@ -1,6 +1,5 @@
 import React, { Suspense } from "react";
 import { Navbar } from "@/components/shared/Navbar";
-import { Footer } from "@/components/shared/Footer";
 import { SessionProvider } from "@/features/auth/components/SessionProvider";
 import { SessionGate } from "@/features/auth/components/SessionGate";
 
@@ -16,7 +15,6 @@ export default function RootLayout({
       <SessionProvider>
         <Navbar />
         <SessionGate>{children}</SessionGate>
-        <Footer />
       </SessionProvider>
     </Suspense>
   );

@@ -616,6 +616,104 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/social/members/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Annuaire des membres (public). */
+        get: operations["social_members_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/social/suggestions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["social_suggestions_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/social/users/{username}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Compteurs d'un membre et situation du visiteur. */
+        get: operations["social_users_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/social/users/{username}/follow/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["social_users_follow_update"];
+        post?: never;
+        delete: operations["social_users_follow_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/social/users/{username}/followers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["social_users_followers_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/social/users/{username}/following/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["social_users_following_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/technologies/": {
         parameters: {
             query?: never;
@@ -846,6 +944,22 @@ export interface components {
              */
             readonly date_joined: string;
         };
+        /** @description Carte d'un membre (annuaire, suggestions, listes d'abonnés). */
+        Member: {
+            username: string;
+            followers_count: number;
+            following_count: number;
+            is_following: boolean;
+            follows_you: boolean;
+            /** Format: uuid */
+            id: string;
+            readonly display_name: string;
+            readonly avatar: string | null;
+            readonly headline: string;
+            readonly location: string;
+            readonly open_to_opportunities: boolean;
+            readonly skills: string[];
+        };
         /**
          * @description * `owner` - Propriétaire
          *     * `admin` - Administrateur
@@ -1045,6 +1159,21 @@ export interface components {
              * @description Sinon, on ne rejoint l'organisation que sur invitation.
              */
             accepts_requests?: boolean;
+        };
+        PaginatedMemberList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Member"][];
         };
         PaginatedOrganizationSummaryList: {
             /** @example 123 */
@@ -1405,6 +1534,13 @@ export interface components {
         SkillLevelEnum: "learning" | "intermediate" | "advanced" | "expert";
         SkillsReplaceRequest: {
             skills: components["schemas"]["SkillInputRequest"][];
+        };
+        SocialStats: {
+            username: string;
+            followers_count: number;
+            following_count: number;
+            is_following: boolean;
+            follows_you: boolean;
         };
         Technology: {
             /** Format: uuid */
@@ -1999,6 +2135,7 @@ export interface operations {
                 author?: string;
                 /** @description La valeur du curseur de pagination. */
                 cursor?: string;
+                following?: boolean;
                 /**
                  * @description * `classic` - Publication
                  *     * `code` - Extrait de code
@@ -2791,6 +2928,167 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileSkill"][];
+                };
+            };
+        };
+    };
+    social_members_list: {
+        parameters: {
+            query?: {
+                available?: boolean;
+                location?: string;
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+                search?: string;
+                skill?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedMemberList"];
+                };
+            };
+        };
+    };
+    social_suggestions_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Member"][];
+                };
+            };
+        };
+    };
+    social_users_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SocialStats"];
+                };
+            };
+        };
+    };
+    social_users_follow_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SocialStats"];
+                };
+            };
+        };
+    };
+    social_users_follow_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    social_users_followers_list: {
+        parameters: {
+            query?: {
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedMemberList"];
+                };
+            };
+        };
+    };
+    social_users_following_list: {
+        parameters: {
+            query?: {
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedMemberList"];
                 };
             };
         };

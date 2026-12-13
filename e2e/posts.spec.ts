@@ -101,7 +101,9 @@ test("un lecteur aime, commente et enregistre", async () => {
     await expect(post.getByText("Bravo, hâte de tester !")).toBeVisible();
     await expect(post.getByRole("button", { name: "1 Commentaire" })).toBeVisible();
 
+    const savedResponse = reader.waitForResponse((r) => r.url().endsWith("/save/") && r.request().method() === "PUT");
     await post.getByRole("button", { name: "Enregistrer la publication" }).click();
+    expect((await savedResponse).status()).toBe(200); // mise à jour optimiste : attendre le serveur avant de filtrer
     await expect(post.getByRole("button", { name: "Enregistrer la publication" })).toHaveAttribute("aria-pressed", "true");
     await reader.getByLabel("Rechercher dans les publications").fill("");
     await reader.getByRole("tab", { name: "Enregistrés" }).click();

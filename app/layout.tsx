@@ -35,9 +35,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
-        {/* <Navbar /> */}
         <main className="min-h-[calc(100vh-14rem)]">{children}</main>
-        {/* <Footer /> */}
         <Toaster />
       </body>
     </html>

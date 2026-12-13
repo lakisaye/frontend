@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { ProfileOrganizations } from "@/features/organizations";
 import { AuthorPosts } from "@/features/posts";
 import { ProfilePage } from "@/features/profiles";
+import { ProfileFollowBar } from "@/features/social";
 import { ProfileSkeleton } from "@/features/profiles/components/ProfilePage";
 
 export async function generateMetadata(props: PageProps<"/profile/[username]">): Promise<Metadata> {
@@ -23,7 +24,8 @@ export default function PublicProfilePage(props: PageProps<"/profile/[username]"
 
 async function ResolvedProfile({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params;
-  return <ProfilePage key={username} username={decodeURIComponent(username)}
+  return <ProfilePage headerExtra={<ProfileFollowBar username={decodeURIComponent(username)} />}
+    key={username} username={decodeURIComponent(username)}
     aside={<ProfileOrganizations username={decodeURIComponent(username)} />}
     extraTabs={[{ value: "posts", label: "Publications", content: <AuthorPosts username={decodeURIComponent(username)} /> }]} />;
 }

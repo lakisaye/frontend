@@ -12,8 +12,9 @@ import type { FeedFilters, Post } from "../types";
  * Fil paginé par curseur. Les éditions locales (publication, j'aime, suppression)
  * passent par `prepend`, `replace` et `remove`, sans recharger le fil.
  */
-export function useFeed(filters: FeedFilters) {
-    const key = JSON.stringify(filters);
+export function useFeed(filters: FeedFilters, version = 0) {
+    // `version` force un rechargement (ex. après un nouvel abonnement) sans changer les filtres.
+    const key = JSON.stringify({ filters, version });
     const [posts, setPosts] = useState<Post[]>([]);
     const [next, setNext] = useState<string | null>(null);
     const [loadedKey, setLoadedKey] = useState<string | null>(null);
@@ -22,7 +23,7 @@ export function useFeed(filters: FeedFilters) {
 
     useEffect(() => {
         const controller = new AbortController();
-        listPosts(JSON.parse(key) as FeedFilters, controller.signal)
+        listPosts((JSON.parse(key) as { filters: FeedFilters }).filters, controller.signal)
             .then((page) => {
                 setPosts(page.results);
                 setNext(page.next ?? null);
