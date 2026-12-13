@@ -974,6 +974,271 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Catalogue des projets (filtres, recherche, tri) et présentation d'un projet. */
+        get: operations["projects_list"];
+        put?: never;
+        /** @description Catalogue des projets (filtres, recherche, tri) et présentation d'un projet. */
+        post: operations["projects_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["projects_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["projects_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["projects_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/projects/{slug}/follow/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description PUT = activer, DELETE = retirer (idempotent). */
+        put: operations["projects_follow_update"];
+        post?: never;
+        /** @description PUT = activer, DELETE = retirer (idempotent). */
+        delete: operations["projects_follow_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{slug}/journal/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Journal du projet : publications « Projet » du fil, avec j'aime et commentaires. */
+        get: operations["projects_journal_list"];
+        put?: never;
+        /** @description Journal du projet : publications « Projet » du fil, avec j'aime et commentaires. */
+        post: operations["projects_journal_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{slug}/links/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["projects_links_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{slug}/screenshots/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["projects_screenshots_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{slug}/star/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description PUT = activer, DELETE = retirer (idempotent). */
+        put: operations["projects_star_update"];
+        post?: never;
+        /** @description PUT = activer, DELETE = retirer (idempotent). */
+        delete: operations["projects_star_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{slug}/team/invite/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["projects_team_invite_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{slug}/testers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["projects_testers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/entries/{post_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["projects_entries_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/projects/links/{link_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["projects_links_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/screenshots/{screenshot_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["projects_screenshots_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/team/{member_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["projects_team_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/team/{member_id}/accept/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["projects_team_accept_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/technologies/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Technologies des projets visibles, avec leur nombre de projets (filtre rapide). */
+        get: operations["projects_technologies_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/testers/{tester_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["projects_testers_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/qa/answers/{answer_id}/": {
         parameters: {
             query?: never;
@@ -1821,6 +2086,24 @@ export interface components {
             end_year?: number | null;
             description?: string;
         };
+        /** @description Nouvelle entrée du journal (multipart si des images sont jointes). */
+        EntryWriteRequest: {
+            kind: components["schemas"]["ProjectEntryKindEnum"];
+            title: string;
+            content: string;
+            /** @default  */
+            version_tag: string;
+            test_url?: string;
+            /** @default  */
+            code_filename: string;
+            /** @default  */
+            code_language: string;
+            /** @default  */
+            code: string;
+            hashtags?: string[];
+            images?: string[];
+            alts?: string[];
+        };
         Experience: {
             /** Format: uuid */
             readonly id: string;
@@ -1906,6 +2189,14 @@ export interface components {
         JoinRequestRequest: {
             /** @default  */
             message: string;
+        };
+        LatestEntry: {
+            kind: components["schemas"]["ProjectEntryKindEnum"];
+            kind_label: string;
+            title: string;
+            version_tag: string;
+            /** Format: date-time */
+            created_at: string;
         };
         /**
          * @description * `github` - GitHub
@@ -2278,6 +2569,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Post"][];
         };
+        PaginatedProjectSummaryList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["ProjectSummary"][];
+        };
         PaginatedQuestionSummaryList: {
             /** @example 123 */
             count: number;
@@ -2373,6 +2679,9 @@ export interface components {
              */
             end_year?: number | null;
             description?: string;
+        };
+        PatchedEntryResolveRequest: {
+            resolved?: boolean;
         };
         PatchedExperienceRequest: {
             /** Poste */
@@ -2488,6 +2797,23 @@ export interface components {
              */
             open_to_opportunities?: boolean;
         };
+        PatchedProjectWriteRequest: {
+            name?: string;
+            description?: string;
+            /** Catégorie */
+            category?: components["schemas"]["ProjectCategoryEnum"];
+            /** Statut */
+            status?: components["schemas"]["ProjectStatusEnum"];
+            /** Visibilité */
+            visibility?: components["schemas"]["ProjectVisibilityEnum"];
+            technologies?: string[];
+            /** Lien du code */
+            github_url?: string;
+            /** Lien de démonstration */
+            demo_url?: string;
+            /** Couleur */
+            cover_tone?: components["schemas"]["ProjectCoverToneEnum"];
+        };
         PatchedQuestionWriteRequest: {
             /** Type */
             kind?: components["schemas"]["QuestionKindEnum"];
@@ -2527,6 +2853,7 @@ export interface components {
             /** @default false */
             readonly saved: boolean;
             readonly is_author: boolean;
+            readonly project: components["schemas"]["PostProject"] | null;
             /** Format: date-time */
             readonly created_at: string;
             /**
@@ -2566,9 +2893,28 @@ export interface components {
          * @description * `classic` - Publication
          *     * `code` - Extrait de code
          *     * `question` - Question technique
+         *     * `project` - Projet
          * @enum {string}
          */
-        PostKindEnum: "classic" | "code" | "question";
+        PostKindEnum: "classic" | "code" | "question" | "project";
+        /**
+         * @description Projet et entrée de journal d'une publication de type « Projet ».
+         *     Lus par la relation inverse `post.project_entry` posée par l'app `projects`.
+         */
+        PostProject: {
+            slug: string;
+            name: string;
+            visibility: string;
+            cover_tone: string;
+            /** Format: uuid */
+            entry_id: string;
+            kind: string;
+            kind_label: string;
+            title: string;
+            version_tag: string;
+            test_url: string;
+            resolved: boolean;
+        };
         PostWriteRequest: {
             /** Type */
             kind?: components["schemas"]["PostKindEnum"];
@@ -2654,6 +3000,190 @@ export interface components {
             readonly display_name: string;
             /** Format: date-time */
             date_joined: string;
+        };
+        /** @description Fiche complète d'un projet (équipe, liens de test, aperçus, testeurs). */
+        Project: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Identifiant */
+            slug: string;
+            /** Nom */
+            name: string;
+            /** Présentation */
+            description: string;
+            /** Catégorie */
+            category?: components["schemas"]["ProjectCategoryEnum"];
+            readonly category_label: string;
+            /** Statut */
+            status?: components["schemas"]["ProjectStatusEnum"];
+            readonly status_label: string;
+            /** Visibilité */
+            visibility?: components["schemas"]["ProjectVisibilityEnum"];
+            /** Couleur */
+            cover_tone?: components["schemas"]["ProjectCoverToneEnum"];
+            technologies: components["schemas"]["TechnologySummary"][];
+            /** Lien du code */
+            github_url?: string;
+            /** Lien de démonstration */
+            demo_url?: string;
+            owner: components["schemas"]["CollectiveUser"];
+            stars_count: number;
+            entries_count: number;
+            open_problems: number;
+            test_links_count: number;
+            team_count: number;
+            starred: boolean;
+            following: boolean;
+            my_role: (components["schemas"]["ProjectMemberRoleEnum"] | components["schemas"]["NullEnum"]) | null;
+            readonly latest_entry: components["schemas"]["LatestEntry"] | null;
+            /** Format: date-time */
+            last_activity: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            team: components["schemas"]["ProjectMember"][];
+            readonly invited: components["schemas"]["ProjectMember"][];
+            readonly my_invitation: components["schemas"]["ProjectMember"] | null;
+            test_links: components["schemas"]["TestLink"][];
+            screenshots: components["schemas"]["Screenshot"][];
+            readonly testers: components["schemas"]["Tester"][];
+            readonly is_tester: boolean;
+            readonly journal_counts: {
+                [key: string]: number;
+            };
+            screenshots_count: number;
+            testers_count: number;
+            readonly can_edit: boolean;
+            readonly is_owner: boolean;
+        };
+        /**
+         * @description * `education` - Éducation
+         *     * `payment` - Paiement
+         *     * `mobility` - Mobilité & Cartographie
+         *     * `devtools` - Sécurité & DevTools
+         *     * `health` - Santé
+         *     * `commerce` - Commerce
+         *     * `ai` - Intelligence artificielle
+         *     * `other` - Autre
+         * @enum {string}
+         */
+        ProjectCategoryEnum: "education" | "payment" | "mobility" | "devtools" | "health" | "commerce" | "ai" | "other";
+        /**
+         * @description * `blue` - Bleu
+         *     * `orange` - Orange
+         *     * `emerald` - Émeraude
+         *     * `slate` - Ardoise
+         * @enum {string}
+         */
+        ProjectCoverToneEnum: "blue" | "orange" | "emerald" | "slate";
+        /**
+         * @description * `evolution` - Évolution
+         *     * `problem` - Problème rencontré
+         *     * `test_link` - Lien de test
+         *     * `decision` - Décision technique
+         *     * `testers_call` - Appel à testeurs
+         * @enum {string}
+         */
+        ProjectEntryKindEnum: "evolution" | "problem" | "test_link" | "decision" | "testers_call";
+        ProjectMember: {
+            /** Format: uuid */
+            readonly id: string;
+            user: components["schemas"]["CollectiveUser"];
+            /** Rôle */
+            role?: components["schemas"]["ProjectMemberRoleEnum"];
+            readonly role_label: string;
+            /** Statut */
+            status?: components["schemas"]["ProjectMemberStatusEnum"];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `owner` - Auteur
+         *     * `member` - Co-équipier
+         * @enum {string}
+         */
+        ProjectMemberRoleEnum: "owner" | "member";
+        /**
+         * @description * `active` - Membre
+         *     * `invited` - Invité
+         * @enum {string}
+         */
+        ProjectMemberStatusEnum: "active" | "invited";
+        /**
+         * @description * `in_progress` - En cours
+         *     * `completed` - Terminé
+         *     * `abandoned` - Abandonné
+         * @enum {string}
+         */
+        ProjectStatusEnum: "in_progress" | "completed" | "abandoned";
+        /** @description Carte d'un projet dans le catalogue. */
+        ProjectSummary: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Identifiant */
+            slug: string;
+            /** Nom */
+            name: string;
+            /** Présentation */
+            description: string;
+            /** Catégorie */
+            category?: components["schemas"]["ProjectCategoryEnum"];
+            readonly category_label: string;
+            /** Statut */
+            status?: components["schemas"]["ProjectStatusEnum"];
+            readonly status_label: string;
+            /** Visibilité */
+            visibility?: components["schemas"]["ProjectVisibilityEnum"];
+            /** Couleur */
+            cover_tone?: components["schemas"]["ProjectCoverToneEnum"];
+            technologies: components["schemas"]["TechnologySummary"][];
+            /** Lien du code */
+            github_url?: string;
+            /** Lien de démonstration */
+            demo_url?: string;
+            owner: components["schemas"]["CollectiveUser"];
+            stars_count: number;
+            entries_count: number;
+            open_problems: number;
+            test_links_count: number;
+            team_count: number;
+            starred: boolean;
+            following: boolean;
+            my_role: (components["schemas"]["ProjectMemberRoleEnum"] | components["schemas"]["NullEnum"]) | null;
+            readonly latest_entry: components["schemas"]["LatestEntry"] | null;
+            /** Format: date-time */
+            last_activity: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        ProjectTechnology: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            slug: string;
+            projects_count: number;
+        };
+        /**
+         * @description * `public` - Public
+         *     * `private` - Privé (équipe)
+         * @enum {string}
+         */
+        ProjectVisibilityEnum: "public" | "private";
+        ProjectWriteRequest: {
+            name: string;
+            description: string;
+            /** Catégorie */
+            category?: components["schemas"]["ProjectCategoryEnum"];
+            /** Statut */
+            status?: components["schemas"]["ProjectStatusEnum"];
+            /** Visibilité */
+            visibility?: components["schemas"]["ProjectVisibilityEnum"];
+            technologies?: string[];
+            /** Lien du code */
+            github_url?: string;
+            /** Lien de démonstration */
+            demo_url?: string;
+            /** Couleur */
+            cover_tone?: components["schemas"]["ProjectCoverToneEnum"];
         };
         QaStats: {
             total: number;
@@ -2803,6 +3333,29 @@ export interface components {
          * @enum {string}
          */
         ResourceKindEnum: "documentation" | "tutorial" | "repository" | "example" | "guide" | "link";
+        Screenshot: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uri */
+            readonly image: string | null;
+            /** Format: int64 */
+            width?: number;
+            /** Format: int64 */
+            height?: number;
+            /** Titre */
+            title: string;
+            /** Légende */
+            caption?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        ScreenshotWriteRequest: {
+            /** Format: binary */
+            image: string;
+            title: string;
+            /** @default  */
+            caption: string;
+        };
         SkillInputRequest: {
             /** Format: uuid */
             technology: string;
@@ -2826,6 +3379,9 @@ export interface components {
             following_count: number;
             is_following: boolean;
             follows_you: boolean;
+        };
+        TeamInviteRequest: {
+            username: string;
         };
         Technology: {
             /** Format: uuid */
@@ -2882,6 +3438,66 @@ export interface components {
             /** Nom */
             name: string;
             slug: string;
+        };
+        /**
+         * @description * `staging` - Staging / Sandbox
+         *     * `production` - Production / Démo
+         *     * `docs` - Documentation test
+         *     * `package` - Binaire / Package
+         * @enum {string}
+         */
+        TestEnvironmentEnum: "staging" | "production" | "docs" | "package";
+        TestLink: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Libellé */
+            label: string;
+            environment?: components["schemas"]["TestEnvironmentEnum"];
+            readonly environment_label: string;
+            /**
+             * Adresse
+             * Format: uri
+             */
+            url: string;
+            /** Instructions */
+            notes?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        TestLinkRequest: {
+            /** Libellé */
+            label: string;
+            environment?: components["schemas"]["TestEnvironmentEnum"];
+            /**
+             * Adresse
+             * Format: uri
+             */
+            url: string;
+            /** Instructions */
+            notes?: string;
+        };
+        Tester: {
+            /** Format: uuid */
+            readonly id: string;
+            user: components["schemas"]["CollectiveUser"];
+            /** Ce que je teste */
+            focus?: string;
+            environment?: components["schemas"]["TestEnvironmentEnum"];
+            readonly environment_label: string;
+            readonly can_remove: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        TesterWriteRequest: {
+            /** @default  */
+            focus: string;
+            /** @default staging */
+            environment: components["schemas"]["TestEnvironmentEnum"];
+        };
+        Toggle: {
+            starred?: boolean;
+            following?: boolean;
+            stars_count?: number;
         };
         /**
          * @description * `-1` - -1
@@ -4259,8 +4875,9 @@ export interface operations {
                  * @description * `classic` - Publication
                  *     * `code` - Extrait de code
                  *     * `question` - Question technique
+                 *     * `project` - Projet
                  */
-                kind?: "classic" | "code" | "question" | "";
+                kind?: "classic" | "code" | "question" | "project" | "";
                 saved?: boolean;
                 search?: string;
                 tag?: string;
@@ -5048,6 +5665,534 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ProfileSkill"][];
                 };
+            };
+        };
+    };
+    projects_list: {
+        parameters: {
+            query?: {
+                /** @description Projets dont ce membre fait partie de l'équipe. */
+                member?: string;
+                mine?: boolean;
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+                search?: string;
+                /**
+                 * @description * `recent` - recent
+                 *     * `stars` - stars
+                 *     * `active` - active
+                 */
+                sort?: "recent" | "stars" | "active";
+                starred?: boolean;
+                /**
+                 * @description * `in_progress` - En cours
+                 *     * `completed` - Terminé
+                 *     * `abandoned` - Abandonné
+                 */
+                status?: "in_progress" | "completed" | "abandoned";
+                technology?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedProjectSummaryList"];
+                };
+            };
+        };
+    };
+    projects_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProjectWriteRequest"];
+                "multipart/form-data": components["schemas"]["ProjectWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+        };
+    };
+    projects_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+        };
+    };
+    projects_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    projects_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedProjectWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedProjectWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedProjectWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+        };
+    };
+    projects_follow_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Toggle"];
+                };
+            };
+        };
+    };
+    projects_follow_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    projects_journal_list: {
+        parameters: {
+            query?: {
+                /** @description La valeur du curseur de pagination. */
+                cursor?: string;
+                /**
+                 * @description * `evolution` - Évolution
+                 *     * `problem` - Problème rencontré
+                 *     * `test_link` - Lien de test
+                 *     * `decision` - Décision technique
+                 *     * `testers_call` - Appel à testeurs
+                 */
+                kind?: "evolution" | "problem" | "test_link" | "decision" | "testers_call";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPostList"];
+                };
+            };
+        };
+    };
+    projects_journal_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["EntryWriteRequest"];
+                "application/json": components["schemas"]["EntryWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Post"];
+                };
+            };
+        };
+    };
+    projects_links_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestLinkRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TestLinkRequest"];
+                "multipart/form-data": components["schemas"]["TestLinkRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestLink"];
+                };
+            };
+        };
+    };
+    projects_screenshots_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ScreenshotWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Screenshot"];
+                };
+            };
+        };
+    };
+    projects_star_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Toggle"];
+                };
+            };
+        };
+    };
+    projects_star_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    projects_team_invite_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamInviteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TeamInviteRequest"];
+                "multipart/form-data": components["schemas"]["TeamInviteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectMember"];
+                };
+            };
+        };
+    };
+    projects_testers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TesterWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TesterWriteRequest"];
+                "multipart/form-data": components["schemas"]["TesterWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tester"];
+                };
+            };
+        };
+    };
+    projects_entries_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedEntryResolveRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedEntryResolveRequest"];
+                "multipart/form-data": components["schemas"]["PatchedEntryResolveRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Post"];
+                };
+            };
+        };
+    };
+    projects_links_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    projects_screenshots_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                screenshot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    projects_team_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    projects_team_accept_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+        };
+    };
+    projects_technologies_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectTechnology"][];
+                };
+            };
+        };
+    };
+    projects_testers_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tester_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

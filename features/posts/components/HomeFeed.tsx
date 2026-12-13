@@ -12,20 +12,21 @@ import { useFeed } from "../hooks/use-feed";
 import type { FeedFilters, PostKind } from "../types";
 import { MyProfileCard, TrendingHashtags } from "./HomeSidebars";
 import { PostCard } from "./PostCard";
-import { PostComposer } from "./PostComposer";
+import { PostComposer, type ComposerExtraKind } from "./PostComposer";
 
-type FeedTab = "all" | "following" | "code" | "question" | "saved";
+type FeedTab = "all" | "following" | "code" | "question" | "project" | "saved";
 
 const TABS: { id: FeedTab; label: string }[] = [
     { id: "all", label: "Pour vous" },
     { id: "following", label: "Abonnements" },
     { id: "code", label: "Code" },
     { id: "question", label: "Questions" },
+    { id: "project", label: "Projets" },
     { id: "saved", label: "Enregistrés" },
 ];
 
 /** Fil d'actualité (/home) : 3 colonnes de la maquette, branchées au backend. */
-export function HomeFeed() {
+export function HomeFeed({ composerExtraKinds }: { composerExtraKinds?: ComposerExtraKind[] } = {}) {
     const router = useRouter();
     const params = useSearchParams();
     const [tab, setTab] = useState<FeedTab>("all");
@@ -48,7 +49,7 @@ export function HomeFeed() {
     }, [searchInput]);
 
     const filters: FeedFilters = {
-        kind: tab === "code" || tab === "question" ? (tab as PostKind) : "",
+        kind: tab === "code" || tab === "question" || tab === "project" ? (tab as PostKind) : "",
         saved: tab === "saved" || undefined,
         following: tab === "following" || undefined,
         tag,
@@ -94,7 +95,7 @@ export function HomeFeed() {
                 </aside>
 
                 <div className="space-y-5 lg:col-span-6">
-                    <PostComposer me={{ name: profile?.user.display_name ?? "", avatar: profile?.avatar }}
+                    <PostComposer me={{ name: profile?.user.display_name ?? "", avatar: profile?.avatar }} extraKinds={composerExtraKinds}
                         onPublished={(post) => {
                             if (!filtered) feed.prepend(post);
                             else resetFilters();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, Code2, HelpCircle, Image as ImageIcon, Send, X } from "lucide-react";
 
 import { ProfileAvatar } from "@/features/profiles";
@@ -14,12 +14,22 @@ const ACCEPT = ["image/jpeg", "image/png", "image/webp"];
 
 interface Draft { file: File; preview: string }
 
+/** Type de publication fourni par un autre module (ex. « Projet ») avec son propre formulaire. */
+export interface ComposerExtraKind {
+    id: string;
+    label: string;
+    render: (onPublished: (post: Post) => void) => ReactNode;
+}
+
 /** Zone de rédaction (publication libre, extrait de code, question), avec images. */
-export function PostComposer({ me, onPublished }: {
+export function PostComposer({ me, onPublished, extraKinds = [] }: {
     me: { name: string; avatar?: string | null };
     onPublished: (post: Post) => void;
+    extraKinds?: ComposerExtraKind[];
 }) {
     const [kind, setKind] = useState<PostKind>("classic");
+    const [extra, setExtra] = useState<string | null>(null);
+    const extraKind = extraKinds.find((k) => k.id === extra);
     const [content, setContent] = useState("");
     const [hashtags, setHashtags] = useState("");
     const [code, setCode] = useState("");
@@ -89,17 +99,28 @@ export function PostComposer({ me, onPublished }: {
 
     return (
         <section id="composer" aria-label="Créer une publication" className="rounded-xl border border-slate-200 bg-white p-5">
-            <form onSubmit={(e) => void submit(e)}>
-                {/* Type de publication */}
+            {/* Type de publication */}
                 <div role="tablist" aria-label="Type de publication"
                     className="mb-4 flex items-center gap-1 overflow-x-auto border-b border-slate-100 pb-3 text-xs font-medium">
-                    {POST_KINDS.map((item) => (
-                        <button key={item.id} type="button" role="tab" aria-selected={kind === item.id} onClick={() => setKind(item.id)}
-                            className={`shrink-0 rounded-md px-3 py-1.5 whitespace-nowrap transition-colors ${kind === item.id ? "bg-blue-50 font-semibold text-blue-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
+                    {POST_KINDS.map((item) => {
+                        const active = !extraKind && kind === item.id;
+                        return (
+                            <button key={item.id} type="button" role="tab" aria-selected={active} onClick={() => { setExtra(null); setKind(item.id); }}
+                                className={`shrink-0 rounded-md px-3 py-1.5 whitespace-nowrap transition-colors ${active ? "bg-blue-50 font-semibold text-blue-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
+                                {item.label}
+                            </button>
+                        );
+                    })}
+                    {extraKinds.map((item) => (
+                        <button key={item.id} type="button" role="tab" aria-selected={extra === item.id} onClick={() => setExtra(item.id)}
+                            className={`shrink-0 rounded-md px-3 py-1.5 whitespace-nowrap transition-colors ${extra === item.id ? "bg-violet-50 font-semibold text-violet-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
                             {item.label}
                         </button>
                     ))}
                 </div>
+
+            {extraKind ? extraKind.render((post) => { setExtra(null); onPublished(post); }) : (
+            <form onSubmit={(e) => void submit(e)}>
 
                 <div className="flex items-start gap-3.5">
                     <ProfileAvatar name={me.name} src={me.avatar} size="md" />
@@ -182,6 +203,7 @@ export function PostComposer({ me, onPublished }: {
                     </div>
                 </div>
             </form>
+            )}
         </section>
     );
 }

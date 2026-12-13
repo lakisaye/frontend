@@ -1,0 +1,267 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, ExternalLink, FlaskConical, FolderGit2, Image as ImageIcon, Layers, Lock, Pencil, Users } from "lucide-react";
+
+import { Modal } from "@/components/forms/Modal";
+import { useSession } from "@/features/auth/components/SessionProvider";
+import { timeAgo } from "@/features/posts";
+import { ProfileAvatar } from "@/features/profiles";
+import { getErrorMessage, isApiError } from "@/lib/api/errors";
+import { isAbortError } from "@/lib/api/query";
+import { LOGIN_ROUTE } from "@/lib/auth/redirect";
+
+import { COVER_THEMES, PROJECT_STATUSES, plural, projectHref } from "../constants";
+import { getProject, updateProject } from "../services/projects-service";
+import type { Project, ProjectStatus } from "../types";
+import { JournalTab } from "./JournalTab";
+import { ProjectForm } from "./ProjectForm";
+import { ScreenshotsTab, TestersTab, TestLinksTab } from "./ProjectTabs";
+import { FollowProjectButton, StarButton } from "./StarButton";
+import { InvitationBanner, TeamPanel } from "./TeamPanel";
+
+type Tab = "journal" | "links" | "screenshots" | "testers";
+
+const HASH_TABS: Record<string, Tab> = { "#liens": "links", "#apercus": "screenshots", "#testeurs": "testers" };
+const TAB_HASH: Record<Tab, string> = { journal: "#journal", links: "#liens", screenshots: "#apercus", testers: "#testeurs" };
+const tabFromHash = (): Tab => HASH_TABS[window.location.hash] ?? "journal";
+
+/** Fiche d'un projet (/projects/[slug]) : en-tête, journal, liens de test, aperçus, testeurs, équipe. */
+export function ProjectPage({ slug }: { slug: string }) {
+    const router = useRouter();
+    const { status: session } = useSession();
+    const [project, setProject] = useState<Project | null>(null);
+    const [status, setStatus] = useState<"loading" | "ready" | "missing" | "error">("loading");
+    const [error, setError] = useState<string | null>(null);
+    const [tab, setTab] = useState<Tab>(() => (typeof window !== "undefined" ? tabFromHash() : "journal"));
+    const [version, setVersion] = useState(0);
+    const [editing, setEditing] = useState(false);
+
+    useEffect(() => {
+        const onHash = () => setTab(tabFromHash());
+        window.addEventListener("hashchange", onHash);
+        return () => window.removeEventListener("hashchange", onHash);
+    }, []);
+
+    useEffect(() => {
+        const controller = new AbortController();
+        getProject(slug, controller.signal)
+            .then((p) => { setProject(p); setStatus("ready"); })
+            .catch((err: unknown) => {
+                if (isAbortError(err)) return;
+                if (isApiError(err) && err.status === 404) setStatus("missing");
+                else { setError(getErrorMessage(err)); setStatus("error"); }
+            });
+        return () => controller.abort();
+    }, [slug, version]);
+
+    const reload = () => setVersion((n) => n + 1);
+    const requireLogin = () => {
+        if (session === "authenticated") return false;
+        router.push(`${LOGIN_ROUTE}?next=${encodeURIComponent(projectHref(slug))}`);
+        return true;
+    };
+    const openTab = (next: Tab) => {
+        setTab(next);
+        window.history.replaceState(null, "", TAB_HASH[next]);
+    };
+
+    if (status === "loading") return <div className="mx-auto max-w-7xl px-4 py-8"><div className="h-72 animate-pulse rounded-xl bg-slate-100" /></div>;
+    if (!project) {
+        return (
+            <div className="mx-auto max-w-2xl px-4 py-16 text-center">
+                <h1 className="font-display text-xl font-bold text-slate-900">{status === "error" ? "Erreur de chargement" : "Projet introuvable"}</h1>
+                <p className="mt-2 text-sm text-slate-500">{error ?? "Il a peut-être été supprimé, ou il est réservé à son équipe."}</p>
+                <Link href="/projects" className="mt-4 inline-block text-sm font-semibold text-blue-700 hover:underline">← Projets</Link>
+            </div>
+        );
+    }
+
+    const theme = COVER_THEMES[project.cover_tone ?? "blue"];
+    const changeStatus = async (next: ProjectStatus) => {
+        const previous = project.status ?? "in_progress";
+        const labelOf = (id: ProjectStatus) => PROJECT_STATUSES.find((s) => s.id === id)?.label ?? id;
+        setProject((p) => p && { ...p, status: next, status_label: labelOf(next) });
+        try {
+            setProject(await updateProject(project.slug, { status: next }));
+        } catch (err) {
+            setProject((p) => p && { ...p, status: previous, status_label: labelOf(previous) });
+            setError(getErrorMessage(err));
+        }
+    };
+
+    const tabs: { id: Tab; label: string; count: number; Icon: typeof Layers }[] = [
+        { id: "journal", label: "Journal & Publications", count: project.entries_count, Icon: Layers },
+        { id: "links", label: "Liens de test", count: project.test_links_count, Icon: FlaskConical },
+        { id: "screenshots", label: "Aperçus", count: project.screenshots_count, Icon: ImageIcon },
+        { id: "testers", label: "Testeurs & Retours", count: project.testers_count, Icon: Users },
+    ];
+
+    return (
+        <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-between gap-3">
+                <Link href="/projects" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900">
+                    <ArrowLeft className="size-4" aria-hidden="true" /> Retour aux projets
+                </Link>
+                <div className="flex items-center gap-2 text-xs text-slate-500">
+                    <span>{project.category_label}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Mis à jour {timeAgo(project.last_activity)}</span>
+                </div>
+            </div>
+
+            <InvitationBanner project={project} onChanged={reload} />
+
+            <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                <div className={`flex flex-col justify-between gap-4 bg-gradient-to-br ${theme.bg} p-6 text-white sm:flex-row sm:items-end`}>
+                    <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                            <span className="font-medium text-white/80">{project.category_label}</span>
+                            <span aria-hidden="true" className="text-white/40">·</span>
+                            <span className="font-mono font-semibold text-white">{project.status_label}</span>
+                            {project.visibility === "private" && (
+                                <span className="inline-flex items-center gap-1 rounded bg-white/15 px-1.5 py-0.5 text-[11px] font-semibold">
+                                    <Lock className="size-3" aria-hidden="true" /> Privé (équipe)
+                                </span>
+                            )}
+                            {project.open_problems > 0 && (
+                                <>
+                                    <span aria-hidden="true" className="text-white/40">·</span>
+                                    <span className="font-medium text-orange-300 tabular-nums">
+                                        {plural(project.open_problems, "problème actif", "problèmes actifs")}
+                                    </span>
+                                </>
+                            )}
+                        </div>
+                        <h1 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">{project.name}</h1>
+                        {project.technologies.length > 0 && (
+                            <p className={`mt-1.5 font-mono text-xs ${theme.accent}`}>{project.technologies.map((t) => t.name).join(" · ")}</p>
+                        )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <StarButton banner project={project} onChange={(next) => setProject((p) => p && { ...p, ...next })} />
+                        <FollowProjectButton project={project} onChange={(next) => setProject((p) => p && { ...p, ...next })} />
+                    </div>
+                </div>
+
+                <div className="p-6">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                        <Link href={`/profile/${project.owner.username}`} className="flex items-center gap-3">
+                            <ProfileAvatar name={project.owner.display_name} src={project.owner.avatar} size="md" />
+                            <div>
+                                <p className="text-sm font-semibold text-slate-900">
+                                    {project.owner.display_name} <span className="font-normal text-slate-400">@{project.owner.username}</span>
+                                </p>
+                                {project.owner.headline && <p className="text-xs text-slate-500">{project.owner.headline}</p>}
+                            </div>
+                        </Link>
+
+                        <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold">
+                            {project.can_edit && (
+                                <>
+                                    <select aria-label="Statut du projet" value={project.status} onChange={(e) => void changeStatus(e.target.value as ProjectStatus)}
+                                        className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800">
+                                        {PROJECT_STATUSES.map((s) => <option key={s.id} value={s.id}>Statut : {s.label}</option>)}
+                                    </select>
+                                    <button type="button" onClick={() => setEditing(true)}
+                                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3.5 py-2 text-slate-700 hover:bg-slate-50">
+                                        <Pencil className="size-3.5" aria-hidden="true" /> Modifier
+                                    </button>
+                                </>
+                            )}
+                            {project.github_url && (
+                                <a href={project.github_url} target="_blank" rel="noreferrer noopener"
+                                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3.5 py-2 text-slate-700 hover:bg-slate-50">
+                                    <FolderGit2 className="size-4 text-slate-500" aria-hidden="true" /> Code
+                                </a>
+                            )}
+                            {project.demo_url && (
+                                <a href={project.demo_url} target="_blank" rel="noreferrer noopener"
+                                    className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3.5 py-2 text-white hover:bg-blue-800">
+                                    Tester la démo <ExternalLink className="size-3.5" aria-hidden="true" />
+                                </a>
+                            )}
+                        </div>
+                    </div>
+
+                    <p className="mt-4 max-w-3xl text-sm leading-relaxed whitespace-pre-line text-slate-700">{project.description}</p>
+                    {error && <p role="alert" className="mt-3 text-xs text-red-600">{error}</p>}
+
+                    <div role="tablist" aria-label="Sections du projet" className="mt-6 flex items-center gap-1 overflow-x-auto border-t border-slate-100 pt-4 text-xs font-medium">
+                        {tabs.map(({ id, label, count, Icon }) => (
+                            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => openTab(id)}
+                                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 whitespace-nowrap transition-colors ${tab === id ? "bg-blue-700 font-semibold text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
+                                <Icon className="size-3.5" aria-hidden="true" /> {label} ({count})
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <div className="lg:col-span-8">
+                    {tab === "journal" && <JournalTab project={project} onChanged={reload} />}
+                    {tab === "links" && <TestLinksTab project={project} onChanged={reload} />}
+                    {tab === "screenshots" && <ScreenshotsTab project={project} onChanged={reload} />}
+                    {tab === "testers" && <TestersTab project={project} onChanged={reload} requireLogin={requireLogin} />}
+                </div>
+
+                <aside className="space-y-5 lg:col-span-4">
+                    <TeamPanel project={project} onChanged={reload} />
+
+                    <section aria-label="Liens de test rapides" className="rounded-xl border border-slate-200 bg-white p-5">
+                        <div className="flex items-center justify-between">
+                            <h2 className="font-display text-sm font-semibold text-slate-900">Liens de test rapides</h2>
+                            <button type="button" onClick={() => openTab("links")} className="text-xs font-medium text-blue-700 hover:underline">
+                                {project.can_edit ? "Gérer" : "Tout voir"}
+                            </button>
+                        </div>
+                        {project.test_links.length === 0 ? (
+                            <p className="mt-2 text-xs text-slate-500">
+                                {project.can_edit ? "Ajoutez un lien de test dans l'onglet dédié." : "Aucun lien de test publié."}
+                            </p>
+                        ) : (
+                            <ul className="mt-3 space-y-2.5 text-xs">
+                                {project.test_links.slice(0, 4).map((link) => (
+                                    <li key={link.id} className="border-b border-slate-100 pb-2.5 last:border-b-0 last:pb-0">
+                                        <a href={link.url} target="_blank" rel="noreferrer noopener"
+                                            className="inline-flex items-center gap-1 font-semibold text-blue-700 hover:underline">
+                                            {link.label} <ExternalLink className="size-3" aria-hidden="true" />
+                                        </a>
+                                        <p className="mt-0.5 text-[11px] text-slate-500">{link.environment_label}</p>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
+
+                    {project.testers.length > 0 && (
+                        <section aria-label="Ils testent ce projet" className="rounded-xl border border-slate-200 bg-white p-5">
+                            <h2 className="font-display text-sm font-semibold text-slate-900">Ils testent ce projet</h2>
+                            <div className="mt-3 flex -space-x-2">
+                                {project.testers.slice(0, 8).map((t) => (
+                                    <Link key={t.id} href={`/profile/${t.user.username}`} title={t.user.display_name} className="rounded-full ring-2 ring-white">
+                                        <ProfileAvatar name={t.user.display_name} src={t.user.avatar} size="sm" />
+                                    </Link>
+                                ))}
+                            </div>
+                            <button type="button" onClick={() => openTab("testers")} className="mt-3 text-xs font-medium text-blue-700 hover:underline">
+                                {plural(project.testers_count, "testeur")} · Rejoindre
+                            </button>
+                        </section>
+                    )}
+                </aside>
+            </div>
+
+            <Modal open={editing} onClose={() => setEditing(false)} size="lg" title="Modifier le projet">
+                {editing && (
+                    <ProjectForm project={project} onCancel={() => setEditing(false)}
+                        onDone={(saved) => { setEditing(false); setProject(saved); }}
+                        onDeleted={() => { setEditing(false); router.push("/projects"); }} />
+                )}
+            </Modal>
+        </div>
+    );
+}

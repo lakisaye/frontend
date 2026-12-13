@@ -1,10 +1,10 @@
-import React from 'react';
-import { ProjectsWorkspace } from '@/components/projects/ProjectsWorkspace';
+import type { Metadata } from "next";
 
-/**
- * Page Projets (/projects) — Vitrine interactive des réalisations techniques,
- * journal d'évolution, problèmes rencontrés et liens de test.
- */
+import { ProjectsCatalog } from "@/features/projects";
+
+export const metadata: Metadata = { title: "Projets · Lakisaye" };
+
+/** Catalogue des projets (/projects) — lisible sans compte (projets publics). */
 export default function ProjectsPage() {
-  return <ProjectsWorkspace />;
+  return <ProjectsCatalog />;
 }

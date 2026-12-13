@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { HomeFeed } from "@/features/posts";
+import { HomeWithProjects } from "./HomeWithProjects";
 
 export const metadata: Metadata = { title: "Fil d'actualité · Lakisaye" };
 
@@ -10,7 +10,7 @@ export default function HomePage() {
   // ?tag=… est lu côté client : Suspense requis pour useSearchParams.
   return (
     <Suspense fallback={<div className="mx-auto h-96 max-w-7xl animate-pulse px-4 py-6" />}>
-      <HomeFeed />
+      <HomeWithProjects />
     </Suspense>
   );
 }

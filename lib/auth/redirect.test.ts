@@ -25,6 +25,8 @@ describe("redirections d'authentification", () => {
         // Collectifs : lisibles sans compte (le contenu restreint est filtré par l'API)
         expect(isPublicRoute("/community")).toBe(true);
         expect(isPublicRoute("/community/django-kinshasa")).toBe(true);
+        expect(isPublicRoute("/projects")).toBe(true);
+        expect(isPublicRoute("/projects/biloko-pay")).toBe(true);
     });
 
     it("n'accepte que des chemins internes comme destination de retour", () => {

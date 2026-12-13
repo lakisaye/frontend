@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 
 import { ProfileOrganizations } from "@/features/organizations";
 import { AuthorPosts } from "@/features/posts";
+import { ProfileProjects } from "@/features/projects";
 import { ProfilePage } from "@/features/profiles";
 import { ProfileQaCard } from "@/features/qa";
 import { ProfileFollowBar } from "@/features/social";
@@ -28,5 +29,6 @@ async function ResolvedProfile({ params }: { params: Promise<{ username: string 
   return <ProfilePage headerExtra={<><ProfileFollowBar username={decodeURIComponent(username)} /><ProfileQaCard username={decodeURIComponent(username)} /></>}
     key={username} username={decodeURIComponent(username)}
     aside={<ProfileOrganizations username={decodeURIComponent(username)} />}
-    extraTabs={[{ value: "posts", label: "Publications", content: <AuthorPosts username={decodeURIComponent(username)} /> }]} />;
+    extraTabs={[{ value: "posts", label: "Publications", content: <AuthorPosts username={decodeURIComponent(username)} /> },
+      { value: "projects", label: "Projets", content: <ProfileProjects username={decodeURIComponent(username)} /> }]} />;
 }

@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Bookmark, Check, Copy, Heart, Link2, MessageSquare, MoreHorizontal, Pencil, Terminal, Trash2 } from "lucide-react";
+import {
+    Bookmark, Check, Copy, ExternalLink, FolderGit2, Heart, Link2, Lock, MessageSquare, MoreHorizontal, Pencil, Terminal, Trash2,
+} from "lucide-react";
 
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { ProfileAvatar } from "@/features/profiles";
@@ -10,7 +12,7 @@ import { LOGIN_ROUTE } from "@/lib/auth/redirect";
 import { getErrorMessage } from "@/lib/api/errors";
 import { useRouter } from "next/navigation";
 
-import { POST_KINDS, timeAgo } from "../constants";
+import { POST_KINDS, PROJECT_ENTRY_STYLES, timeAgo } from "../constants";
 import { deletePost, setLike, setSaved } from "../services/posts-service";
 import type { Post } from "../types";
 import { EditPostDialog } from "./EditPostDialog";
@@ -21,15 +23,23 @@ const KIND_COLOR: Record<string, string> = {
     classic: "text-blue-700",
     code: "text-emerald-700",
     question: "text-indigo-700",
+    project: "text-violet-700",
 };
 
-/** Carte d'une publication du fil (design de la maquette, branché au backend). */
-export function PostCard({ post, onChange, onDelete, onTagClick, defaultCommentsOpen = false }: {
+/**
+ * Carte d'une publication du fil (design de la maquette, branché au backend).
+ * Une entrée de journal de projet affiche en plus son projet, son type et son titre ;
+ * `inProject` masque le lien vers le projet (déjà affiché), `actions` ajoute des boutons
+ * fournis par la page (ex. « Marquer résolu »).
+ */
+export function PostCard({ post, onChange, onDelete, onTagClick, defaultCommentsOpen = false, inProject = false, actions }: {
     post: Post;
     onChange: (post: Post) => void;
     onDelete: (id: string) => void;
     onTagClick?: (tag: string) => void;
     defaultCommentsOpen?: boolean;
+    inProject?: boolean;
+    actions?: ReactNode;
 }) {
     const router = useRouter();
     const { status } = useSession();
@@ -41,6 +51,8 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
     const [error, setError] = useState<string | null>(null);
     const menuRef = useRef<HTMLDivElement>(null);
     const kind = POST_KINDS.find((k) => k.id === post.kind) ?? POST_KINDS[0];
+    const badge = post.kind === "project" ? "Projet" : kind.badge;
+    const entry = post.project;
     const permalink = `/posts/${post.id}`;
 
     useEffect(() => {
@@ -116,7 +128,7 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
                             )}
                         </div>
                         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
-                            <span className={`font-medium ${KIND_COLOR[post.kind ?? "classic"]}`}>{kind.badge}</span>
+                            <span className={`font-medium ${KIND_COLOR[post.kind ?? "classic"]}`}>{badge}</span>
                             <span aria-hidden="true">·</span>
                             <Link href={permalink} className="hover:underline">
                                 <time dateTime={post.created_at} title={new Date(post.created_at).toLocaleString("fr-FR")}>
@@ -127,6 +139,8 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
                         </div>
                     </div>
                 </div>
+
+                {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
 
                 {post.is_author && (
                     <div ref={menuRef} className="relative shrink-0">
@@ -151,8 +165,10 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
                 )}
             </div>
 
+            {entry && <ProjectEntryHeading entry={entry} inProject={inProject} />}
+
             {/* Corps */}
-            <p className="mt-4 text-[15px] leading-relaxed break-words whitespace-pre-line text-slate-800">{post.content}</p>
+            <p className={`${entry ? "mt-1.5" : "mt-4"} text-[15px] leading-relaxed break-words whitespace-pre-line text-slate-800`}>{post.content}</p>
 
             {post.hashtags.length > 0 && (
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-slate-500">
@@ -166,7 +182,17 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
                 </div>
             )}
 
-            {post.kind === "code" && post.code && (
+            {entry?.test_url && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-blue-200 bg-blue-50/50 px-3.5 py-2.5 text-xs">
+                    <span className="min-w-0 truncate font-mono text-slate-700">{entry.test_url}</span>
+                    <a href={entry.test_url} target="_blank" rel="noreferrer noopener"
+                        className="inline-flex shrink-0 items-center gap-1 font-semibold text-blue-700 hover:underline">
+                        Ouvrir le lien de test <ExternalLink className="size-3.5" aria-hidden="true" />
+                    </a>
+                </div>
+            )}
+
+            {(post.kind === "code" || post.kind === "project") && post.code && (
                 <div className="mt-4 overflow-hidden rounded-lg bg-slate-950 text-slate-100">
                     <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2 text-xs text-slate-400">
                         <span className="inline-flex items-center gap-2 font-mono">
@@ -223,5 +249,36 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
 
             {editing && <EditPostDialog post={post} onClose={() => setEditing(false)} onSaved={onChange} />}
         </article>
+    );
+}
+
+/** Projet, type, version, statut et titre d'une entrée de journal (maquette « Projets »). */
+function ProjectEntryHeading({ entry, inProject }: { entry: NonNullable<Post["project"]>; inProject: boolean }) {
+    const style = PROJECT_ENTRY_STYLES[entry.kind] ?? PROJECT_ENTRY_STYLES.evolution;
+    const KindIcon = style.Icon;
+    return (
+        <div className="mt-3.5">
+            {!inProject && (
+                <Link href={`/projects/${entry.slug}`}
+                    className="mb-2 inline-flex max-w-full items-center gap-1.5 rounded-md border border-violet-200 bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-800 transition-colors hover:border-violet-300">
+                    <FolderGit2 className="size-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{entry.name}</span>
+                    {entry.visibility === "private" && <Lock className="size-3 shrink-0" aria-label="Projet privé" />}
+                </Link>
+            )}
+            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                <span className={`inline-flex items-center gap-1 font-semibold ${style.color}`}>
+                    <KindIcon className="size-3.5" aria-hidden="true" /> {entry.kind_label}
+                </span>
+                {entry.version_tag && (
+                    <><span aria-hidden="true" className="text-slate-300">·</span><span className="font-mono font-semibold text-slate-700">{entry.version_tag}</span></>
+                )}
+                {entry.kind === "problem" && (
+                    <><span aria-hidden="true" className="text-slate-300">·</span>
+                        <span className={`font-semibold ${entry.resolved ? "text-emerald-700" : "text-orange-600"}`}>{entry.resolved ? "Résolu" : "Ouvert"}</span></>
+                )}
+            </div>
+            <h3 className="mt-1.5 font-display text-base font-semibold text-slate-900">{entry.title}</h3>
+        </div>
     );
 }

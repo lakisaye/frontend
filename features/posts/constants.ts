@@ -1,4 +1,15 @@
+import { FlaskConical, GitBranch, Rocket, TriangleAlert, Users, type LucideIcon } from "lucide-react";
+
 import type { PostKind } from "./types";
+
+/** Style des entrées de journal de projet (publications de type « Projet »). */
+export const PROJECT_ENTRY_STYLES: Record<string, { color: string; Icon: LucideIcon }> = {
+    evolution: { color: "text-emerald-700", Icon: Rocket },
+    problem: { color: "text-rose-700", Icon: TriangleAlert },
+    test_link: { color: "text-blue-700", Icon: FlaskConical },
+    decision: { color: "text-slate-700", Icon: GitBranch },
+    testers_call: { color: "text-orange-600", Icon: Users },
+};
 
 export const POST_KINDS: { id: PostKind; label: string; badge: string; placeholder: string }[] = [
     {
