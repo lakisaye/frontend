@@ -8,6 +8,9 @@ import { defineConfig, devices } from "@playwright/test";
  *
  *   pnpm test:e2e
  */
+// E2E_BASE_URL : viser un autre front déjà lancé (ex. build de production sur :3001).
+const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
+
 export default defineConfig({
   testDir: "./e2e",
   timeout: 60_000,
@@ -20,11 +23,11 @@ export default defineConfig({
   retries: 0,
   reporter: "list",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: BASE_URL,
     trace: "retain-on-failure",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
+  webServer: process.env.E2E_BASE_URL ? undefined : {
     command: "pnpm dev",
     url: "http://localhost:3000/login",
     reuseExistingServer: true,
