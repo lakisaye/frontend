@@ -11,6 +11,7 @@ import { getErrorMessage } from "@/lib/api/errors";
 
 import { deleteAnswer, updateAnswer, voteAnswer } from "../services/qa-service";
 import type { Answer } from "../types";
+import { ReputationBadge } from "./Reputation";
 import { VoteControl } from "./VoteControl";
 
 /** Réponse : vote à gauche, badge « Solution acceptée », acceptation par l'auteur de la question. */
@@ -49,6 +50,7 @@ export function AnswerCard({ answer, canParticipate, canAccept, onAccept, onChan
                         <ProfileAvatar name={answer.author.display_name} src={answer.author.avatar} size="sm" />
                         <span className="text-xs">
                             <span className="font-semibold text-slate-900 group-hover:text-blue-700">{answer.author.display_name}</span>
+                            {" "}<ReputationBadge reputation={answer.author.reputation} />
                             <span className="text-slate-400"> @{answer.author.username}</span>
                             <span className="mx-1.5 text-slate-300">·</span>
                             <span className="text-slate-500">{timeAgo(answer.created_at)}{answer.edited_at ? " · modifiée" : ""}</span>

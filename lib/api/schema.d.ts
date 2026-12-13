@@ -1022,6 +1022,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/qa/ecosystem/{item_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["qa_ecosystem_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["qa_ecosystem_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/qa/members/{username}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Réputation et activité Q&R d'un membre (profil public). */
+        get: operations["qa_members_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/qa/questions/": {
         parameters: {
             query?: never;
@@ -1113,6 +1146,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["qa_questions_collaborators_invite_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/qa/questions/{question_id}/ecosystem/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["qa_questions_ecosystem_list"];
+        put?: never;
+        post: operations["qa_questions_ecosystem_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1317,7 +1366,7 @@ export interface components {
         Answer: {
             /** Format: uuid */
             readonly id: string;
-            author: components["schemas"]["CollectiveUser"];
+            author: components["schemas"]["QaUser"];
             /** Contenu */
             body: string;
             /** Fichier */
@@ -1376,7 +1425,7 @@ export interface components {
         Collaborator: {
             /** Format: uuid */
             readonly id: string;
-            user: components["schemas"]["CollectiveUser"];
+            user: components["schemas"]["QaUser"];
             /** Rôle proposé */
             role?: string;
             status?: components["schemas"]["CollaboratorStatusEnum"];
@@ -1689,6 +1738,55 @@ export interface components {
         CommentRequest: {
             content: string;
         };
+        EcosystemItem: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Type */
+            kind: components["schemas"]["EcosystemKindEnum"];
+            readonly kind_label: string;
+            /** Titre */
+            title: string;
+            description?: string;
+            /** Gravité / impact */
+            level?: components["schemas"]["EcosystemLevelEnum"];
+            readonly level_label: string;
+            status?: components["schemas"]["EcosystemStatusEnum"];
+            readonly status_label: string;
+            author: components["schemas"]["QaUser"];
+            readonly can_edit: boolean;
+            readonly can_set_status: boolean;
+            readonly can_delete: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        EcosystemItemWriteRequest: {
+            /** Type */
+            kind: components["schemas"]["EcosystemKindEnum"];
+            title: string;
+            description?: string;
+            /** Gravité / impact */
+            level?: components["schemas"]["EcosystemLevelEnum"];
+            status?: components["schemas"]["EcosystemStatusEnum"];
+        };
+        /**
+         * @description * `improvement` - Amélioration
+         *     * `bug` - Bug signalé
+         * @enum {string}
+         */
+        EcosystemKindEnum: "improvement" | "bug";
+        /**
+         * @description * `low` - Faible
+         *     * `medium` - Moyen
+         *     * `high` - Élevé
+         * @enum {string}
+         */
+        EcosystemLevelEnum: "low" | "medium" | "high";
+        /**
+         * @description * `open` - Ouvert
+         *     * `done` - Traité
+         * @enum {string}
+         */
+        EcosystemStatusEnum: "open" | "done";
         Education: {
             /** Format: uuid */
             readonly id: string;
@@ -1869,6 +1967,13 @@ export interface components {
             readonly location: string;
             readonly open_to_opportunities: boolean;
             readonly skills: string[];
+        };
+        MemberQa: {
+            username: string;
+            reputation: number;
+            questions_count: number;
+            answers_count: number;
+            accepted_count: number;
         };
         /**
          * @description * `owner` - Propriétaire
@@ -2244,6 +2349,15 @@ export interface components {
         PatchedCommentRequest: {
             content?: string;
         };
+        PatchedEcosystemItemWriteRequest: {
+            /** Type */
+            kind?: components["schemas"]["EcosystemKindEnum"];
+            title?: string;
+            description?: string;
+            /** Gravité / impact */
+            level?: components["schemas"]["EcosystemLevelEnum"];
+            status?: components["schemas"]["EcosystemStatusEnum"];
+        };
         PatchedEducationRequest: {
             /** Établissement */
             school?: string;
@@ -2551,6 +2665,16 @@ export interface components {
             technologies: components["schemas"]["TechnologyCount"][];
             popular: components["schemas"]["QuestionSummary"][];
         };
+        /** @description Membre affiché dans les Q&R, avec sa réputation (calculée par lot par la vue). */
+        QaUser: {
+            /** Format: uuid */
+            id: string;
+            username: string;
+            readonly display_name: string;
+            readonly avatar: string | null;
+            readonly headline: string;
+            readonly reputation: number;
+        };
         /** @description Détail : contenu complet, réponse acceptée et droits du visiteur. */
         Question: {
             /** Format: uuid */
@@ -2566,13 +2690,14 @@ export interface components {
             /** Langage */
             code_language?: string;
             code?: string;
-            author: components["schemas"]["CollectiveUser"];
+            author: components["schemas"]["QaUser"];
             collective: components["schemas"]["CollectiveRef"] | null;
             technologies: components["schemas"]["TechnologySummary"][];
             score: number;
             my_vote: number;
             answers_count: number;
             collaborators_count: number;
+            ecosystem_count: number;
             /**
              * Vues
              * Format: int64
@@ -2616,13 +2741,14 @@ export interface components {
             /** Langage */
             code_language?: string;
             code?: string;
-            author: components["schemas"]["CollectiveUser"];
+            author: components["schemas"]["QaUser"];
             collective: components["schemas"]["CollectiveRef"] | null;
             technologies: components["schemas"]["TechnologySummary"][];
             score: number;
             my_vote: number;
             answers_count: number;
             collaborators_count: number;
+            ecosystem_count: number;
             /**
              * Vues
              * Format: int64
@@ -5019,6 +5145,74 @@ export interface operations {
             };
         };
     };
+    qa_ecosystem_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    qa_ecosystem_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedEcosystemItemWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedEcosystemItemWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedEcosystemItemWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EcosystemItem"];
+                };
+            };
+        };
+    };
+    qa_members_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberQa"];
+                };
+            };
+        };
+    };
     qa_questions_list: {
         parameters: {
             query?: {
@@ -5302,6 +5496,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Collaborator"];
+                };
+            };
+        };
+    };
+    qa_questions_ecosystem_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EcosystemItem"][];
+                };
+            };
+        };
+    };
+    qa_questions_ecosystem_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EcosystemItemWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EcosystemItemWriteRequest"];
+                "multipart/form-data": components["schemas"]["EcosystemItemWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EcosystemItem"];
                 };
             };
         };

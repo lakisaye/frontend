@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CheckCircle2, Eye, MessageSquare, Terminal, Users } from "lucide-react";
+import { CheckCircle2, Eye, MessageSquare, Sparkles, Terminal, Users } from "lucide-react";
 
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
@@ -10,6 +10,7 @@ import { plural, QUESTION_KINDS, questionHref } from "../constants";
 import { voteQuestion } from "../services/qa-service";
 import type { QuestionSummary } from "../types";
 import { FollowButton } from "./FollowButton";
+import { ReputationBadge } from "./Reputation";
 import { VoteControl } from "./VoteControl";
 
 /** Carte d'une question (maquette Q&R) : vote à gauche, statut, extrait, code, technologies. */
@@ -36,6 +37,7 @@ export function QuestionCard({ question, canVote, onChange, onTechnology }: {
                         <div className="min-w-0">
                             <p className="flex flex-wrap items-center gap-x-2 text-xs">
                                 <Link href={`/profile/${question.author.username}`} className="font-semibold text-slate-900 hover:text-blue-700">{question.author.display_name}</Link>
+                                <ReputationBadge reputation={question.author.reputation} />
                                 <span className="text-slate-400">@{question.author.username}</span>
                                 <span aria-hidden="true" className="text-slate-300">·</span>
                                 <span className="text-slate-500">{timeAgo(question.created_at)}</span>
@@ -94,6 +96,11 @@ export function QuestionCard({ question, canVote, onChange, onTechnology }: {
                         <Link href={`${href}#collaborateurs`} className="inline-flex items-center gap-1.5 hover:text-slate-900" title="Collaborateurs">
                             <Users className="size-3.5" aria-hidden="true" /> {question.collaborators_count}
                         </Link>
+                        {question.ecosystem_count > 0 && (
+                            <Link href={`${href}#ameliorations`} className="inline-flex items-center gap-1.5 hover:text-slate-900" title="Améliorations & bugs">
+                                <Sparkles className="size-3.5" aria-hidden="true" /> {question.ecosystem_count}
+                            </Link>
+                        )}
                         <span className="inline-flex items-center gap-1 text-slate-400" title="Vues">
                             <Eye className="size-3.5" aria-hidden="true" /> {question.views_count ?? 0}
                         </span>

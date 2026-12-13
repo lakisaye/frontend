@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Code2, Eye, MessageSquare, Pencil, Sparkles, Terminal, Trash2, Users } from "lucide-react";
+import { ArrowLeft, Bug, CheckCircle2, Code2, Eye, MessageSquare, Pencil, Sparkles, Terminal, Trash2, Users } from "lucide-react";
 
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
 import { Modal } from "@/components/forms/Modal";
@@ -15,16 +15,21 @@ import { isAbortError } from "@/lib/api/query";
 
 import { plural, QUESTION_KINDS } from "../constants";
 import {
-    acceptAnswer, addAnswer, deleteQuestion, getQuestion, listAnswers, listCollaborators, voteQuestion,
+    acceptAnswer, addAnswer, deleteQuestion, getQuestion, listAnswers, listCollaborators, listEcosystem, voteQuestion,
 } from "../services/qa-service";
-import type { Answer, Collaborator, Question } from "../types";
+import type { Answer, Collaborator, EcosystemItem, EcosystemKind, Question } from "../types";
 import { AnswerCard } from "./AnswerCard";
 import { CollaboratorsPanel } from "./CollaboratorsPanel";
+import { EcosystemPanel } from "./EcosystemPanel";
 import { FollowButton } from "./FollowButton";
 import { QuestionComposer } from "./QuestionComposer";
+import { ReputationBadge } from "./Reputation";
 import { VoteControl } from "./VoteControl";
 
-type Tab = "answers" | "collaborators";
+type Tab = "answers" | "collaborators" | "ecosystem";
+
+const HASH_TABS: Record<string, Tab> = { "#collaborateurs": "collaborators", "#ameliorations": "ecosystem" };
+const tabFromHash = (): Tab => HASH_TABS[window.location.hash] ?? "answers";
 
 /** Écosystème d'une question (/community/questions/[id]) : question, réponses votées, collaborateurs. */
 export function QuestionPage({ id }: { id: string }) {
@@ -32,24 +37,28 @@ export function QuestionPage({ id }: { id: string }) {
     const [question, setQuestion] = useState<Question | null>(null);
     const [answers, setAnswers] = useState<Answer[]>([]);
     const [collaborators, setCollaborators] = useState<Collaborator[]>([]);
+    const [ecosystem, setEcosystem] = useState<EcosystemItem[]>([]);
+    const [ecosystemKind, setEcosystemKind] = useState<EcosystemKind>("improvement");
     const [status, setStatus] = useState<"loading" | "ready" | "missing" | "error">("loading");
     const [error, setError] = useState<string | null>(null);
-    const [tab, setTab] = useState<Tab>(() =>
-        typeof window !== "undefined" && window.location.hash === "#collaborateurs" ? "collaborators" : "answers");
+    const [tab, setTab] = useState<Tab>(() => (typeof window !== "undefined" ? tabFromHash() : "answers"));
     const [version, setVersion] = useState(0);
     const [editing, setEditing] = useState(false);
 
     useEffect(() => {
         // Lien direct vers l'onglet (#collaborateurs), y compris sans rechargement de la page.
-        const onHash = () => setTab(window.location.hash === "#collaborateurs" ? "collaborators" : "answers");
+        const onHash = () => setTab(tabFromHash());
         window.addEventListener("hashchange", onHash);
         return () => window.removeEventListener("hashchange", onHash);
     }, []);
 
     useEffect(() => {
         const controller = new AbortController();
-        Promise.all([getQuestion(id, controller.signal), listAnswers(id, controller.signal), listCollaborators(id, controller.signal)])
-            .then(([q, a, c]) => { setQuestion(q); setAnswers(a); setCollaborators(c); setStatus("ready"); })
+        Promise.all([
+            getQuestion(id, controller.signal), listAnswers(id, controller.signal),
+            listCollaborators(id, controller.signal), listEcosystem(id, controller.signal),
+        ])
+            .then(([q, a, c, e]) => { setQuestion(q); setAnswers(a); setCollaborators(c); setEcosystem(e); setStatus("ready"); })
             .catch((err: unknown) => {
                 if (isAbortError(err)) return;
                 if (isApiError(err) && err.status === 404) setStatus("missing");
@@ -95,6 +104,12 @@ export function QuestionPage({ id }: { id: string }) {
                 </Link>
                 <div className="flex items-center gap-2">
                     <FollowButton questionId={question.id} following={question.following} onChange={(following) => setQuestion({ ...question, following })} />
+                    {question.can_participate && (
+                        <button type="button" onClick={() => { setEcosystemKind("bug"); setTab("ecosystem"); }}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100">
+                            <Bug className="size-3.5" aria-hidden="true" /> Signaler un bug
+                        </button>
+                    )}
                     {question.is_author && (
                         <button type="button" onClick={() => setEditing(true)}
                             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
@@ -127,6 +142,7 @@ export function QuestionPage({ id }: { id: string }) {
                                     <span>
                                         <span className="flex flex-wrap items-center gap-x-2 text-xs">
                                             <span className="font-semibold text-slate-900 group-hover:text-blue-700">{question.author.display_name}</span>
+                                            <ReputationBadge reputation={question.author.reputation} />
                                             <span className="text-slate-400">@{question.author.username}</span>
                                             <span className="text-slate-300">·</span>
                                             <span className="text-slate-500">{timeAgo(question.created_at)}{question.edited_at ? " · modifiée" : ""}</span>
@@ -167,6 +183,7 @@ export function QuestionPage({ id }: { id: string }) {
                         {([
                             ["answers", `Réponses & solutions (${answers.length})`, MessageSquare],
                             ["collaborators", `Collaborateurs (${activeCollaborators})`, Users],
+                            ["ecosystem", `Améliorations & bugs (${ecosystem.length})`, Sparkles],
                         ] as const).map(([value, label, Icon]) => (
                             <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)}
                                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 whitespace-nowrap transition-colors ${
@@ -192,8 +209,10 @@ export function QuestionPage({ id }: { id: string }) {
                             ))}
                             <AnswerForm question={question} onAdded={(a) => setAnswers((list) => [...list, a])} />
                         </div>
-                    ) : (
+                    ) : tab === "collaborators" ? (
                         <CollaboratorsPanel question={question} collaborators={collaborators} onChange={refresh} />
+                    ) : (
+                        <EcosystemPanel question={question} items={ecosystem} kind={ecosystemKind} onKind={setEcosystemKind} onChange={setEcosystem} />
                     )}
                 </div>
 

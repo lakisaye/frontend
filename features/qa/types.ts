@@ -21,3 +21,10 @@ export interface QaFilters {
     search?: string;
     page?: number;
 }
+
+export type QaUser = Schemas["QaUser"];
+export type EcosystemItem = Schemas["EcosystemItem"];
+export type EcosystemInput = Schemas["EcosystemItemWriteRequest"];
+export type EcosystemKind = Schemas["EcosystemKindEnum"];
+export type EcosystemLevel = Schemas["EcosystemLevelEnum"];
+export type MemberQa = Schemas["MemberQa"];

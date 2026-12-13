@@ -8,6 +8,7 @@ import { useSession } from "@/features/auth/components/SessionProvider";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
+import { ReputationBadge } from "./Reputation";
 import { inviteCollaborator, joinAsCollaborator, removeCollaborator } from "../services/qa-service";
 import type { Collaborator, Question } from "../types";
 
@@ -54,7 +55,7 @@ export function CollaboratorsPanel({ question, collaborators, onChange }: {
                             <Link href={`/profile/${c.user.username}`} className="group flex min-w-0 items-center gap-3">
                                 <ProfileAvatar name={c.user.display_name} src={c.user.avatar} />
                                 <span className="min-w-0 text-sm">
-                                    <span className="block truncate font-semibold text-slate-900 group-hover:text-blue-700">{c.user.display_name}</span>
+                                    <span className="flex items-center gap-1.5 truncate font-semibold text-slate-900 group-hover:text-blue-700">{c.user.display_name} <ReputationBadge reputation={c.user.reputation} /></span>
                                     <span className="block truncate text-xs text-slate-500">
                                         {c.role || "Contribution à la solution"}{c.invited_by ? ` · identifié par @${c.invited_by}` : ""}
                                     </span>

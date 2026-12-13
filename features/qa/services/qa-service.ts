@@ -4,7 +4,7 @@ import { withQuery } from "@/lib/api/query";
 import type { Paginated } from "@/features/collectives/types";
 
 import type {
-    Answer, AnswerInput, Collaborator, QaFilters, QaStats, Question, QuestionInput, QuestionSummary, VoteResult, VoteValue,
+    Answer, AnswerInput, Collaborator, EcosystemInput, EcosystemItem, MemberQa, QaFilters, QaStats, Question, QuestionInput, QuestionSummary, VoteResult, VoteValue,
 } from "../types";
 
 const BASE = "/api/v1/qa";
@@ -87,4 +87,24 @@ export function inviteCollaborator(id: string, username: string, role = "") {
 
 export function removeCollaborator(id: string) {
     return api.delete(`${BASE}/collaborators/${id}/`);
+}
+
+export function listEcosystem(id: string, signal?: AbortSignal) {
+    return api.get<EcosystemItem[]>(`${question(id)}/ecosystem/`, { signal });
+}
+
+export function addEcosystemItem(id: string, data: EcosystemInput) {
+    return api.post<EcosystemItem>(`${question(id)}/ecosystem/`, data);
+}
+
+export function updateEcosystemItem(id: string, data: Partial<EcosystemInput>) {
+    return api.patch<EcosystemItem>(`${BASE}/ecosystem/${id}/`, data);
+}
+
+export function deleteEcosystemItem(id: string) {
+    return api.delete(`${BASE}/ecosystem/${id}/`);
+}
+
+export function getMemberQa(username: string, signal?: AbortSignal) {
+    return api.get<MemberQa>(`${BASE}/members/${encodeURIComponent(username)}/`, { signal });
 }
