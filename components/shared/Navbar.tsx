@@ -31,6 +31,7 @@ import {
 import { Avatar } from '@/components/Avatar';
 import { initialsOf, useSession } from '@/features/auth/components/SessionProvider';
 import { loginUrlFor } from '@/lib/auth/redirect';
+import { NavNotificationBadge } from '@/features/notifications';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from '../ui/dropdown-menu';
@@ -194,11 +195,14 @@ export function Navbar({ activePath = '/home' }: NavbarProps) {
                   : 'border-transparent text-slate-600 font-medium hover:border-slate-300 hover:text-slate-900'
                   }`}
               >
-                <Icon
-                  className="h-[18px] w-[18px] shrink-0"
-                  strokeWidth={isActive ? 2.2 : 1.75}
-                  aria-hidden="true"
-                />
+                <span className="relative inline-flex">
+                  <Icon
+                    className="h-[18px] w-[18px] shrink-0"
+                    strokeWidth={isActive ? 2.2 : 1.75}
+                    aria-hidden="true"
+                  />
+                  {item.href === '/notifications' && <NavNotificationBadge enabled={status === 'authenticated'} />}
+                </span>
                 <span>{item.label}</span>
               </Link>
             );

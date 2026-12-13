@@ -380,6 +380,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Centre de notifications du membre connecté, de la plus récente à la plus ancienne. */
+        get: operations["notifications_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Supprimer une notification */
+        delete: operations["notifications_destroy"];
+        options?: never;
+        head?: never;
+        /** Marquer une notification comme lue ou non lue */
+        patch: operations["notifications_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/notifications/count/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Nombre de notifications non lues (badge de la barre de navigation) */
+        get: operations["notifications_count_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/read-all/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tout marquer comme lu (éventuellement une seule catégorie) */
+        post: operations["notifications_read_all_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/": {
         parameters: {
             query?: never;
@@ -2341,6 +2410,74 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        Notification: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Type */
+            readonly kind: components["schemas"]["NotificationKindEnum"];
+            kind_label: string;
+            /** Catégorie */
+            readonly category: components["schemas"]["NotificationCategoryEnum"];
+            actor: components["schemas"]["CollectiveUser"] | null;
+            readonly actors: components["schemas"]["CollectiveUser"][];
+            readonly actors_count: number;
+            message: string;
+            /** Lien */
+            readonly target_url: string;
+            /** Objet */
+            readonly target_title: string;
+            /** Extrait */
+            readonly snippet: string;
+            /** Lue */
+            readonly is_read: boolean;
+            /**
+             * Dernière activité
+             * Format: date-time
+             */
+            readonly last_at: string;
+        };
+        /**
+         * @description * `social` - Communauté
+         *     * `mention` - Mentions
+         *     * `invitation` - Invitations
+         *     * `qa` - Questions & réponses
+         *     * `project` - Projets
+         * @enum {string}
+         */
+        NotificationCategoryEnum: "social" | "mention" | "invitation" | "qa" | "project";
+        NotificationCount: {
+            unread: number;
+            by_category: components["schemas"]["UnreadByCategory"];
+        };
+        /**
+         * @description * `follow` - Nouvel abonné
+         *     * `post_like` - J'aime sur une publication
+         *     * `post_comment` - Commentaire d'une publication
+         *     * `mention` - Mention
+         *     * `collective_invitation` - Invitation à un collectif
+         *     * `collective_request` - Demande d'adhésion à un collectif
+         *     * `collective_accepted` - Adhésion à un collectif acceptée
+         *     * `collective_like` - J'aime sur une discussion
+         *     * `collective_comment` - Commentaire d'une discussion
+         *     * `org_invitation` - Invitation à une organisation
+         *     * `org_request` - Demande d'adhésion à une organisation
+         *     * `org_accepted` - Adhésion à une organisation acceptée
+         *     * `qa_answer` - Nouvelle réponse
+         *     * `qa_accepted` - Réponse acceptée
+         *     * `qa_collaborator_invite` - Invitation à collaborer
+         *     * `qa_collaborator_joined` - Nouveau collaborateur
+         *     * `qa_ecosystem` - Amélioration ou bug
+         *     * `project_invitation` - Invitation à une équipe de projet
+         *     * `project_joined` - Nouveau co-équipier
+         *     * `project_entry` - Nouvelle entrée de journal
+         *     * `project_star` - Étoile sur un projet
+         *     * `project_tester` - Nouveau testeur
+         * @enum {string}
+         */
+        NotificationKindEnum: "follow" | "post_like" | "post_comment" | "mention" | "collective_invitation" | "collective_request" | "collective_accepted" | "collective_like" | "collective_comment" | "org_invitation" | "org_request" | "org_accepted" | "qa_answer" | "qa_accepted" | "qa_collaborator_invite" | "qa_collaborator_joined" | "qa_ecosystem" | "project_invitation" | "project_joined" | "project_entry" | "project_star" | "project_tester";
+        NotificationReadAllRequest: {
+            category?: (components["schemas"]["NotificationCategoryEnum"] | components["schemas"]["NullEnum"]) | null;
+        };
         /** @enum {unknown} */
         NullEnum: null;
         Organization: {
@@ -2541,6 +2678,19 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Member"][];
         };
+        PaginatedNotificationList: {
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cD00ODY%3D"
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+             */
+            previous?: string | null;
+            results: components["schemas"]["Notification"][];
+        };
         PaginatedOrganizationSummaryList: {
             /** @example 123 */
             count: number;
@@ -2721,6 +2871,9 @@ export interface components {
         PatchedMembershipUpdateRequest: {
             role?: components["schemas"]["MemberRoleEnum"];
             title?: string;
+        };
+        PatchedNotificationReadRequest: {
+            is_read?: boolean;
         };
         PatchedOrganizationWriteRequest: {
             /** Nom */
@@ -3498,6 +3651,13 @@ export interface components {
             starred?: boolean;
             following?: boolean;
             stars_count?: number;
+        };
+        UnreadByCategory: {
+            social: number;
+            mention: number;
+            invitation: number;
+            qa: number;
+            project: number;
         };
         /**
          * @description * `-1` - -1
@@ -4390,6 +4550,129 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    notifications_list: {
+        parameters: {
+            query?: {
+                /** @description La valeur du curseur de pagination. */
+                cursor?: string;
+                /**
+                 * @description * `all` - all
+                 *     * `unread` - unread
+                 *     * `social` - social
+                 *     * `mention` - mention
+                 *     * `invitation` - invitation
+                 *     * `qa` - qa
+                 *     * `project` - project
+                 */
+                filter?: "all" | "unread" | "social" | "mention" | "invitation" | "qa" | "project";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedNotificationList"];
+                };
+            };
+        };
+    };
+    notifications_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    notifications_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedNotificationReadRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedNotificationReadRequest"];
+                "multipart/form-data": components["schemas"]["PatchedNotificationReadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Notification"];
+                };
+            };
+        };
+    };
+    notifications_count_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationCount"];
+                };
+            };
+        };
+    };
+    notifications_read_all_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["NotificationReadAllRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["NotificationReadAllRequest"];
+                "multipart/form-data": components["schemas"]["NotificationReadAllRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationCount"];
+                };
             };
         };
     };
