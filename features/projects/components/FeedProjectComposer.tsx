@@ -1,30 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { FolderGit2 } from "lucide-react";
 
 import type { Post } from "@/features/posts";
-import { isAbortError } from "@/lib/api/query";
+import { Skeleton } from "@/components/shared/skeletons";
 
-import { listProjects } from "../services/projects-service";
-import type { ProjectSummary } from "../types";
+import { projectsQuery } from "../queries";
 import { EntryComposer } from "./EntryComposer";
 
 /** Type « Projet » du compositeur du fil : publier dans le journal d'un de mes projets. */
 export function FeedProjectComposer({ onPublished }: { onPublished: (post: Post) => void }) {
-    const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
+    const { data, isError } = useQuery(projectsQuery({ mine: true }));
+    const projects = data?.results ?? (isError ? [] : null);
     const [slug, setSlug] = useState("");
 
-    useEffect(() => {
-        const controller = new AbortController();
-        listProjects({ mine: true }, controller.signal)
-            .then((page) => setProjects(page.results))
-            .catch((err: unknown) => { if (!isAbortError(err)) setProjects([]); });
-        return () => controller.abort();
-    }, []);
-
-    if (projects === null) return <div className="h-24 animate-pulse rounded-lg bg-slate-100" aria-busy="true" />;
+    if (projects === null) return <Skeleton className="h-24" />;
     if (projects.length === 0) {
         return (
             <div className="rounded-lg border border-dashed border-slate-200 p-5 text-center text-sm">

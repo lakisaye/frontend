@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, LogOut, RotateCcw, Settings, ShieldCheck, UserRound } from "lucide-react";
 
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { getErrorMessage } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
 
-import { getMe } from "../services/accounts-service";
+import { meQuery } from "../queries";
 import type { Me } from "../types";
 import { AccountInfoForm } from "./AccountInfoForm";
 import { ChangePasswordForm } from "./ChangePasswordForm";
@@ -15,23 +15,12 @@ import { ChangePasswordForm } from "./ChangePasswordForm";
 /** Page « Paramètres du compte » : informations, sécurité, session. */
 export function AccountSettings() {
     const { logout } = useSession();
-    const [me, setMe] = useState<Me | null>(null);
-    const [error, setError] = useState<string | null>(null);
-    const [attempt, setAttempt] = useState(0);
+    const queryClient = useQueryClient();
+    const query = useQuery(meQuery());
+    const me = query.data ?? null;
+    const error = query.error ? getErrorMessage(query.error) : null;
+    const setMe = (next: Me) => queryClient.setQueryData(meQuery().queryKey, next);
     const [loggingOut, setLoggingOut] = useState(false);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        getMe(controller.signal)
-            .then((data) => {
-                setMe(data);
-                setError(null);
-            })
-            .catch((err: unknown) => {
-                if (!isAbortError(err)) setError(getErrorMessage(err));
-            });
-        return () => controller.abort();
-    }, [attempt]);
 
     return (
         <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
@@ -49,7 +38,7 @@ export function AccountSettings() {
                 <div role="alert" className="flex flex-col items-center gap-3 rounded-2xl border border-red-100 bg-red-50 p-8 text-center">
                     <AlertCircle className="size-6 text-red-600" />
                     <p className="text-sm text-red-700">{error}</p>
-                    <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1); }}
+                    <button type="button" onClick={() => void query.refetch()}
                         className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-red-700 shadow-xs hover:bg-red-100">
                         <RotateCcw className="size-4" /> Réessayer
                     </button>

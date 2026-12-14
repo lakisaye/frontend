@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
@@ -213,27 +214,27 @@ export function DiscoverOpportunitiesWorkspace() {
 
               {/* Raccourcis directs vers Missions, Emplois et Collaborations */}
               <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                <a
+                <Link
                   href="/opportunites/missions"
                   className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800"
                 >
                   <Rocket className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Explorer les missions ({openMissions.length})</span>
-                </a>
-                <a
+                </Link>
+                <Link
                   href="/opportunites/emplois"
                   className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-blue-300 hover:text-blue-700"
                 >
                   <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Voir les offres d’emploi ({publishedJobs.length})</span>
-                </a>
-                <a
+                </Link>
+                <Link
                   href="/opportunites/equipes"
                   className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
                 >
                   <Users className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Collaborations & Équipes</span>
-                </a>
+                </Link>
               </div>
             </div>
 
@@ -282,13 +283,13 @@ export function DiscoverOpportunitiesWorkspace() {
                 <span className="font-mono text-[11px] text-slate-500 tabular-nums">
                   {completion.completedChecks}/{completion.totalChecks} rubriques validées
                 </span>
-                <a
+                <Link
                   href="/opportunites/profil"
                   className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline"
                 >
                   <span>Gérer mon profil</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
+                </Link>
               </div>
             </div>
           </div>
@@ -397,13 +398,13 @@ export function DiscoverOpportunitiesWorkspace() {
                 Sélectionnées selon vos compétences : {profile.skills.slice(0, 4).join(' · ')}
               </p>
             </div>
-            <a
+            <Link
               href="/opportunites/activites"
               className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline"
             >
               <span>Suivre mes activités</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
+            </Link>
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -440,13 +441,13 @@ export function DiscoverOpportunitiesWorkspace() {
                 Défis, prestations professionnelles, collaborations et bénévolat
               </p>
             </div>
-            <a
+            <Link
               href="/opportunites/missions"
               className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline"
             >
               <span>Toutes les missions</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
+            </Link>
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -474,13 +475,13 @@ export function DiscoverOpportunitiesWorkspace() {
                 Postes ouverts en CDI, CDD, stage, freelance et consultant
               </p>
             </div>
-            <a
+            <Link
               href="/opportunites/emplois"
               className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline"
             >
               <span>Toutes les offres</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
+            </Link>
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -504,12 +505,12 @@ export function DiscoverOpportunitiesWorkspace() {
                 <Flame className="h-4 w-4 text-orange-600" aria-hidden="true" />
                 <span>Missions populaires</span>
               </h2>
-              <a
+              <Link
                 href="/opportunites/missions"
                 className="text-xs font-semibold text-blue-700 hover:underline"
               >
                 Classer par popularité
-              </a>
+              </Link>
             </div>
             <div className="mt-4 space-y-3">
               {popularMissions.map((m) => (
@@ -527,22 +528,22 @@ export function DiscoverOpportunitiesWorkspace() {
                         {m.participantsCount} participants
                       </span>
                     </p>
-                    <a
+                    <Link
                       href={`/opportunites/missions/${m.id}`}
                       className="mt-1 block truncate font-display text-sm font-bold text-slate-900 hover:text-blue-700"
                     >
                       {m.title}
-                    </a>
+                    </Link>
                     <p className="mt-0.5 text-xs text-slate-500">
                       {m.creatorName} · {m.budgetLabel}
                     </p>
                   </div>
-                  <a
+                  <Link
                     href={`/opportunites/missions/${m.id}`}
                     className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-blue-300 hover:text-blue-700"
                   >
                     Consulter
-                  </a>
+                  </Link>
                 </div>
               ))}
             </div>

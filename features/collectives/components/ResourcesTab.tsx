@@ -1,30 +1,35 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookOpen, ExternalLink, Plus, Trash2 } from "lucide-react";
 
 import { timeAgo } from "@/features/posts";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
 
 import { RESOURCE_KINDS } from "../constants";
-import { addResource, deleteResource, listResources } from "../services/collectives-service";
+import { collectiveKeys, collectiveResourcesQuery } from "../queries";
+import { addResource, deleteResource } from "../services/collectives-service";
 import type { Collective, CollectiveResource, ResourceKind } from "../types";
 
 /** Onglet « Ressources » : liens partagés par les membres, filtrables par type. */
 export function ResourcesTab({ collective }: { collective: Collective }) {
     const isMember = Boolean(collective.viewer.role) && !collective.is_archived;
     const [kind, setKind] = useState<ResourceKind | "">("");
-    const [items, setItems] = useState<CollectiveResource[] | null>(null);
+    const queryClient = useQueryClient();
+    const options = collectiveResourcesQuery(collective.slug, kind);
+    const query = useQuery(options);
+    const items = query.data?.results ?? (query.isError ? [] : null);
+    // Modifie la liste en cache du filtre courant ; les autres filtres seront relus à leur prochaine visite.
+    const setItems = (change: (list: CollectiveResource[] | null) => CollectiveResource[]) => {
+        queryClient.setQueryData(options.queryKey, (page) => {
+            if (!page) return page;
+            const results = change(page.results);
+            return { ...page, count: results.length, results };
+        });
+        void queryClient.invalidateQueries({ queryKey: [...collectiveKeys.scope(collective.slug), "resources"], refetchType: "none" });
+    };
     const [adding, setAdding] = useState(false);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        listResources(collective.slug, kind, controller.signal)
-            .then((data) => setItems(data.results))
-            .catch((err: unknown) => { if (!isAbortError(err)) setItems([]); });
-        return () => controller.abort();
-    }, [collective.slug, kind]);
 
     return (
         <div className="space-y-4">

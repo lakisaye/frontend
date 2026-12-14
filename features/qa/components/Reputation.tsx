@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Award, CheckCircle2, HelpCircle, MessageSquare } from "lucide-react";
 
 import { useSession } from "@/features/auth/components/SessionProvider";
-import { isAbortError } from "@/lib/api/query";
 
 import { reputationLevel } from "../constants";
-import { getMemberQa } from "../services/qa-service";
-import type { MemberQa } from "../types";
+import { memberQaQuery } from "../queries";
 
 /** Réputation à côté d'un nom dans les Q&R (« ◆ 125 »), avec le palier en infobulle. */
 export function ReputationBadge({ reputation }: { reputation: number }) {
@@ -25,14 +23,7 @@ export function ReputationBadge({ reputation }: { reputation: number }) {
 export function ProfileQaCard({ username }: { username?: string }) {
     const { user } = useSession();
     const target = username ?? user?.username ?? "";
-    const [data, setData] = useState<MemberQa | null>(null);
-
-    useEffect(() => {
-        if (!target) return;
-        const controller = new AbortController();
-        getMemberQa(target, controller.signal).then(setData).catch((err: unknown) => { if (!isAbortError(err)) setData(null); });
-        return () => controller.abort();
-    }, [target]);
+    const data = useQuery({ ...memberQaQuery(target), enabled: Boolean(target) }).data ?? null;
 
     if (!data) return null;
     const level = reputationLevel(data.reputation);

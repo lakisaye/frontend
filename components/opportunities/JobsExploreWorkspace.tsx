@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import React, { useMemo, useState } from 'react';
 import { Kanban, Plus, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import { JobCard } from '@/components/opportunities/OpportunityCards';
@@ -112,20 +113,20 @@ export function JobsExploreWorkspace() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <a
+            <Link
               href="/opportunites/recrutement"
               className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
               <Kanban className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Espace recruteur</span>
-            </a>
-            <a
+            </Link>
+            <Link
               href="/opportunites/emplois/nouvelle"
               className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Publier une offre</span>
-            </a>
+            </Link>
           </div>
         </div>
 

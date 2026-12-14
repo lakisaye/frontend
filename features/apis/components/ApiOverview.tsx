@@ -4,7 +4,7 @@ import { ArrowRight, CheckCircle2, ExternalLink, FolderGit2, Lightbulb, Rocket }
 import Link from "next/link";
 
 import type { Api } from "../types";
-import { CodeBlock } from "./DocsTabs";
+import { CodeBlock } from "./CodeBlock";
 
 const card = "rounded-xl border border-slate-200 bg-white p-5";
 

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -74,13 +75,13 @@ export function JobDetailWorkspace({ jobId }: JobDetailWorkspaceProps) {
           <p className="font-display text-lg font-bold text-slate-900">
             Offre introuvable
           </p>
-          <a
+          <Link
             href="/opportunites/emplois"
             className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Retour aux offres d’emploi
-          </a>
+          </Link>
         </div>
       </OpportunitiesShell>
     );
@@ -137,22 +138,22 @@ export function JobDetailWorkspace({ jobId }: JobDetailWorkspaceProps) {
     <OpportunitiesShell activeSection="jobs">
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <a
+          <Link
             href="/opportunites/emplois"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-700"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Retour aux offres d’emploi</span>
-          </a>
+          </Link>
 
           {job.isOwner && (
-            <a
+            <Link
               href="/opportunites/recrutement"
               className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
             >
               <Kanban className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Gérer les candidatures (Recrutement)</span>
-            </a>
+            </Link>
           )}
         </div>
 
@@ -185,13 +186,13 @@ export function JobDetailWorkspace({ jobId }: JobDetailWorkspaceProps) {
 
             <div className="flex flex-wrap items-center gap-2">
               {existingApplication ? (
-                <a
+                <Link
                   href="/opportunites/activites?tab=candidatures"
                   className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
                 >
                   <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   <span>Candidature : {existingApplication.stage}</span>
-                </a>
+                </Link>
               ) : (
                 <button
                   type="button"
@@ -742,12 +743,12 @@ export function JobDetailWorkspace({ jobId }: JobDetailWorkspaceProps) {
                   espace « Mes candidatures ».
                 </p>
                 <div className="mt-5 flex justify-center gap-2">
-                  <a
+                  <Link
                     href="/opportunites/activites?tab=candidatures"
                     className="rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
                   >
                     Suivre mes candidatures
-                  </a>
+                  </Link>
                   <button
                     type="button"
                     onClick={() => setApplyModalOpen(false)}

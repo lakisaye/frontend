@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Check, Mail, UserPlus, X } from "lucide-react";
@@ -9,7 +10,6 @@ import { ConfirmButton } from "@/components/forms/ConfirmButton";
 import { ErrorBanner, Input, Select } from "@/components/forms/fields";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
 
 import {
     acceptRequest,
@@ -17,8 +17,8 @@ import {
     declineRequest,
     deleteOrganization,
     inviteMember,
-    listPendingRequests,
 } from "../services/organizations-service";
+import { organizationRequestsQuery } from "../queries";
 import type { MembershipRequest, Organization } from "../types";
 
 const card = "rounded-xl border border-slate-200 bg-white p-5";
@@ -27,25 +27,20 @@ const card = "rounded-xl border border-slate-200 bg-white p-5";
 export function ManageTab({ organization, onChanged }: { organization: Organization; onChanged: () => void }) {
     const router = useRouter();
     const isOwner = organization.viewer.role === "owner";
-    const [pending, setPending] = useState<MembershipRequest[] | null>(null);
-    const [attempt, setAttempt] = useState(0);
+    const queryClient = useQueryClient();
+    const requestsQuery = useQuery(organizationRequestsQuery(organization.slug));
+    const pending: MembershipRequest[] | null = requestsQuery.data ?? (requestsQuery.isError ? [] : null);
+    const reloadRequests = () => void queryClient.invalidateQueries({ queryKey: organizationRequestsQuery(organization.slug).queryKey });
     const [error, setError] = useState<string | null>(null);
+    const shownError = error ?? (requestsQuery.error ? getErrorMessage(requestsQuery.error) : null);
     const [busy, setBusy] = useState(false);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        listPendingRequests(organization.slug, controller.signal)
-            .then(setPending)
-            .catch((err: unknown) => { if (!isAbortError(err)) setError(getErrorMessage(err)); });
-        return () => controller.abort();
-    }, [organization.slug, attempt]);
 
     const run = async (action: () => Promise<unknown>, refreshMembers = false) => {
         setBusy(true);
         setError(null);
         try {
             await action();
-            setAttempt((n) => n + 1);
+            reloadRequests();
             if (refreshMembers) onChanged();
         } catch (err) {
             setError(getErrorMessage(err));
@@ -59,9 +54,9 @@ export function ManageTab({ organization, onChanged }: { organization: Organizat
 
     return (
         <div className="space-y-5">
-            {error && <ErrorBanner>{error}</ErrorBanner>}
+            {shownError && <ErrorBanner>{shownError}</ErrorBanner>}
 
-            <InviteForm organization={organization} isOwner={isOwner} onInvited={() => setAttempt((n) => n + 1)} />
+            <InviteForm organization={organization} isOwner={isOwner} onInvited={reloadRequests} />
 
             <section aria-labelledby="requests-title" className={card}>
                 <h2 id="requests-title" className="font-display text-base font-semibold text-slate-900">

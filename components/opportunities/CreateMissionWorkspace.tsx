@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import React, { useState } from 'react';
 import {
   ArrowLeft,
@@ -299,24 +300,24 @@ export function CreateMissionWorkspace() {
             disponible dans votre tableau de gestion.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <a
+            <Link
               href={`/opportunites/missions/${publishedMission.id}`}
               className="rounded-xl bg-blue-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-800"
             >
               Consulter la mission
-            </a>
-            <a
+            </Link>
+            <Link
               href={`/opportunites/missions/${publishedMission.id}/gestion`}
               className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
             >
               Ouvrir le tableau de gestion
-            </a>
-            <a
+            </Link>
+            <Link
               href="/opportunites/missions"
               className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
             >
               Retour aux missions
-            </a>
+            </Link>
           </div>
         </div>
       </OpportunitiesShell>
@@ -331,13 +332,13 @@ export function CreateMissionWorkspace() {
       <div className="mx-auto max-w-4xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <a
+            <Link
               href="/opportunites/missions"
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-700"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Retour aux missions</span>
-            </a>
+            </Link>
             <h1 className="mt-2 font-display text-2xl font-bold text-slate-900">
               Créer une nouvelle mission
             </h1>

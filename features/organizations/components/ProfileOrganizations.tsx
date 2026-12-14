@@ -1,13 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
 import { useSession } from "@/features/auth/components/SessionProvider";
-import { isAbortError } from "@/lib/api/query";
-
-import { listOrganizations } from "../services/organizations-service";
-import type { OrganizationSummary } from "../types";
+import { memberOrganizationsQuery } from "../queries";
 import { OrganizationLogo } from "./OrganizationLogo";
 
 /**
@@ -17,16 +14,8 @@ import { OrganizationLogo } from "./OrganizationLogo";
 export function ProfileOrganizations({ username }: { username?: string }) {
     const { user } = useSession();
     const member = username ?? user?.username;
-    const [items, setItems] = useState<OrganizationSummary[]>([]);
-
-    useEffect(() => {
-        if (!member) return;
-        const controller = new AbortController();
-        listOrganizations({ member }, controller.signal)
-            .then((data) => setItems(data.results))
-            .catch((err: unknown) => { if (!isAbortError(err)) setItems([]); });
-        return () => controller.abort();
-    }, [member]);
+    const { data } = useQuery({ ...memberOrganizationsQuery(member ?? ""), enabled: Boolean(member) });
+    const items = data?.results ?? [];
 
     if (items.length === 0) return null;
     return (

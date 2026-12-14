@@ -11,12 +11,15 @@ import { ProfileAvatar } from "@/features/profiles";
 import { ORGANIZATION_KINDS, prettyWebsite } from "../constants";
 import { useOrganization } from "../hooks/use-organization";
 import type { Membership, Organization } from "../types";
-import { EditOrganizationDialog } from "./EditOrganizationDialog";
 import { ManageTab } from "./ManageTab";
 import { MembersTab } from "./MembersTab";
 import { OrganizationLogo } from "./OrganizationLogo";
 import { PrivateBadge } from "./PrivateBadge";
 import { ViewerActions } from "./ViewerActions";
+import dynamic from "next/dynamic";
+
+// Chargés à la demande : ni le code ni ses bibliothèques ne pèsent sur l'affichage de la page.
+const EditOrganizationDialog = dynamic(() => import("./EditOrganizationDialog").then((m) => m.EditOrganizationDialog), { ssr: false });
 
 type Tab = "overview" | "members" | "manage";
 
@@ -57,11 +60,7 @@ function OrganizationContent({ organization, members, onSaved, reload }: {
     const canManage = organization.viewer.can_manage;
 
     return (
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-            <Link href="/organizations" className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900">
-                <ArrowLeft className="size-3.5" aria-hidden="true" /> Toutes les organisations
-            </Link>
-
+        <div className="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
             {/* En-tête (style « fournisseur » de la maquette) */}
             <header className="mt-4 rounded-xl border border-slate-200 bg-white p-6">
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
@@ -185,11 +184,11 @@ function OrganizationContent({ organization, members, onSaved, reload }: {
 
 export function OrganizationSkeleton() {
     return (
-        <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8" aria-busy="true" aria-label="Chargement de l'organisation">
-            <div className="h-36 animate-pulse rounded-xl bg-slate-100" />
+        <div className="skeleton-enter mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8" aria-busy="true" role="status" aria-label="Chargement de l'organisation">
+            <div className="h-36 skeleton rounded-xl" />
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                <div className="h-64 animate-pulse rounded-xl bg-slate-100 lg:col-span-8" />
-                <div className="h-40 animate-pulse rounded-xl bg-slate-100 lg:col-span-4" />
+                <div className="h-64 skeleton rounded-xl lg:col-span-8" />
+                <div className="h-40 skeleton rounded-xl lg:col-span-4" />
             </div>
         </div>
     );

@@ -6,19 +6,27 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { getErrorMessage, isApiError } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
+import { getErrorMessage } from "@/lib/api/errors";
+import { loadStatus } from "@/lib/api/query-status";
 
 import { formatRating, plural, pricingClass, statusMeta } from "../constants";
-import { getApi } from "../services/apis-service";
+import { apiKeys, apiQuery } from "../queries";
 import type { Api } from "../types";
 import { CommunityPreview } from "./ApiOverview";
 import { CollectionButton, CollectionPicker } from "./CollectionPicker";
-import { DiscussionsTab, ReviewsTab } from "./CommunityTabs";
-import { ChangelogTab, DocsTab, PricingTab } from "./DocsTabs";
 import { FavoriteButton } from "./FavoriteButton";
+import { Skeleton } from "@/components/shared/skeletons";
 import { ApiMonogram, ApisShell, EmptyState, useLoginGuard } from "./shared";
+import dynamic from "next/dynamic";
+
+// Chargés à la demande : ni le code ni ses bibliothèques ne pèsent sur l'affichage de la page.
+const DiscussionsTab = dynamic(() => import("./CommunityTabs").then((m) => m.DiscussionsTab), { loading: () => <Skeleton className="h-64 rounded-xl" /> });
+const ReviewsTab = dynamic(() => import("./CommunityTabs").then((m) => m.ReviewsTab), { loading: () => <Skeleton className="h-64 rounded-xl" /> });
+const ChangelogTab = dynamic(() => import("./DocsTabs").then((m) => m.ChangelogTab), { loading: () => <Skeleton className="h-64 rounded-xl" /> });
+const DocsTab = dynamic(() => import("./DocsTabs").then((m) => m.DocsTab), { loading: () => <Skeleton className="h-64 rounded-xl" /> });
+const PricingTab = dynamic(() => import("./DocsTabs").then((m) => m.PricingTab), { loading: () => <Skeleton className="h-64 rounded-xl" /> });
 
 type Tab = "overview" | "docs" | "pricing" | "reviews" | "discussions" | "changelog";
 const HASHES: Record<Tab, string> = {
@@ -29,10 +37,15 @@ const tabFromHash = (): Tab =>
 
 /** Fiche d'une API (/apis/[slug]) : en-tête, aperçu, documentation, tarifs, avis, discussions, versions. */
 export function ApiPage({ slug }: { slug: string }) {
-    const [api, setApi] = useState<Api | null>(null);
-    const [status, setStatus] = useState<"loading" | "ready" | "missing" | "error">("loading");
-    const [error, setError] = useState<string | null>(null);
-    const [version, setVersion] = useState(0);
+    const queryClient = useQueryClient();
+    const query = useQuery(apiQuery(slug));
+    const api = query.data ?? null;
+    const loaded = loadStatus(query);
+    const status = loaded === "not-found" ? "missing" : loaded;
+    const error = query.error ? getErrorMessage(query.error) : null;
+    const setApi = (next: Api | ((current: Api | null) => Api | null)) =>
+        queryClient.setQueryData<Api>(apiKeys.detail(slug), (current) =>
+            (typeof next === "function" ? next(current ?? null) : next) ?? undefined);
     const [tab, setTab] = useState<Tab>(() => (typeof window !== "undefined" ? tabFromHash() : "overview"));
     const [collecting, setCollecting] = useState(false);
     const [copied, setCopied] = useState<"url" | "share" | null>(null);
@@ -44,19 +57,8 @@ export function ApiPage({ slug }: { slug: string }) {
         return () => window.removeEventListener("hashchange", onHash);
     }, []);
 
-    useEffect(() => {
-        const controller = new AbortController();
-        getApi(slug, controller.signal)
-            .then((a) => { setApi(a); setStatus("ready"); })
-            .catch((err: unknown) => {
-                if (isAbortError(err)) return;
-                if (isApiError(err) && err.status === 404) setStatus("missing");
-                else { setError(getErrorMessage(err)); setStatus("error"); }
-            });
-        return () => controller.abort();
-    }, [slug, version]);
-
-    const reload = () => setVersion((n) => n + 1);
+    // Après une modification (endpoint, avis, version…), relecture en arrière-plan.
+    const reload = () => void queryClient.invalidateQueries({ queryKey: apiKeys.detail(slug) });
     const openTab = (next: Tab) => { setTab(next); window.history.replaceState(null, "", HASHES[next]); };
     const copy = (text: string, key: "url" | "share") => {
         void navigator.clipboard?.writeText(text).then(() => { setCopied(key); setTimeout(() => setCopied(null), 1500); });
@@ -66,7 +68,7 @@ export function ApiPage({ slug }: { slug: string }) {
         return (
             <ApisShell active="details">
                 {status === "loading" ? (
-                    <div className="h-48 animate-pulse rounded-xl bg-slate-200/60" aria-label="Chargement de l'API" />
+                    <Skeleton className="h-48 rounded-xl" />
                 ) : status === "missing" ? (
                     <EmptyState icon={<Lock className="size-6" />} title="API introuvable">
                         Elle n&apos;existe pas, ou elle est privée ou en brouillon. <Link href="/explore" className="font-semibold text-blue-700 hover:underline">Retour au catalogue</Link>

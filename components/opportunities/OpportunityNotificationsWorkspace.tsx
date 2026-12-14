@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Bell, Check, CheckCheck } from 'lucide-react';
 import { OpportunitiesShell } from '@/components/opportunities/OpportunitiesShell';
@@ -155,14 +156,14 @@ export function OpportunityNotificationsWorkspace() {
                       <span>Marquer lu</span>
                     </button>
                   )}
-                  <a
+                  <Link
                     href={notif.targetHref}
                     onClick={() => markNotificationRead(notif.id)}
                     className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800"
                   >
                     <span>Consulter</span>
                     <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                  </a>
+                  </Link>
                 </div>
               </div>
             ))

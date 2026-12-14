@@ -1,15 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { Code2, Lock, MessageSquare } from "lucide-react";
 
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
+import { editPages, flattenPages } from "@/lib/api/query-pages";
+import { Skeleton } from "@/components/shared/skeletons";
 
 import { canModerate, POST_KINDS } from "../constants";
-import { createPost, listPosts } from "../services/collectives-service";
+import { collectivePostsQuery } from "../queries";
+import { createPost } from "../services/collectives-service";
 import type { Collective, CollectivePost, CollectivePostKind } from "../types";
 import { DiscussionCard } from "./DiscussionCard";
 
@@ -17,48 +20,30 @@ import { DiscussionCard } from "./DiscussionCard";
 export function DiscussionsTab({ collective, onActivity }: { collective: Collective; onActivity: () => void }) {
     const isMember = Boolean(collective.viewer.role);
     const [kind, setKind] = useState<CollectivePostKind | "">("");
-    const [page, setPage] = useState(1);
-    const [posts, setPosts] = useState<CollectivePost[]>([]);
-    const [count, setCount] = useState(0);
-    const [loadedKey, setLoadedKey] = useState("");
-    const [error, setError] = useState<string | null>(null);
-    const key = `${collective.slug}:${kind}:${page}`;
+    const queryClient = useQueryClient();
+    const options = collectivePostsQuery(collective.slug, kind);
+    const list = useInfiniteQuery(options);
+    const posts = flattenPages(list.data?.pages);
+    const count = list.data?.pages[0]?.count ?? 0;
+    const loading = list.isLoading;
+    const error = list.error ? getErrorMessage(list.error) : null;
+    const setPosts = (change: (items: CollectivePost[]) => CollectivePost[]) => queryClient.setQueryData(options.queryKey, editPages(change));
 
-    useEffect(() => {
-        const controller = new AbortController();
-        const requestKey = `${collective.slug}:${kind}:${page}`;
-        listPosts(collective.slug, { kind, page }, controller.signal)
-            .then((data) => {
-                setPosts((previous) => (page === 1 ? data.results : [...previous, ...data.results]));
-                setCount(data.count);
-                setError(null);
-                setLoadedKey(requestKey);
-            })
-            .catch((err: unknown) => {
-                if (isAbortError(err)) return;
-                setError(getErrorMessage(err));
-                setLoadedKey(requestKey);
-            });
-        return () => controller.abort();
-    }, [collective.slug, kind, page]);
-
-    const loading = loadedKey !== key;
-    const replace = (post: CollectivePost) => setPosts((list) => list.map((p) => (p.id === post.id ? post : p)));
+    const replace = (post: CollectivePost) => setPosts((items) => items.map((p) => (p.id === post.id ? post : p)));
     const sorted = [...posts].sort((a, b) => Number(b.is_pinned) - Number(a.is_pinned));
 
     return (
         <div className="space-y-5">
             {isMember && !collective.is_archived && (
                 <Composer collective={collective} onCreated={(post) => {
-                    setPosts((list) => [post, ...list]);
-                    setCount((n) => n + 1);
+                    setPosts((items) => [post, ...items]);
                     onActivity();
                 }} />
             )}
 
             <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Types de discussion">
                 {([["", "Toutes"], ...Object.entries(POST_KINDS).map(([k, v]) => [k, v.label])] as [CollectivePostKind | "", string][]).map(([value, label]) => (
-                    <button key={value || "all"} type="button" role="tab" aria-selected={kind === value} onClick={() => { setKind(value); setPage(1); }}
+                    <button key={value || "all"} type="button" role="tab" aria-selected={kind === value} onClick={() => setKind(value)}
                         className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${kind === value ? "border-blue-700 bg-blue-700 text-white" : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900"}`}>
                         {label}
                     </button>
@@ -67,8 +52,8 @@ export function DiscussionsTab({ collective, onActivity }: { collective: Collect
 
             {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 
-            {loading && page === 1 ? (
-                <div className="space-y-4" aria-busy="true">{[0, 1].map((i) => <div key={i} className="h-48 animate-pulse rounded-xl bg-slate-100" />)}</div>
+            {loading ? (
+                <div className="space-y-4" aria-busy="true">{[0, 1].map((i) => <Skeleton key={i} className="h-48 rounded-xl" />)}</div>
             ) : sorted.length === 0 ? (
                 <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
                     <MessageSquare className="mx-auto size-8 text-slate-300" aria-hidden="true" />
@@ -83,13 +68,13 @@ export function DiscussionsTab({ collective, onActivity }: { collective: Collect
                 <>
                     {sorted.map((post) => (
                         <DiscussionCard key={post.id} slug={collective.slug} post={post} isMember={isMember && !collective.is_archived}
-                            onChange={replace} onDelete={(id) => { setPosts((list) => list.filter((p) => p.id !== id)); setCount((n) => n - 1); }} />
+                            onChange={replace} onDelete={(id) => setPosts((items) => items.filter((p) => p.id !== id))} />
                     ))}
                     {posts.length < count && (
                         <div className="text-center">
-                            <button type="button" disabled={loading} onClick={() => setPage((p) => p + 1)}
+                            <button type="button" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}
                                 className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
-                                {loading ? "Chargement…" : "Afficher plus"}
+                                {list.isFetchingNextPage ? "Chargement…" : "Afficher plus"}
                             </button>
                         </div>
                     )}

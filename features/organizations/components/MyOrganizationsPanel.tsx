@@ -1,37 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { Check, Lock, Mail, X } from "lucide-react";
 
 import { getErrorMessage } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
 
 import { ROLE_LABELS } from "../constants";
-import { acceptRequest, declineRequest, listMyInvitations, listMyMemberships } from "../services/organizations-service";
-import type { MembershipRequest, MyMembership } from "../types";
+import { organizationKeys, myOrganizationsQuery } from "../queries";
+import { acceptRequest, declineRequest } from "../services/organizations-service";
+import type { MembershipRequest } from "../types";
 import { OrganizationLogo } from "./OrganizationLogo";
 
 /** « Mes organisations » + invitations reçues (membre connecté). */
 export function MyOrganizationsPanel() {
-    const [memberships, setMemberships] = useState<MyMembership[] | null>(null);
-    const [invitations, setInvitations] = useState<MembershipRequest[]>([]);
-    const [error, setError] = useState<string | null>(null);
+    const queryClient = useQueryClient();
+    const mine = useQuery(myOrganizationsQuery());
+    const memberships = mine.data?.memberships ?? null;
+    const invitations = mine.data?.invitations ?? [];
+    const [actionError, setError] = useState<string | null>(null);
+    const error = actionError ?? (mine.error ? getErrorMessage(mine.error) : null);
     const [busy, setBusy] = useState<string | null>(null);
-    const [attempt, setAttempt] = useState(0);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        Promise.all([listMyMemberships(controller.signal), listMyInvitations(controller.signal)])
-            .then(([mine, invites]) => {
-                setMemberships(mine);
-                setInvitations(invites);
-            })
-            .catch((err: unknown) => {
-                if (!isAbortError(err)) setError(getErrorMessage(err));
-            });
-        return () => controller.abort();
-    }, [attempt]);
 
     const answer = async (invitation: MembershipRequest, accept: boolean) => {
         setBusy(invitation.id);
@@ -39,7 +29,8 @@ export function MyOrganizationsPanel() {
         try {
             if (accept) await acceptRequest(invitation.id);
             else await declineRequest(invitation.id);
-            setAttempt((n) => n + 1);
+            // Une adhésion change « mes organisations » et l'annuaire.
+            await queryClient.invalidateQueries({ queryKey: organizationKeys.all });
         } catch (err) {
             setError(getErrorMessage(err));
         } finally {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Heart, HelpCircle, Layers, Mail, MessageSquare, Plus, Search, Users } from "lucide-react";
@@ -11,16 +12,22 @@ import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
 import { PublicQaSpace } from "@/features/qa";
 import { getErrorMessage } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
+import { flattenPages } from "@/lib/api/query-pages";
+import { Stagger, StaggerItem } from "@/components/motion/Stagger";
+import { SkeletonCard } from "@/components/shared/skeletons";
 
 import { CATEGORIES } from "../constants";
 import {
-    answerRequest, createCollective, listCollectives, myCollectivesFeed, myInvitations,
+    answerRequest, createCollective,
 } from "../services/collectives-service";
-import type { CollectiveCategory, CollectivePost, CollectiveRequest, CollectiveScope, CollectiveSummary, CoverTone } from "../types";
+import { collectivesQuery, myCollectiveInvitationsQuery, myCollectivesFeedQuery } from "../queries";
+import type { CollectiveCategory, CollectiveRequest, CollectiveScope, CollectiveSummary, CoverTone } from "../types";
 import { CollectiveCard } from "./CollectiveCard";
-import { CollectiveForm } from "./CollectiveForm";
 import { CollectiveBadge } from "./shared";
+import dynamic from "next/dynamic";
+
+// Chargés à la demande : ni le code ni ses bibliothèques ne pèsent sur l'affichage de la page.
+const CollectiveForm = dynamic(() => import("./CollectiveForm").then((m) => m.CollectiveForm), { ssr: false });
 
 const SCOPES: { id: CollectiveScope; label: string; auth?: boolean }[] = [
     { id: "all", label: "Tous" },
@@ -41,23 +48,13 @@ export function CommunityHub() {
         { id: "questions", label: "Questions & Réponses publiques", icon: HelpCircle },
     ];
     return (
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-            <header className="flex flex-col gap-4 border-b border-slate-200 pb-6 md:flex-row md:items-end md:justify-between">
-                <div>
-                    <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Communauté &amp; Collectifs</h1>
-                    <p className="mt-1.5 text-sm text-slate-600">
-                        Rejoignez des collectifs (discussions, Q&amp;R internes, ressources) ou participez aux Questions &amp; Réponses publiques.
-                    </p>
-                </div>
-            </header>
-
+        <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
             <nav aria-label="Espaces du module Communauté"
                 className="mt-6 flex items-center gap-1.5 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1.5 text-xs font-medium">
                 {spaces.map(({ id, label, icon: Icon }) => (
                     <button key={id} type="button" aria-pressed={space === id}
                         onClick={() => router.replace(id === "questions" ? "/community?space=questions" : "/community", { scroll: false })}
-                        className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 whitespace-nowrap transition-colors ${
-                            space === id ? "bg-blue-700 font-semibold text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
+                        className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 whitespace-nowrap transition-colors ${space === id ? "bg-blue-700 font-semibold text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
                         <Icon className="size-4" aria-hidden="true" /> {label}
                     </button>
                 ))}
@@ -77,49 +74,33 @@ function CollectivesSpace() {
     const [query, setQuery] = useState("");
     const [scope, setScope] = useState<CollectiveScope>("all");
     const [category, setCategory] = useState<CollectiveCategory | "">("");
-    const [page, setPage] = useState(1);
-    const [items, setItems] = useState<CollectiveSummary[]>([]);
-    const [count, setCount] = useState(0);
-    const [loadedKey, setLoadedKey] = useState("");
-    const [error, setError] = useState<string | null>(null);
     const [creating, setCreating] = useState(false);
-    const key = JSON.stringify([query, scope, category, page]);
 
     useEffect(() => {
-        const timer = setTimeout(() => { setQuery(search.trim()); setPage(1); }, 300);
+        const timer = setTimeout(() => setQuery(search.trim()), 300);
         return () => clearTimeout(timer);
     }, [search]);
 
-    useEffect(() => {
-        const controller = new AbortController();
-        const requestKey = JSON.stringify([query, scope, category, page]);
-        listCollectives({ search: query, scope, category, page }, controller.signal)
-            .then((data) => {
-                setItems((previous) => (page === 1 ? data.results : [...previous, ...data.results]));
-                setCount(data.count);
-                setError(null);
-                setLoadedKey(requestKey);
-            })
-            .catch((err: unknown) => {
-                if (isAbortError(err)) return;
-                setError(getErrorMessage(err));
-                setLoadedKey(requestKey);
-            });
-        return () => controller.abort();
-    }, [query, scope, category, page]);
+    const queryClient = useQueryClient();
+    const options = collectivesQuery({ search: query, scope, category });
+    const list = useInfiniteQuery(options);
+    const items = flattenPages(list.data?.pages);
+    const count = list.data?.pages[0]?.count ?? 0;
+    const loading = list.isLoading;
+    const error = list.error ? getErrorMessage(list.error) : null;
 
-    const loading = loadedKey !== key;
     const filtered = Boolean(query || category || scope !== "all");
-    const reset = () => { setSearch(""); setQuery(""); setScope("all"); setCategory(""); setPage(1); };
+    const reset = () => { setSearch(""); setQuery(""); setScope("all"); setCategory(""); };
     const replace = (updated: CollectiveSummary) =>
-        setItems((list) => list.map((c) => (c.id === updated.id ? { ...c, ...updated } : c)));
+        queryClient.setQueryData(options.queryKey, (data) => data && {
+            ...data,
+            pages: data.pages.map((page) => ({ ...page, results: page.results.map((c) => (c.id === updated.id ? { ...c, ...updated } : c)) })),
+        });
 
     return (
         <div>
-            {authed && <MyActivity />}
-
             {/* Barre d'actions & recherche (maquette) */}
-            <div className="mt-6 flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5">
+            <div className="mt-4 flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h2 className="font-display text-lg font-bold text-slate-900">Collectifs</h2>
@@ -130,6 +111,7 @@ function CollectivesSpace() {
                         <Plus className="size-3.5" aria-hidden="true" /> Créer un collectif
                     </button>
                 </div>
+
                 <div className="flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="relative max-w-md flex-1">
                         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
@@ -139,7 +121,7 @@ function CollectivesSpace() {
                     </div>
                     <div role="tablist" aria-label="Filtrer les collectifs" className="flex items-center gap-1 overflow-x-auto rounded-lg bg-slate-100 p-1 text-xs font-medium">
                         {SCOPES.filter((s) => !s.auth || authed).map((s) => (
-                            <button key={s.id} type="button" role="tab" aria-selected={scope === s.id} onClick={() => { setScope(s.id); setPage(1); }}
+                            <button key={s.id} type="button" role="tab" aria-selected={scope === s.id} onClick={() => setScope(s.id)}
                                 className={`shrink-0 rounded-md px-3 py-1.5 whitespace-nowrap transition-colors ${scope === s.id ? "bg-white font-semibold text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"}`}>
                                 {s.label}
                             </button>
@@ -147,6 +129,8 @@ function CollectivesSpace() {
                     </div>
                 </div>
             </div>
+
+            {authed && <MyActivity />}
 
             <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <aside className="space-y-5 lg:col-span-3">
@@ -156,7 +140,7 @@ function CollectivesSpace() {
                         <ul className="mt-3 space-y-1 text-xs">
                             {([["", "Toutes les catégories"], ...Object.entries(CATEGORIES)] as [CollectiveCategory | "", string][]).map(([value, label]) => (
                                 <li key={value || "all"}>
-                                    <button type="button" onClick={() => { setCategory(value); setPage(1); }} aria-pressed={category === value}
+                                    <button type="button" onClick={() => setCategory(value)} aria-pressed={category === value}
                                         className={`flex w-full items-center rounded-lg px-2.5 py-1.5 text-left ${category === value ? "bg-blue-50 font-semibold text-blue-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`}>
                                         {label}
                                     </button>
@@ -168,12 +152,12 @@ function CollectivesSpace() {
 
                 <div className="lg:col-span-9">
                     <p className="mb-3 text-xs text-slate-500 tabular-nums" aria-live="polite">
-                        {!loading || page > 1 ? `${count} collectif${count > 1 ? "s" : ""}` : " "}
+                        {!loading ? `${count} collectif${count > 1 ? "s" : ""}` : " "}
                     </p>
                     {error && <p role="alert" className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-                    {loading && page === 1 ? (
+                    {loading ? (
                         <div className="grid grid-cols-1 gap-5 md:grid-cols-2" aria-busy="true">
-                            {Array.from({ length: 4 }, (_, i) => <div key={i} className="h-56 animate-pulse rounded-xl bg-slate-100" />)}
+                            {Array.from({ length: 4 }, (_, i) => <SkeletonCard key={i} />)}
                         </div>
                     ) : items.length === 0 ? (
                         <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
@@ -192,14 +176,16 @@ function CollectivesSpace() {
                         </div>
                     ) : (
                         <>
-                            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                                {items.map((c) => <CollectiveCard key={c.id} collective={c} onChange={replace} />)}
-                            </div>
+                            <Stagger className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                                {items.map((c) => (
+                                    <StaggerItem key={c.id} className="flex *:min-w-0 *:flex-1"><CollectiveCard collective={c} onChange={replace} /></StaggerItem>
+                                ))}
+                            </Stagger>
                             {items.length < count && (
                                 <div className="mt-6 text-center">
-                                    <button type="button" disabled={loading} onClick={() => setPage((p) => p + 1)}
+                                    <button type="button" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}
                                         className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
-                                        {loading ? "Chargement…" : "Afficher plus"}
+                                        {list.isFetchingNextPage ? "Chargement…" : "Afficher plus"}
                                     </button>
                                 </div>
                             )}
@@ -226,14 +212,7 @@ function CollectivesSpace() {
 
 /** Activité récente de mes collectifs : le côté « réseau » de la page. */
 function MyActivity() {
-    const [posts, setPosts] = useState<CollectivePost[] | null>(null);
-    useEffect(() => {
-        const controller = new AbortController();
-        myCollectivesFeed(controller.signal)
-            .then((data) => setPosts(data.results.slice(0, 3)))
-            .catch((err: unknown) => { if (!isAbortError(err)) setPosts([]); });
-        return () => controller.abort();
-    }, []);
+    const posts = useQuery(myCollectivesFeedQuery()).data?.results.slice(0, 3) ?? null;
     if (!posts || posts.length === 0) return null;
     return (
         <section aria-labelledby="activity-title" className="mt-6">
@@ -269,13 +248,12 @@ function MyActivity() {
 /** Invitations en attente (colonne gauche). */
 function MyInvitations() {
     const router = useRouter();
-    const [items, setItems] = useState<CollectiveRequest[]>([]);
+    const queryClient = useQueryClient();
+    const options = myCollectiveInvitationsQuery();
+    const items = useQuery(options).data ?? [];
+    const setItems = (change: (list: CollectiveRequest[]) => CollectiveRequest[]) =>
+        queryClient.setQueryData(options.queryKey, (list) => change(list ?? []));
     const [busy, setBusy] = useState<string | null>(null);
-    useEffect(() => {
-        const controller = new AbortController();
-        myInvitations(controller.signal).then(setItems).catch(() => undefined);
-        return () => controller.abort();
-    }, []);
     if (items.length === 0) return null;
     const answer = async (invitation: CollectiveRequest, action: "accept" | "decline") => {
         setBusy(invitation.id);

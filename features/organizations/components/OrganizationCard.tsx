@@ -1,16 +1,22 @@
+"use client";
+
 import Link from "next/link";
 import { MapPin, Users } from "lucide-react";
 
+import { usePrefetchOnIntent } from "@/lib/api/use-prefetch";
+
 import { ORGANIZATION_KINDS } from "../constants";
+import { organizationQuery } from "../queries";
 import type { OrganizationSummary } from "../types";
 import { OrganizationLogo } from "./OrganizationLogo";
 import { PrivateBadge } from "./PrivateBadge";
 
 export function OrganizationCard({ organization }: { organization: OrganizationSummary }) {
+    const prefetch = usePrefetchOnIntent(organizationQuery(organization.slug));
     const kind = ORGANIZATION_KINDS[organization.kind ?? "other"];
     const KindIcon = kind.icon;
     return (
-        <article className="relative flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition hover:border-blue-300 hover:shadow-sm">
+        <article {...prefetch} className="relative flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition hover:border-blue-300 hover:shadow-sm">
             <div>
                 <div className="flex min-w-0 items-start gap-3">
                     <OrganizationLogo name={organization.name} src={organization.logo} size="md" />

@@ -4,8 +4,10 @@ import Link from "next/link";
 import { Archive, MessageSquare } from "lucide-react";
 
 import { timeAgo } from "@/features/posts";
+import { usePrefetchOnIntent } from "@/lib/api/use-prefetch";
 
 import { CATEGORIES, JOIN_MODES, plural } from "../constants";
+import { collectiveQuery } from "../queries";
 import type { Collective, CollectiveSummary } from "../types";
 import { CollectiveBadge, FacePile, JoinButton } from "./shared";
 
@@ -16,9 +18,10 @@ export function CollectiveCard({ collective, onChange }: {
 }) {
     const mode = JOIN_MODES[collective.join_mode ?? "open"];
     const href = `/community/${collective.slug}`;
+    const prefetch = usePrefetchOnIntent(collectiveQuery(collective.slug));
     const techs = collective.technologies.slice(0, 2).map((t) => t.name).join(", ");
     return (
-        <article className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300">
+        <article {...prefetch} className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300">
             <div>
                 <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-start gap-3.5">

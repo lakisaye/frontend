@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import React, { useMemo, useState } from 'react';
 import {
   Briefcase,
@@ -248,13 +249,13 @@ export function MemberListSidebar({
               </div>
             )}
 
-            <a
+            <Link
               href="/profile"
               className={`inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${t.borderHairline} ${t.textSecondary} ${t.hoverRow}`}
             >
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Voir le profil complet</span>
-            </a>
+            </Link>
 
             {selectedMember.id === currentUserId && (
               <p className={`inline-flex items-center justify-center gap-1 text-[11px] ${t.textMuted}`}>

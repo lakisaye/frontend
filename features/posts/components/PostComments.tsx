@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { Send, Trash2 } from "lucide-react";
 
@@ -8,27 +9,25 @@ import { useSession } from "@/features/auth/components/SessionProvider";
 import { ProfileAvatar } from "@/features/profiles";
 import { LOGIN_ROUTE } from "@/lib/auth/redirect";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
+import { Skeleton } from "@/components/shared/skeletons";
 
 import { timeAgo } from "../constants";
-import { addComment, deleteComment, listComments } from "../services/posts-service";
+import { commentsQuery } from "../queries";
+import { addComment, deleteComment } from "../services/posts-service";
 import type { Post, PostComment } from "../types";
 
 /** Tiroir de commentaires d'une publication (chargé à l'ouverture). */
 export function PostComments({ post, onCountChange }: { post: Post; onCountChange: (delta: number) => void }) {
     const { status } = useSession();
-    const [comments, setComments] = useState<PostComment[] | null>(null);
+    const queryClient = useQueryClient();
+    const query = useQuery(commentsQuery(post.id));
+    const comments = query.data ?? (query.isError ? [] : null);
+    const setComments = (change: (previous: PostComment[] | undefined) => PostComment[]) =>
+        queryClient.setQueryData(commentsQuery(post.id).queryKey, change);
     const [input, setInput] = useState("");
     const [pending, setPending] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        listComments(post.id, controller.signal)
-            .then(setComments)
-            .catch((err: unknown) => { if (!isAbortError(err)) setError(getErrorMessage(err)); });
-        return () => controller.abort();
-    }, [post.id]);
+    const [actionError, setError] = useState<string | null>(null);
+    const error = actionError ?? (query.error ? getErrorMessage(query.error) : null);
 
     const submit = async (event: React.FormEvent) => {
         event.preventDefault();
@@ -62,7 +61,7 @@ export function PostComments({ post, onCountChange }: { post: Post; onCountChang
     return (
         <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">
             {comments === null ? (
-                <div className="h-10 animate-pulse rounded-lg bg-slate-100" aria-label="Chargement des commentaires" />
+                <Skeleton className="h-10" />
             ) : comments.length > 0 ? (
                 <ul className="space-y-2.5" aria-label="Commentaires">
                     {comments.map((comment) => (

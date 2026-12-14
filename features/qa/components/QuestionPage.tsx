@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, Bug, CheckCircle2, Code2, Eye, MessageSquare, Pencil, Sparkles, Terminal, Trash2, Users } from "lucide-react";
@@ -10,21 +11,26 @@ import { Modal } from "@/components/forms/Modal";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
-import { getErrorMessage, isApiError } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
+import { getErrorMessage } from "@/lib/api/errors";
+import { loadStatus } from "@/lib/api/query-status";
+import { DetailSkeleton } from "@/components/shared/skeletons";
 
 import { plural, QUESTION_KINDS } from "../constants";
 import {
-    acceptAnswer, addAnswer, deleteQuestion, getQuestion, listAnswers, listCollaborators, listEcosystem, voteQuestion,
+    acceptAnswer, addAnswer, deleteQuestion, voteQuestion,
 } from "../services/qa-service";
-import type { Answer, Collaborator, EcosystemItem, EcosystemKind, Question } from "../types";
+import { questionThreadQuery } from "../queries";
+import type { Answer, EcosystemItem, EcosystemKind, Question } from "../types";
 import { AnswerCard } from "./AnswerCard";
 import { CollaboratorsPanel } from "./CollaboratorsPanel";
 import { EcosystemPanel } from "./EcosystemPanel";
 import { FollowButton } from "./FollowButton";
-import { QuestionComposer } from "./QuestionComposer";
 import { ReputationBadge } from "./Reputation";
 import { VoteControl } from "./VoteControl";
+import dynamic from "next/dynamic";
+
+// Chargés à la demande : ni le code ni ses bibliothèques ne pèsent sur l'affichage de la page.
+const QuestionComposer = dynamic(() => import("./QuestionComposer").then((m) => m.QuestionComposer), { ssr: false });
 
 type Tab = "answers" | "collaborators" | "ecosystem";
 
@@ -34,15 +40,24 @@ const tabFromHash = (): Tab => HASH_TABS[window.location.hash] ?? "answers";
 /** Écosystème d'une question (/community/questions/[id]) : question, réponses votées, collaborateurs. */
 export function QuestionPage({ id }: { id: string }) {
     const router = useRouter();
-    const [question, setQuestion] = useState<Question | null>(null);
-    const [answers, setAnswers] = useState<Answer[]>([]);
-    const [collaborators, setCollaborators] = useState<Collaborator[]>([]);
-    const [ecosystem, setEcosystem] = useState<EcosystemItem[]>([]);
+    const queryClient = useQueryClient();
+    const threadKey = questionThreadQuery(id).queryKey;
+    const thread = useQuery(questionThreadQuery(id));
+    const question = thread.data?.question ?? null;
+    const answers = thread.data?.answers ?? [];
+    const collaborators = thread.data?.collaborators ?? [];
+    const ecosystem = thread.data?.ecosystem ?? [];
+    const status = loadStatus(thread);
+    const error = thread.error ? getErrorMessage(thread.error) : null;
+    // Mises à jour locales du fil en cache (votes, réponses, écosystème…).
+    const patch = (change: Partial<{ question: Question; answers: Answer[]; ecosystem: EcosystemItem[] }>) =>
+        queryClient.setQueryData(threadKey, (data) => data && { ...data, ...change });
+    const setQuestion = (next: Question) => patch({ question: next });
+    const setEcosystem = (next: EcosystemItem[]) => patch({ ecosystem: next });
+    const setAnswers = (change: (list: Answer[]) => Answer[]) =>
+        queryClient.setQueryData(threadKey, (data) => data && { ...data, answers: change(data.answers) });
     const [ecosystemKind, setEcosystemKind] = useState<EcosystemKind>("improvement");
-    const [status, setStatus] = useState<"loading" | "ready" | "missing" | "error">("loading");
-    const [error, setError] = useState<string | null>(null);
     const [tab, setTab] = useState<Tab>(() => (typeof window !== "undefined" ? tabFromHash() : "answers"));
-    const [version, setVersion] = useState(0);
     const [editing, setEditing] = useState(false);
 
     useEffect(() => {
@@ -52,22 +67,7 @@ export function QuestionPage({ id }: { id: string }) {
         return () => window.removeEventListener("hashchange", onHash);
     }, []);
 
-    useEffect(() => {
-        const controller = new AbortController();
-        Promise.all([
-            getQuestion(id, controller.signal), listAnswers(id, controller.signal),
-            listCollaborators(id, controller.signal), listEcosystem(id, controller.signal),
-        ])
-            .then(([q, a, c, e]) => { setQuestion(q); setAnswers(a); setCollaborators(c); setEcosystem(e); setStatus("ready"); })
-            .catch((err: unknown) => {
-                if (isAbortError(err)) return;
-                if (isApiError(err) && err.status === 404) setStatus("missing");
-                else { setError(getErrorMessage(err)); setStatus("error"); }
-            });
-        return () => controller.abort();
-    }, [id, version]);
-
-    if (status === "loading") return <div className="mx-auto max-w-7xl px-4 py-8"><div className="h-72 animate-pulse rounded-xl bg-slate-100" /></div>;
+    if (status === "loading") return <DetailSkeleton label="Chargement de la question" />;
     if (!question) {
         return (
             <div className="mx-auto max-w-2xl px-4 py-16 text-center">
@@ -82,7 +82,7 @@ export function QuestionPage({ id }: { id: string }) {
     const back = question.collective
         ? { href: `/community/${question.collective.slug}?tab=qa`, label: `Q&R de ${question.collective.name}` }
         : { href: "/community?space=questions", label: "Retour aux questions" };
-    const refresh = () => setVersion((v) => v + 1);
+    const refresh = () => void queryClient.invalidateQueries({ queryKey: threadKey });
     const activeCollaborators = collaborators.filter((c) => c.status === "active").length;
     const participants = [question.author, ...answers.map((a) => a.author), ...collaborators.filter((c) => c.status === "active").map((c) => c.user)]
         .filter((u, i, all) => all.findIndex((x) => x.id === u.id) === i);

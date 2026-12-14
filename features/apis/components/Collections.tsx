@@ -3,17 +3,20 @@
 import { ArrowLeft, Check, Copy, FolderHeart, Globe, Lock, Pencil, Plus, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
 import { ErrorBanner, Input, Textarea } from "@/components/forms/fields";
 import { ProfileAvatar } from "@/features/profiles";
-import { getErrorMessage, getFieldErrors, isApiError } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
+import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
+import { loadStatus } from "@/lib/api/query-status";
+import { Skeleton } from "@/components/shared/skeletons";
 
 import { TONES, toneClass } from "../constants";
+import { apiKeys, collectionQuery, collectionsQuery } from "../queries";
 import {
-    createCollection, deleteCollection, getCollection, listCollections, removeFromCollection, updateCollection,
+    createCollection, deleteCollection, removeFromCollection, updateCollection,
 } from "../services/apis-service";
 import type { ApiTone, Collection, CollectionDetail, CollectionInput } from "../types";
 import { ApiCard } from "./ApiCard";
@@ -23,16 +26,13 @@ export const collectionHref = (id: string) => `/explore/collections/${id}`;
 
 /** Mes collections d'API. */
 export function Collections() {
-    const [items, setItems] = useState<Collection[] | null>(null);
-    const [error, setError] = useState<string | null>(null);
+    const queryClient = useQueryClient();
+    const collections = useQuery(collectionsQuery());
+    const items = collections.data ?? null;
+    const error = collections.error ? getErrorMessage(collections.error) : null;
+    const setItems = (change: (list: Collection[] | null) => Collection[]) =>
+        queryClient.setQueryData<Collection[]>(apiKeys.collections(), (list) => change(list ?? null));
     const [creating, setCreating] = useState(false);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        listCollections(controller.signal).then(setItems)
-            .catch((err) => { if (!isAbortError(err)) setError(getErrorMessage(err)); });
-        return () => controller.abort();
-    }, []);
 
     return (
         <ApisShell active="collections">
@@ -145,26 +145,19 @@ function CollectionForm({ initial, onSave, onCancel }: {
 /** Une collection (/explore/collections/[id]) : la mienne, ou une collection partagée par lien. */
 export function CollectionPage({ id }: { id: string }) {
     const router = useRouter();
-    const [collection, setCollection] = useState<CollectionDetail | null>(null);
-    const [state, setState] = useState<"loading" | "ready" | "missing" | "error">("loading");
+    const queryClient = useQueryClient();
+    const query = useQuery(collectionQuery(id));
+    const collection = query.data ?? null;
+    const state = loadStatus(query);
+    const setCollection = (next: CollectionDetail) => queryClient.setQueryData(apiKeys.collection(id), next);
     const [editing, setEditing] = useState(false);
     const [copied, setCopied] = useState(false);
 
-    useEffect(() => {
-        const controller = new AbortController();
-        getCollection(id, controller.signal)
-            .then((c) => { setCollection(c); setState("ready"); })
-            .catch((err) => {
-                if (isAbortError(err)) return;
-                setState(isApiError(err) && err.status === 404 ? "missing" : "error");
-            });
-        return () => controller.abort();
-    }, [id]);
 
     if (state !== "ready" || !collection) {
         return (
             <ApisShell active="collections">
-                {state === "loading" ? <div className="h-32 animate-pulse rounded-xl bg-slate-200/60" /> : (
+                {state === "loading" ? <Skeleton className="h-32 rounded-xl" /> : (
                     <EmptyState icon={<Lock className="size-6" />} title="Collection introuvable">
                         Elle n&apos;existe pas ou n&apos;est pas partagée. <Link href="/explore/collections" className="font-semibold text-blue-700 hover:underline">Mes collections</Link>
                     </EmptyState>

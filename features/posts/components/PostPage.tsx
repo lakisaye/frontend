@@ -1,35 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
-import { getErrorMessage, isApiError } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
+import { getErrorMessage } from "@/lib/api/errors";
+import { loadStatus } from "@/lib/api/query-status";
 
-import { getPost } from "../services/posts-service";
+import { postKeys, postQuery } from "../queries";
 import type { Post } from "../types";
 import { PostCard } from "./PostCard";
+import { SkeletonPost } from "@/components/shared/skeletons";
 
 /** Page d'une publication (/posts/[id]) : lien partageable, commentaires ouverts. */
 export function PostPage({ id }: { id: string }) {
     const router = useRouter();
-    const [post, setPost] = useState<Post | null>(null);
-    const [status, setStatus] = useState<"loading" | "ready" | "not-found" | "error">("loading");
-    const [error, setError] = useState<string | null>(null);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        getPost(id, controller.signal)
-            .then((data) => { setPost(data); setStatus("ready"); })
-            .catch((err: unknown) => {
-                if (isAbortError(err)) return;
-                if (isApiError(err) && (err.status === 404 || err.status === 400)) setStatus("not-found");
-                else { setError(getErrorMessage(err)); setStatus("error"); }
-            });
-        return () => controller.abort();
-    }, [id]);
+    const queryClient = useQueryClient();
+    const query = useQuery(postQuery(id));
+    const post = query.data ?? null;
+    const status = loadStatus(query, [404, 400]);
+    const error = query.error ? getErrorMessage(query.error) : null;
+    const setPost = (next: Post) => queryClient.setQueryData(postKeys.detail(id), next);
 
     return (
         <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6">
@@ -37,7 +29,7 @@ export function PostPage({ id }: { id: string }) {
                 <ArrowLeft className="size-3.5" aria-hidden="true" /> Fil d&apos;actualité
             </Link>
             <div className="mt-4">
-                {status === "loading" && <div className="h-56 animate-pulse rounded-xl bg-slate-100" aria-label="Chargement de la publication" />}
+                {status === "loading" && <SkeletonPost />}
                 {status === "not-found" && (
                     <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
                         <h1 className="font-display text-lg font-bold text-slate-900">Publication introuvable</h1>

@@ -1,10 +1,36 @@
 import React from "react";
 import "./globals.css";
-import { Geist } from "next/font/google";
+import localFont from "next/font/local";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/toast";
+import { NavigationProgress } from "@/components/shared/NavigationProgress";
+import { MotionProvider } from "@/components/motion/MotionProvider";
+import { QueryProvider } from "@/components/shared/QueryProvider";
 
-const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
+// Polices hébergées dans app/fonts : aucune requête vers Google au build, en dev ni chez l'utilisateur.
+// Chaque `variable` remplace la variable du même nom du thème Tailwind (globals.css) :
+// font-sans → Geist, font-display (titres) → Plus Jakarta Sans, font-mono → JetBrains Mono.
+const geist = localFont({
+  src: "./fonts/geist-variable.woff2",
+  variable: "--font-sans",
+  weight: "100 900",
+  display: "swap",
+  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
+});
+const jakarta = localFont({
+  src: "./fonts/plus-jakarta-sans-latin-wght-normal.woff2",
+  variable: "--font-display",
+  weight: "200 800",
+  display: "swap",
+  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
+});
+const jetbrains = localFont({
+  src: "./fonts/jetbrains-mono-latin-wght-normal.woff2",
+  variable: "--font-mono",
+  weight: "100 800",
+  display: "swap",
+  fallback: ["ui-monospace", "SFMono-Regular", "monospace"],
+});
 
 export const metadata = {
   title: "Sangisa — Réseau social des développeurs & Catalogue d'API",
@@ -21,22 +47,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fr" className={cn("font-sans", geist.variable)}>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="fr" className={cn("font-sans", geist.variable, jakarta.variable, jetbrains.variable)}>
       <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
-        <main className="min-h-[calc(100vh-14rem)]">{children}</main>
-        <Toaster />
+        <NavigationProgress>
+          <MotionProvider>
+            <QueryProvider>
+              <main className="min-h-[calc(100vh-14rem)]">{children}</main>
+              <Toaster />
+            </QueryProvider>
+          </MotionProvider>
+        </NavigationProgress>
       </body>
     </html>
   );

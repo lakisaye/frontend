@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -107,13 +108,13 @@ export function MissionDetailWorkspace({ missionId }: MissionDetailWorkspaceProp
           <p className="font-display text-lg font-bold text-slate-900">
             Mission introuvable
           </p>
-          <a
+          <Link
             href="/opportunites/missions"
             className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Retour au catalogue des missions
-          </a>
+          </Link>
         </div>
       </OpportunitiesShell>
     );
@@ -242,22 +243,22 @@ export function MissionDetailWorkspace({ missionId }: MissionDetailWorkspaceProp
       <div className="space-y-6">
         {/* Fil d'Ariane */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <a
+          <Link
             href="/opportunites/missions"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-700"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Retour aux missions</span>
-          </a>
+          </Link>
 
           {mission.isOwner && (
-            <a
+            <Link
               href={`/opportunites/missions/${mission.id}/gestion`}
               className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
             >
               <Settings className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Tableau de gestion de la mission</span>
-            </a>
+            </Link>
           )}
         </div>
 
@@ -767,12 +768,12 @@ export function MissionDetailWorkspace({ missionId }: MissionDetailWorkspaceProp
                         </div>
 
                         <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-                          <a
+                          <Link
                             href="/opportunites/equipes"
                             className="text-xs font-semibold text-slate-600 hover:text-blue-700"
                           >
                             Détail de l’équipe
-                          </a>
+                          </Link>
                           {isMember ? (
                             <span className="text-xs font-semibold text-emerald-700">
                               Membre

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Bookmark,
@@ -189,20 +190,20 @@ export function MyActivitiesWorkspace() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <a
+            <Link
               href="/opportunites/missions/nouvelle"
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Nouvelle mission</span>
-            </a>
-            <a
+            </Link>
+            <Link
               href="/opportunites/emplois/nouvelle"
               className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-800"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Nouvelle offre</span>
-            </a>
+            </Link>
           </div>
         </div>
 
@@ -237,12 +238,12 @@ export function MyActivitiesWorkspace() {
               {myParticipations.length === 0 ? (
                 <p className="mt-3 text-xs text-slate-500">
                   Vous n’avez pas encore rejoint de mission.{' '}
-                  <a
+                  <Link
                     href="/opportunites/missions"
                     className="font-semibold text-blue-700 hover:underline"
                   >
                     Parcourir les missions
-                  </a>
+                  </Link>
                 </p>
               ) : (
                 <div className="mt-4 divide-y divide-slate-100">
@@ -255,12 +256,12 @@ export function MyActivitiesWorkspace() {
                         className="flex flex-col justify-between gap-3 py-3.5 sm:flex-row sm:items-center"
                       >
                         <div>
-                          <a
+                          <Link
                             href={`/opportunites/missions/${mission.id}`}
                             className="text-sm font-bold text-slate-900 hover:text-blue-700"
                           >
                             {mission.title}
-                          </a>
+                          </Link>
                           <p className="mt-0.5 text-xs text-slate-500">
                             {mission.category} · {mission.participationMode} · Rejointe le{' '}
                             {formatShortDate(part.joinedAt)}
@@ -270,12 +271,12 @@ export function MyActivitiesWorkspace() {
                           <span className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
                             {part.status}
                           </span>
-                          <a
+                          <Link
                             href={`/opportunites/missions/${mission.id}`}
                             className="text-xs font-semibold text-slate-700 hover:text-blue-700"
                           >
                             Ouvrir →
-                          </a>
+                          </Link>
                         </div>
                       </div>
                     );
@@ -303,12 +304,12 @@ export function MyActivitiesWorkspace() {
                           className="rounded-xl border border-slate-200 p-4 text-xs"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <a
+                            <Link
                               href={`/opportunites/missions/${prop.missionId}`}
                               className="font-bold text-slate-900 hover:text-blue-700"
                             >
                               {mission?.title ?? 'Mission'}
-                            </a>
+                            </Link>
                             <span className="font-semibold text-blue-700">
                               {prop.status}
                             </span>
@@ -351,13 +352,13 @@ export function MyActivitiesWorkspace() {
                             Mission : {mission?.title} ·{' '}
                             {formatShortDate(sub.submittedAt)}
                           </p>
-                          <a
+                          <Link
                             href={`/opportunites/missions/${sub.missionId}`}
                             className="mt-2 inline-flex items-center gap-1 font-semibold text-blue-700 hover:underline"
                           >
                             <Edit3 className="h-3 w-3" aria-hidden="true" />
                             <span>Consulter ou modifier sur la fiche mission</span>
-                          </a>
+                          </Link>
                         </div>
                       );
                     })
@@ -376,12 +377,12 @@ export function MyActivitiesWorkspace() {
                 <p className="font-display text-base font-bold text-slate-900">
                   Aucune candidature envoyée pour le moment
                 </p>
-                <a
+                <Link
                   href="/opportunites/emplois"
                   className="mt-3 inline-block rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
                 >
                   Explorer les offres d’emploi
-                </a>
+                </Link>
               </div>
             ) : (
               myApplications.map((app) => {
@@ -396,12 +397,12 @@ export function MyActivitiesWorkspace() {
                         <p className="text-xs font-semibold text-blue-700">
                           {job?.organizationName} · {job?.contractType}
                         </p>
-                        <a
+                        <Link
                           href={`/opportunites/emplois/${app.jobId}`}
                           className="mt-1 block font-display text-lg font-bold text-slate-900 hover:text-blue-700"
                         >
                           {job?.title}
-                        </a>
+                        </Link>
                         <p className="mt-1 text-xs text-slate-500">
                           CV transmis : <span className="font-mono">{app.cvName}</span> ·
                           Envoyée le {formatShortDate(app.appliedAt)}
@@ -582,13 +583,13 @@ export function MyActivitiesWorkspace() {
                             Publier maintenant
                           </button>
                         )}
-                        <a
+                        <Link
                           href={`/opportunites/missions/${m.id}/gestion`}
                           className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-800"
                         >
                           <Settings className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Tableau de gestion</span>
-                        </a>
+                        </Link>
                       </div>
                     </div>
                   ))
@@ -603,13 +604,13 @@ export function MyActivitiesWorkspace() {
                   <Briefcase className="h-4 w-4 text-blue-700" aria-hidden="true" />
                   <span>Mes offres d’emploi ({myJobs.length})</span>
                 </h2>
-                <a
+                <Link
                   href="/opportunites/recrutement"
                   className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
                 >
                   <Kanban className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Tableau de recrutement</span>
-                </a>
+                </Link>
               </div>
 
               <div className="mt-4 divide-y divide-slate-100">
@@ -632,12 +633,12 @@ export function MyActivitiesWorkspace() {
                         {' · '}
                         {j.contractType} · {j.location}
                       </p>
-                      <a
+                      <Link
                         href={`/opportunites/emplois/${j.id}`}
                         className="mt-0.5 block text-sm font-bold text-slate-900 hover:text-blue-700"
                       >
                         {j.title}
-                      </a>
+                      </Link>
                       <p className="font-mono text-xs text-slate-500 tabular-nums">
                         {j.applicantsCount} candidature(s)
                       </p>
@@ -652,12 +653,12 @@ export function MyActivitiesWorkspace() {
                           Publier l’offre
                         </button>
                       )}
-                      <a
+                      <Link
                         href="/opportunites/recrutement"
                         className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
                       >
                         Candidats →
-                      </a>
+                      </Link>
                     </div>
                   </div>
                 ))}
@@ -670,13 +671,13 @@ export function MyActivitiesWorkspace() {
         {activeTab === 'equipes' && (
           <div className="space-y-6">
             <div className="flex justify-end">
-              <a
+              <Link
                 href="/opportunites/equipes"
                 className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
               >
                 <Users className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Ouvrir l’espace complet des équipes</span>
-              </a>
+              </Link>
             </div>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

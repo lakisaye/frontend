@@ -1,27 +1,35 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Code2, ExternalLink, FlaskConical, FolderGit2, Image as ImageIcon, Layers, Lock, Pencil, Users } from "lucide-react";
 
 import { Modal } from "@/components/forms/Modal";
-import { ProjectApisTab } from "@/features/apis/components/ProjectApis";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
-import { getErrorMessage, isApiError } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
+import { getErrorMessage } from "@/lib/api/errors";
+import { loadStatus } from "@/lib/api/query-status";
+import { DetailSkeleton, Skeleton } from "@/components/shared/skeletons";
 import { LOGIN_ROUTE } from "@/lib/auth/redirect";
 
 import { COVER_THEMES, PROJECT_STATUSES, plural, projectHref } from "../constants";
-import { getProject, updateProject } from "../services/projects-service";
+import { projectQuery } from "../queries";
+import { updateProject } from "../services/projects-service";
 import type { Project, ProjectStatus } from "../types";
 import { JournalTab } from "./JournalTab";
-import { ProjectForm } from "./ProjectForm";
-import { ScreenshotsTab, TestersTab, TestLinksTab } from "./ProjectTabs";
 import { FollowProjectButton, StarButton } from "./StarButton";
 import { InvitationBanner, TeamPanel } from "./TeamPanel";
+import dynamic from "next/dynamic";
+
+// Chargés à la demande : ni le code ni ses bibliothèques ne pèsent sur l'affichage de la page.
+const ProjectForm = dynamic(() => import("./ProjectForm").then((m) => m.ProjectForm), { ssr: false });
+const ScreenshotsTab = dynamic(() => import("./ProjectTabs").then((m) => m.ScreenshotsTab), { loading: () => <Skeleton className="h-64 rounded-xl" /> });
+const TestersTab = dynamic(() => import("./ProjectTabs").then((m) => m.TestersTab), { loading: () => <Skeleton className="h-64 rounded-xl" /> });
+const TestLinksTab = dynamic(() => import("./ProjectTabs").then((m) => m.TestLinksTab), { loading: () => <Skeleton className="h-64 rounded-xl" /> });
+const ProjectApisTab = dynamic(() => import("@/features/apis/components/ProjectApis").then((m) => m.ProjectApisTab), { loading: () => <Skeleton className="h-64 rounded-xl" /> });
 
 type Tab = "journal" | "links" | "screenshots" | "testers" | "apis";
 
@@ -33,11 +41,16 @@ const tabFromHash = (): Tab => HASH_TABS[window.location.hash] ?? "journal";
 export function ProjectPage({ slug }: { slug: string }) {
     const router = useRouter();
     const { status: session } = useSession();
-    const [project, setProject] = useState<Project | null>(null);
-    const [status, setStatus] = useState<"loading" | "ready" | "missing" | "error">("loading");
-    const [error, setError] = useState<string | null>(null);
+    const queryClient = useQueryClient();
+    const query = useQuery(projectQuery(slug));
+    const project = query.data ?? null;
+    const status = loadStatus(query);
+    // Erreur d'une action (ex. changement de statut), sinon erreur de chargement.
+    const [actionError, setError] = useState<string | null>(null);
+    const error = actionError ?? (query.error ? getErrorMessage(query.error) : null);
+    const setProject = (next: Project | ((current: Project | undefined) => Project | undefined)) =>
+        queryClient.setQueryData(projectQuery(slug).queryKey, next);
     const [tab, setTab] = useState<Tab>(() => (typeof window !== "undefined" ? tabFromHash() : "journal"));
-    const [version, setVersion] = useState(0);
     const [editing, setEditing] = useState(false);
 
     useEffect(() => {
@@ -46,19 +59,8 @@ export function ProjectPage({ slug }: { slug: string }) {
         return () => window.removeEventListener("hashchange", onHash);
     }, []);
 
-    useEffect(() => {
-        const controller = new AbortController();
-        getProject(slug, controller.signal)
-            .then((p) => { setProject(p); setStatus("ready"); })
-            .catch((err: unknown) => {
-                if (isAbortError(err)) return;
-                if (isApiError(err) && err.status === 404) setStatus("missing");
-                else { setError(getErrorMessage(err)); setStatus("error"); }
-            });
-        return () => controller.abort();
-    }, [slug, version]);
-
-    const reload = () => setVersion((n) => n + 1);
+    // Après une modification (journal, équipe, liens…), relecture en arrière-plan.
+    const reload = () => void queryClient.invalidateQueries({ queryKey: projectQuery(slug).queryKey });
     const requireLogin = () => {
         if (session === "authenticated") return false;
         router.push(`${LOGIN_ROUTE}?next=${encodeURIComponent(projectHref(slug))}`);
@@ -69,7 +71,7 @@ export function ProjectPage({ slug }: { slug: string }) {
         window.history.replaceState(null, "", TAB_HASH[next]);
     };
 
-    if (status === "loading") return <div className="mx-auto max-w-7xl px-4 py-8"><div className="h-72 animate-pulse rounded-xl bg-slate-100" /></div>;
+    if (status === "loading") return <DetailSkeleton label="Chargement du projet" />;
     if (!project) {
         return (
             <div className="mx-auto max-w-2xl px-4 py-16 text-center">
@@ -103,17 +105,6 @@ export function ProjectPage({ slug }: { slug: string }) {
 
     return (
         <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between gap-3">
-                <Link href="/projects" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900">
-                    <ArrowLeft className="size-4" aria-hidden="true" /> Retour aux projets
-                </Link>
-                <div className="flex items-center gap-2 text-xs text-slate-500">
-                    <span>{project.category_label}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>Mis à jour {timeAgo(project.last_activity)}</span>
-                </div>
-            </div>
-
             <InvitationBanner project={project} onChanged={reload} />
 
             <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
@@ -123,6 +114,8 @@ export function ProjectPage({ slug }: { slug: string }) {
                             <span className="font-medium text-white/80">{project.category_label}</span>
                             <span aria-hidden="true" className="text-white/40">·</span>
                             <span className="font-mono font-semibold text-white">{project.status_label}</span>
+                            <span aria-hidden="true" className="text-white/40">·</span>
+                            <span>Mis à jour {timeAgo(project.last_activity)}</span>
                             {project.visibility === "private" && (
                                 <span className="inline-flex items-center gap-1 rounded bg-white/15 px-1.5 py-0.5 text-[11px] font-semibold">
                                     <Lock className="size-3" aria-hidden="true" /> Privé (équipe)

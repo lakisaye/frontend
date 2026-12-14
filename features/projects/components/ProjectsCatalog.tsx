@@ -1,20 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { Plus, Search } from "lucide-react";
 
 import { Modal } from "@/components/forms/Modal";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { getErrorMessage } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
 import { LOGIN_ROUTE } from "@/lib/auth/redirect";
 
 import { PROJECT_FILTERS, plural, projectHref, type ProjectFilterId } from "../constants";
-import { listProjects, listProjectTechnologies } from "../services/projects-service";
-import type { ProjectFilters, ProjectSort, ProjectSummary, ProjectTechnology } from "../types";
+import { projectsQuery, projectTechnologiesQuery } from "../queries";
+import type { ProjectFilters, ProjectSort, ProjectSummary } from "../types";
 import { ProjectCard } from "./ProjectCard";
-import { ProjectForm } from "./ProjectForm";
+import { Stagger, StaggerItem } from "@/components/motion/Stagger";
+import { Skeleton } from "@/components/shared/skeletons";
+import dynamic from "next/dynamic";
+
+// Chargés à la demande : ni le code ni ses bibliothèques ne pèsent sur l'affichage de la page.
+const ProjectForm = dynamic(() => import("./ProjectForm").then((m) => m.ProjectForm), { ssr: false });
 
 function filtersFor(filter: ProjectFilterId, sort: ProjectSort, technology: string, search: string): ProjectFilters {
     return {
@@ -32,40 +37,24 @@ export function ProjectsCatalog() {
     const [technology, setTechnology] = useState("");
     const [searchInput, setSearchInput] = useState("");
     const [search, setSearch] = useState("");
-    const [projects, setProjects] = useState<ProjectSummary[]>([]);
-    const [count, setCount] = useState(0);
-    const [technologies, setTechnologies] = useState<ProjectTechnology[]>([]);
-    const [error, setError] = useState<string | null>(null);
-    const [loadedKey, setLoadedKey] = useState<string | null>(null);
     const [creating, setCreating] = useState(false);
 
+    const queryClient = useQueryClient();
     const filters = filtersFor(filter, sort, technology, search);
-    const key = JSON.stringify(filters);
+    const list = useQuery(projectsQuery(filters));
+    const projects = list.data?.results ?? [];
+    const count = list.data?.count ?? 0;
+    const error = list.error ? getErrorMessage(list.error) : null;
+    const technologies = useQuery(projectTechnologiesQuery()).data ?? [];
+    const setProjects = (change: (list: ProjectSummary[]) => ProjectSummary[]) =>
+        queryClient.setQueryData(projectsQuery(filters).queryKey, (page) => page && { ...page, results: change(page.results) });
 
     useEffect(() => {
         const timer = setTimeout(() => setSearch(searchInput.trim()), 300);
         return () => clearTimeout(timer);
     }, [searchInput]);
 
-    useEffect(() => {
-        const controller = new AbortController();
-        listProjectTechnologies(controller.signal).then(setTechnologies).catch(() => {});
-        return () => controller.abort();
-    }, []);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        listProjects(filtersFor(filter, sort, technology, search), controller.signal)
-            .then((page) => { setProjects(page.results); setCount(page.count); setError(null); setLoadedKey(key); })
-            .catch((err: unknown) => {
-                if (isAbortError(err)) return;
-                setError(getErrorMessage(err));
-                setLoadedKey(key);
-            });
-        return () => controller.abort();
-    }, [filter, sort, technology, search, key]);
-
-    const loading = loadedKey !== key;
+    const loading = list.isLoading;
     const reset = () => { setFilter("all"); setTechnology(""); setSearchInput(""); setSearch(""); };
 
     const present = () => {
@@ -143,7 +132,7 @@ export function ProjectsCatalog() {
 
             {loading ? (
                 <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2" aria-busy="true" aria-label="Chargement des projets">
-                    {[0, 1].map((i) => <div key={i} className="h-96 animate-pulse rounded-xl bg-slate-100" />)}
+                    {[0, 1].map((i) => <Skeleton key={i} className="h-96 rounded-xl" />)}
                 </div>
             ) : projects.length === 0 ? (
                 <div className="mt-8 rounded-xl border border-slate-200 bg-white p-8 text-center">
@@ -163,12 +152,14 @@ export function ProjectsCatalog() {
                     )}
                 </div>
             ) : (
-                <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+                <Stagger className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
                     {projects.map((project) => (
-                        <ProjectCard key={project.id} project={project}
-                            onChange={(id, patch) => setProjects((list) => list.map((p) => (p.id === id ? { ...p, ...patch } : p)))} />
+                        <StaggerItem key={project.id} className="flex *:min-w-0 *:flex-1">
+                            <ProjectCard project={project}
+                                onChange={(id, patch) => setProjects((list) => list.map((p) => (p.id === id ? { ...p, ...patch } : p)))} />
+                        </StaggerItem>
                     ))}
-                </div>
+                </Stagger>
             )}
 
             <Modal open={creating} onClose={() => setCreating(false)} size="lg" title="Présenter une réalisation technique"

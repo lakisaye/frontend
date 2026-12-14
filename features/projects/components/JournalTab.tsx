@@ -1,53 +1,42 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2 } from "lucide-react";
 
 import { PostCard, type Post } from "@/features/posts";
 import { getErrorMessage } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
+import { editPages } from "@/lib/api/query-pages";
+import { Skeleton } from "@/components/shared/skeletons";
 
 import { ENTRY_KIND_IDS, ENTRY_KINDS } from "../constants";
-import { listJournal, listJournalPage, setResolved } from "../services/projects-service";
+import { projectJournalQuery, projectKeys } from "../queries";
+import { setResolved } from "../services/projects-service";
 import type { EntryKind, Project } from "../types";
 import { EntryComposer } from "./EntryComposer";
 
 /** Journal du projet : composer (équipe), filtres par type, entrées avec j'aime et commentaires. */
 export function JournalTab({ project, onChanged }: { project: Project; onChanged: () => void }) {
     const [filter, setFilter] = useState<EntryKind | "">("");
-    const [posts, setPosts] = useState<Post[]>([]);
-    const [next, setNext] = useState<string | null>(null);
-    const [loadedKey, setLoadedKey] = useState<string | null>(null);
-    const [error, setError] = useState<string | null>(null);
-    const [loadingMore, setLoadingMore] = useState(false);
-    const key = `${project.slug}:${filter}`;
+    const queryClient = useQueryClient();
+    const options = projectJournalQuery(project.slug, filter);
+    const journal = useInfiniteQuery(options);
+    const posts = (journal.data?.pages ?? []).flatMap((page) => page.results);
+    const next = journal.hasNextPage;
+    const loadingMore = journal.isFetchingNextPage;
+    const [actionError, setError] = useState<string | null>(null);
+    const error = actionError ?? (journal.error ? getErrorMessage(journal.error) : null);
+    const setPosts = (change: (items: Post[]) => Post[]) => {
+        queryClient.setQueryData(options.queryKey, editPages(change));
+        // Les autres filtres du journal seront relus à leur prochaine visite.
+        void queryClient.invalidateQueries({ queryKey: projectKeys.journal(project.slug, "").slice(0, 3), refetchType: "none" });
+    };
     const counts = project.journal_counts as Record<string, number>;
     const total = Object.values(counts).reduce((a, b) => a + b, 0);
 
-    useEffect(() => {
-        const controller = new AbortController();
-        listJournal(project.slug, filter, controller.signal)
-            .then((page) => { setPosts(page.results); setNext(page.next ?? null); setError(null); setLoadedKey(key); })
-            .catch((err: unknown) => {
-                if (isAbortError(err)) return;
-                setError(getErrorMessage(err));
-                setLoadedKey(key);
-            });
-        return () => controller.abort();
-    }, [project.slug, filter, key]);
-
     const loadMore = async () => {
-        if (!next) return;
-        setLoadingMore(true);
-        try {
-            const page = await listJournalPage(next);
-            setPosts((list) => [...list, ...page.results]);
-            setNext(page.next ?? null);
-        } catch (err) {
-            setError(getErrorMessage(err));
-        } finally {
-            setLoadingMore(false);
-        }
+        const result = await journal.fetchNextPage();
+        if (result.isError) setError(getErrorMessage(result.error));
     };
 
     const replace = (post: Post) => setPosts((list) => list.map((p) => (p.id === post.id ? post : p)));
@@ -88,9 +77,9 @@ export function JournalTab({ project, onChanged }: { project: Project; onChanged
 
             {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 
-            {loadedKey !== key ? (
+            {journal.isLoading ? (
                 <div className="space-y-5" aria-busy="true" aria-label="Chargement du journal">
-                    {[0, 1].map((i) => <div key={i} className="h-44 animate-pulse rounded-xl bg-slate-100" />)}
+                    {[0, 1].map((i) => <Skeleton key={i} className="h-44 rounded-xl" />)}
                 </div>
             ) : posts.length === 0 ? (
                 <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">

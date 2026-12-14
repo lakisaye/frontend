@@ -4,17 +4,17 @@ import { Building2, Code2, FolderHeart, Plus, RotateCcw, Search, SlidersHorizont
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { Paginated } from "@/features/collectives/types";
 import { getErrorMessage } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
 
 import { API_CATEGORIES, AUTH_METHODS, PRICINGS, PROTOCOLS, SORTS } from "../constants";
-import { listApiCategories, listApis } from "../services/apis-service";
-import type { ApiCategoryCount, ApiFilters, ApiSummary } from "../types";
+import { apiCategoriesQuery, apisQuery } from "../queries";
+import type { ApiFilters, ApiSummary } from "../types";
 import { ApiCard } from "./ApiCard";
 import { CollectionPicker } from "./CollectionPicker";
 import { ApisShell, EmptyState, useLoginGuard } from "./shared";
+import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 
 const EMPTY: ApiFilters = { search: "", category: "", protocol: "", pricing: "", auth_method: "", sort: "recent" };
 
@@ -34,31 +34,18 @@ export function ApiCatalog() {
         ...EMPTY, organization: params.get("organization") ?? "", technology: params.get("technology") ?? "",
     }));
     const [page, setPage] = useState(1);
-    const [data, setData] = useState<Paginated<ApiSummary> | null>(null);
-    const [loadedKey, setLoadedKey] = useState<string | null>(null);
-    const [error, setError] = useState<string | null>(null);
-    const [categories, setCategories] = useState<ApiCategoryCount[]>([]);
     const [collecting, setCollecting] = useState<ApiSummary | null>(null);
     const requireLogin = useLoginGuard();
 
     const search = useDebounced(filters.search ?? "");
     const query = useMemo(() => ({ ...filters, search, page }), [filters, search, page]);
-    const key = JSON.stringify(query);
-    const loading = loadedKey !== key;
-
-    useEffect(() => {
-        const controller = new AbortController();
-        listApis(query, controller.signal)
-            .then((result) => { setData(result); setError(null); setLoadedKey(key); })
-            .catch((err) => { if (!isAbortError(err)) { setError(getErrorMessage(err)); setLoadedKey(key); } });
-        return () => controller.abort();
-    }, [query, key]);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        listApiCategories(controller.signal).then(setCategories).catch(() => undefined);
-        return () => controller.abort();
-    }, []);
+    const queryClient = useQueryClient();
+    const list = useQuery(apisQuery(query));
+    const data = list.data ?? null;
+    // La liste précédente reste affichée (estompée) pendant le chargement d'un autre filtre ou d'une autre page.
+    const loading = list.isLoading || list.isPlaceholderData;
+    const error = list.error ? getErrorMessage(list.error) : null;
+    const categories = useQuery(apiCategoriesQuery()).data ?? [];
 
     const update = (patch: Partial<ApiFilters>) => { setFilters((f) => ({ ...f, ...patch })); setPage(1); };
     const active = Boolean(filters.search || filters.category || filters.protocol || filters.pricing || filters.auth_method
@@ -67,7 +54,7 @@ export function ApiCatalog() {
     const total = categories.reduce((sum, c) => sum + c.apis_count, 0);
     const pages = data ? Math.max(1, Math.ceil(data.count / 20)) : 1; // PAGE_SIZE du backend
     const replace = (next: ApiSummary) =>
-        setData((d) => (d ? { ...d, results: d.results.map((a) => (a.id === next.id ? next : a)) } : d));
+        queryClient.setQueryData(apisQuery(query).queryKey, (d) => (d ? { ...d, results: d.results.map((a) => (a.id === next.id ? next : a)) } : d));
 
     return (
         <ApisShell active="explore">
@@ -182,12 +169,14 @@ export function ApiCatalog() {
                             )}
                         </EmptyState>
                     ) : (
-                        <div className={`grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 ${loading ? "opacity-60" : ""}`}>
+                        <Stagger className={`grid grid-cols-1 gap-4 transition-opacity md:grid-cols-2 xl:grid-cols-3 ${loading ? "opacity-60" : ""}`}>
                             {data?.results.map((api) => (
-                                <ApiCard key={api.id} api={api} onChange={replace}
-                                    onCollect={(a) => { if (!requireLogin()) setCollecting(a); }} />
+                                <StaggerItem key={api.id} className="flex *:min-w-0 *:flex-1">
+                                    <ApiCard api={api} onChange={replace}
+                                        onCollect={(a) => { if (!requireLogin()) setCollecting(a); }} />
+                                </StaggerItem>
                             ))}
-                        </div>
+                        </Stagger>
                     )}
                     {pages > 1 && (
                         <nav aria-label="Pagination" className="mt-6 flex items-center justify-center gap-2 text-xs">

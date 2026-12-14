@@ -5,8 +5,10 @@ import { ExternalLink, FolderGit2, Lock, Users } from "lucide-react";
 
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
+import { usePrefetchOnIntent } from "@/lib/api/use-prefetch";
 
 import { COVER_THEMES, ENTRY_KINDS, plural, projectHref } from "../constants";
+import { projectQuery } from "../queries";
 import type { ProjectSummary } from "../types";
 import { StarButton } from "./StarButton";
 
@@ -18,11 +20,12 @@ export function ProjectCard({ project, onChange }: {
 }) {
     const theme = COVER_THEMES[project.cover_tone ?? "blue"];
     const href = projectHref(project.slug);
+    const prefetch = usePrefetchOnIntent(projectQuery(project.slug));
     const latest = project.latest_entry;
     const latestStyle = latest ? ENTRY_KINDS[latest.kind] : null;
 
     return (
-        <article aria-label={project.name}
+        <article aria-label={project.name} {...prefetch}
             className="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-slate-300">
             <div>
                 <div className={`relative flex h-36 flex-col justify-between bg-gradient-to-br ${theme.bg} p-5 text-white`}>

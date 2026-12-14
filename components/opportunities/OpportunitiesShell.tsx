@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Activity,
@@ -107,7 +108,7 @@ export function OpportunitiesShell({
             {navItems.map((item) => {
               const isActive = activeSection === item.id;
               return (
-                <a
+                <Link
                   key={item.id}
                   href={item.href}
                   className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
@@ -118,21 +119,21 @@ export function OpportunitiesShell({
                 >
                   {item.icon}
                   <span>{item.label}</span>
-                </a>
+                </Link>
               );
             })}
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
-            <a
+            <Link
               href="/opportunites/equipes"
               className="hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
             >
               <Users className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
               <span>Équipes</span>
-            </a>
+            </Link>
 
-            <a
+            <Link
               href="/opportunites/recrutement"
               className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 activeSection === 'recruitment'
@@ -142,9 +143,9 @@ export function OpportunitiesShell({
             >
               <Kanban className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Recrutement</span>
-            </a>
+            </Link>
 
-            <a
+            <Link
               href="/opportunites/notifications"
               aria-label={`Notifications (${unreadNotificationsCount} non lues)`}
               className={`relative inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
@@ -157,7 +158,7 @@ export function OpportunitiesShell({
               <span className="font-mono text-[11px] tabular-nums">
                 {unreadNotificationsCount}
               </span>
-            </a>
+            </Link>
 
             <div ref={publishRef} className="relative">
               <button
@@ -178,7 +179,7 @@ export function OpportunitiesShell({
                   aria-label="Publier une opportunité"
                   className="absolute right-0 top-full z-40 mt-1.5 w-60 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg"
                 >
-                  <a
+                  <Link
                     href="/opportunites/missions/nouvelle"
                     onClick={() => setPublishOpen(false)}
                     className="flex items-start gap-2.5 rounded-lg px-3 py-2 text-left transition-colors hover:bg-slate-50"
@@ -192,8 +193,8 @@ export function OpportunitiesShell({
                         Défi, prestation, collaboration ou bénévolat
                       </p>
                     </div>
-                  </a>
-                  <a
+                  </Link>
+                  <Link
                     href="/opportunites/emplois/nouvelle"
                     onClick={() => setPublishOpen(false)}
                     className="mt-0.5 flex items-start gap-2.5 rounded-lg px-3 py-2 text-left transition-colors hover:bg-slate-50"
@@ -207,7 +208,7 @@ export function OpportunitiesShell({
                         CDI, CDD, stage, freelance ou consultant
                       </p>
                     </div>
-                  </a>
+                  </Link>
                 </div>
               )}
             </div>

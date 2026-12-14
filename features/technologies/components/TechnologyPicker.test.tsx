@@ -3,6 +3,7 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { TechnologyPicker, type SelectedTechnology } from "./TechnologyPicker";
 
@@ -35,11 +36,13 @@ function mockCatalogApi() {
 
 function Harness({ initial = [], max }: { initial?: SelectedTechnology[]; max?: number }) {
     const [value, setValue] = useState<SelectedTechnology[]>(initial);
+    // Cache neuf à chaque test : aucune recherche ne fuit d'un test à l'autre.
+    const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
     return (
-        <>
+        <QueryClientProvider client={queryClient}>
             <TechnologyPicker value={value} onChange={setValue} max={max} />
             <output data-testid="value">{value.map((t) => t.slug).join(",")}</output>
-        </>
+        </QueryClientProvider>
     );
 }
 

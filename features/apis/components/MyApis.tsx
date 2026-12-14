@@ -2,15 +2,14 @@
 
 import { Code2, Heart, MessageSquare, Pencil, Plus, Star } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { Paginated } from "@/features/collectives/types";
 import { getErrorMessage } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
 
 import { API_STATUSES, formatRating } from "../constants";
-import { getMyApiStats, listApis } from "../services/apis-service";
-import type { ApiStatus, ApiSummary, MyApiStats } from "../types";
+import { apisQuery, myApiStatsQuery } from "../queries";
+import type { ApiStatus, ApiSummary } from "../types";
 import { ApiCard } from "./ApiCard";
 import { ApisShell, EmptyState } from "./shared";
 
@@ -20,27 +19,17 @@ type View = "mine" | "favorites";
 export function MyApis() {
     const [view, setView] = useState<View>("mine");
     const [status, setStatus] = useState<ApiStatus | "">("");
-    const [stats, setStats] = useState<MyApiStats | null>(null);
-    const [data, setData] = useState<Paginated<ApiSummary> | null>(null);
-    const [loadedKey, setLoadedKey] = useState<string | null>(null);
-    const [error, setError] = useState<string | null>(null);
+    const queryClient = useQueryClient();
     const key = `${view}:${status}`;
+    const stats = useQuery(myApiStatsQuery()).data ?? null;
+    const filters = view === "mine" ? { mine: true, status } : { favorites: true };
+    const list = useQuery(apisQuery(filters));
+    const data = list.data ?? null;
+    const loadedKey = list.isLoading || list.isPlaceholderData ? null : key;
+    const error = list.error ? getErrorMessage(list.error) : null;
 
-    useEffect(() => {
-        const controller = new AbortController();
-        getMyApiStats(controller.signal).then(setStats).catch(() => undefined);
-        return () => controller.abort();
-    }, []);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        listApis(view === "mine" ? { mine: true, status } : { favorites: true }, controller.signal)
-            .then((d) => { setData(d); setError(null); setLoadedKey(key); })
-            .catch((err) => { if (!isAbortError(err)) { setError(getErrorMessage(err)); setLoadedKey(key); } });
-        return () => controller.abort();
-    }, [view, status, key]);
-
-    const replace = (next: ApiSummary) => setData((d) => (d ? { ...d, results: d.results.map((a) => (a.id === next.id ? next : a)) } : d));
+    const replace = (next: ApiSummary) => queryClient.setQueryData(apisQuery(filters).queryKey,
+        (d) => (d ? { ...d, results: d.results.map((a) => (a.id === next.id ? next : a)) } : d));
     const tiles = stats ? [
         { label: "API gérées", value: stats.total, hint: `${stats.active} publiées · ${stats.drafts} brouillons`, Icon: Code2 },
         { label: "Favoris reçus", value: stats.favorites, hint: "Membres qui suivent vos API", Icon: Heart },

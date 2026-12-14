@@ -3,15 +3,17 @@
 import { Building2, Search, Star, User } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { OrganizationLogo } from "@/features/organizations";
 import { ProfileAvatar } from "@/features/profiles";
 import { setFollowing } from "@/features/social/services/social-service";
 import { getErrorMessage } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
+import { useOptimisticToggle } from "@/lib/hooks/use-optimistic-toggle";
 
 import { formatRating, plural } from "../constants";
-import { listProviders, setProviderFollow } from "../services/apis-service";
+import { providersQuery } from "../queries";
+import { setProviderFollow } from "../services/apis-service";
 import type { Provider } from "../types";
 import { ApisShell, EmptyState, useLoginGuard } from "./shared";
 
@@ -20,25 +22,21 @@ export function Providers() {
     const [search, setSearch] = useState("");
     const [query, setQuery] = useState("");
     const [kind, setKind] = useState<"" | "organization" | "member">("");
-    const [rows, setRows] = useState<Provider[] | null>(null);
-    const [loadedKey, setLoadedKey] = useState<string | null>(null);
-    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         const timer = setTimeout(() => setQuery(search), 300);
         return () => clearTimeout(timer);
     }, [search]);
 
-    useEffect(() => {
-        const controller = new AbortController();
-        listProviders(query, controller.signal)
-            .then((r) => { setRows(r); setLoadedKey(query); })
-            .catch((err) => { if (!isAbortError(err)) { setError(getErrorMessage(err)); setLoadedKey(query); } });
-        return () => controller.abort();
-    }, [query]);
+    const queryClient = useQueryClient();
+    const providers = useQuery(providersQuery(query));
+    const rows = providers.data ?? null;
+    const loadedKey = providers.isPlaceholderData || providers.isLoading ? null : query;
+    const error = providers.error ? getErrorMessage(providers.error) : null;
 
     const shown = (rows ?? []).filter((r) => !kind || r.kind === kind);
-    const replace = (next: Provider) => setRows((list) => list?.map((r) => (r.kind === next.kind && r.handle === next.handle ? next : r)) ?? null);
+    const replace = (next: Provider) => queryClient.setQueryData(providersQuery(query).queryKey,
+        (list) => list?.map((r) => (r.kind === next.kind && r.handle === next.handle ? next : r)));
 
     return (
         <ApisShell active="providers">
@@ -77,27 +75,19 @@ export function Providers() {
 
 function ProviderCard({ provider, onChange }: { provider: Provider; onChange: (next: Provider) => void }) {
     const requireLogin = useLoginGuard();
-    const [pending, setPending] = useState(false);
     const org = provider.kind === "organization";
+    const commit = useOptimisticToggle({
+        // Organisation : le serveur renvoie l'état à jour ; membre : on garde l'état optimiste.
+        send: async (on: boolean) => (org ? setProviderFollow(provider.handle, on) : (await setFollowing(provider.handle, on), null)),
+        onResult: (result) => { if (result) onChange({ ...provider, ...result }); },
+        onError: (previous: Provider) => onChange(previous),
+    });
 
-    const toggle = async () => {
+    const toggle = () => {
         if (requireLogin()) return;
         const on = !provider.following;
-        const previous = provider;
         onChange({ ...provider, following: on, followers_count: provider.followers_count + (on ? 1 : -1) });
-        setPending(true);
-        try {
-            if (org) {
-                const result = await setProviderFollow(provider.handle, on);
-                onChange({ ...provider, ...result });
-            } else {
-                await setFollowing(provider.handle, on);
-            }
-        } catch {
-            onChange(previous);
-        } finally {
-            setPending(false);
-        }
+        void commit(on, provider);
     };
 
     return (
@@ -112,9 +102,9 @@ function ProviderCard({ provider, onChange }: { provider: Provider; onChange: (n
                         {org ? "Organisation" : "Membre"} · @{provider.handle}
                     </p>
                 </div>
-                <button type="button" onClick={() => void toggle()} disabled={pending} aria-pressed={provider.following}
+                <button type="button" onClick={toggle} aria-pressed={provider.following}
                     aria-label={`${provider.following ? "Ne plus suivre" : "Suivre"} ${provider.name}`}
-                    className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${provider.following ? "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50" : "bg-blue-700 text-white hover:bg-blue-800"}`}>
+                    className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-[color,background-color,transform] active:scale-95 ${provider.following ? "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50" : "bg-blue-700 text-white hover:bg-blue-800"}`}>
                     {provider.following ? "Abonné" : "Suivre"}
                 </button>
             </div>

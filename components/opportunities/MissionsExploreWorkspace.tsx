@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import React, { useMemo, useState } from 'react';
 import { Plus, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import { MissionCard } from '@/components/opportunities/OpportunityCards';
@@ -111,19 +112,19 @@ export function MissionsExploreWorkspace() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <a
+            <Link
               href="/opportunites/activites?tab=publications"
               className="whitespace-nowrap shrink-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
               Gérer mes missions
-            </a>
-            <a
+            </Link>
+            <Link
               href="/opportunites/missions/nouvelle"
               className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Créer une mission</span>
-            </a>
+            </Link>
           </div>
         </div>
 

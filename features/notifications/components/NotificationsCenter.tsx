@@ -3,23 +3,17 @@
 import { AtSign, BellOff, CheckCheck, Loader2, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 
-import { isAbortError } from "@/lib/api/query";
 
 import { CATEGORY_META, dateGroup, type DateGroup, NOTIFICATION_FILTERS } from "../constants";
 import {
-    deleteNotification, listNotifications, listNotificationsPage, markAllNotifications, markNotification,
+    deleteNotification, markAllNotifications, markNotification,
 } from "../services/notifications-service";
+import { notificationsQuery } from "../queries";
 import { refreshNotificationCounts, setNotificationCounts, useNotificationCounts } from "../store";
 import type { Notification, NotificationCategory, NotificationFilter } from "../types";
 import { NotificationItem } from "./NotificationItem";
-
-interface Loaded {
-    key: NotificationFilter;
-    items: Notification[];
-    next: string | null;
-    error: string | null;
-}
 
 const EMPTY: Record<NotificationFilter, string> = {
     all: "Rien de neuf pour le moment. Publiez, répondez ou présentez un projet : la communauté vous répondra ici.",
@@ -36,24 +30,28 @@ const GROUP_ORDER: DateGroup[] = ["Aujourd'hui", "Hier", "Cette semaine", "Plus 
 
 export function NotificationsCenter() {
     const [filter, setFilter] = useState<NotificationFilter>("all");
-    const [loaded, setLoaded] = useState<Loaded | null>(null);
-    const [loadingMore, setLoadingMore] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const counts = useNotificationCounts();
 
     useEffect(() => {
-        const controller = new AbortController();
-        listNotifications(filter, controller.signal)
-            .then((page) => setLoaded({ key: filter, items: page.results, next: page.next ?? null, error: null }))
-            .catch((err) => {
-                if (!isAbortError(err)) setLoaded({ key: filter, items: [], next: null, error: "Impossible de charger les notifications." });
-            });
         void refreshNotificationCounts();
-        return () => controller.abort();
     }, [filter]);
 
-    const loading = loaded?.key !== filter;
-    const items = useMemo(() => (loading ? [] : loaded?.items ?? []), [loaded, loading]);
+    const queryClient = useQueryClient();
+    const options = notificationsQuery(filter);
+    const list = useInfiniteQuery(options);
+    const loading = list.isPending && !list.isError;
+    const loadingMore = list.isFetchingNextPage;
+    const loaded = {
+        next: list.hasNextPage ? "more" : null,
+        error: list.isError && !list.data ? "Impossible de charger les notifications." : null,
+    };
+    const items = useMemo(() => (list.data?.pages ?? []).flatMap((page) => page.results), [list.data]);
+    // Modifie la liste en cache (toutes pages) : lu / non lu, suppression.
+    const updateItems = (change: (items: Notification[]) => Notification[]) =>
+        queryClient.setQueryData(options.queryKey, (data) => data && {
+            ...data, pages: data.pages.map((page) => ({ ...page, results: change(page.results) })),
+        });
     const groups = useMemo(() => {
         const byGroup = new Map<DateGroup, Notification[]>();
         for (const item of items) {
@@ -64,7 +62,7 @@ export function NotificationsCenter() {
     }, [items]);
 
     const patchItem = (id: string, patch: Partial<Notification>) =>
-        setLoaded((current) => current && { ...current, items: current.items.map((n) => (n.id === id ? { ...n, ...patch } : n)) });
+        updateItems((list) => list.map((n) => (n.id === id ? { ...n, ...patch } : n)));
 
     const setRead = async (notification: Notification, isRead: boolean) => {
         patchItem(notification.id, { is_read: isRead });
@@ -82,7 +80,7 @@ export function NotificationsCenter() {
     };
 
     const remove = async (notification: Notification) => {
-        setLoaded((current) => current && { ...current, items: current.items.filter((n) => n.id !== notification.id) });
+        updateItems((list) => list.filter((n) => n.id !== notification.id));
         try {
             await deleteNotification(notification.id);
         } catch {
@@ -98,23 +96,15 @@ export function NotificationsCenter() {
         setError(null);
         try {
             setNotificationCounts(await markAllNotifications(category));
-            setLoaded((current) => current && { ...current, items: current.items.map((n) => ({ ...n, is_read: true })) });
+            updateItems((list) => list.map((n) => ({ ...n, is_read: true })));
         } catch {
             setError("Impossible de tout marquer comme lu.");
         }
     };
 
     const loadMore = async () => {
-        if (!loaded?.next) return;
-        setLoadingMore(true);
-        try {
-            const page = await listNotificationsPage(loaded.next);
-            setLoaded((current) => current && { ...current, items: [...current.items, ...page.results], next: page.next ?? null });
-        } catch {
-            setError("Impossible de charger la suite.");
-        } finally {
-            setLoadingMore(false);
-        }
+        const result = await list.fetchNextPage();
+        if (result.isError) setError("Impossible de charger la suite.");
     };
 
     const countFor = (id: NotificationFilter) =>
@@ -129,11 +119,6 @@ export function NotificationsCenter() {
                         <div className="flex flex-col gap-4 bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600 px-5 py-6 text-white sm:flex-row sm:items-end sm:justify-between sm:px-6">
                             <div>
                                 <h1 className="font-display text-2xl font-bold tracking-tight">Notifications</h1>
-                                <p className="mt-1 text-sm text-blue-100">
-                                    {counts && counts.unread > 0
-                                        ? `${counts.unread} nouvelle${counts.unread > 1 ? "s" : ""} activité${counts.unread > 1 ? "s" : ""} autour de vous.`
-                                        : "Abonnés, réponses, invitations et nouvelles de vos projets, au même endroit."}
-                                </p>
                             </div>
                             <button type="button" onClick={() => void markAll()} disabled={unreadHere === 0}
                                 className="inline-flex items-center gap-1.5 self-start rounded-full bg-white/15 px-4 py-2 text-xs font-semibold text-white ring-1 ring-white/30 backdrop-blur-sm hover:bg-white/25 disabled:opacity-50 sm:self-auto">
@@ -244,16 +229,6 @@ export function NotificationsCenter() {
                                 );
                             })}
                         </ul>
-                    </section>
-                    <section className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-white p-5">
-                        <h2 className="flex items-center gap-2 font-display text-sm font-semibold text-indigo-900">
-                            <Sparkles className="size-4" aria-hidden="true" /> Astuce
-                        </h2>
-                        <p className="mt-2 text-sm text-indigo-900/80">
-                            Citez un membre avec <span className="inline-flex items-center rounded bg-white px-1 font-mono text-xs text-indigo-700"><AtSign className="size-3" aria-hidden="true" />pseudo</span> dans
-                            une publication, un commentaire ou une réponse : il sera prévenu ici.
-                        </p>
-                        <p className="mt-2 text-xs text-indigo-900/60">Les j&apos;aime et nouveaux abonnés sont regroupés pour garder la liste lisible.</p>
                     </section>
                 </aside>
             </div>

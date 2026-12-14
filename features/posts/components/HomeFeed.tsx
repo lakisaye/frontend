@@ -1,18 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 
-import { getMyProfile, type Profile } from "@/features/profiles";
+import { profileQuery } from "@/features/profiles";
 import { SuggestionsCard } from "@/features/social";
-import { isAbortError } from "@/lib/api/query";
 
 import { useFeed } from "../hooks/use-feed";
 import type { FeedFilters, PostKind } from "../types";
 import { MyProfileCard, TrendingHashtags } from "./HomeSidebars";
 import { PostCard } from "./PostCard";
 import { PostComposer, type ComposerExtraKind } from "./PostComposer";
+import { Stagger, StaggerItem } from "@/components/motion/Stagger";
+import { SkeletonPost } from "@/components/shared/skeletons";
 
 type FeedTab = "all" | "following" | "code" | "question" | "project" | "saved";
 
@@ -33,15 +35,10 @@ export function HomeFeed({ composerExtraKinds }: { composerExtraKinds?: Composer
     const [searchInput, setSearchInput] = useState("");
     const [search, setSearch] = useState("");
     const tag = params.get("tag") ?? "";
-    const [profile, setProfile] = useState<Profile | null>(null);
     const [trendsVersion, setTrendsVersion] = useState(0);
     const [followVersion, setFollowVersion] = useState(0);
 
-    useEffect(() => {
-        const controller = new AbortController();
-        getMyProfile(controller.signal).then(setProfile).catch((err: unknown) => { if (!isAbortError(err)) setProfile(null); });
-        return () => controller.abort();
-    }, []);
+    const profile = useQuery(profileQuery()).data ?? null;
 
     useEffect(() => {
         const timer = setTimeout(() => setSearch(searchInput.trim()), 300);
@@ -124,7 +121,7 @@ export function HomeFeed({ composerExtraKinds }: { composerExtraKinds?: Composer
 
                     {feed.loading ? (
                         <div className="space-y-5" aria-busy="true" aria-label="Chargement du fil">
-                            {[0, 1, 2].map((i) => <div key={i} className="h-44 animate-pulse rounded-xl bg-slate-100" />)}
+                            {[0, 1, 2].map((i) => <SkeletonPost key={i} />)}
                         </div>
                     ) : feed.posts.length === 0 ? (
                         <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
@@ -147,11 +144,15 @@ export function HomeFeed({ composerExtraKinds }: { composerExtraKinds?: Composer
                         </div>
                     ) : (
                         <>
-                            {feed.posts.map((post) => (
-                                <PostCard key={post.id} post={post} onTagClick={selectTag}
-                                    onChange={(updated) => (tab === "saved" && !updated.saved ? feed.remove(updated.id) : feed.replace(updated))}
-                                    onDelete={feed.remove} />
-                            ))}
+                            <Stagger className="space-y-5">
+                                {feed.posts.map((post) => (
+                                    <StaggerItem key={post.id}>
+                                        <PostCard post={post} onTagClick={selectTag}
+                                            onChange={(updated) => (tab === "saved" && !updated.saved ? feed.remove(updated.id) : feed.replace(updated))}
+                                            onDelete={feed.remove} />
+                                    </StaggerItem>
+                                ))}
+                            </Stagger>
                             {feed.hasMore && (
                                 <div className="text-center">
                                     <button type="button" disabled={feed.loadingMore} onClick={() => void feed.loadMore()}

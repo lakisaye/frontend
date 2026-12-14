@@ -11,7 +11,10 @@ import { getErrorMessage } from "@/lib/api/errors";
 import { canAdmin, CATEGORIES, JOIN_MODES } from "../constants";
 import { deleteCollective, updateCollective } from "../services/collectives-service";
 import type { Collective } from "../types";
-import { CollectiveForm } from "./CollectiveForm";
+import dynamic from "next/dynamic";
+
+// Chargés à la demande : ni le code ni ses bibliothèques ne pèsent sur l'affichage de la page.
+const CollectiveForm = dynamic(() => import("./CollectiveForm").then((m) => m.CollectiveForm), { ssr: false });
 
 /** Onglet « Présentation & administration ». */
 export function AboutTab({ collective, onChange }: { collective: Collective; onChange: (c: Collective) => void }) {

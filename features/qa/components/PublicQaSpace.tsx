@@ -1,26 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { CheckCircle2, HelpCircle } from "lucide-react";
 
 import { plural, QUESTION_KINDS, questionHref } from "../constants";
-import { getQaStats } from "../services/qa-service";
-import type { QaStats, QuestionKind } from "../types";
+import { qaStatsQuery } from "../queries";
+import type { QuestionKind } from "../types";
 import { QaBoard } from "./QaBoard";
 
 /** Espace « Questions & Réponses publiques » de /community : filtres à gauche, fil à droite (maquette). */
 export function PublicQaSpace() {
     const [kind, setKind] = useState<QuestionKind | "">("");
     const [technology, setTechnology] = useState("");
-    const [stats, setStats] = useState<QaStats | null>(null);
-    const [version, setVersion] = useState(0);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        getQaStats(undefined, controller.signal).then(setStats).catch(() => undefined);
-        return () => controller.abort();
-    }, [version]);
+    const queryClient = useQueryClient();
+    const stats = useQuery(qaStatsQuery()).data ?? null;
 
     const item = (value: QuestionKind | "", label: string, Icon: typeof HelpCircle, count?: number) => (
         <li key={value || "all"}>
@@ -91,7 +86,7 @@ export function PublicQaSpace() {
 
             <div className="lg:col-span-9">
                 <QaBoard kind={kind} onKind={setKind} technology={technology} onTechnology={setTechnology}
-                    onCreated={() => setVersion((v) => v + 1)} />
+                    onCreated={() => void queryClient.invalidateQueries({ queryKey: qaStatsQuery().queryKey })} />
             </div>
         </div>
     );

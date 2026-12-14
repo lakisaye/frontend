@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import React, { useMemo, useState } from 'react';
 import {
   Check,
@@ -316,12 +317,12 @@ export function TeamsWorkspace() {
                       {mission && (
                         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
                           <span className="text-slate-500">Mission associée : </span>
-                          <a
+                          <Link
                             href={`/opportunites/missions/${mission.id}`}
                             className="font-semibold text-blue-700 hover:underline"
                           >
                             {mission.title}
-                          </a>
+                          </Link>
                         </div>
                       )}
 

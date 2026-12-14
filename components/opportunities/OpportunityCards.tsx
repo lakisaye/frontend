@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import React from 'react';
 import {
   ArrowUpRight,
@@ -63,12 +64,12 @@ export function MissionCard({
 
         {/* Titre & Créateur */}
         <h3 className="mt-2 font-display text-base font-bold leading-snug text-slate-900">
-          <a
+          <Link
             href={`/opportunites/missions/${mission.id}`}
             className="hover:text-blue-700 transition-colors"
           >
             {mission.title}
-          </a>
+          </Link>
         </h3>
 
         <div className="mt-3 flex items-center gap-2.5">
@@ -147,13 +148,13 @@ export function MissionCard({
               Statut : {mission.status}
             </span>
           )}
-          <a
+          <Link
             href={`/opportunites/missions/${mission.id}`}
             className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-900 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
           >
             <span>Consulter la mission</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+          </Link>
         </div>
       </div>
     </article>
@@ -222,12 +223,12 @@ export function JobCard({
         </div>
 
         <h3 className="mt-3 font-display text-base font-bold leading-snug text-slate-900">
-          <a
+          <Link
             href={`/opportunites/emplois/${job.id}`}
             className="hover:text-blue-700 transition-colors"
           >
             {job.title}
-          </a>
+          </Link>
         </h3>
 
         <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600">
@@ -281,13 +282,13 @@ export function JobCard({
             </span>
           )}
 
-          <a
+          <Link
             href={`/opportunites/emplois/${job.id}`}
             className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-900 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
           >
             <span>Consulter</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+          </Link>
         </div>
       </div>
     </article>

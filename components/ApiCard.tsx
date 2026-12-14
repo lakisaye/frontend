@@ -1,3 +1,4 @@
+import Link from "next/link";
 import React from 'react';
 import { Bookmark, Clock, CheckCircle2, Users, Lock, Globe } from 'lucide-react';
 import type { ApiItem } from '@/data/sangisaData';
@@ -32,9 +33,9 @@ export function ApiCard({ api }: ApiCardProps) {
             </div>
             <div className="min-w-0">
               <h3 className="truncate font-display text-base font-semibold text-slate-900 group-hover:text-blue-700">
-                <a href={`/apis/${api.slug}`} className="focus:outline-none">
+                <Link href={`/apis/${api.slug}`} className="focus:outline-none">
                   {api.name}
-                </a>
+                </Link>
               </h3>
               <p className="mt-0.5 truncate text-xs text-slate-500">
                 Par <span className="font-medium text-slate-700">{api.ownerName}</span>
@@ -42,7 +43,7 @@ export function ApiCard({ api }: ApiCardProps) {
             </div>
           </div>
 
-          <a
+          <Link
             href={`/apis/${api.slug}`}
             aria-label={api.saved ? 'API enregistrée' : 'Enregistrer cette API'}
             className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border transition-colors ${
@@ -52,7 +53,7 @@ export function ApiCard({ api }: ApiCardProps) {
             }`}
           >
             <Bookmark className="h-4 w-4" aria-hidden="true" />
-          </a>
+          </Link>
         </div>
 
         {/* Description concise */}
@@ -96,12 +97,12 @@ export function ApiCard({ api }: ApiCardProps) {
           </span>
         </div>
 
-        <a
+        <Link
           href={`/apis/${api.slug}`}
           className="whitespace-nowrap font-semibold text-blue-700 hover:underline"
         >
           Docs →
-        </a>
+        </Link>
       </div>
     </article>
   );

@@ -1,42 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
 import { getErrorMessage } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
 
-import { listTechnologyCategories } from "../services/technologies-service";
-import type { TechnologyCategory } from "../types";
+import { technologyCategoriesQuery } from "../queries";
 
 export function useTechnologyCategories() {
-    const [categories, setCategories] = useState<TechnologyCategory[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const [attempt, setAttempt] = useState(0);
+    const query = useQuery(technologyCategoriesQuery());
 
-    useEffect(() => {
-        const controller = new AbortController();
-
-        listTechnologyCategories(controller.signal)
-            .then((data) => {
-                setCategories(data);
-                setError(null);
-            })
-            .catch((err: unknown) => {
-                if (!isAbortError(err)) setError(getErrorMessage(err));
-            })
-            .finally(() => {
-                if (!controller.signal.aborted) setIsLoading(false);
-            });
-
-        return () => controller.abort();
-    }, [attempt]);
-
-    const retry = () => {
-        setIsLoading(true);
-        setError(null);
-        setAttempt((n) => n + 1);
+    return {
+        categories: query.data ?? [],
+        isLoading: query.isLoading,
+        error: query.error ? getErrorMessage(query.error) : null,
+        retry: () => void query.refetch(),
     };
-
-    return { categories, isLoading, error, retry };
 }

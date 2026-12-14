@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import React, { useMemo, useState } from 'react';
 import {
   Calendar,
@@ -105,13 +106,13 @@ export function RecruitmentDashboardWorkspace() {
               et programmez vos entretiens.
             </p>
           </div>
-          <a
+          <Link
             href="/opportunites/emplois/nouvelle"
             className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Nouvelle offre</span>
-          </a>
+          </Link>
         </div>
 
         {/* KPIs Recrutement */}

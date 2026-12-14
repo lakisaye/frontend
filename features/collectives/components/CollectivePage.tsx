@@ -1,17 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Archive, ArrowLeft, BookOpen, Globe, HelpCircle, Lock, MessageSquare, Settings, Users } from "lucide-react";
 
 import { ProfileAvatar } from "@/features/profiles";
 import { QaBoard } from "@/features/qa";
-import { getErrorMessage, isApiError } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
+import { getErrorMessage } from "@/lib/api/errors";
+import { loadStatus } from "@/lib/api/query-status";
+import { DetailSkeleton } from "@/components/shared/skeletons";
 
 import { CATEGORIES, COVER_TONES, JOIN_MODES, plural } from "../constants";
-import { getCollective, listContributors } from "../services/collectives-service";
+import { collectiveContributorsQuery, collectiveKeys, collectiveQuery } from "../queries";
 import type { Collective, CollectiveContributor } from "../types";
 import { AboutTab } from "./AboutTab";
 import { DiscussionsTab, LockedContent } from "./DiscussionsTab";
@@ -23,26 +25,18 @@ type Tab = "discussions" | "qa" | "resources" | "members" | "about";
 
 /** Page d'un collectif (/community/[slug]) : en-tête de la maquette, onglets, colonne sociale. */
 export function CollectivePage({ slug }: { slug: string }) {
-    const [collective, setCollective] = useState<Collective | null>(null);
-    const [status, setStatus] = useState<"loading" | "ready" | "not-found" | "error">("loading");
-    const [error, setError] = useState<string | null>(null);
+    const queryClient = useQueryClient();
+    const query = useQuery(collectiveQuery(slug));
+    const collective = query.data ?? null;
+    const status = loadStatus(query);
+    const error = query.error ? getErrorMessage(query.error) : null;
+    const setCollective = (next: Collective) => queryClient.setQueryData(collectiveQuery(slug).queryKey, next);
     const params = useSearchParams();
     const [tab, setTab] = useState<Tab>(params.get("tab") === "qa" ? "qa" : "discussions");
     const [version, setVersion] = useState(0);
 
-    useEffect(() => {
-        const controller = new AbortController();
-        getCollective(slug, controller.signal)
-            .then((data) => { setCollective(data); setStatus("ready"); })
-            .catch((err: unknown) => {
-                if (isAbortError(err)) return;
-                if (isApiError(err) && err.status === 404) setStatus("not-found");
-                else { setError(getErrorMessage(err)); setStatus("error"); }
-            });
-        return () => controller.abort();
-    }, [slug, version]);
 
-    if (status === "loading") return <div className="mx-auto max-w-7xl px-4 py-8"><div className="h-72 animate-pulse rounded-xl bg-slate-100" /></div>;
+    if (status === "loading") return <DetailSkeleton label="Chargement du collectif" cover />;
     if (status === "not-found" || !collective) {
         return (
             <div className="mx-auto max-w-2xl px-4 py-16 text-center">
@@ -56,7 +50,11 @@ export function CollectivePage({ slug }: { slug: string }) {
     const mode = JOIN_MODES[collective.join_mode ?? "open"];
     const isMember = Boolean(collective.viewer.role);
     const locked = !isMember && collective.join_mode !== "open";
-    const refresh = () => setVersion((v) => v + 1);
+    const refresh = () => {
+        void queryClient.invalidateQueries({ queryKey: collectiveQuery(slug).queryKey });
+        void queryClient.invalidateQueries({ queryKey: collectiveKeys.scope(slug) });
+        setVersion((v) => v + 1);
+    };
     const tabs: { id: Tab; label: string; icon: typeof MessageSquare }[] = [
         { id: "discussions", label: `Discussions (${collective.posts_count})`, icon: MessageSquare },
         { id: "qa", label: "Questions & Réponses", icon: HelpCircle },
@@ -68,12 +66,12 @@ export function CollectivePage({ slug }: { slug: string }) {
 
     return (
         <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between">
+            {/* <div className="flex items-center justify-between">
                 <Link href="/community" className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-blue-700">
                     <ArrowLeft className="size-4" aria-hidden="true" /> Tous les collectifs
                 </Link>
                 <span className="text-xs text-slate-500">{CATEGORIES[collective.category ?? "other"]}</span>
-            </div>
+            </div> */}
 
             {collective.is_archived && (
                 <p className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm text-slate-700">
@@ -146,7 +144,7 @@ export function CollectivePage({ slug }: { slug: string }) {
                 </div>
 
                 <aside className="space-y-5 lg:col-span-4" aria-label="À propos du collectif">
-                    <ActiveMembers slug={collective.slug} version={version} hidden={locked} />
+                    <ActiveMembers slug={collective.slug} hidden={locked} />
                     {collective.rules.length > 0 && (
                         <section className="rounded-xl border border-slate-200 bg-white p-5">
                             <h2 className="font-display text-sm font-semibold text-slate-900">Règles du collectif</h2>
@@ -177,14 +175,8 @@ export function CollectivePage({ slug }: { slug: string }) {
 }
 
 /** « Membres actifs » : qui fait vivre le collectif (discussions + commentaires). */
-function ActiveMembers({ slug, version, hidden }: { slug: string; version: number; hidden: boolean }) {
-    const [items, setItems] = useState<CollectiveContributor[]>([]);
-    useEffect(() => {
-        if (hidden) return;
-        const controller = new AbortController();
-        listContributors(slug, controller.signal).then(setItems).catch(() => undefined);
-        return () => controller.abort();
-    }, [slug, version, hidden]);
+function ActiveMembers({ slug, hidden }: { slug: string; hidden: boolean }) {
+    const items: CollectiveContributor[] = useQuery({ ...collectiveContributorsQuery(slug), enabled: !hidden }).data ?? [];
     if (hidden || items.length === 0) return null;
     return (
         <section className="rounded-xl border border-slate-200 bg-white p-5">

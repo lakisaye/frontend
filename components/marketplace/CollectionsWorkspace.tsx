@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -173,12 +174,12 @@ export function CollectionsWorkspace() {
               <p className="text-sm font-semibold text-slate-900 dark:text-white">
                 Aucune API favorite pour le moment
               </p>
-              <a
+              <Link
                 href="/explore"
                 className="mt-3 inline-block text-xs font-semibold text-blue-700 hover:underline dark:text-blue-400"
               >
                 Parcourir Explore APIs →
-              </a>
+              </Link>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">

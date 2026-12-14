@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import React, { useMemo, useState } from 'react';
 import {
   ChevronLeft,
@@ -196,20 +197,20 @@ export function ExploreWorkspace() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <a
+          <Link
             href="/explore/collections"
             className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             <FolderHeart className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" aria-hidden="true" />
             <span>My Collections ({collections.length})</span>
-          </a>
-          <a
+          </Link>
+          <Link
             href="/explore/publish"
             className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Publish API</span>
-          </a>
+          </Link>
         </div>
       </header>
 
@@ -567,12 +568,12 @@ export function ExploreWorkspace() {
                 >
                   Réinitialiser les filtres
                 </button>
-                <a
+                <Link
                   href="/explore/publish"
                   className="rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
                 >
                   Publier une API
-                </a>
+                </Link>
               </div>
             </div>
           ) : (

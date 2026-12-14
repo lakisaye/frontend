@@ -2,27 +2,18 @@
 
 import { ArrowRight, Code2, Plus, Star } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
-import { isAbortError } from "@/lib/api/query";
 
 import { apiHref, formatRating } from "../constants";
-import { listApis } from "../services/apis-service";
-import type { ApiSummary } from "../types";
+import { apisQuery } from "../queries";
 import { ApiMonogram } from "./shared";
 
 /** Section « API publiées » de la page d'une organisation. */
 export function OrganizationApis({ organization, canManage }: { organization: { slug: string; name: string }; canManage: boolean }) {
-    const [apis, setApis] = useState<ApiSummary[] | null>(null);
-    const [count, setCount] = useState(0);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        listApis({ organization: organization.slug, sort: "popular" }, controller.signal)
-            .then((d) => { setApis(d.results.slice(0, 4)); setCount(d.count); })
-            .catch((err) => { if (!isAbortError(err)) setApis([]); });
-        return () => controller.abort();
-    }, [organization.slug]);
+    const { data, isError } = useQuery(apisQuery({ organization: organization.slug, sort: "popular" }));
+    const apis = data ? data.results.slice(0, 4) : isError ? [] : null;
+    const count = data?.count ?? 0;
 
     if (apis === null || (apis.length === 0 && !canManage)) return null;
     return (

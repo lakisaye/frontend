@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { Check, UserPlus, X } from "lucide-react";
 
@@ -8,34 +9,29 @@ import { useSession } from "@/features/auth/components/SessionProvider";
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
+import { flattenPages } from "@/lib/api/query-pages";
 
 import { canAdmin, ROLE_RANK, ROLES } from "../constants";
 import {
-    answerRequest, inviteMember, listMembers, listPendingRequests, removeMember, setMemberRole,
+    answerRequest, inviteMember, removeMember, setMemberRole,
 } from "../services/collectives-service";
-import type { Collective, CollectiveMember, CollectiveRequest, CollectiveRole } from "../types";
+import { collectiveMembersQuery, collectiveRequestsQuery } from "../queries";
+import type { Collective, CollectiveMember, CollectiveRole } from "../types";
 
 /** Onglet « Membres » : annuaire du collectif ; outils d'administration pour les admins. */
 export function MembersTab({ collective, onChange }: { collective: Collective; onChange: () => void }) {
     const { user } = useSession();
     const myRole = collective.viewer.role ?? null;
     const admin = canAdmin(myRole);
-    const [members, setMembers] = useState<CollectiveMember[]>([]);
-    const [count, setCount] = useState(0);
-    const [page, setPage] = useState(1);
-    const [version, setVersion] = useState(0);
-    const [error, setError] = useState<string | null>(null);
+    const queryClient = useQueryClient();
+    const options = collectiveMembersQuery(collective.slug);
+    const list = useInfiniteQuery(options);
+    const members = flattenPages(list.data?.pages);
+    const count = list.data?.pages[0]?.count ?? 0;
+    const [actionError, setError] = useState<string | null>(null);
+    const error = actionError ?? (list.error ? getErrorMessage(list.error) : null);
 
-    useEffect(() => {
-        const controller = new AbortController();
-        listMembers(collective.slug, page, controller.signal)
-            .then((data) => { setMembers((list) => (page === 1 ? data.results : [...list, ...data.results])); setCount(data.count); })
-            .catch((err: unknown) => { if (!isAbortError(err)) setError(getErrorMessage(err)); });
-        return () => controller.abort();
-    }, [collective.slug, page, version]);
-
-    const refresh = () => { setPage(1); setVersion((v) => v + 1); onChange(); };
+    const refresh = () => { void queryClient.invalidateQueries({ queryKey: options.queryKey }); onChange(); };
     const act = async (fn: () => Promise<unknown>) => {
         setError(null);
         try { await fn(); refresh(); } catch (err) { setError(getErrorMessage(err)); }
@@ -96,7 +92,7 @@ export function MembersTab({ collective, onChange }: { collective: Collective; o
                 </ul>
                 {members.length < count && (
                     <div className="border-t border-slate-100 p-3 text-center">
-                        <button type="button" onClick={() => setPage((p) => p + 1)} className="text-xs font-semibold text-blue-700 hover:underline">Afficher plus</button>
+                        <button type="button" onClick={() => void list.fetchNextPage()} className="text-xs font-semibold text-blue-700 hover:underline">Afficher plus</button>
                     </div>
                 )}
             </section>
@@ -106,23 +102,19 @@ export function MembersTab({ collective, onChange }: { collective: Collective; o
 
 /** Invitations et demandes en attente (administrateurs). */
 function AdminPanel({ slug, onChange }: { slug: string; onChange: () => void }) {
-    const [requests, setRequests] = useState<CollectiveRequest[]>([]);
+    const queryClient = useQueryClient();
+    const requestsKey = collectiveRequestsQuery(slug).queryKey;
+    const requests = useQuery(collectiveRequestsQuery(slug)).data ?? [];
+    const reloadRequests = () => void queryClient.invalidateQueries({ queryKey: requestsKey });
     const [username, setUsername] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [sent, setSent] = useState<string | null>(null);
-    const [version, setVersion] = useState(0);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        listPendingRequests(slug, controller.signal).then(setRequests).catch(() => undefined);
-        return () => controller.abort();
-    }, [slug, version]);
 
     const joinRequests = requests.filter((r) => r.kind === "request");
     const invitations = requests.filter((r) => r.kind === "invitation");
     const answer = async (id: string, action: "accept" | "decline" | "cancel") => {
         await answerRequest(id, action);
-        setVersion((v) => v + 1);
+        reloadRequests();
         if (action === "accept") onChange();
     };
 
@@ -136,7 +128,7 @@ function AdminPanel({ slug, onChange }: { slug: string; onChange: () => void }) 
                     await inviteMember(slug, username.trim());
                     setSent(username.trim());
                     setUsername("");
-                    setVersion((v) => v + 1);
+                    reloadRequests();
                 } catch (err) {
                     setError(getFieldErrors(err).username ?? getErrorMessage(err));
                 }

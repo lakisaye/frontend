@@ -4,8 +4,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
+import dynamic from "next/dynamic";
+
+import { Skeleton } from "@/components/shared/skeletons";
+
 import { createOrganization } from "../services/organizations-service";
-import { OrganizationForm } from "./OrganizationForm";
+
+// Formulaire (react-hook-form + zod) chargé à la demande : cette page est exportée par
+// l'index du module, importé par d'autres pages (profil…) qui n'en ont pas besoin.
+const OrganizationForm = dynamic(() => import("./OrganizationForm").then((m) => m.OrganizationForm), {
+    loading: () => <Skeleton className="mt-6 h-96 rounded-xl" />,
+});
 
 export function CreateOrganizationPage() {
     const router = useRouter();

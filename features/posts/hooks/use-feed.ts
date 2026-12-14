@@ -1,60 +1,63 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useMemo } from "react";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 
 import { getErrorMessage } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
 
-import { listPosts, listPostsPage } from "../services/posts-service";
+import { feedQuery } from "../queries";
 import type { FeedFilters, Post } from "../types";
 
 /**
- * Fil paginé par curseur. Les éditions locales (publication, j'aime, suppression)
- * passent par `prepend`, `replace` et `remove`, sans recharger le fil.
+ * Fil paginé par curseur, mis en cache : revenir sur /home réaffiche le fil aussitôt.
+ * Les éditions locales (publication, j'aime, suppression) passent par `prepend`,
+ * `replace` et `remove`, qui modifient le cache sans recharger le fil.
  */
 export function useFeed(filters: FeedFilters, version = 0) {
     // `version` force un rechargement (ex. après un nouvel abonnement) sans changer les filtres.
-    const key = JSON.stringify({ filters, version });
-    const [posts, setPosts] = useState<Post[]>([]);
-    const [next, setNext] = useState<string | null>(null);
-    const [loadedKey, setLoadedKey] = useState<string | null>(null);
-    const [loadingMore, setLoadingMore] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    // Options stables tant que les filtres ne changent pas (comparés par valeur).
+    const keyString = JSON.stringify([filters, version]);
+    const options = useMemo(() => {
+        const [f, v] = JSON.parse(keyString) as [FeedFilters, number];
+        return feedQuery(f, v);
+    }, [keyString]);
+    const queryKey = options.queryKey;
+    const queryClient = useQueryClient();
+    const query = useInfiniteQuery(options);
 
-    useEffect(() => {
-        const controller = new AbortController();
-        listPosts((JSON.parse(key) as { filters: FeedFilters }).filters, controller.signal)
-            .then((page) => {
-                setPosts(page.results);
-                setNext(page.next ?? null);
-                setError(null);
-                setLoadedKey(key);
-            })
-            .catch((err: unknown) => {
-                if (isAbortError(err)) return;
-                setError(getErrorMessage(err));
-                setLoadedKey(key);
-            });
-        return () => controller.abort();
-    }, [key]);
+    const posts = useMemo(() => {
+        const seen = new Set<string>();
+        return (query.data?.pages ?? []).flatMap((page) => page.results).filter((post) => {
+            if (seen.has(post.id)) return false;
+            seen.add(post.id);
+            return true;
+        });
+    }, [query.data]);
 
+    const update = useCallback(
+        (change: (posts: Post[], index: number) => Post[]) =>
+            queryClient.setQueryData(queryKey, (data) =>
+                data && { ...data, pages: data.pages.map((page, index) => ({ ...page, results: change(page.results, index) })) }),
+        [queryClient, queryKey],
+    );
+
+    const prepend = useCallback((post: Post) => update((list, index) => (index === 0 ? [post, ...list] : list)), [update]);
+    const replace = useCallback((post: Post) => update((list) => list.map((p) => (p.id === post.id ? post : p))), [update]);
+    const remove = useCallback((id: string) => update((list) => list.filter((p) => p.id !== id)), [update]);
+    const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
     const loadMore = useCallback(async () => {
-        if (!next) return;
-        setLoadingMore(true);
-        try {
-            const page = await listPostsPage(next);
-            setPosts((previous) => [...previous, ...page.results.filter((p) => !previous.some((q) => q.id === p.id))]);
-            setNext(page.next ?? null);
-        } catch (err) {
-            setError(getErrorMessage(err));
-        } finally {
-            setLoadingMore(false);
-        }
-    }, [next]);
+        if (hasNextPage && !isFetchingNextPage) await fetchNextPage();
+    }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-    const prepend = useCallback((post: Post) => setPosts((previous) => [post, ...previous]), []);
-    const replace = useCallback((post: Post) => setPosts((previous) => previous.map((p) => (p.id === post.id ? post : p))), []);
-    const remove = useCallback((id: string) => setPosts((previous) => previous.filter((p) => p.id !== id)), []);
-
-    return { posts, hasMore: Boolean(next), loading: loadedKey !== key, loadingMore, error, loadMore, prepend, replace, remove };
+    return {
+        posts,
+        hasMore: Boolean(query.hasNextPage),
+        loading: query.isLoading,
+        loadingMore: query.isFetchingNextPage,
+        error: query.error ? getErrorMessage(query.error) : null,
+        loadMore,
+        prepend,
+        replace,
+        remove,
+    };
 }

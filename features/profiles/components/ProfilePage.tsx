@@ -10,11 +10,6 @@ import { getErrorMessage } from "@/lib/api/errors";
 import { useProfile } from "../hooks/use-profile";
 import { reorderSection } from "../services/profiles-service";
 import type { Education, Experience, Profile, ProfileLink, SectionKey } from "../types";
-import { EducationDialog } from "./editors/EducationDialog";
-import { ExperienceDialog } from "./editors/ExperienceDialog";
-import { GeneralInfoDialog } from "./editors/GeneralInfoDialog";
-import { LinkDialog } from "./editors/LinkDialog";
-import { SkillsDialog } from "./editors/SkillsDialog";
 import { ProfileCompletion } from "./ProfileCompletion";
 import { ProfileHeader } from "./ProfileHeader";
 import {
@@ -28,6 +23,14 @@ import {
     SkillsSection,
 } from "./ProfileSections";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import dynamic from "next/dynamic";
+
+// Chargés à la demande : ni le code ni ses bibliothèques ne pèsent sur l'affichage de la page.
+const EducationDialog = dynamic(() => import("./editors/EducationDialog").then((m) => m.EducationDialog), { ssr: false });
+const ExperienceDialog = dynamic(() => import("./editors/ExperienceDialog").then((m) => m.ExperienceDialog), { ssr: false });
+const GeneralInfoDialog = dynamic(() => import("./editors/GeneralInfoDialog").then((m) => m.GeneralInfoDialog), { ssr: false });
+const LinkDialog = dynamic(() => import("./editors/LinkDialog").then((m) => m.LinkDialog), { ssr: false });
+const SkillsDialog = dynamic(() => import("./editors/SkillsDialog").then((m) => m.SkillsDialog), { ssr: false });
 
 type ProfileTab = string; // "overview" | "competences" | "experience" | "formations" | onglets fournis
 
@@ -236,14 +239,14 @@ function Count({ n }: { n: number }) {
 
 export function ProfileSkeleton() {
     return (
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-12 lg:px-8" aria-busy="true" aria-label="Chargement du profil">
+        <div className="skeleton-enter mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-12 lg:px-8" aria-busy="true" role="status" aria-label="Chargement du profil">
             <div className="space-y-5 lg:col-span-4">
-                <div className="h-96 animate-pulse rounded-xl bg-slate-100" />
-                <div className="h-40 animate-pulse rounded-xl bg-slate-100" />
+                <div className="h-96 skeleton rounded-xl" />
+                <div className="h-40 skeleton rounded-xl" />
             </div>
             <div className="space-y-4 lg:col-span-8">
-                <div className="h-8 animate-pulse rounded-lg bg-slate-100" />
-                <div className="h-64 animate-pulse rounded-xl bg-slate-100" />
+                <div className="h-8 skeleton rounded-lg" />
+                <div className="h-64 skeleton rounded-xl" />
             </div>
         </div>
     );

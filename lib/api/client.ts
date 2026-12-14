@@ -1,4 +1,17 @@
+import { isServer } from "@tanstack/react-query";
+
 import { ApiError } from "./errors";
+import { getQueryClient } from "./query-client";
+
+/**
+ * Après une écriture réussie (création, j'aime, adhésion…), tout le cache est marqué
+ * « périmé » sans rien recharger : la page courante garde ses mises à jour locales,
+ * et les autres pages se rafraîchissent en arrière-plan quand on y revient.
+ */
+function markCacheStale() {
+    if (isServer) return;
+    void getQueryClient().invalidateQueries({ refetchType: "none" });
+}
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -97,6 +110,10 @@ export async function apiRequest<T>(
 
     if (!response.ok) {
         throw new ApiError(response.status, data);
+    }
+
+    if (!SAFE_METHODS.includes((options.method || "GET").toUpperCase())) {
+        markCacheStale();
     }
 
     return data as T;

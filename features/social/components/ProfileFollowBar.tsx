@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Users } from "lucide-react";
 
 import { useSession } from "@/features/auth/components/SessionProvider";
-import { isAbortError } from "@/lib/api/query";
+import { Skeleton } from "@/components/shared/skeletons";
 
-import { getSocialStats } from "../services/social-service";
+import { socialStatsQuery } from "../queries";
 import type { SocialStats } from "../types";
 import { FollowButton } from "./FollowButton";
 import { FollowListDialog, type FollowListKind } from "./FollowListDialog";
@@ -19,20 +20,13 @@ export function ProfileFollowBar({ username }: { username?: string }) {
     const { user } = useSession();
     const target = username ?? user?.username ?? "";
     const self = Boolean(user && user.username.toLowerCase() === target.toLowerCase());
-    const [stats, setStats] = useState<SocialStats | null>(null);
+    const queryClient = useQueryClient();
+    const options = socialStatsQuery(target);
+    const stats = useQuery({ ...options, enabled: Boolean(target) }).data ?? null;
+    const setStats = (next: SocialStats) => queryClient.setQueryData(options.queryKey, next);
     const [list, setList] = useState<FollowListKind | null>(null);
-    const [version, setVersion] = useState(0);
 
-    useEffect(() => {
-        if (!target) return;
-        const controller = new AbortController();
-        getSocialStats(target, controller.signal)
-            .then(setStats)
-            .catch((err: unknown) => { if (!isAbortError(err)) setStats(null); });
-        return () => controller.abort();
-    }, [target, version]);
-
-    if (!stats) return <div className="h-12 animate-pulse rounded-xl bg-slate-100" aria-label="Chargement des abonnements" />;
+    if (!stats) return <Skeleton className="h-12 rounded-xl" />;
 
     const counter = (kind: FollowListKind, n: number, singular: string, plural: string) => (
         <button type="button" onClick={() => setList(kind)} className="group text-slate-600 hover:text-blue-700">
@@ -58,7 +52,7 @@ export function ProfileFollowBar({ username }: { username?: string }) {
                 <FollowButton username={stats.username} following={stats.is_following} onChange={setStats} size="md" className="mt-3 w-full" />
             )}
             <FollowListDialog key={list ?? "none"} username={stats.username} kind={list} onClose={() => setList(null)}
-                onFollowChange={() => setVersion((v) => v + 1)} />
+                onFollowChange={() => void queryClient.invalidateQueries({ queryKey: options.queryKey })} />
         </section>
     );
 }

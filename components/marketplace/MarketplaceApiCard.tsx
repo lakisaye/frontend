@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import React from 'react';
 import {
   ArrowUpRight,
@@ -56,9 +57,9 @@ export function MarketplaceApiCard({
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <h3 className="truncate font-display text-base font-semibold text-slate-900 group-hover:text-blue-700 dark:text-slate-100 dark:group-hover:text-blue-400">
-                  <a href={`/apis/${api.slug}`} className="focus:outline-none">
+                  <Link href={`/apis/${api.slug}`} className="focus:outline-none">
                     {api.name}
-                  </a>
+                  </Link>
                 </h3>
                 {api.verified && (
                   <BadgeCheck
@@ -68,12 +69,12 @@ export function MarketplaceApiCard({
                 )}
               </div>
               <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
-                <a
+                <Link
                   href={`/explore/providers?provider=${api.providerId}`}
                   className="font-medium text-slate-700 hover:text-blue-700 dark:text-slate-300 dark:hover:text-blue-400"
                 >
                   {api.providerName}
-                </a>
+                </Link>
                 <span className="mx-1.5" aria-hidden="true">·</span>
                 <span>{api.category}</span>
               </p>
@@ -157,13 +158,13 @@ export function MarketplaceApiCard({
           <span className="hidden font-mono sm:inline">{api.latencyMs} ms</span>
         </div>
 
-        <a
+        <Link
           href={`/apis/${api.slug}`}
           className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 font-semibold text-blue-700 hover:underline dark:text-blue-400"
         >
           <span>View Details</span>
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </a>
+        </Link>
       </div>
     </article>
   );

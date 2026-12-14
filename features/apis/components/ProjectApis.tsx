@@ -3,32 +3,26 @@
 import { Code2, Link2, Plus, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
 import { getErrorMessage } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
 
 import { apiHref, RELATIONS } from "../constants";
-import { linkProjectApi, listApis, listProjectApis, unlinkProjectApi } from "../services/apis-service";
-import type { ApiRelation, ApiSummary, ProjectApiList } from "../types";
+import { projectApisQuery } from "../queries";
+import { linkProjectApi, listApis, unlinkProjectApi } from "../services/apis-service";
+import type { ApiRelation, ApiSummary } from "../types";
 import { ApiMonogram } from "./shared";
 
 /** Onglet « API associées » d'un projet : les API qu'il utilise ou qu'il expose. */
 export function ProjectApisTab({ project }: { project: { slug: string; name: string } }) {
-    const [data, setData] = useState<ProjectApiList | null>(null);
-    const [version, setVersion] = useState(0);
-    const [error, setError] = useState<string | null>(null);
+    const queryClient = useQueryClient();
+    const query = useQuery(projectApisQuery(project.slug));
+    const data = query.data ?? null;
+    const error = query.error ? getErrorMessage(query.error) : null;
     const [adding, setAdding] = useState(false);
 
-    useEffect(() => {
-        const controller = new AbortController();
-        listProjectApis(project.slug, controller.signal)
-            .then((d) => { setData(d); setError(null); })
-            .catch((err) => { if (!isAbortError(err)) setError(getErrorMessage(err)); });
-        return () => controller.abort();
-    }, [project.slug, version]);
-
-    const reload = () => setVersion((v) => v + 1);
+    const reload = () => void queryClient.invalidateQueries({ queryKey: projectApisQuery(project.slug).queryKey });
     if (!data) {
         return error ? <p role="alert" className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>
             : <div className="h-32 animate-pulse rounded-xl bg-slate-200/60" />;

@@ -2,12 +2,14 @@
 
 import { Check, FolderPlus, Loader2, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { Modal } from "@/components/forms/Modal";
 import { getErrorMessage } from "@/lib/api/errors";
 import { isAbortError } from "@/lib/api/query";
 
-import { addToCollection, createCollection, getApi, listCollections, removeFromCollection } from "../services/apis-service";
+import { apiQuery, collectionsQuery } from "../queries";
+import { addToCollection, createCollection, removeFromCollection } from "../services/apis-service";
 import type { Collection } from "../types";
 
 /** Ranger une API dans mes collections (cases à cocher), ou en créer une à la volée. */
@@ -23,18 +25,21 @@ export function CollectionPicker({ api, open, onClose, onChanged }: {
     const [pending, setPending] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
 
+    const queryClient = useQueryClient();
     useEffect(() => {
         if (!open) return;
-        const controller = new AbortController();
-        // La fiche détaillée de l'API indique les collections qui la contiennent déjà.
-        Promise.all([listCollections(controller.signal), getApi(api.slug, controller.signal)])
+        let active = true;
+        // Lecture via le cache (requêtes dédupliquées, relues si périmées) ; la fiche détaillée
+        // de l'API indique les collections qui la contiennent déjà.
+        Promise.all([queryClient.fetchQuery(collectionsQuery()), queryClient.fetchQuery(apiQuery(api.slug))])
             .then(([list, detail]) => {
+                if (!active) return;
                 setCollections(list);
                 setSelected(new Set(detail.collection_ids));
             })
-            .catch((err) => { if (!isAbortError(err)) setError(getErrorMessage(err)); });
-        return () => controller.abort();
-    }, [open, api.slug]);
+            .catch((err) => { if (active && !isAbortError(err)) setError(getErrorMessage(err)); });
+        return () => { active = false; };
+    }, [open, api.slug, queryClient]);
 
     const toggle = async (collection: Collection) => {
         const has = selected.has(collection.id);

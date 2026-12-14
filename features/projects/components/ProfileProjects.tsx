@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { getErrorMessage } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
+import { Skeleton } from "@/components/shared/skeletons";
 
-import { listProjects } from "../services/projects-service";
+import { projectsQuery } from "../queries";
 import type { ProjectSummary } from "../types";
 import { ProjectCard } from "./ProjectCard";
 
@@ -16,24 +16,15 @@ export function ProfileProjects({ username: requested }: { username?: string }) 
     const { user } = useSession();
     const username = requested ?? user?.username ?? "";
     const mine = !requested || requested === user?.username;
-    const [projects, setProjects] = useState<ProjectSummary[]>([]);
-    const [loadedFor, setLoadedFor] = useState<string | null>(null);
-    const [error, setError] = useState<string | null>(null);
+    const queryClient = useQueryClient();
+    const options = projectsQuery({ member: username });
+    const list = useQuery({ ...options, enabled: Boolean(username) });
+    const projects = list.data?.results ?? [];
+    const error = list.error ? getErrorMessage(list.error) : null;
+    const setProjects = (change: (list: ProjectSummary[]) => ProjectSummary[]) =>
+        queryClient.setQueryData(options.queryKey, (page) => page && { ...page, results: change(page.results) });
 
-    useEffect(() => {
-        if (!username) return;
-        const controller = new AbortController();
-        listProjects({ member: username }, controller.signal)
-            .then((page) => { setProjects(page.results); setError(null); setLoadedFor(username); })
-            .catch((err: unknown) => {
-                if (isAbortError(err)) return;
-                setError(getErrorMessage(err));
-                setLoadedFor(username);
-            });
-        return () => controller.abort();
-    }, [username]);
-
-    if (loadedFor !== username) return <div className="h-48 animate-pulse rounded-xl bg-slate-100" aria-busy="true" aria-label="Chargement des projets" />;
+    if (list.isLoading) return <Skeleton className="h-48 rounded-xl" />;
     if (error) return <p role="alert" className="text-sm text-red-600">{error}</p>;
     if (projects.length === 0) {
         return (

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -119,20 +120,20 @@ export function MissionManagementWorkspace({
         {/* Barre supérieure & sélecteur rapide de mes missions */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <a
+            <Link
               href="/opportunites/activites?tab=publications"
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-700"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Mes publications</span>
-            </a>
+            </Link>
             <span className="text-slate-300">/</span>
-            <a
+            <Link
               href={`/opportunites/missions/${mission.id}`}
               className="text-xs font-semibold text-blue-700 hover:underline"
             >
               Voir la fiche publique
-            </a>
+            </Link>
           </div>
 
           {myMissions.length > 1 && (

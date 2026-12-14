@@ -4,11 +4,12 @@ import { ArrowLeft, ArrowRight, Building2, Check, Globe, Lock, Rocket, Save, Tra
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
 import { ErrorBanner, Input, Select, Textarea } from "@/components/forms/fields";
 import { useSession } from "@/features/auth/components/SessionProvider";
-import { listMyMemberships } from "@/features/organizations";
+import { myOrganizationsQuery } from "@/features/organizations/queries";
 import { TechnologyPicker, type SelectedTechnology } from "@/features/technologies";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 import { isAbortError } from "@/lib/api/query";
@@ -16,7 +17,8 @@ import { isAbortError } from "@/lib/api/query";
 import {
     API_CATEGORIES, apiHref, AUTH_METHODS, DATA_FORMATS, linesOf, MAX_TECHNOLOGIES, PRICINGS, PROTOCOLS, TONES,
 } from "../constants";
-import { createApi, deleteApi, getApi, updateApi } from "../services/apis-service";
+import { apiQuery } from "../queries";
+import { createApi, deleteApi, updateApi } from "../services/apis-service";
 import type { Api, ApiInput, ApiStatus } from "../types";
 import { ApiMonogram, ApisShell, EmptyState } from "./shared";
 
@@ -60,33 +62,30 @@ export function PublishApi() {
     const [loadState, setLoadState] = useState<"idle" | "loading" | "forbidden" | "error">(editSlug ? "loading" : "idle");
     const [form, setForm] = useState<Form>(BLANK);
     const [technologies, setTechnologies] = useState<SelectedTechnology[]>([]);
-    const [orgs, setOrgs] = useState<{ slug: string; name: string }[]>([]);
+    const queryClient = useQueryClient();
+    // Organisations pour lesquelles je peux publier (cache partagé avec « Mes organisations »).
+    const orgs = (useQuery(myOrganizationsQuery()).data?.memberships ?? [])
+        .filter((m) => m.can_manage).map((m) => ({ slug: m.organization.slug, name: m.organization.name }));
     const [step, setStep] = useState(1);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [pending, setPending] = useState(false);
 
     useEffect(() => {
-        const controller = new AbortController();
-        listMyMemberships(controller.signal)
-            .then((list) => setOrgs(list.filter((m) => m.can_manage).map((m) => ({ slug: m.organization.slug, name: m.organization.name }))))
-            .catch(() => undefined);
-        return () => controller.abort();
-    }, []);
-
-    useEffect(() => {
         if (!editSlug) return;
-        const controller = new AbortController();
-        getApi(editSlug, controller.signal)
+        let active = true;
+        // Lecture via le cache : instantané en venant de la fiche de l'API.
+        queryClient.fetchQuery(apiQuery(editSlug))
             .then((api) => {
+                if (!active) return;
                 if (!api.can_manage) { setLoadState("forbidden"); return; }
                 setExisting(api);
                 setForm(fromApi(api));
                 setTechnologies(api.technologies);
                 setLoadState("idle");
             })
-            .catch((err) => { if (!isAbortError(err)) setLoadState("error"); });
-        return () => controller.abort();
-    }, [editSlug]);
+            .catch((err) => { if (active && !isAbortError(err)) setLoadState("error"); });
+        return () => { active = false; };
+    }, [editSlug, queryClient]);
 
     const set = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }));
     const stepOf = (field: string) => STEPS.find((s) => (s.fields as readonly string[]).includes(field))?.id;

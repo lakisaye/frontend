@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -289,13 +290,13 @@ export function ApiDetailsWorkspace({ slug }: ApiDetailsWorkspaceProps) {
       {/* Fil d'Ariane */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
         <div className="flex items-center gap-2">
-          <a
+          <Link
             href="/explore"
             className="inline-flex items-center gap-1.5 font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Explore APIs</span>
-          </a>
+          </Link>
           <span aria-hidden="true">/</span>
           <span>{api.category}</span>
           <span aria-hidden="true">/</span>
@@ -362,12 +363,12 @@ export function ApiDetailsWorkspace({ slug }: ApiDetailsWorkspaceProps) {
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500 dark:text-slate-400">
                 <span>
                   Fournisseur :{' '}
-                  <a
+                  <Link
                     href={`/explore/providers?provider=${api.providerId}`}
                     className="font-semibold text-slate-800 hover:text-blue-700 dark:text-slate-200 dark:hover:text-blue-400"
                   >
                     {api.providerName}
-                  </a>{' '}
+                  </Link>{' '}
                   ({api.providerHandle})
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -638,13 +639,13 @@ export function ApiDetailsWorkspace({ slug }: ApiDetailsWorkspaceProps) {
                         </>
                       )}
                     </button>
-                    <a
+                    <Link
                       href={`/explore/providers?provider=${provider.id}`}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                       <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Profil</span>
-                    </a>
+                    </Link>
                   </div>
                 </section>
               )}

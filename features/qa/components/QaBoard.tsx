@@ -1,19 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
 import { Globe, HelpCircle, Lock, Plus, Search } from "lucide-react";
 
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { Modal } from "@/components/forms/Modal";
 import { getErrorMessage } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
+import { editPages, flattenPages } from "@/lib/api/query-pages";
+import { Skeleton } from "@/components/shared/skeletons";
 
 import { QA_TABS, questionHref, QUESTION_KINDS } from "../constants";
-import { listQuestions } from "../services/qa-service";
+import { questionsQuery } from "../queries";
 import type { QaTab, QuestionKind, QuestionSummary } from "../types";
-import { QuestionComposer } from "./QuestionComposer";
 import { QuestionCard } from "./QuestionCard";
+import dynamic from "next/dynamic";
+
+// Chargés à la demande : ni le code ni ses bibliothèques ne pèsent sur l'affichage de la page.
+const QuestionComposer = dynamic(() => import("./QuestionComposer").then((m) => m.QuestionComposer), { ssr: false });
 
 export interface QaCollectiveScope {
     slug: string;
@@ -43,50 +48,27 @@ export function QaBoard({ collective, kind = "", onKind, technology = "", onTech
     const [tab, setTab] = useState<QaTab>("all");
     const [search, setSearch] = useState("");
     const [query, setQuery] = useState("");
-    const [page, setPage] = useState(1);
-    const [items, setItems] = useState<QuestionSummary[]>([]);
-    const [count, setCount] = useState(0);
-    const [loadedKey, setLoadedKey] = useState("");
-    const [error, setError] = useState<string | null>(null);
     const [composing, setComposing] = useState(false);
     const slug = collective?.slug;
-    // Filtres pilotés par le parent (type, technologie) : on revient à la première page.
-    const filterKey = `${kind}|${technology}`;
-    const [seenFilter, setSeenFilter] = useState(filterKey);
-    if (seenFilter !== filterKey) {
-        setSeenFilter(filterKey);
-        setPage(1);
-    }
-    const key = JSON.stringify([slug, tab, kind, technology, query, page]);
 
     useEffect(() => {
-        const timer = setTimeout(() => { setQuery(search.trim()); setPage(1); }, 300);
+        const timer = setTimeout(() => setQuery(search.trim()), 300);
         return () => clearTimeout(timer);
     }, [search]);
 
-    useEffect(() => {
-        const controller = new AbortController();
-        const requestKey = JSON.stringify([slug, tab, kind, technology, query, page]);
-        listQuestions({ collective: slug, tab, kind, technology, search: query, page }, controller.signal)
-            .then((data) => {
-                setItems((previous) => (page === 1 ? data.results : [...previous, ...data.results]));
-                setCount(data.count);
-                setError(null);
-                setLoadedKey(requestKey);
-            })
-            .catch((err: unknown) => {
-                if (isAbortError(err)) return;
-                setError(getErrorMessage(err));
-                setLoadedKey(requestKey);
-            });
-        return () => controller.abort();
-    }, [slug, tab, kind, technology, query, page]);
-
-    const loading = loadedKey !== key;
+    // Chaque combinaison de filtres a sa propre liste en cache (et repart de la première page).
+    const queryClient = useQueryClient();
+    const options = questionsQuery({ collective: slug, tab, kind, technology, search: query });
+    const list = useInfiniteQuery(options);
+    const items = flattenPages(list.data?.pages);
+    const count = list.data?.pages[0]?.count ?? 0;
+    const loading = list.isLoading;
+    const error = list.error ? getErrorMessage(list.error) : null;
     const ask = () => (authed ? setComposing(true) : router.push(`/login?next=${encodeURIComponent(pathname)}`));
-    const changeTab = (next: QaTab) => { setTab(next); setPage(1); };
-    const reset = () => { setTab("all"); setSearch(""); setQuery(""); setPage(1); onKind?.(""); onTechnology?.(""); };
-    const replace = (question: QuestionSummary) => setItems((list) => list.map((q) => (q.id === question.id ? question : q)));
+    const changeTab = (next: QaTab) => setTab(next);
+    const reset = () => { setTab("all"); setSearch(""); setQuery(""); onKind?.(""); onTechnology?.(""); };
+    const replace = (question: QuestionSummary) =>
+        queryClient.setQueryData(options.queryKey, editPages((items: QuestionSummary[]) => items.map((q) => (q.id === question.id ? question : q))));
     const ScopeIcon = collective ? (collective.isPrivate ? Lock : HelpCircle) : Globe;
 
     return (
@@ -142,8 +124,8 @@ export function QaBoard({ collective, kind = "", onKind, technology = "", onTech
 
             {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 
-            {loading && page === 1 ? (
-                <div className="space-y-4" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="h-44 animate-pulse rounded-xl bg-slate-100" />)}</div>
+            {loading ? (
+                <div className="space-y-4" aria-busy="true">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-44 rounded-xl" />)}</div>
             ) : items.length === 0 ? (
                 <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
                     <p className="font-display text-base font-semibold text-slate-900">Aucune question trouvée pour ces critères</p>
@@ -162,9 +144,9 @@ export function QaBoard({ collective, kind = "", onKind, technology = "", onTech
                     ))}
                     {items.length < count && (
                         <div className="text-center">
-                            <button type="button" disabled={loading} onClick={() => setPage((p) => p + 1)}
+                            <button type="button" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}
                                 className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
-                                {loading ? "Chargement…" : "Afficher plus"}
+                                {list.isFetchingNextPage ? "Chargement…" : "Afficher plus"}
                             </button>
                         </div>
                     )}

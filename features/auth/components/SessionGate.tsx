@@ -11,15 +11,25 @@ import { useSession } from "./SessionProvider";
 /**
  * N'affiche le contenu d'une page privée qu'une fois la session confirmée.
  * Les pages publiques (ex. /technologies) s'affichent tout de suite.
+ *
+ * Pendant la vérification (« loading »), la page privée s'affiche déjà : le proxy
+ * a garanti la présence d'un cookie de session. Ainsi :
+ * - la page charge ses données en parallèle de la vérification, sans attente en chaîne ;
+ * - Next.js peut la pré-rendre et valider la navigation instantanée (sinon le segment est « dropped »).
+ * Une session expirée ou invalide masque la page et renvoie vers /login.
  */
 export function SessionGate({ children }: { children: ReactNode }) {
     const pathname = usePathname();
     const { status, error, refresh } = useSession();
 
-    if (isPublicRoute(pathname) || status === "authenticated") {
+    if (isPublicRoute(pathname) || status === "authenticated" || status === "loading") {
         return <>{children}</>;
     }
 
+    return <SessionPending status={status} error={error} refresh={refresh} />;
+}
+
+function SessionPending({ status, error, refresh }: Pick<ReturnType<typeof useSession>, "status" | "error" | "refresh">) {
     if (status === "error") {
         return (
             <div role="alert" className="mx-auto mt-16 flex max-w-md flex-col items-center gap-3 rounded-2xl border border-red-100 bg-red-50 p-8 text-center">
@@ -36,11 +46,11 @@ export function SessionGate({ children }: { children: ReactNode }) {
         );
     }
 
-    // "loading", ou "unauthenticated" pendant la redirection vers /login.
+    // "unauthenticated" : redirection vers /login en cours.
     return (
         <div className="flex min-h-[50vh] items-center justify-center" aria-busy="true">
             <span className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-blue-600" />
-            <span className="sr-only">Vérification de la session…</span>
+            <span className="sr-only">Redirection vers la connexion…</span>
         </div>
     );
 }

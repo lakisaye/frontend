@@ -11,14 +11,18 @@ import { useSession } from "@/features/auth/components/SessionProvider";
 import { ProfileAvatar } from "@/features/profiles";
 import { LOGIN_ROUTE } from "@/lib/auth/redirect";
 import { getErrorMessage } from "@/lib/api/errors";
+import { useOptimisticToggle } from "@/lib/hooks/use-optimistic-toggle";
 import { useRouter } from "next/navigation";
 
 import { POST_KINDS, PROJECT_ENTRY_STYLES, timeAgo } from "../constants";
 import { deletePost, setLike, setSaved } from "../services/posts-service";
 import type { Post } from "../types";
-import { EditPostDialog } from "./EditPostDialog";
 import { PostComments } from "./PostComments";
 import { PostImages } from "./PostImages";
+import dynamic from "next/dynamic";
+
+// Chargés à la demande : ni le code ni ses bibliothèques ne pèsent sur l'affichage de la page.
+const EditPostDialog = dynamic(() => import("./EditPostDialog").then((m) => m.EditPostDialog), { ssr: false });
 
 const KIND_COLOR: Record<string, string> = {
     classic: "text-blue-700",
@@ -73,7 +77,11 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
     };
 
     // Mise à jour optimiste, annulée si le serveur refuse.
-    const toggle = async (field: "liked" | "saved") => {
+    const rollback = (previous: Post, err: unknown) => { onChange(previous); setError(getErrorMessage(err)); };
+    const commitLike = useOptimisticToggle({ send: (on) => setLike(post.id, on), onResult: onChange, onError: rollback });
+    const commitSave = useOptimisticToggle({ send: (on) => setSaved(post.id, on), onResult: onChange, onError: rollback });
+
+    const toggle = (field: "liked" | "saved") => {
         if (requireLogin()) return;
         const on = !post[field];
         const optimistic = field === "liked"
@@ -81,12 +89,7 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
             : { ...post, saved: on };
         onChange(optimistic);
         setError(null);
-        try {
-            onChange(await (field === "liked" ? setLike(post.id, on) : setSaved(post.id, on)));
-        } catch (err) {
-            onChange(post);
-            setError(getErrorMessage(err));
-        }
+        void (field === "liked" ? commitLike : commitSave)(on, post);
     };
 
     const copy = (what: "code" | "link") => {
@@ -222,7 +225,7 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
             {/* Barre d'interactions */}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5 text-xs text-slate-600 tabular-nums">
                 <div className="flex items-center gap-5">
-                    <button type="button" onClick={() => void toggle("liked")} aria-pressed={post.liked}
+                    <button type="button" onClick={() => toggle("liked")} aria-pressed={post.liked}
                         className={`inline-flex items-center gap-1.5 transition-colors ${post.liked ? "font-semibold text-orange-600" : "hover:text-orange-600"}`}>
                         <Heart className={`size-4 text-orange-600 ${post.liked ? "fill-orange-600" : ""}`} aria-hidden="true" />
                         <span>{post.likes_count} J&apos;aime</span>
@@ -237,7 +240,7 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
                         <span>{copied === "link" ? "Lien copié" : "Partager"}</span>
                     </button>
                 </div>
-                <button type="button" onClick={() => void toggle("saved")} aria-pressed={post.saved} aria-label="Enregistrer la publication"
+                <button type="button" onClick={() => toggle("saved")} aria-pressed={post.saved} aria-label="Enregistrer la publication"
                     className={`inline-flex items-center gap-1 transition-colors ${post.saved ? "font-semibold text-blue-700" : "hover:text-slate-900"}`}>
                     <Bookmark className={`size-4 ${post.saved ? "fill-blue-700 text-blue-700" : ""}`} aria-hidden="true" />
                     <span className="hidden sm:inline">{post.saved ? "Enregistré" : "Enregistrer"}</span>

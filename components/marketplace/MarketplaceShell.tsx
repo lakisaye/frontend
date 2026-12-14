@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import React from 'react';
 import {
   Building2,
@@ -96,7 +97,7 @@ export function MarketplaceShell({
                 activeSection === item.id ||
                 (activeSection === 'details' && item.id === 'explore');
               return (
-                <a
+                <Link
                   key={item.id}
                   href={item.href}
                   className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
@@ -112,7 +113,7 @@ export function MarketplaceShell({
                       ({item.count})
                     </span>
                   )}
-                </a>
+                </Link>
               );
             })}
           </nav>
@@ -142,7 +143,7 @@ export function MarketplaceShell({
               )}
             </button>
 
-            <a
+            <Link
               href="/explore/publish"
               onClick={() => setEditingApiSlug(null)}
               className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
@@ -153,7 +154,7 @@ export function MarketplaceShell({
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Publish API</span>
-            </a>
+            </Link>
           </div>
         </div>
       </div>

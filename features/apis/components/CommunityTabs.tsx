@@ -2,7 +2,8 @@
 
 import { BadgeCheck, MessageSquare, Star, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
 import { ErrorBanner, Input, Select, Textarea } from "@/components/forms/fields";
@@ -10,7 +11,6 @@ import type { Paginated } from "@/features/collectives/types";
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
-import { isAbortError } from "@/lib/api/query";
 
 import { formatRating, plural, TOPICS } from "../constants";
 import {
@@ -38,35 +38,32 @@ function Author({ user, team = false, date }: { user: Review["author"]; team?: b
     );
 }
 
-function usePaged<T>(load: (page: number, signal: AbortSignal) => Promise<Paginated<T>>, key: string) {
-    const [items, setItems] = useState<T[]>([]);
-    const [next, setNext] = useState(false);
-    const [page, setPage] = useState(1);
-    const [loadedKey, setLoadedKey] = useState<string | null>(null);
-    const [error, setError] = useState<string | null>(null);
-    const current = `${key}:${page}`;
-
-    useEffect(() => {
-        const controller = new AbortController();
-        load(page, controller.signal)
-            .then((data) => {
-                setItems((prev) => (page === 1 ? data.results : [...prev, ...data.results]));
-                setNext(Boolean(data.next));
-                setLoadedKey(current);
-            })
-            .catch((err) => { if (!isAbortError(err)) { setError(getErrorMessage(err)); setLoadedKey(current); } });
-        return () => controller.abort();
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- `current` résume la clé et la page
-    }, [current]);
-
-    return { items, next, error, loading: loadedKey !== current, more: () => setPage((p) => p + 1), reset: () => setPage(1) };
+/**
+ * Liste paginée (avis, discussions) en cache : revenir sur l'onglet l'affiche aussitôt.
+ * `key` change après une modification : la nouvelle liste se charge pendant que l'ancienne reste visible.
+ */
+function usePaged<T>(name: string, load: (page: number, signal: AbortSignal) => Promise<Paginated<T>>, key: string) {
+    const query = useInfiniteQuery({
+        queryKey: ["apis", "community", name, key],
+        queryFn: ({ pageParam, signal }) => load(pageParam, signal),
+        initialPageParam: 1,
+        getNextPageParam: (last, all) => (last.next ? all.length + 1 : undefined),
+        placeholderData: keepPreviousData,
+    });
+    return {
+        items: (query.data?.pages ?? []).flatMap((page) => page.results),
+        next: query.hasNextPage,
+        error: query.error ? getErrorMessage(query.error) : null,
+        loading: query.isLoading || query.isFetchingNextPage,
+        more: () => void query.fetchNextPage(),
+    };
 }
 
 /* ------------------------------------------------------------------ Avis */
 
 export function ReviewsTab({ api, onChanged }: { api: Api; onChanged: () => void }) {
     const [version, setVersion] = useState(0);
-    const { items, next, error, loading, more } = usePaged<Review>((page, signal) => listReviews(api.slug, page, signal), `${api.slug}:${version}`);
+    const { items, next, error, loading, more } = usePaged<Review>("reviews", (page, signal) => listReviews(api.slug, page, signal), `${api.slug}:${version}`);
     const breakdown = api.rating_breakdown;
     const refresh = () => { setVersion((v) => v + 1); onChanged(); };
 
@@ -184,7 +181,7 @@ function ReviewForm({ api, mine, onDone }: { api: Api; mine: Review | null; onDo
 
 export function DiscussionsTab({ api, onChanged }: { api: Api; onChanged: () => void }) {
     const [version, setVersion] = useState(0);
-    const { items, next, error, loading, more } = usePaged<Discussion>((page, signal) => listDiscussions(api.slug, page, signal), `${api.slug}:${version}`);
+    const { items, next, error, loading, more } = usePaged<Discussion>("discussions", (page, signal) => listDiscussions(api.slug, page, signal), `${api.slug}:${version}`);
     const refresh = () => { setVersion((v) => v + 1); onChanged(); };
 
     return (
