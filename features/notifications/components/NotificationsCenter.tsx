@@ -1,6 +1,6 @@
 "use client";
 
-import { AtSign, BellOff, CheckCheck, Loader2, Sparkles } from "lucide-react";
+import { BellOff, CheckCheck, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";

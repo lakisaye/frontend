@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Archive, ArrowLeft, BookOpen, Globe, HelpCircle, Lock, MessageSquare, Settings, Users } from "lucide-react";
+import { Archive, BookOpen, Globe, HelpCircle, Lock, MessageSquare, Settings, Users } from "lucide-react";
 
 import { ProfileAvatar } from "@/features/profiles";
 import { QaBoard } from "@/features/qa";
@@ -12,7 +12,7 @@ import { getErrorMessage } from "@/lib/api/errors";
 import { loadStatus } from "@/lib/api/query-status";
 import { DetailSkeleton } from "@/components/shared/skeletons";
 
-import { CATEGORIES, COVER_TONES, JOIN_MODES, plural } from "../constants";
+import { COVER_TONES, JOIN_MODES, plural } from "../constants";
 import { collectiveContributorsQuery, collectiveKeys, collectiveQuery } from "../queries";
 import type { Collective, CollectiveContributor } from "../types";
 import { AboutTab } from "./AboutTab";

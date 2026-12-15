@@ -31,11 +31,3 @@ export const registerSchema = z
         path: ["username"],
     }
     );
-
-export const uniqueUsernameSchema = registerSchema.refine(
-    async (username) => {
-        // const exists = await checkUsernameInDatabase(username); // ta fonction BDD
-        // return !exists;
-    },
-    { message: "Ce nom d'utilisateur est déjà utilisé" }
-);

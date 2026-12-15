@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Building, Calendar, ExternalLink, Globe, MapPin, Users } from "lucide-react";
+import { Building, Calendar, ExternalLink, Globe, MapPin, Users } from "lucide-react";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { OrganizationApis } from "@/features/apis/components/OrganizationApis";

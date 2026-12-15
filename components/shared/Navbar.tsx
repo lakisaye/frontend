@@ -23,7 +23,6 @@ import {
   Rocket,
   Settings,
   ShieldCheck,
-  Sparkles,
   Target,
   Terminal,
   Users,
@@ -36,7 +35,7 @@ import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useRouter } from '@bprogress/next/app';
 import { m } from 'motion/react';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from '../ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from '../ui/dropdown-menu';
 import Image from 'next/image';
 import logo from '@/public/logo.png';
 
