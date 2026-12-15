@@ -12,7 +12,7 @@ import { editPages, flattenPages } from "@/lib/api/query-pages";
 import { Skeleton } from "@/components/shared/skeletons";
 
 import { QA_TABS, questionHref, QUESTION_KINDS } from "../constants";
-import { questionsQuery } from "../queries";
+import { qaKeys, questionsQuery } from "../queries";
 import type { QaTab, QuestionKind, QuestionSummary } from "../types";
 import { QuestionCard } from "./QuestionCard";
 import dynamic from "next/dynamic";
@@ -67,8 +67,14 @@ export function QaBoard({ collective, kind = "", onKind, technology = "", onTech
     const ask = () => (authed ? setComposing(true) : router.push(`/login?next=${encodeURIComponent(pathname)}`));
     const changeTab = (next: QaTab) => setTab(next);
     const reset = () => { setTab("all"); setSearch(""); setQuery(""); onKind?.(""); onTechnology?.(""); };
-    const replace = (question: QuestionSummary) =>
-        queryClient.setQueryData(options.queryKey, editPages((items: QuestionSummary[]) => items.map((q) => (q.id === question.id ? question : q))));
+    // Après un vote : la question est mise à jour dans toutes les listes en cache (une recherche
+    // peut changer de liste pendant le vote), puis ces listes sont relues — ce qui annule aussi une
+    // lecture partie avant le vote, qui aurait sinon réaffiché l'ancien score.
+    const replace = (question: QuestionSummary) => {
+        const lists = { queryKey: [...qaKeys.all, "questions"] };
+        queryClient.setQueriesData(lists, editPages((items: QuestionSummary[]) => items.map((q) => (q.id === question.id ? question : q))));
+        void queryClient.invalidateQueries(lists);
+    };
     const ScopeIcon = collective ? (collective.isPrivate ? Lock : HelpCircle) : Globe;
 
     return (
