@@ -21,6 +21,7 @@ import { apiQuery } from "../queries";
 import { createApi, deleteApi, updateApi } from "../services/apis-service";
 import type { Api, ApiInput, ApiStatus } from "../types";
 import { ApiMonogram, ApisShell, EmptyState } from "./shared";
+import { PageHeaderCard } from "@/components/shared/Card";
 
 const STEPS = [
     { id: 1, label: "Informations générales", fields: ["name", "tagline", "description", "category", "technologies"] },
@@ -143,24 +144,17 @@ export function PublishApi() {
 
     return (
         <ApisShell active="publish">
-            <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
-                <div>
-                    <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
-                        {existing ? `Modifier : ${existing.name}` : "Publier une API"}
-                    </h1>
-                    <p className="mt-1 text-sm text-slate-600">
-                        Présentez, documentez et partagez votre API avec la communauté en 5 étapes.
-                        {!existing && " Vous ajouterez ensuite endpoints, plans et versions depuis sa fiche."}
-                    </p>
-                </div>
-                {existing && (
+            <PageHeaderCard title={existing ? `Modifier : ${existing.name}` : "Publier une API"}
+                description={<>
+                    Présentez, documentez et partagez votre API avec la communauté en 5 étapes.
+                    {!existing && " Vous ajouterez ensuite endpoints, plans et versions depuis sa fiche."}
+                </>}
+                actions={existing && (
                     <Link href={apiHref(existing.slug)} className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
                         Annuler la modification
                     </Link>
-                )}
-            </header>
-
-            <nav aria-label="Étapes de publication" className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-5">
+                )}>
+            <nav aria-label="Étapes de publication" className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                 {STEPS.map((item) => {
                     const current = step === item.id;
                     const done = step > item.id;
@@ -176,9 +170,10 @@ export function PublishApi() {
                     );
                 })}
             </nav>
+            </PageHeaderCard>
 
             <div className="mt-6 grid gap-6 lg:grid-cols-12">
-                <div className="space-y-5 rounded-xl border border-slate-200 bg-white p-6 lg:col-span-8">
+                <div className="space-y-5 surface p-6 lg:col-span-8">
                     {errors.detail && <ErrorBanner>{errors.detail}</ErrorBanner>}
 
                     {step === 1 && (
@@ -323,7 +318,7 @@ export function PublishApi() {
                 </div>
 
                 <aside className="lg:col-span-4">
-                    <div className="sticky top-20 rounded-xl border border-slate-200 bg-white p-5">
+                    <div className="sticky top-20 surface p-5">
                         <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Aperçu de la carte</p>
                         <div className="mt-3 flex items-start gap-3">
                             <ApiMonogram name={form.name || "API"} tone={form.tone} />

@@ -88,7 +88,7 @@ export function Stars({ value, size = "size-3.5" }: { value: number; size?: stri
 
 export function EmptyState({ icon, title, children }: { icon: ReactNode; title: string; children?: ReactNode }) {
     return (
-        <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+        <div className="flex flex-col items-center surface px-6 py-12 text-center">
             <span className="inline-flex size-12 items-center justify-center rounded-full bg-blue-50 text-blue-700">{icon}</span>
             <p className="mt-3 font-display text-sm font-semibold text-slate-900">{title}</p>
             {children && <div className="mt-1 max-w-md text-sm text-slate-500">{children}</div>}

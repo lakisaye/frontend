@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, LogOut, RotateCcw, Settings, ShieldCheck, UserRound } from "lucide-react";
 
 import { useSession } from "@/features/auth/components/SessionProvider";
+import { PageHeaderCard } from "@/components/shared/Card";
 import { getErrorMessage } from "@/lib/api/errors";
 
 import { meQuery } from "../queries";
@@ -24,18 +25,20 @@ export function AccountSettings() {
 
     return (
         <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
-            <header className="flex items-center gap-3">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-                    <Settings className="size-5" />
-                </span>
-                <div>
-                    <h1 className="font-display text-2xl font-bold text-slate-900">Paramètres du compte</h1>
-                    <p className="text-sm text-slate-600">Vos informations de connexion et la sécurité de votre compte.</p>
-                </div>
-            </header>
+            <PageHeaderCard
+                title={
+                    <span className="flex items-center gap-3">
+                        <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+                            <Settings className="size-5" />
+                        </span>
+                        Paramètres du compte
+                    </span>
+                }
+                description="Vos informations de connexion et la sécurité de votre compte."
+            />
 
             {error ? (
-                <div role="alert" className="flex flex-col items-center gap-3 rounded-2xl border border-red-100 bg-red-50 p-8 text-center">
+                <div role="alert" className="flex flex-col items-center gap-3 rounded-xl border border-red-100 bg-red-50 p-8 text-center shadow-card">
                     <AlertCircle className="size-6 text-red-600" />
                     <p className="text-sm text-red-700">{error}</p>
                     <button type="button" onClick={() => void query.refetch()}
@@ -45,8 +48,8 @@ export function AccountSettings() {
                 </div>
             ) : !me ? (
                 <div className="space-y-4" aria-busy="true">
-                    <div className="h-64 animate-pulse rounded-2xl bg-slate-100" />
-                    <div className="h-56 animate-pulse rounded-2xl bg-slate-100" />
+                    <div className="h-64 skeleton rounded-xl" />
+                    <div className="h-56 skeleton rounded-xl" />
                 </div>
             ) : (
                 <>
@@ -84,8 +87,8 @@ export function AccountSettings() {
 
 function Section({ id, icon, title, children }: { id: string; icon: ReactNode; title: string; children: ReactNode }) {
     return (
-        <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-            <h2 id={`${id}-title`} className="mb-4 flex items-center gap-2 font-display text-base font-semibold text-slate-900">
+        <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 surface p-5 sm:p-6">
+            <h2 id={`${id}-title`} className="-mx-5 mb-5 flex items-center gap-2 border-b border-slate-100 px-5 pb-4 sm:-mx-6 sm:px-6 font-display text-base font-semibold text-slate-900">
                 <span className="text-slate-500">{icon}</span> {title}
             </h2>
             {children}

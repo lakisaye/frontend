@@ -111,7 +111,7 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
     const author = post.author;
     return (
         <article aria-labelledby={`post-${post.id}-author`}
-            className="rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300/90">
+            className="surface p-5">
             {/* En-tête auteur + métadonnées */}
             <div className="flex items-start justify-between gap-4">
                 <div className="flex min-w-0 items-start gap-3">

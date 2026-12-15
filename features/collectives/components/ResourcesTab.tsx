@@ -58,14 +58,14 @@ export function ResourcesTab({ collective }: { collective: Collective }) {
             {items === null ? (
                 <div className="h-32 animate-pulse rounded-xl bg-slate-100" />
             ) : items.length === 0 ? (
-                <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+                <div className="surface p-8 text-center">
                     <BookOpen className="mx-auto size-8 text-slate-300" aria-hidden="true" />
                     <p className="mt-3 text-sm text-slate-500">Aucune ressource partagée pour le moment.</p>
                 </div>
             ) : (
                 <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     {items.map((resource) => (
-                        <li key={resource.id} className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 hover:border-blue-300">
+                        <li key={resource.id} className="group flex flex-col justify-between surface surface-hover p-4">
                             <div>
                                 <div className="flex items-start justify-between gap-2">
                                     <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">{resource.kind_label}</span>
@@ -98,7 +98,7 @@ function ResourceForm({ slug, onAdded, onCancel }: { slug: string; onAdded: (r: 
     const [pending, setPending] = useState(false);
     const field = "w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none";
     return (
-        <form className="space-y-2 rounded-xl border border-blue-200 bg-white p-4" onSubmit={async (e) => {
+        <form className="space-y-2 rounded-xl border border-blue-200 bg-white shadow-card p-4" onSubmit={async (e) => {
             e.preventDefault();
             setPending(true);
             setErrors({});

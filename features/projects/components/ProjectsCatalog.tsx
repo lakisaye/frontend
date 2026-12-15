@@ -16,6 +16,7 @@ import type { ProjectFilters, ProjectSort, ProjectSummary } from "../types";
 import { ProjectCard } from "./ProjectCard";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import { Skeleton } from "@/components/shared/skeletons";
+import { PageHeaderCard } from "@/components/shared/Card";
 import dynamic from "next/dynamic";
 
 // Chargés à la demande : ni le code ni ses bibliothèques ne pèsent sur l'affichage de la page.
@@ -64,20 +65,15 @@ export function ProjectsCatalog() {
 
     return (
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-            <div className="flex flex-col gap-4 border-b border-slate-200 pb-6 md:flex-row md:items-end md:justify-between">
-                <div>
-                    <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Projets &amp; Réalisations techniques</h1>
-                    <p className="mt-1.5 text-sm text-slate-600">
-                        Explorez les applications développées par la communauté, suivez leur évolution, consultez les problèmes rencontrés et accédez aux liens de test.
-                    </p>
-                </div>
-                <button type="button" onClick={present}
-                    className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-blue-800">
-                    <Plus className="size-3.5" aria-hidden="true" /> Présenter un projet
-                </button>
-            </div>
-
-            <div className="mt-6 space-y-4 rounded-xl border border-slate-200 bg-white p-4">
+            <PageHeaderCard title="Projets & Réalisations techniques"
+                description="Explorez les applications développées par la communauté, suivez leur évolution, consultez les problèmes rencontrés et accédez aux liens de test."
+                actions={
+                    <button type="button" onClick={present}
+                        className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-blue-800">
+                        <Plus className="size-3.5" aria-hidden="true" /> Présenter un projet
+                    </button>
+                }>
+            <div className="space-y-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="relative max-w-md flex-1">
                         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
@@ -127,6 +123,7 @@ export function ProjectsCatalog() {
                     </div>
                 )}
             </div>
+            </PageHeaderCard>
 
             {error && <p role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 
@@ -135,7 +132,7 @@ export function ProjectsCatalog() {
                     {[0, 1].map((i) => <Skeleton key={i} className="h-96 rounded-xl" />)}
                 </div>
             ) : projects.length === 0 ? (
-                <div className="mt-8 rounded-xl border border-slate-200 bg-white p-8 text-center">
+                <div className="mt-8 surface p-8 text-center">
                     <p className="font-display text-base font-semibold text-slate-900">
                         {filter === "all" && !technology && !search ? "Aucun projet présenté pour l'instant" : "Aucun projet ne correspond à ces filtres"}
                     </p>

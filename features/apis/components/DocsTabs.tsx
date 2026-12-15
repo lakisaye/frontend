@@ -15,7 +15,7 @@ import { EmptyState } from "./shared";
 
 export { CodeBlock };
 
-const card = "rounded-xl border border-slate-200 bg-white";
+const card = "surface";
 
 /* ------------------------------------------------------------------ Documentation */
 

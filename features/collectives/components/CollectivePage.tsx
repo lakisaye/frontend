@@ -39,7 +39,7 @@ export function CollectivePage({ slug }: { slug: string }) {
     if (status === "loading") return <DetailSkeleton label="Chargement du collectif" cover />;
     if (status === "not-found" || !collective) {
         return (
-            <div className="mx-auto max-w-2xl px-4 py-16 text-center">
+            <div className="mx-4 mt-16 max-w-2xl surface px-6 py-12 text-center sm:mx-auto">
                 <h1 className="font-display text-xl font-bold text-slate-900">{status === "error" ? "Erreur de chargement" : "Collectif introuvable"}</h1>
                 <p className="mt-2 text-sm text-slate-500">{error ?? "Il a peut-être été supprimé, ou il est réservé à ses membres."}</p>
                 <Link href="/community" className="mt-4 inline-block text-sm font-semibold text-blue-700 hover:underline">← Tous les collectifs</Link>
@@ -80,7 +80,7 @@ export function CollectivePage({ slug }: { slug: string }) {
             )}
 
             {/* En-tête (maquette) */}
-            <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <section className="overflow-hidden surface">
                 <div aria-hidden="true" className={`h-28 w-full bg-gradient-to-r ${COVER_TONES[collective.cover_tone ?? "blue"].cover}`} />
                 <div className="px-6 pb-6">
                     <div className="-mt-10 inline-block rounded-2xl bg-white p-1.5 shadow-xs">
@@ -146,7 +146,7 @@ export function CollectivePage({ slug }: { slug: string }) {
                 <aside className="space-y-5 lg:col-span-4" aria-label="À propos du collectif">
                     <ActiveMembers slug={collective.slug} hidden={locked} />
                     {collective.rules.length > 0 && (
-                        <section className="rounded-xl border border-slate-200 bg-white p-5">
+                        <section className="surface p-5">
                             <h2 className="font-display text-sm font-semibold text-slate-900">Règles du collectif</h2>
                             <ol className="mt-3 space-y-2 text-xs text-slate-600">
                                 {collective.rules.map((rule, i) => (
@@ -159,7 +159,7 @@ export function CollectivePage({ slug }: { slug: string }) {
                         </section>
                     )}
                     {collective.technologies.length > 0 && (
-                        <section className="rounded-xl border border-slate-200 bg-white p-5">
+                        <section className="surface p-5">
                             <h2 className="font-display text-sm font-semibold text-slate-900">Technologies</h2>
                             <ul className="mt-3 flex flex-wrap gap-1.5">
                                 {collective.technologies.map((t) => (
@@ -179,7 +179,7 @@ function ActiveMembers({ slug, hidden }: { slug: string; hidden: boolean }) {
     const items: CollectiveContributor[] = useQuery({ ...collectiveContributorsQuery(slug), enabled: !hidden }).data ?? [];
     if (hidden || items.length === 0) return null;
     return (
-        <section className="rounded-xl border border-slate-200 bg-white p-5">
+        <section className="surface p-5">
             <h2 className="font-display text-sm font-semibold text-slate-900">Membres actifs</h2>
             <ul className="mt-3 space-y-3">
                 {items.map((c) => (

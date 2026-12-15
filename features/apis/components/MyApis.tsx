@@ -12,6 +12,7 @@ import { apisQuery, myApiStatsQuery } from "../queries";
 import type { ApiStatus, ApiSummary } from "../types";
 import { ApiCard } from "./ApiCard";
 import { ApisShell, EmptyState } from "./shared";
+import { PageHeaderCard } from "@/components/shared/Card";
 
 type View = "mine" | "favorites";
 
@@ -39,19 +40,17 @@ export function MyApis() {
 
     return (
         <ApisShell active="mine">
-            <header className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">Mes API</h1>
-                    <p className="mt-1 text-sm text-slate-600">Les API que vous publiez en votre nom ou pour vos organisations, et celles que vous suivez.</p>
-                </div>
-                <Link href="/explore/publish" className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">
-                    <Plus className="size-3.5" aria-hidden="true" /> Publier une API
-                </Link>
-            </header>
+            <PageHeaderCard title="Mes API"
+                description="Les API que vous publiez en votre nom ou pour vos organisations, et celles que vous suivez."
+                actions={
+                    <Link href="/explore/publish" className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">
+                        <Plus className="size-3.5" aria-hidden="true" /> Publier une API
+                    </Link>
+                } />
 
             <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {tiles.map(({ label, value, hint, Icon }) => (
-                    <div key={label} className="rounded-xl border border-slate-200 bg-white p-4">
+                    <div key={label} className="surface p-4">
                         <dt className="flex items-center gap-1.5 text-xs font-medium text-slate-500"><Icon className="size-3.5" aria-hidden="true" />{label}</dt>
                         <dd className="mt-1 font-display text-2xl font-bold text-slate-900 tabular-nums">{value}</dd>
                         <dd className="text-[11px] text-slate-500">{hint}</dd>
@@ -59,7 +58,7 @@ export function MyApis() {
                 ))}
             </dl>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 surface px-4 py-3">
                 <div role="tablist" className="flex items-center gap-1 rounded-lg bg-slate-100 p-1 text-xs font-medium">
                     {(["mine", "favorites"] as const).map((v) => (
                         <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}

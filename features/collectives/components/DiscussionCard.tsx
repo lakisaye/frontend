@@ -81,7 +81,7 @@ export function DiscussionCard({ slug, post, isMember, onChange, onDelete }: {
     };
 
     return (
-        <article id={`post-${post.id}`} className={`scroll-mt-24 rounded-xl border bg-white p-5 ${post.is_pinned ? "border-orange-200 ring-1 ring-orange-100" : "border-slate-200"}`}>
+        <article id={`post-${post.id}`} className={`scroll-mt-24 rounded-xl border bg-white shadow-card p-5 ${post.is_pinned ? "border-orange-200 ring-1 ring-orange-100" : "border-slate-200"}`}>
             <header className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
                     <Link href={`/profile/${post.author.username}`}>

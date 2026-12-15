@@ -19,7 +19,7 @@ export function ProfileOrganizations({ username }: { username?: string }) {
 
     if (items.length === 0) return null;
     return (
-        <section id="organizations" aria-labelledby="organizations-title" className="rounded-xl border border-slate-200 bg-white p-5">
+        <section id="organizations" aria-labelledby="organizations-title" className="surface p-5">
             <h2 id="organizations-title" className="font-display text-sm font-semibold text-slate-900">Organisations</h2>
             <ul className="mt-3 flex flex-wrap gap-2">
                 {items.map((org) => (

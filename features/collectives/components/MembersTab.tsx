@@ -50,7 +50,7 @@ export function MembersTab({ collective, onChange }: { collective: Collective; o
         <div className="space-y-5">
             {admin && !collective.is_archived && <AdminPanel slug={collective.slug} onChange={refresh} />}
             {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-            <section className="rounded-xl border border-slate-200 bg-white">
+            <section className="surface">
                 <h3 className="border-b border-slate-100 px-5 py-3 font-display text-sm font-semibold text-slate-900">
                     {count} membre{count > 1 ? "s" : ""}
                 </h3>
@@ -119,7 +119,7 @@ function AdminPanel({ slug, onChange }: { slug: string; onChange: () => void }) 
     };
 
     return (
-        <section aria-label="Administration des membres" className="rounded-xl border border-slate-200 bg-white p-5">
+        <section aria-label="Administration des membres" className="surface p-5">
             <form className="flex flex-col gap-2 sm:flex-row" onSubmit={async (e) => {
                 e.preventDefault();
                 setError(null);

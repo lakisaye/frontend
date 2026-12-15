@@ -80,7 +80,7 @@ export function QaBoard({ collective, kind = "", onKind, technology = "", onTech
     return (
         <div className="space-y-4">
             {/* Bandeau : Q&R du collectif ou Q&R publiques (maquette) */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 surface px-4 py-3 text-xs">
                 <div className="flex min-w-0 items-center gap-2.5">
                     <ScopeIcon className={`size-4 shrink-0 ${collective?.isPrivate ? "text-amber-600" : "text-blue-700"}`} aria-hidden="true" />
                     <div className="min-w-0">
@@ -103,7 +103,7 @@ export function QaBoard({ collective, kind = "", onKind, technology = "", onTech
             </div>
 
             {/* Recherche & onglets */}
-            <div className="space-y-3.5 rounded-xl border border-slate-200 bg-white p-4">
+            <div className="space-y-3.5 surface p-4">
                 <div className="relative">
                     <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
                     <input type="search" value={search} onChange={(e) => setSearch(e.target.value)}
@@ -133,7 +133,7 @@ export function QaBoard({ collective, kind = "", onKind, technology = "", onTech
             {loading ? (
                 <div className="space-y-4" aria-busy="true">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-44 rounded-xl" />)}</div>
             ) : items.length === 0 ? (
-                <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+                <div className="surface p-8 text-center">
                     <p className="font-display text-base font-semibold text-slate-900">Aucune question trouvée pour ces critères</p>
                     <p className="mt-1 text-sm text-slate-500">Modifiez les filtres ou posez une question technique avec un extrait de code.</p>
                     <div className="mt-4 flex items-center justify-center gap-3">

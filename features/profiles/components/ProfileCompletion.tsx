@@ -9,7 +9,7 @@ export function ProfileCompletion({ profile, onStep }: { profile: Profile; onSte
     if (percent === 100) return null;
 
     return (
-        <section aria-labelledby="completion-title" className="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-5">
+        <section aria-labelledby="completion-title" className="rounded-xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-5 shadow-card">
             <div className="flex items-center justify-between gap-3">
                 <h2 id="completion-title" className="font-display text-sm font-semibold text-slate-900">Complétez votre profil</h2>
                 <span className="text-sm font-semibold text-blue-700">{percent} %</span>

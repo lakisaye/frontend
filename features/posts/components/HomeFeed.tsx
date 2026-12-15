@@ -66,7 +66,7 @@ export function HomeFeed({ composerExtraKinds }: { composerExtraKinds?: Composer
     return (
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
             {/* Recherche et filtres rapides */}
-            <div className="mb-6 flex flex-col gap-4 rounded-xl border border-slate-200 bg-white px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="mb-6 flex flex-col gap-4 surface px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
                 <div className="relative max-w-md flex-1">
                     <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
                     <input type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)}
@@ -100,7 +100,7 @@ export function HomeFeed({ composerExtraKinds }: { composerExtraKinds?: Composer
                         }} />
 
                     {(tag || search) && (
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2 surface px-4 py-2.5 text-xs">
                             <div className="flex flex-wrap items-center gap-2 text-slate-600">
                                 <span className="font-medium text-slate-900">Fil filtré</span>
                                 {tag && (
@@ -124,7 +124,7 @@ export function HomeFeed({ composerExtraKinds }: { composerExtraKinds?: Composer
                             {[0, 1, 2].map((i) => <SkeletonPost key={i} />)}
                         </div>
                     ) : feed.posts.length === 0 ? (
-                        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+                        <div className="surface p-8 text-center">
                             <p className="font-display text-base font-semibold text-slate-900">
                                 {tab === "following" && !tag && !search ? "Aucune publication de vos abonnements"
                                     : tab === "saved" && !tag && !search ? "Aucune publication enregistrée"

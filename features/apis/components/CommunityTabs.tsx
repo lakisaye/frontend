@@ -19,7 +19,7 @@ import {
 import type { Api, ApiTopic, Discussion, Review } from "../types";
 import { EmptyState, Stars, useLoginGuard } from "./shared";
 
-const card = "rounded-xl border border-slate-200 bg-white";
+const card = "surface";
 
 function Author({ user, team = false, date }: { user: Review["author"]; team?: boolean; date: string }) {
     return (
@@ -214,7 +214,7 @@ function DiscussionForm({ api, onDone }: { api: Api; onDone: () => void }) {
     if (!open) {
         return (
             <button type="button" onClick={() => { if (!requireLogin()) setOpen(true); }}
-                className="flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left text-sm text-slate-500 hover:border-slate-300">
+                className="flex w-full items-center gap-3 surface surface-hover px-4 py-3 text-left text-sm text-slate-500">
                 <MessageSquare className="size-4 text-blue-700" aria-hidden="true" /> Poser une question ou lancer une discussion…
             </button>
         );

@@ -34,7 +34,7 @@ export function ProfileHeader({ profile, onEdit, onChange }: {
     };
 
     return (
-        <section aria-labelledby="profile-name" className="overflow-hidden rounded-xl border border-slate-200 bg-white p-4">
+        <section aria-labelledby="profile-name" className="overflow-hidden surface p-4">
             {/* Bannière personnalisable, quadrillée */}
             <div aria-hidden="true" className={`relative z-0 h-36 w-full overflow-hidden rounded-md bg-gradient-to-r sm:h-44 ${tone.banner}`}>
                 <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-15" xmlns="http://www.w3.org/2000/svg">

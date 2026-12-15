@@ -98,7 +98,7 @@ export function PostComposer({ me, onPublished, extraKinds = [] }: {
         `inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 transition-colors ${active ? `${tone} font-semibold` : "hover:bg-slate-100 hover:text-slate-900"}`;
 
     return (
-        <section id="composer" aria-label="Créer une publication" className="rounded-xl border border-slate-200 bg-white p-5">
+        <section id="composer" aria-label="Créer une publication" className="surface p-5">
             {/* Type de publication */}
                 <div role="tablist" aria-label="Type de publication"
                     className="mb-4 flex items-center gap-1 overflow-x-auto border-b border-slate-100 pb-3 text-xs font-medium">

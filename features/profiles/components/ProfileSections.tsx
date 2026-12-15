@@ -18,7 +18,7 @@ export function SideCard({ id, title, action, children }: {
     children: ReactNode;
 }) {
     return (
-        <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-5">
+        <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 surface p-5">
             <div className="flex items-center justify-between gap-2">
                 <h2 id={`${id}-title`} className="font-display text-sm font-semibold text-slate-900">{title}</h2>
                 {action}
@@ -37,7 +37,7 @@ export function MainCard({ id, title, description, action, children }: {
     children: ReactNode;
 }) {
     return (
-        <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-5">
+        <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 surface p-5">
             <div className="mb-4 flex items-start justify-between gap-3">
                 <div>
                     <h2 id={`${id}-title`} className="font-display text-base font-semibold text-slate-900">{title}</h2>

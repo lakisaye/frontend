@@ -17,7 +17,7 @@ export function MyProfileCard({ profile }: { profile: Profile | null }) {
     const { percent } = profileCompletion(profile);
     const meta = [profile.company, profile.location].filter(Boolean).join(" · ");
     return (
-        <section aria-label="Mon profil" className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <section aria-label="Mon profil" className="overflow-hidden surface">
             <div aria-hidden="true" className={`h-20 w-full bg-gradient-to-r ${BANNER_TONES[profile.banner_tone ?? "blue"].banner}`} />
             <div className="px-5 pb-5 text-center">
                 <div className="-mt-9 flex justify-center">
@@ -61,7 +61,7 @@ export function TrendingHashtags({ active, onSelect, refreshKey }: {
     }, [refreshKey, queryClient]);
 
     return (
-        <section aria-labelledby="trending-title" className="rounded-xl border border-slate-200 bg-white p-5">
+        <section aria-labelledby="trending-title" className="surface p-5">
             <div className="flex items-center justify-between gap-2">
                 <h2 id="trending-title" className="font-display text-sm font-semibold text-slate-900">Tendances</h2>
                 {active && (

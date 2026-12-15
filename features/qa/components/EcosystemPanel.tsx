@@ -38,7 +38,7 @@ export function EcosystemPanel({ question, items, kind, onKind, onChange }: {
 
     return (
         <div className="space-y-4">
-            <section className="rounded-xl border border-slate-200 bg-white p-5">
+            <section className="surface p-5">
                 <h3 className="font-display text-sm font-semibold text-slate-900">Améliorations proposées &amp; bugs signalés</h3>
                 {items.length === 0 ? (
                     <p className="mt-3 text-xs text-slate-500">Aucun signalement de bug ni proposition d&apos;amélioration pour le moment.</p>
@@ -90,7 +90,7 @@ export function EcosystemPanel({ question, items, kind, onKind, onChange }: {
             </section>
 
             {question.can_participate && (
-                <form aria-label="Contribuer à l'écosystème" className="space-y-3 rounded-xl border border-slate-200 bg-white p-5"
+                <form aria-label="Contribuer à l'écosystème" className="space-y-3 surface p-5"
                     onSubmit={(e) => {
                         e.preventDefault();
                         void run(async () => {

@@ -31,7 +31,7 @@ export function PostPage({ id }: { id: string }) {
             <div className="mt-4">
                 {status === "loading" && <SkeletonPost />}
                 {status === "not-found" && (
-                    <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+                    <div className="surface p-8 text-center">
                         <h1 className="font-display text-lg font-bold text-slate-900">Publication introuvable</h1>
                         <p className="mt-1 text-sm text-slate-500">Elle a peut-être été supprimée par son auteur.</p>
                     </div>

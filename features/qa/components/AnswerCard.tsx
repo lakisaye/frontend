@@ -36,7 +36,7 @@ export function AnswerCard({ answer, canParticipate, canAccept, onAccept, onChan
 
     return (
         <article id={`reponse-${answer.id}`} aria-label={`Réponse de ${answer.author.display_name}`}
-            className={`flex gap-4 rounded-xl border bg-white p-5 ${answer.is_accepted ? "border-emerald-300 ring-1 ring-emerald-100" : "border-slate-200"}`}>
+            className={`flex gap-4 rounded-xl border bg-white shadow-card p-5 ${answer.is_accepted ? "border-emerald-300 ring-1 ring-emerald-100" : "border-slate-200"}`}>
             <div className="flex flex-col items-center gap-2">
                 <VoteControl label={`la réponse de ${answer.author.display_name}`} score={answer.score} myVote={answer.my_vote}
                     blockedReason={answer.is_author ? "Vous ne pouvez pas voter pour votre propre réponse." : canParticipate ? null : "Rejoignez le collectif pour voter."}

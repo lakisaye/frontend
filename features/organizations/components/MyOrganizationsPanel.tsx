@@ -47,7 +47,7 @@ export function MyOrganizationsPanel() {
             {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 
             {invitations.length > 0 && (
-                <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-4">
+                <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-4 shadow-card">
                     <h2 className="flex items-center gap-2 text-sm font-semibold text-blue-900">
                         <Mail className="size-4" aria-hidden="true" />
                         {invitations.length === 1 ? "Une invitation en attente" : `${invitations.length} invitations en attente`}
@@ -83,7 +83,7 @@ export function MyOrganizationsPanel() {
             )}
 
             {memberships && memberships.length > 0 && (
-                <div className="rounded-xl border border-slate-200 bg-white p-4">
+                <div className="surface p-4">
                     <h2 id="my-orgs-title" className="font-display text-sm font-semibold text-slate-900">Mes organisations</h2>
                     <ul className="mt-3 flex flex-wrap gap-2">
                         {memberships.map((m) => (

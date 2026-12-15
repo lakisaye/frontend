@@ -13,6 +13,7 @@ import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 
 import { membersQuery } from "../queries";
 import { MemberCard } from "./MemberCard";
+import { PageHeaderCard } from "@/components/shared/Card";
 
 /** Annuaire des développeurs (/members) : nom, compétence, lieu, disponibilité. */
 export function MembersDirectory() {
@@ -56,18 +57,13 @@ export function MembersDirectory() {
     const error = list.error ? getErrorMessage(list.error) : null;
     const filtered = Boolean(query.search || query.location || skill || available);
     const reset = () => { setSearch(""); setLocation(""); setSkillInput(""); setSkill(""); setAvailable(false); };
-    const field = "h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20";
+    const field = "h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20";
 
     return (
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-            <header className="border-b border-slate-200 pb-6">
-                <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">Développeurs</h1>
-                <p className="mt-1 text-sm text-slate-600">
-                    Trouvez des développeurs par compétence ou par ville, et suivez leurs publications.
-                </p>
-            </header>
-
-            <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-12 md:items-center">
+            <PageHeaderCard title="Développeurs"
+                description="Trouvez des développeurs par compétence ou par ville, et suivez leurs publications.">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-center">
                 <label className="relative md:col-span-5">
                     <span className="sr-only">Rechercher un développeur</span>
                     <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
@@ -92,6 +88,7 @@ export function MembersDirectory() {
                     Disponibles
                 </label>
             </div>
+            </PageHeaderCard>
 
             <div className="mt-4 flex items-center justify-between gap-2 text-xs text-slate-500">
                 <p className="tabular-nums" aria-live="polite">
@@ -107,7 +104,7 @@ export function MembersDirectory() {
                     {Array.from({ length: 6 }, (_, i) => <SkeletonCard key={i} />)}
                 </div>
             ) : items.length === 0 && !error ? (
-                <div className="mt-3 rounded-xl border border-dashed border-slate-200 bg-white px-6 py-12 text-center">
+                <div className="mt-3 surface px-6 py-12 text-center">
                     <Users className="mx-auto size-8 text-slate-300" aria-hidden="true" />
                     <p className="mt-3 text-sm font-medium text-slate-700">Aucun développeur ne correspond à ces critères.</p>
                 </div>

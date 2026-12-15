@@ -57,7 +57,7 @@ export function SkeletonToolbar() {
 /** Carte générique : icône/avatar, titre, deux lignes de texte, étiquettes. */
 export function SkeletonCard({ className }: { className?: string }) {
   return (
-    <div className={cn("rounded-xl border border-slate-200 bg-white p-5", className)}>
+    <div className={cn("surface p-5", className)}>
       <div className="flex items-start gap-3">
         <Skeleton className="size-10 shrink-0 rounded-lg" />
         <div className="min-w-0 flex-1 space-y-2">
@@ -81,7 +81,7 @@ export function SkeletonCard({ className }: { className?: string }) {
 /** Publication du fil : auteur, texte, barre d'actions. */
 export function SkeletonPost() {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5">
+    <div className="surface p-5">
       <div className="flex items-center gap-3">
         <Skeleton className="size-10 shrink-0 rounded-full" />
         <div className="flex-1 space-y-2">
@@ -127,7 +127,7 @@ function repeat(n: number, render: (i: number) => ReactNode) {
 export function FeedSkeleton() {
   return (
     <SkeletonPage label="Chargement du fil d'actualité" className="py-6">
-      <div className="mb-6 flex flex-col gap-4 rounded-xl border border-slate-200 bg-white px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="mb-6 flex flex-col gap-4 surface px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
         <Skeleton className="h-9 w-full max-w-md" />
         <Skeleton className="h-8 w-72 max-w-full" />
       </div>
@@ -199,7 +199,7 @@ export function DetailSkeleton({ label, cover = false }: { label: string; cover?
   return (
     <SkeletonPage label={label} className="space-y-6">
       <Skeleton className="h-3 w-56" />
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <section className="overflow-hidden surface">
         {cover && <Skeleton className="h-28 w-full rounded-none" />}
         <div className="flex items-start gap-4 p-6">
           <Skeleton className="size-14 shrink-0 rounded-xl" />
@@ -236,7 +236,7 @@ export function DetailSkeleton({ label, cover = false }: { label: string; cover?
 /** Liste principale + colonne latérale (notifications : 8 / 4). */
 export function ListSkeleton({ label, aside = true, narrow = false }: { label: string; aside?: boolean; narrow?: boolean }) {
   const list = (
-    <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+    <div className="divide-y divide-slate-100 surface">
       {repeat(7, (i) => <SkeletonRow key={i} />)}
     </div>
   );
@@ -276,7 +276,7 @@ export function NarrowSkeleton({ label, variant = "post" }: { label: string; var
       ) : (
         <>
           <SkeletonHeader action={false} />
-          <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6">
+          <div className="space-y-5 surface p-6">
             {repeat(4, (i) => (
               <div key={i} className="space-y-2">
                 <Skeleton className="h-3.5 w-28" />
@@ -300,7 +300,7 @@ export function WizardSkeleton({ label }: { label: string }) {
         {repeat(5, (i) => <Skeleton key={i} className="h-12 rounded-lg" />)}
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
-        <div className="space-y-5 rounded-xl border border-slate-200 bg-white p-6 lg:col-span-8">
+        <div className="space-y-5 surface p-6 lg:col-span-8">
           {repeat(4, (i) => (
             <div key={i} className="space-y-2">
               <Skeleton className="h-3.5 w-32" />

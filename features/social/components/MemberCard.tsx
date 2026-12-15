@@ -18,7 +18,7 @@ export function MemberCard({ member }: { member: Member }) {
     const prefetch = usePrefetchOnIntent(profileQuery(member.username));
     const [followers, setFollowers] = useState(member.followers_count);
     return (
-        <article {...prefetch} className="relative flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition hover:border-blue-300 hover:shadow-sm">
+        <article {...prefetch} className="relative flex flex-col justify-between surface surface-hover p-5">
             <div>
                 <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">

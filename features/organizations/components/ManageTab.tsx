@@ -21,7 +21,7 @@ import {
 import { organizationRequestsQuery } from "../queries";
 import type { MembershipRequest, Organization } from "../types";
 
-const card = "rounded-xl border border-slate-200 bg-white p-5";
+const card = "surface p-5";
 
 /** Onglet « Gestion » : inviter, traiter les demandes, zone sensible (gestionnaires uniquement). */
 export function ManageTab({ organization, onChanged }: { organization: Organization; onChanged: () => void }) {
@@ -126,7 +126,7 @@ export function ManageTab({ organization, onChanged }: { organization: Organizat
             </section>
 
             {isOwner && (
-                <section aria-labelledby="danger-title" className="rounded-xl border border-red-200 bg-white p-5">
+                <section aria-labelledby="danger-title" className="rounded-xl border border-red-200 bg-white p-5 shadow-card">
                     <h2 id="danger-title" className="font-display text-base font-semibold text-red-700">Zone sensible</h2>
                     <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <p className="text-xs text-slate-600">

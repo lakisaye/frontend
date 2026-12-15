@@ -33,7 +33,7 @@ export function AboutTab({ collective, onChange }: { collective: Collective; onC
 
     return (
         <div className="space-y-5">
-            <section className="rounded-xl border border-slate-200 bg-white p-5">
+            <section className="surface p-5">
                 <div className="flex items-start justify-between gap-3">
                     <h3 className="font-display text-sm font-semibold text-slate-900">Présentation</h3>
                     {canAdmin(role) && (
@@ -64,7 +64,7 @@ export function AboutTab({ collective, onChange }: { collective: Collective; onC
             </section>
 
             {role === "creator" && (
-                <section aria-label="Zone du créateur" className="rounded-xl border border-red-200 bg-white p-5">
+                <section aria-label="Zone du créateur" className="rounded-xl border border-red-200 bg-white shadow-card p-5">
                     <h3 className="font-display text-sm font-semibold text-slate-900">Zone du créateur</h3>
                     <p className="mt-1 text-xs text-slate-500">
                         Archiver met le collectif en lecture seule (plus de discussion ni d&apos;adhésion). La suppression efface tout le contenu.

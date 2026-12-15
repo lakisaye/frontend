@@ -22,7 +22,7 @@ export function ApiCard({ api, onChange, onCollect, showStatus = false }: {
     const status = statusMeta(api.status);
     const prefetch = usePrefetchOnIntent(apiQuery(api.slug));
     return (
-        <article {...prefetch} className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition-colors duration-150 hover:border-slate-300"
+        <article {...prefetch} className="group flex flex-col justify-between surface surface-hover p-5"
             aria-label={api.name}>
             <div>
                 <div className="flex items-start justify-between gap-3">

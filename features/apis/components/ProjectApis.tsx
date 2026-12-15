@@ -30,7 +30,7 @@ export function ProjectApisTab({ project }: { project: { slug: string; name: str
 
     return (
         <section className="space-y-4" aria-label="API associées">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 surface p-4">
                 <p className="text-sm text-slate-600">
                     Les API du catalogue que <strong className="text-slate-900">{project.name}</strong> utilise ou expose.
                 </p>
@@ -48,7 +48,7 @@ export function ProjectApisTab({ project }: { project: { slug: string; name: str
             )}
 
             {data.links.length === 0 ? (
-                <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
+                <div className="flex flex-col items-center surface px-6 py-10 text-center">
                     <Code2 className="size-8 text-slate-300" aria-hidden="true" />
                     <p className="mt-2 text-sm font-semibold text-slate-900">Aucune API associée</p>
                     <p className="mt-1 text-xs text-slate-500">
@@ -58,7 +58,7 @@ export function ProjectApisTab({ project }: { project: { slug: string; name: str
             ) : (
                 <ul className="grid gap-3 sm:grid-cols-2">
                     {data.links.map((link) => (
-                        <li key={link.id} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4">
+                        <li key={link.id} className="flex items-start gap-3 surface p-4">
                             <ApiMonogram name={link.api.name} tone={link.api.tone} size="sm" />
                             <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-2">
@@ -112,7 +112,7 @@ function ApiLinker({ exclude, onLink, onCancel }: {
     };
 
     return (
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+        <div className="space-y-3 surface p-4">
             <div className="flex flex-col gap-2 sm:flex-row">
                 <div className="relative flex-1">
                     <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />

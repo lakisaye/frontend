@@ -113,7 +113,7 @@ export function ApiPage({ slug }: { slug: string }) {
                 </p>
             )}
 
-            <section className="rounded-xl border border-slate-200 bg-white p-6">
+            <section className="surface p-6">
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
                     <div className="flex items-start gap-4">
                         <ApiMonogram name={api.name} tone={api.tone} size="lg" />

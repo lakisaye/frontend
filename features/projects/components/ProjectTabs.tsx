@@ -15,7 +15,7 @@ import {
 import type { Project, TestEnvironment } from "../types";
 
 const input = "rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none";
-const card = "rounded-xl border border-slate-200 bg-white p-5";
+const card = "surface p-5";
 
 function firstError(err: unknown): string {
     const fields = getFieldErrors(err);
@@ -183,7 +183,7 @@ export function ScreenshotsTab({ project, onChanged }: { project: Project; onCha
             ) : (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {project.screenshots.map((shot) => (
-                        <article key={shot.id} aria-label={shot.title} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                        <article key={shot.id} aria-label={shot.title} className="overflow-hidden surface">
                             <button type="button" onClick={() => setZoom(shot.id)} className="block w-full" aria-label={`Agrandir ${shot.title}`}>
                                 {/* eslint-disable-next-line @next/next/no-img-element -- image servie par l'API (media) */}
                                 <img src={shot.image ?? undefined} alt={shot.title} width={shot.width} height={shot.height}

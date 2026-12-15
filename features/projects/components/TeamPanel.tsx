@@ -50,7 +50,7 @@ export function TeamPanel({ project, onChanged }: { project: Project; onChanged:
     };
 
     return (
-        <section aria-label="Équipe du projet" className="rounded-xl border border-slate-200 bg-white p-5">
+        <section aria-label="Équipe du projet" className="surface p-5">
             <h2 className="font-display text-sm font-semibold text-slate-900">Équipe ({project.team.length})</h2>
             <ul className="mt-3 space-y-2.5">
                 {project.team.map((member) => (

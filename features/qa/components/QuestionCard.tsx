@@ -24,7 +24,7 @@ export function QuestionCard({ question, canVote, onChange, onTechnology }: {
     const href = questionHref(question.id);
     return (
         <article aria-label={question.title}
-            className={`flex gap-4 rounded-xl border bg-white p-5 transition-colors hover:border-slate-300 ${question.is_resolved ? "border-emerald-200" : "border-slate-200"}`}>
+            className={`flex gap-4 rounded-xl border bg-white shadow-card p-5 transition-shadow hover:shadow-card-hover ${question.is_resolved ? "border-emerald-200" : "border-slate-200"}`}>
             <VoteControl label={`la question « ${question.title} »`} score={question.score} myVote={question.my_vote}
                 blockedReason={question.is_author ? "Vous ne pouvez pas voter pour votre propre question." : canVote ? null : "Rejoignez le collectif pour voter."}
                 onVote={(value) => voteQuestion(question.id, value)}

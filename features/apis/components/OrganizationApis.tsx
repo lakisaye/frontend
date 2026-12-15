@@ -17,7 +17,7 @@ export function OrganizationApis({ organization, canManage }: { organization: { 
 
     if (apis === null || (apis.length === 0 && !canManage)) return null;
     return (
-        <section aria-labelledby="org-apis-title" className="mt-4 rounded-xl border border-slate-200 bg-white p-5">
+        <section aria-labelledby="org-apis-title" className="mt-4 surface p-5">
             <div className="flex items-center justify-between gap-3">
                 <h2 id="org-apis-title" className="flex items-center gap-2 font-display text-base font-semibold text-slate-900">
                     <Code2 className="size-4 text-blue-700" aria-hidden="true" /> API publiées

@@ -55,7 +55,7 @@ export function DiscussionsTab({ collective, onActivity }: { collective: Collect
             {loading ? (
                 <div className="space-y-4" aria-busy="true">{[0, 1].map((i) => <Skeleton key={i} className="h-48 rounded-xl" />)}</div>
             ) : sorted.length === 0 ? (
-                <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+                <div className="surface p-8 text-center">
                     <MessageSquare className="mx-auto size-8 text-slate-300" aria-hidden="true" />
                     <p className="mt-3 font-display text-sm font-semibold text-slate-900">
                         {kind ? "Aucune discussion de ce type" : "Aucune discussion pour l'instant"}
@@ -118,7 +118,7 @@ function Composer({ collective, onCreated }: { collective: Collective; onCreated
     if (!open) {
         return (
             <button type="button" onClick={() => setOpen(true)}
-                className="flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-blue-300">
+                className="flex w-full items-center gap-3 surface surface-hover p-4 text-left">
                 <ProfileAvatar name={name} />
                 <span className="flex-1 rounded-full border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-400">
                     Lancer une discussion dans {collective.name}…
@@ -128,7 +128,7 @@ function Composer({ collective, onCreated }: { collective: Collective; onCreated
     }
 
     return (
-        <section aria-label="Nouvelle discussion" className="rounded-xl border border-blue-200 bg-white p-4 ring-1 ring-blue-100">
+        <section aria-label="Nouvelle discussion" className="rounded-xl border border-blue-200 bg-white shadow-card p-4 ring-1 ring-blue-100">
             <div className="flex items-center gap-3">
                 <ProfileAvatar name={name} />
                 <div className="flex flex-wrap gap-1.5">
@@ -175,7 +175,7 @@ function Composer({ collective, onCreated }: { collective: Collective; onCreated
 /** Barrière d'accès (maquette) : contenu réservé aux membres. */
 export function LockedContent({ collective, action }: { collective: Collective; action: React.ReactNode }) {
     return (
-        <section className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+        <section className="surface p-8 text-center">
             <div className="mx-auto flex size-11 items-center justify-center rounded-full bg-amber-50 text-amber-600">
                 <Lock className="size-5" aria-hidden="true" />
             </div>

@@ -30,7 +30,7 @@ export function ProfileQaCard({ username }: { username?: string }) {
     const progress = level.next ? Math.round(100 * (1 - level.next.missing / (data.reputation + level.next.missing))) : 100;
 
     return (
-        <section aria-label="Réputation Q&R" className="rounded-xl border border-slate-200 bg-white px-4 py-3">
+        <section aria-label="Réputation Q&R" className="surface px-4 py-3">
             <div className="flex items-center justify-between gap-3">
                 <p className="flex items-center gap-2 text-sm">
                     <Award className="size-4 text-slate-400" aria-hidden="true" />

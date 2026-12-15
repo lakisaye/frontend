@@ -16,6 +16,7 @@ import { providersQuery } from "../queries";
 import { setProviderFollow } from "../services/apis-service";
 import type { Provider } from "../types";
 import { ApisShell, EmptyState, useLoginGuard } from "./shared";
+import { PageHeaderCard } from "@/components/shared/Card";
 
 /** Fournisseurs d'API : organisations et membres qui publient, avec abonnement. */
 export function Providers() {
@@ -40,16 +41,14 @@ export function Providers() {
 
     return (
         <ApisShell active="providers">
-            <header>
-                <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">Fournisseurs d&apos;API</h1>
-                <p className="mt-1 text-sm text-slate-600">Les organisations et les membres qui publient des API. Abonnez-vous pour suivre leurs nouveautés.</p>
-            </header>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <PageHeaderCard title="Fournisseurs d'API"
+                description="Les organisations et les membres qui publient des API. Abonnez-vous pour suivre leurs nouveautés.">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="relative max-w-md flex-1">
                     <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
                     <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Rechercher un fournisseur"
                         placeholder="Rechercher un fournisseur…"
-                        className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-blue-600 focus:outline-none" />
+                        className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm focus:border-blue-600 focus:bg-white focus:outline-none" />
                 </div>
                 <div className="flex gap-1 rounded-lg bg-slate-100 p-1 text-xs font-medium">
                     {([["", "Tous"], ["organization", "Organisations"], ["member", "Membres"]] as const).map(([id, label]) => (
@@ -58,6 +57,7 @@ export function Providers() {
                     ))}
                 </div>
             </div>
+            </PageHeaderCard>
 
             <section className="mt-6" aria-busy={loadedKey !== query}>
                 {error ? <p role="alert" className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>
@@ -91,7 +91,7 @@ function ProviderCard({ provider, onChange }: { provider: Provider; onChange: (n
     };
 
     return (
-        <li className="flex flex-col rounded-xl border border-slate-200 bg-white p-5">
+        <li className="flex flex-col surface surface-hover p-5">
             <div className="flex items-start gap-3">
                 {org ? <OrganizationLogo name={provider.name} src={provider.avatar} size="md" />
                     : <ProfileAvatar name={provider.name} src={provider.avatar} />}

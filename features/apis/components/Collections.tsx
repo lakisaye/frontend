@@ -21,6 +21,7 @@ import {
 import type { ApiTone, Collection, CollectionDetail, CollectionInput } from "../types";
 import { ApiCard } from "./ApiCard";
 import { ApisShell, EmptyState } from "./shared";
+import { PageHeaderCard } from "@/components/shared/Card";
 
 export const collectionHref = (id: string) => `/explore/collections/${id}`;
 
@@ -36,18 +37,14 @@ export function Collections() {
 
     return (
         <ApisShell active="collections">
-            <header className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">Mes collections</h1>
-                    <p className="mt-1 text-sm text-slate-600">Regroupez les API d&apos;un projet ou d&apos;un thème, et partagez la liste avec votre équipe.</p>
-                </div>
-                {!creating && (
+            <PageHeaderCard title="Mes collections"
+                description="Regroupez les API d'un projet ou d'un thème, et partagez la liste avec votre équipe."
+                actions={!creating && (
                     <button type="button" onClick={() => setCreating(true)}
                         className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">
                         <Plus className="size-3.5" aria-hidden="true" /> Nouvelle collection
                     </button>
-                )}
-            </header>
+                )} />
 
             {creating && (
                 <div className="mt-6">
@@ -62,7 +59,7 @@ export function Collections() {
 
             <section className="mt-6">
                 {error ? <p role="alert" className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>
-                    : items === null ? <div className="h-32 animate-pulse rounded-xl bg-slate-200/60" />
+                    : items === null ? <div className="h-32 skeleton rounded-xl" />
                         : items.length === 0 ? (
                             <EmptyState icon={<FolderHeart className="size-6" />} title="Aucune collection">
                                 Créez-en une, ou rangez une API depuis le <Link href="/explore" className="font-semibold text-blue-700 hover:underline">catalogue</Link>.
@@ -71,7 +68,7 @@ export function Collections() {
                             <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Collections">
                                 {items.map((c) => (
                                     <li key={c.id}>
-                                        <Link href={collectionHref(c.id)} className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300">
+                                        <Link href={collectionHref(c.id)} className="flex h-full flex-col surface surface-hover p-5">
                                             <span className={`inline-flex size-10 items-center justify-center rounded-lg border ${toneClass(c.tone)}`}>
                                                 <FolderHeart className="size-5" aria-hidden="true" />
                                             </span>
@@ -118,7 +115,7 @@ function CollectionForm({ initial, onSave, onCancel }: {
         }
     };
     return (
-        <form onSubmit={(e) => void submit(e)} className="space-y-4 rounded-xl border border-slate-200 bg-white p-5" aria-label="Collection">
+        <form onSubmit={(e) => void submit(e)} className="space-y-4 surface p-5" aria-label="Collection">
             {errors.detail && <ErrorBanner>{errors.detail}</ErrorBanner>}
             <Input id="col-name" label="Nom" value={name} onChange={(e) => setName(e.target.value)} error={errors.name} required maxLength={60} placeholder="Paiements RDC" />
             <Textarea id="col-description" label="Description (facultatif)" value={description} onChange={(e) => setDescription(e.target.value)} />
@@ -182,7 +179,7 @@ export function CollectionPage({ id }: { id: string }) {
                         onSave={async (data) => { setCollection(await updateCollection(collection.id, data)); setEditing(false); }} />
                 </div>
             ) : (
-                <header className="mt-4 flex flex-wrap items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white p-6">
+                <header className="mt-4 flex flex-wrap items-start justify-between gap-4 surface p-6">
                     <div className="flex items-start gap-4">
                         <span className={`inline-flex size-12 shrink-0 items-center justify-center rounded-xl border ${toneClass(collection.tone)}`}>
                             <FolderHeart className="size-6" aria-hidden="true" />

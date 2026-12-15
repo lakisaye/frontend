@@ -74,7 +74,7 @@ export function ProjectPage({ slug }: { slug: string }) {
     if (status === "loading") return <DetailSkeleton label="Chargement du projet" />;
     if (!project) {
         return (
-            <div className="mx-auto max-w-2xl px-4 py-16 text-center">
+            <div className="mx-4 mt-16 max-w-2xl surface px-6 py-12 text-center sm:mx-auto">
                 <h1 className="font-display text-xl font-bold text-slate-900">{status === "error" ? "Erreur de chargement" : "Projet introuvable"}</h1>
                 <p className="mt-2 text-sm text-slate-500">{error ?? "Il a peut-être été supprimé, ou il est réservé à son équipe."}</p>
                 <Link href="/projects" className="mt-4 inline-block text-sm font-semibold text-blue-700 hover:underline">← Projets</Link>
@@ -107,7 +107,7 @@ export function ProjectPage({ slug }: { slug: string }) {
         <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
             <InvitationBanner project={project} onChanged={reload} />
 
-            <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <section className="overflow-hidden surface">
                 <div className={`flex flex-col justify-between gap-4 bg-gradient-to-br ${theme.bg} p-6 text-white sm:flex-row sm:items-end`}>
                     <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -207,7 +207,7 @@ export function ProjectPage({ slug }: { slug: string }) {
                 <aside className="space-y-5 lg:col-span-4">
                     <TeamPanel project={project} onChanged={reload} />
 
-                    <section aria-label="Liens de test rapides" className="rounded-xl border border-slate-200 bg-white p-5">
+                    <section aria-label="Liens de test rapides" className="surface p-5">
                         <div className="flex items-center justify-between">
                             <h2 className="font-display text-sm font-semibold text-slate-900">Liens de test rapides</h2>
                             <button type="button" onClick={() => openTab("links")} className="text-xs font-medium text-blue-700 hover:underline">
@@ -234,7 +234,7 @@ export function ProjectPage({ slug }: { slug: string }) {
                     </section>
 
                     {project.testers.length > 0 && (
-                        <section aria-label="Ils testent ce projet" className="rounded-xl border border-slate-200 bg-white p-5">
+                        <section aria-label="Ils testent ce projet" className="surface p-5">
                             <h2 className="font-display text-sm font-semibold text-slate-900">Ils testent ce projet</h2>
                             <div className="mt-3 flex -space-x-2">
                                 {project.testers.slice(0, 8).map((t) => (

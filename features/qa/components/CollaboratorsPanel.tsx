@@ -38,7 +38,7 @@ export function CollaboratorsPanel({ question, collaborators, onChange }: {
 
     return (
         <div className="space-y-4">
-            <section className="rounded-xl border border-slate-200 bg-white">
+            <section className="surface">
                 <ul className="divide-y divide-slate-100">
                     <li className="flex items-center justify-between gap-3 px-5 py-3">
                         <Link href={`/profile/${question.author.username}`} className="group flex items-center gap-3">
@@ -94,7 +94,7 @@ export function CollaboratorsPanel({ question, collaborators, onChange }: {
             )}
 
             {canJoin && mine?.status !== "invited" && (
-                <form className="rounded-xl border border-slate-200 bg-white p-5" onSubmit={(e) => { e.preventDefault(); void run(() => joinAsCollaborator(question.id, role)); setRole(""); }}>
+                <form className="surface p-5" onSubmit={(e) => { e.preventDefault(); void run(() => joinAsCollaborator(question.id, role)); setRole(""); }}>
                     <h3 className="font-display text-sm font-semibold text-slate-900">Proposer mon aide</h3>
                     <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                         <input value={role} onChange={(e) => setRole(e.target.value)} maxLength={120} aria-label="Votre rôle proposé"
@@ -108,7 +108,7 @@ export function CollaboratorsPanel({ question, collaborators, onChange }: {
             )}
 
             {question.is_author && question.can_participate && (
-                <form className="rounded-xl border border-slate-200 bg-white p-5" onSubmit={(e) => {
+                <form className="surface p-5" onSubmit={(e) => {
                     e.preventDefault();
                     void run(async () => { await inviteCollaborator(question.id, username.trim(), inviteRole); setUsername(""); setInviteRole(""); });
                 }}>

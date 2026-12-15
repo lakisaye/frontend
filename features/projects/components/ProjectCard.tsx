@@ -26,7 +26,7 @@ export function ProjectCard({ project, onChange }: {
 
     return (
         <article aria-label={project.name} {...prefetch}
-            className="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-slate-300">
+            className="flex flex-col justify-between overflow-hidden surface surface-hover">
             <div>
                 <div className={`relative flex h-36 flex-col justify-between bg-gradient-to-br ${theme.bg} p-5 text-white`}>
                     <div className="flex items-center justify-between text-xs">

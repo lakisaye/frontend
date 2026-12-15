@@ -59,7 +59,7 @@ export function EntryComposer({ slug, onPublished, initialKind = "evolution", ba
 
     return (
         <form onSubmit={(e) => void submit(e)} aria-label="Publier une mise à jour du projet"
-            className={bare ? "space-y-3.5" : "space-y-3.5 rounded-xl border border-slate-200 bg-white p-5"}>
+            className={bare ? "space-y-3.5" : "space-y-3.5 surface p-5"}>
             {!bare && (
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="font-display text-sm font-semibold text-slate-900">Publier une mise à jour sur ce projet</h2>

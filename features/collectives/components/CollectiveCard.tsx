@@ -21,7 +21,7 @@ export function CollectiveCard({ collective, onChange }: {
     const prefetch = usePrefetchOnIntent(collectiveQuery(collective.slug));
     const techs = collective.technologies.slice(0, 2).map((t) => t.name).join(", ");
     return (
-        <article {...prefetch} className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300">
+        <article {...prefetch} className="flex flex-col justify-between surface surface-hover p-5">
             <div>
                 <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-start gap-3.5">

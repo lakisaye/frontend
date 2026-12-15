@@ -15,6 +15,7 @@ import { ApiCard } from "./ApiCard";
 import { CollectionPicker } from "./CollectionPicker";
 import { ApisShell, EmptyState, useLoginGuard } from "./shared";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
+import { PageHeaderCard } from "@/components/shared/Card";
 
 const EMPTY: ApiFilters = { search: "", category: "", protocol: "", pricing: "", auth_method: "", sort: "recent" };
 
@@ -58,16 +59,12 @@ export function ApiCatalog() {
 
     return (
         <ApisShell active="explore">
-            <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-                <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">Catalogue communautaire</p>
-                    <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-slate-900">Explorer les API</h1>
-                    <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
-                        {total > 0 ? `${total} API publiées` : "Les API publiées"} par les membres et les organisations de la communauté :
-                        documentation, plans, avis et discussions au même endroit.
-                    </p>
-                </div>
-                <div className="flex items-center gap-2">
+            <PageHeaderCard eyebrow="Catalogue communautaire" title="Explorer les API"
+                description={<>
+                    {total > 0 ? `${total} API publiées` : "Les API publiées"} par les membres et les organisations de la communauté :
+                    documentation, plans, avis et discussions au même endroit.
+                </>}
+                actions={<>
                     <Link href="/explore/collections"
                         className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
                         <FolderHeart className="size-3.5 text-rose-600" aria-hidden="true" /> Mes collections
@@ -76,27 +73,26 @@ export function ApiCatalog() {
                         className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">
                         <Plus className="size-3.5" aria-hidden="true" /> Publier une API
                     </Link>
-                </div>
-            </header>
-
-            <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                </>}>
+            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div className="relative max-w-xl flex-1">
                     <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
                     <input type="search" value={filters.search} onChange={(e) => update({ search: e.target.value })}
                         placeholder="Rechercher une API, un fournisseur, une fonctionnalité (ex. Mobile Money, OCR)…"
                         aria-label="Rechercher une API"
-                        className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm placeholder:text-slate-400 focus:border-blue-600 focus:outline-none" />
+                        className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none" />
                 </div>
                 <div className="flex items-center gap-2.5">
                     <label htmlFor="explore-sort" className="text-xs font-medium text-slate-500">Trier par :</label>
                     <select id="explore-sort" value={filters.sort} onChange={(e) => update({ sort: e.target.value as ApiFilters["sort"] })}
-                        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-blue-600 focus:outline-none">
+                        className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800 focus:border-blue-600 focus:outline-none">
                         {SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
                     </select>
                 </div>
             </div>
+            </PageHeaderCard>
 
-            <section aria-labelledby="categories-heading" className="mt-8">
+            <section aria-labelledby="categories-heading" className="mt-6 surface p-5">
                 <div className="mb-3.5 flex items-center justify-between">
                     <h2 id="categories-heading" className="font-display text-base font-bold text-slate-900">Parcourir par catégorie</h2>
                     {filters.category && (
@@ -110,7 +106,7 @@ export function ApiCatalog() {
                         const on = filters.category === cat.id;
                         return (
                             <button key={cat.id} type="button" aria-pressed={on} onClick={() => update({ category: on ? "" : cat.id })}
-                                className={`flex flex-col items-start rounded-xl border p-3 text-left transition-colors ${on ? "border-blue-600 bg-blue-50/80" : "border-slate-200 bg-white hover:border-slate-300"}`}>
+                                className={`flex flex-col items-start rounded-xl border p-3 text-left transition-colors ${on ? "border-blue-600 bg-blue-50/80" : "border-slate-200 bg-slate-50/60 hover:border-slate-300 hover:bg-white"}`}>
                                 <span className="flex w-full items-center justify-between gap-2">
                                     <span className={`truncate text-xs font-semibold ${on ? "text-blue-700" : "text-slate-900"}`}>{cat.label}</span>
                                     <span className="font-mono text-[11px] text-slate-400 tabular-nums">{counts[cat.id] ?? 0}</span>
@@ -122,8 +118,8 @@ export function ApiCatalog() {
                 </div>
             </section>
 
-            <div className="mt-8 grid grid-cols-1 gap-8 border-t border-slate-200 pt-7 lg:grid-cols-12">
-                <aside aria-label="Filtres du catalogue" className="space-y-6 lg:col-span-3">
+            <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <aside aria-label="Filtres du catalogue" className="space-y-6 self-start surface p-5 lg:col-span-3">
                     <div className="flex items-center justify-between">
                         <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900">
                             <SlidersHorizontal className="size-3.5 text-slate-500" aria-hidden="true" /> Filtres

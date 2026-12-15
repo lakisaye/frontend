@@ -50,7 +50,7 @@ export function CommunityHub() {
     return (
         <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
             <nav aria-label="Espaces du module Communauté"
-                className="mt-6 flex items-center gap-1.5 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1.5 text-xs font-medium">
+                className="mt-6 flex items-center gap-1.5 overflow-x-auto surface p-1.5 text-xs font-medium">
                 {spaces.map(({ id, label, icon: Icon }) => (
                     <button key={id} type="button" aria-pressed={space === id}
                         onClick={() => router.replace(id === "questions" ? "/community?space=questions" : "/community", { scroll: false })}
@@ -100,7 +100,7 @@ function CollectivesSpace() {
     return (
         <div>
             {/* Barre d'actions & recherche (maquette) */}
-            <div className="mt-4 flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5">
+            <div className="mt-4 flex flex-col gap-4 surface p-5">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h2 className="font-display text-lg font-bold text-slate-900">Collectifs</h2>
@@ -135,7 +135,7 @@ function CollectivesSpace() {
             <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <aside className="space-y-5 lg:col-span-3">
                     {authed && <MyInvitations />}
-                    <div className="rounded-xl border border-slate-200 bg-white p-4">
+                    <div className="surface p-4">
                         <h3 className="px-2 font-display text-xs font-semibold text-slate-900">Catégories</h3>
                         <ul className="mt-3 space-y-1 text-xs">
                             {([["", "Toutes les catégories"], ...Object.entries(CATEGORIES)] as [CollectiveCategory | "", string][]).map(([value, label]) => (
@@ -160,7 +160,7 @@ function CollectivesSpace() {
                             {Array.from({ length: 4 }, (_, i) => <SkeletonCard key={i} />)}
                         </div>
                     ) : items.length === 0 ? (
-                        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+                        <div className="surface p-8 text-center">
                             <Users className="mx-auto size-8 text-slate-300" aria-hidden="true" />
                             <p className="mt-3 font-display text-sm font-semibold text-slate-900">
                                 {filtered ? "Aucun collectif trouvé pour ce filtre" : "Aucun collectif pour le moment"}
@@ -215,12 +215,12 @@ function MyActivity() {
     const posts = useQuery(myCollectivesFeedQuery()).data?.results.slice(0, 3) ?? null;
     if (!posts || posts.length === 0) return null;
     return (
-        <section aria-labelledby="activity-title" className="mt-6">
+        <section aria-labelledby="activity-title" className="mt-6 surface p-5">
             <h2 id="activity-title" className="font-display text-sm font-semibold text-slate-900">Dernières discussions de vos collectifs</h2>
             <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
                 {posts.map((post) => (
                     <Link key={post.id} href={`/community/${post.collective.slug}#post-${post.id}`}
-                        className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-blue-300">
+                        className="group flex flex-col justify-between rounded-lg border border-slate-200 bg-slate-50/60 p-4 transition-colors hover:border-blue-300 hover:bg-white">
                         <div>
                             <span className="flex items-center gap-2 text-[11px] text-slate-500">
                                 <CollectiveBadge name={post.collective.name} tone={post.collective.cover_tone as CoverTone} size="sm" />
@@ -266,7 +266,7 @@ function MyInvitations() {
         }
     };
     return (
-        <section aria-labelledby="invitations-title" className="rounded-xl border border-blue-200 bg-blue-50/40 p-4">
+        <section aria-labelledby="invitations-title" className="rounded-xl border border-blue-200 bg-blue-50/40 p-4 shadow-card">
             <h3 id="invitations-title" className="flex items-center gap-1.5 font-display text-xs font-semibold text-slate-900">
                 <Mail className="size-3.5 text-blue-700" aria-hidden="true" /> Invitations ({items.length})
             </h3>

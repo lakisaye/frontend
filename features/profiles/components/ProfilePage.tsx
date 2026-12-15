@@ -69,7 +69,7 @@ export function ProfilePage({ username, aside, headerExtra, extraTabs = [] }: {
     if (status === "loading") return <ProfileSkeleton />;
     if (status === "not-found") {
         return (
-            <div className="mx-auto mt-16 flex max-w-md flex-col items-center gap-3 rounded-2xl border border-slate-200 bg-white p-10 text-center">
+            <div className="mx-auto mt-16 flex max-w-md flex-col items-center gap-3 surface p-10 text-center">
                 <UserX className="size-8 text-slate-400" />
                 <h1 className="font-display text-lg font-semibold text-slate-900">Profil introuvable</h1>
                 <p className="text-sm text-slate-600">Ce membre n&apos;existe pas ou son compte n&apos;est plus actif.</p>
@@ -160,7 +160,7 @@ function ProfileContent({ profile, setProfile, aside, headerExtra, extraTabs }: 
 
                 <div className="lg:col-span-8">
                     <Tabs value={tab} onValueChange={(value) => setTab(value as ProfileTab)} className="w-full space-y-4">
-                        <TabsList className="w-full">
+                        <TabsList className="surface w-full p-1.5 group-data-horizontal/tabs:h-12">
                             <TabsTrigger value="overview">Vue d&apos;ensemble</TabsTrigger>
                             <TabsTrigger value="competences">Compétences <Count n={profile.skills.length} /></TabsTrigger>
                             <TabsTrigger value="experience">Expériences <Count n={profile.experiences.length} /></TabsTrigger>
@@ -184,7 +184,7 @@ function ProfileContent({ profile, setProfile, aside, headerExtra, extraTabs }: 
                             )}
                             <JourneyPreview profile={profile} onOpen={setTab} />
                             {overviewEmpty && (
-                                <p className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+                                <p className="surface p-8 text-center text-sm text-slate-500">
                                     {profile.user.display_name} n&apos;a pas encore complété son profil.
                                 </p>
                             )}

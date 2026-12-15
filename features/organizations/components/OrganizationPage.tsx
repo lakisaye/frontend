@@ -29,7 +29,7 @@ export function OrganizationPage({ slug }: { slug: string }) {
     if (status === "loading") return <OrganizationSkeleton />;
     if (status === "not-found") {
         return (
-            <div className="mx-auto max-w-xl px-4 py-20 text-center">
+            <div className="mx-4 mt-16 max-w-xl surface px-6 py-12 text-center sm:mx-auto">
                 <h1 className="font-display text-xl font-bold text-slate-900">Organisation introuvable</h1>
                 <p className="mt-2 text-sm text-slate-600">Aucune organisation visible n&apos;a l&apos;identifiant « {slug} ». Elle a peut-être changé d&apos;adresse, ou elle est privée : seuls ses membres et les personnes invitées peuvent la voir.</p>
                 <Link href="/organizations" className="mt-4 inline-block text-sm font-semibold text-blue-700 hover:underline">Voir les organisations</Link>
@@ -38,7 +38,7 @@ export function OrganizationPage({ slug }: { slug: string }) {
     }
     if (status === "error" || !organization) {
         return (
-            <div className="mx-auto max-w-xl px-4 py-20 text-center">
+            <div className="mx-4 mt-16 max-w-xl surface px-6 py-12 text-center sm:mx-auto">
                 <p role="alert" className="text-sm text-red-700">{error}</p>
                 <button type="button" onClick={reload} className="mt-3 text-sm font-semibold text-blue-700 hover:underline">Réessayer</button>
             </div>
@@ -62,7 +62,7 @@ function OrganizationContent({ organization, members, onSaved, reload }: {
     return (
         <div className="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
             {/* En-tête (style « fournisseur » de la maquette) */}
-            <header className="mt-4 rounded-xl border border-slate-200 bg-white p-6">
+            <header className="mt-4 surface p-6">
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex min-w-0 items-start gap-4">
                         <OrganizationLogo name={organization.name} src={organization.logo} size="lg" />
@@ -105,7 +105,7 @@ function OrganizationContent({ organization, members, onSaved, reload }: {
             <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <div className="lg:col-span-8">
                     <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="w-full space-y-4">
-                        <TabsList className="w-full">
+                        <TabsList className="surface w-full p-1.5 group-data-horizontal/tabs:h-12">
                             <TabsTrigger value="overview">Vue d&apos;ensemble</TabsTrigger>
                             <TabsTrigger value="members">
                                 Membres <span className="font-mono text-[11px] text-slate-400 tabular-nums">{members.length}</span>
@@ -114,7 +114,7 @@ function OrganizationContent({ organization, members, onSaved, reload }: {
                         </TabsList>
 
                         <TabsContent value="overview">
-                            <section aria-labelledby="about-title" className="rounded-xl border border-slate-200 bg-white p-5">
+                            <section aria-labelledby="about-title" className="surface p-5">
                                 <h2 id="about-title" className="font-display text-base font-semibold text-slate-900">À propos</h2>
                                 {organization.description ? (
                                     <p className="mt-2.5 text-sm leading-relaxed whitespace-pre-line text-slate-700">{organization.description}</p>
@@ -143,7 +143,7 @@ function OrganizationContent({ organization, members, onSaved, reload }: {
                 </div>
 
                 <aside className="space-y-5 lg:col-span-4">
-                    <section aria-labelledby="people-title" className="rounded-xl border border-slate-200 bg-white p-5">
+                    <section aria-labelledby="people-title" className="surface p-5">
                         <div className="flex items-center justify-between">
                             <h2 id="people-title" className="font-display text-sm font-semibold text-slate-900">Personnes</h2>
                             <button type="button" onClick={() => setTab("members")} className="text-xs font-medium text-blue-700 hover:underline">
@@ -162,7 +162,7 @@ function OrganizationContent({ organization, members, onSaved, reload }: {
                     </section>
 
                     {organization.technologies.length > 0 && (
-                        <section aria-labelledby="stack-title" className="rounded-xl border border-slate-200 bg-white p-5">
+                        <section aria-labelledby="stack-title" className="surface p-5">
                             <h2 id="stack-title" className="font-display text-sm font-semibold text-slate-900">Stack technique</h2>
                             <ul className="mt-3 flex flex-wrap gap-2">
                                 {organization.technologies.map((t) => (

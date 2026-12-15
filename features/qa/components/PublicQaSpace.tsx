@@ -31,7 +31,7 @@ export function PublicQaSpace() {
     return (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <aside aria-label="Filtres Questions & Réponses" className="space-y-6 lg:col-span-3">
-                <nav className="rounded-xl border border-slate-200 bg-white p-3">
+                <nav className="surface p-3">
                     <p className="px-3 pb-2 text-xs font-semibold text-slate-500">Catégories Q&amp;R publiques</p>
                     <ul className="space-y-1">
                         {item("", "Toutes les questions", HelpCircle, stats?.total)}
@@ -47,7 +47,7 @@ export function PublicQaSpace() {
                 </nav>
 
                 {stats && stats.technologies.length > 0 && (
-                    <section className="rounded-xl border border-slate-200 bg-white p-4">
+                    <section className="surface p-4">
                         <div className="flex items-center justify-between">
                             <h2 className="font-display text-xs font-semibold text-slate-900">Technologies publiques</h2>
                             {technology && <button type="button" onClick={() => setTechnology("")} className="text-xs font-medium text-blue-700 hover:underline">Réinitialiser</button>}
@@ -66,7 +66,7 @@ export function PublicQaSpace() {
                 )}
 
                 {stats && stats.popular.length > 0 && (
-                    <section className="rounded-xl border border-slate-200 bg-white p-4">
+                    <section className="surface p-4">
                         <h2 className="font-display text-xs font-semibold text-slate-900">Questions populaires</h2>
                         <ul className="mt-3 space-y-3">
                             {stats.popular.map((q) => (

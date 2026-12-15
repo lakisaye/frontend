@@ -62,7 +62,7 @@ export function JournalTab({ project, onChanged }: { project: Project; onChanged
                 }} />
             )}
 
-            <div role="tablist" aria-label="Filtrer le journal" className="flex items-center gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1.5 text-xs font-medium">
+            <div role="tablist" aria-label="Filtrer le journal" className="flex items-center gap-1 overflow-x-auto surface p-1.5 text-xs font-medium">
                 <button type="button" role="tab" aria-selected={filter === ""} onClick={() => setFilter("")}
                     className={`shrink-0 rounded-lg px-3 py-1.5 whitespace-nowrap ${filter === "" ? "bg-slate-900 font-semibold text-white" : "text-slate-600 hover:bg-slate-100"}`}>
                     Toutes ({total})
@@ -82,7 +82,7 @@ export function JournalTab({ project, onChanged }: { project: Project; onChanged
                     {[0, 1].map((i) => <Skeleton key={i} className="h-44 rounded-xl" />)}
                 </div>
             ) : posts.length === 0 ? (
-                <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+                <div className="surface p-8 text-center">
                     <p className="font-display text-sm font-semibold text-slate-900">
                         {filter ? "Aucune publication pour cette catégorie" : "Le journal est encore vide"}
                     </p>

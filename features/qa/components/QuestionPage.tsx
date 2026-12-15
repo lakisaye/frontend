@@ -70,7 +70,7 @@ export function QuestionPage({ id }: { id: string }) {
     if (status === "loading") return <DetailSkeleton label="Chargement de la question" />;
     if (!question) {
         return (
-            <div className="mx-auto max-w-2xl px-4 py-16 text-center">
+            <div className="mx-4 mt-16 max-w-2xl surface px-6 py-12 text-center sm:mx-auto">
                 <h1 className="font-display text-xl font-bold text-slate-900">{status === "error" ? "Erreur de chargement" : "Question introuvable"}</h1>
                 <p className="mt-2 text-sm text-slate-500">{error ?? "Elle a peut-être été supprimée, ou elle est réservée aux membres d'un collectif."}</p>
                 <Link href="/community?space=questions" className="mt-4 inline-block text-sm font-semibold text-blue-700 hover:underline">← Questions & Réponses</Link>
@@ -98,7 +98,7 @@ export function QuestionPage({ id }: { id: string }) {
 
     return (
         <div className="mx-auto max-w-7xl space-y-5 px-4 py-8 sm:px-6 lg:px-8">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 surface px-4 py-2.5">
                 <Link href={back.href} className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-blue-700">
                     <ArrowLeft className="size-4" aria-hidden="true" /> {back.label}
                 </Link>
@@ -130,7 +130,7 @@ export function QuestionPage({ id }: { id: string }) {
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <div className="space-y-5 lg:col-span-8">
                     {/* Question */}
-                    <article className={`flex gap-5 rounded-xl border bg-white p-6 ${question.is_resolved ? "border-emerald-200" : "border-slate-200"}`}>
+                    <article className={`flex gap-5 rounded-xl border bg-white shadow-card p-6 ${question.is_resolved ? "border-emerald-200" : "border-slate-200"}`}>
                         <VoteControl label="la question" score={question.score} myVote={question.my_vote}
                             blockedReason={question.is_author ? "Vous ne pouvez pas voter pour votre propre question." : question.can_participate ? null : "Rejoignez le collectif pour voter."}
                             onVote={(value) => voteQuestion(question.id, value)}
@@ -179,7 +179,7 @@ export function QuestionPage({ id }: { id: string }) {
                     </article>
 
                     {/* Écosystème */}
-                    <div role="tablist" aria-label="Écosystème de la question" className="flex items-center gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1.5 text-xs font-medium">
+                    <div role="tablist" aria-label="Écosystème de la question" className="flex items-center gap-1 overflow-x-auto surface p-1.5 text-xs font-medium">
                         {([
                             ["answers", `Réponses & solutions (${answers.length})`, MessageSquare],
                             ["collaborators", `Collaborateurs (${activeCollaborators})`, Users],
@@ -196,7 +196,7 @@ export function QuestionPage({ id }: { id: string }) {
                     {tab === "answers" ? (
                         <div className="space-y-4">
                             {answers.length === 0 && (
-                                <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500">
+                                <div className="surface p-6 text-center text-sm text-slate-500">
                                     <Sparkles className="mx-auto mb-2 size-6 text-blue-500" aria-hidden="true" />
                                     Personne n&apos;a encore répondu. Soyez le premier à proposer une solution !
                                 </div>
@@ -217,7 +217,7 @@ export function QuestionPage({ id }: { id: string }) {
                 </div>
 
                 <aside className="space-y-5 lg:col-span-4" aria-label="À propos de la question">
-                    <section className="rounded-xl border border-slate-200 bg-white p-5">
+                    <section className="surface p-5">
                         <h2 className="font-display text-sm font-semibold text-slate-900">En un coup d&apos;œil</h2>
                         <dl className="mt-3 grid grid-cols-2 gap-3 text-center tabular-nums">
                             {([["Score", question.score], ["Réponses", answers.length], ["Collaborateurs", activeCollaborators], ["Vues", question.views_count ?? 0]] as const).map(([label, value]) => (
@@ -228,7 +228,7 @@ export function QuestionPage({ id }: { id: string }) {
                             ))}
                         </dl>
                     </section>
-                    <section className="rounded-xl border border-slate-200 bg-white p-5">
+                    <section className="surface p-5">
                         <h2 className="font-display text-sm font-semibold text-slate-900">Participants</h2>
                         <ul className="mt-3 flex flex-wrap gap-2">
                             {participants.map((u) => (
@@ -264,14 +264,14 @@ function AnswerForm({ question, onAdded }: { question: Question; onAdded: (answe
 
     if (status !== "authenticated") {
         return (
-            <p className="rounded-xl border border-slate-200 bg-white p-5 text-center text-sm text-slate-600">
+            <p className="surface p-5 text-center text-sm text-slate-600">
                 <Link href={`/login?next=${encodeURIComponent(pathname)}`} className="font-semibold text-blue-700 hover:underline">Connectez-vous</Link> pour proposer une réponse.
             </p>
         );
     }
     if (!question.can_participate) {
         return (
-            <p className="rounded-xl border border-slate-200 bg-white p-5 text-center text-sm text-slate-600">
+            <p className="surface p-5 text-center text-sm text-slate-600">
                 Rejoignez le collectif{question.collective ? ` ${question.collective.name}` : ""} pour répondre.
             </p>
         );
@@ -293,7 +293,7 @@ function AnswerForm({ question, onAdded }: { question: Question; onAdded: (answe
     };
 
     return (
-        <form onSubmit={(e) => void submit(e)} aria-label="Votre réponse" className="rounded-xl border border-slate-200 bg-white p-5">
+        <form onSubmit={(e) => void submit(e)} aria-label="Votre réponse" className="surface p-5">
             <div className="flex items-start gap-3">
                 <ProfileAvatar name={user?.display || user?.username || ""} size="sm" />
                 <div className="flex-1 space-y-2">

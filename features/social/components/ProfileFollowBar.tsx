@@ -36,7 +36,7 @@ export function ProfileFollowBar({ username }: { username?: string }) {
     );
 
     return (
-        <section aria-label="Abonnements" className="rounded-xl border border-slate-200 bg-white px-4 py-3">
+        <section aria-label="Abonnements" className="surface px-4 py-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                     <Users className="size-4 text-slate-400" aria-hidden="true" />

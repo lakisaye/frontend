@@ -6,7 +6,7 @@ import Link from "next/link";
 import type { Api } from "../types";
 import { CodeBlock } from "./CodeBlock";
 
-const card = "rounded-xl border border-slate-200 bg-white p-5";
+const card = "surface p-5";
 
 /** Onglet « Aperçu » : description, fonctionnalités, démarrage rapide, projets qui l'utilisent. */
 export function CommunityPreview({ api, openTab }: { api: Api; openTab: (tab: "docs" | "reviews" | "discussions") => void }) {

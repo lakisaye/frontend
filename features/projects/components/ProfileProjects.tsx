@@ -28,7 +28,7 @@ export function ProfileProjects({ username: requested }: { username?: string }) 
     if (error) return <p role="alert" className="text-sm text-red-600">{error}</p>;
     if (projects.length === 0) {
         return (
-            <div className="rounded-xl border border-dashed border-slate-200 bg-white p-8 text-center">
+            <div className="surface p-8 text-center">
                 <p className="font-display text-sm font-semibold text-slate-900">{mine ? "Aucun projet présenté" : "Aucun projet public"}</p>
                 <p className="mt-1 text-xs text-slate-500">
                     {mine ? "Présentez vos réalisations : journal d'évolution, liens de test, aperçus." : "Ce membre n'a pas encore présenté de projet."}

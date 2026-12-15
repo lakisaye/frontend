@@ -115,7 +115,7 @@ export function NotificationsCenter() {
             <div className="grid gap-6 lg:grid-cols-12">
                 <main className="lg:col-span-8">
                     {/* En-tête */}
-                    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+                    <section className="overflow-hidden surface">
                         <div className="flex flex-col gap-4 bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600 px-5 py-6 text-white sm:flex-row sm:items-end sm:justify-between sm:px-6">
                             <div>
                                 <h1 className="font-display text-2xl font-bold tracking-tight">Notifications</h1>
@@ -154,7 +154,7 @@ export function NotificationsCenter() {
                         {loading ? (
                             <div className="space-y-3" aria-label="Chargement des notifications">
                                 {[0, 1, 2].map((i) => (
-                                    <div key={i} className="flex animate-pulse gap-3 rounded-2xl border border-slate-200 bg-white p-5">
+                                    <div key={i} className="flex animate-pulse gap-3 surface p-5">
                                         <span className="size-11 rounded-full bg-slate-200" />
                                         <span className="flex-1 space-y-2">
                                             <span className="block h-3 w-3/4 rounded bg-slate-200" />
@@ -179,9 +179,9 @@ export function NotificationsCenter() {
                             </div>
                         ) : (
                             groups.map(({ group, items: list }) => (
-                                <section key={group} aria-label={group}>
-                                    <h2 className="mb-2 px-1 font-display text-xs font-semibold uppercase tracking-wide text-slate-500">{group}</h2>
-                                    <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+                                <section key={group} aria-label={group} className="overflow-hidden surface">
+                                    <h2 className="border-b border-slate-100 px-5 pt-4 pb-3 font-display text-sm font-semibold text-slate-900">{group}</h2>
+                                    <ul className="divide-y divide-slate-100">
                                         {list.map((notification) => (
                                             <NotificationItem key={notification.id} notification={notification} onOpen={open}
                                                 onToggleRead={(n) => void setRead(n, !n.is_read)} onDelete={(n) => void remove(n)} />
@@ -204,7 +204,7 @@ export function NotificationsCenter() {
 
                 {/* Colonne latérale */}
                 <aside className="space-y-4 lg:col-span-4">
-                    <section aria-label="Résumé des notifications" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                    <section aria-label="Résumé des notifications" className="surface p-5">
                         <h2 className="font-display text-sm font-semibold text-slate-900">À lire par catégorie</h2>
                         <ul className="mt-3 space-y-1">
                             {(Object.keys(CATEGORY_META) as NotificationCategory[]).map((id) => {

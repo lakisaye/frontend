@@ -7,6 +7,29 @@
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Ombre des cartes : posées sur le fond slate-50, ni plates ni flottantes. */
+  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.05), 0 1px 4px 0 rgb(15 23 42 / 0.07);
+  --shadow-card-hover: 0 2px 4px 0 rgb(15 23 42 / 0.06), 0 8px 20px -4px rgb(15 23 42 / 0.12);
+}
+
+/*
+ * Surface de carte commune à toute l'application connectée : fond blanc,
+ * bordure discrète et ombre `card`. Ajouter `surface-hover` sur une carte cliquable.
+ */
+@utility surface {
+  border-radius: var(--radius-xl);
+  border: 1px solid rgb(226 232 240 / 0.8);
+  background-color: #fff;
+  box-shadow: var(--shadow-card);
+}
+
+@utility surface-hover {
+  transition: box-shadow 150ms ease, border-color 150ms ease;
+  &:hover {
+    box-shadow: var(--shadow-card-hover);
+    border-color: rgb(203 213 225 / 0.9);
+  }
 }
 
 @layer base {

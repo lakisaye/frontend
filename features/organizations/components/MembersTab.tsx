@@ -38,7 +38,7 @@ export function MembersTab({ organization, members, onChanged }: {
     const canEdit = (m: Membership) => viewer.can_manage || m.user.username === user?.username;
 
     return (
-        <section aria-labelledby="members-title" className="rounded-xl border border-slate-200 bg-white p-5">
+        <section aria-labelledby="members-title" className="surface p-5">
             <h2 id="members-title" className="font-display text-base font-semibold text-slate-900">
                 Membres <span className="font-mono text-xs font-normal text-slate-400 tabular-nums">{members.length}</span>
             </h2>

@@ -16,7 +16,7 @@ export function OrganizationCard({ organization }: { organization: OrganizationS
     const kind = ORGANIZATION_KINDS[organization.kind ?? "other"];
     const KindIcon = kind.icon;
     return (
-        <article {...prefetch} className="relative flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition hover:border-blue-300 hover:shadow-sm">
+        <article {...prefetch} className="relative flex flex-col justify-between surface surface-hover p-5">
             <div>
                 <div className="flex min-w-0 items-start gap-3">
                     <OrganizationLogo name={organization.name} src={organization.logo} size="md" />

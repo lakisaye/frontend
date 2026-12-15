@@ -33,7 +33,7 @@ function Suggestions({ onFollowChange }: { onFollowChange?: () => void }) {
 
 function SuggestionsFrame({ children }: { children: React.ReactNode }) {
     return (
-        <section aria-labelledby="suggestions-title" className="rounded-xl border border-slate-200 bg-white p-5">
+        <section aria-labelledby="suggestions-title" className="surface p-5">
             <div className="flex items-center justify-between gap-2">
                 <h2 id="suggestions-title" className="font-display text-sm font-semibold text-slate-900">Développeurs à suivre</h2>
                 <Link href="/members" className="text-[11px] font-medium text-blue-700 hover:underline">Tout voir</Link>

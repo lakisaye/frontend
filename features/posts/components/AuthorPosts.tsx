@@ -17,7 +17,7 @@ export function AuthorPosts({ username }: { username?: string }) {
     if (!author || feed.loading) return <div className="h-40 animate-pulse rounded-xl bg-slate-100" aria-label="Chargement des publications" />;
     if (feed.posts.length === 0) {
         return (
-            <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+            <div className="surface p-8 text-center">
                 <p className="text-sm text-slate-500">{mine ? "Vous n'avez encore rien publié." : "Aucune publication pour le moment."}</p>
                 {mine && <Link href="/home#composer" className="mt-2 inline-block text-xs font-semibold text-blue-700 hover:underline">Rédiger une publication →</Link>}
             </div>
