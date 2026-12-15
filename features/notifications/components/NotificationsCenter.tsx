@@ -212,7 +212,7 @@ export function NotificationsCenter() {
                                 const count = counts?.by_category[id] ?? 0;
                                 return (
                                     <li key={id}>
-                                        <button type="button" onClick={() => setFilter(id)}
+                                        <button type="button" onClick={() => setFilter(id)} aria-pressed={filter === id}
                                             className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-slate-50 ${filter === id ? "bg-slate-50" : ""}`}>
                                             <span className={`inline-flex size-9 shrink-0 items-center justify-center rounded-xl ${color}`}>
                                                 <Icon className="size-4" aria-hidden="true" />

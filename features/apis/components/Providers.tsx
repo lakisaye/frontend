@@ -12,7 +12,8 @@ import { getErrorMessage } from "@/lib/api/errors";
 import { useOptimisticToggle } from "@/lib/hooks/use-optimistic-toggle";
 
 import { formatRating, plural } from "../constants";
-import { providersQuery } from "../queries";
+import { apiKeys, providersQuery } from "../queries";
+import { updateCachedLists } from "@/lib/api/query-cache";
 import { setProviderFollow } from "../services/apis-service";
 import type { Provider } from "../types";
 import { ApisShell, EmptyState, useLoginGuard } from "./shared";
@@ -36,8 +37,8 @@ export function Providers() {
     const error = providers.error ? getErrorMessage(providers.error) : null;
 
     const shown = (rows ?? []).filter((r) => !kind || r.kind === kind);
-    const replace = (next: Provider) => queryClient.setQueryData(providersQuery(query).queryKey,
-        (list) => list?.map((r) => (r.kind === next.kind && r.handle === next.handle ? next : r)));
+    const replace = (next: Provider) => updateCachedLists<Provider[]>(queryClient, apiKeys.providerLists(),
+        (list) => list.map((r) => (r.kind === next.kind && r.handle === next.handle ? next : r)));
 
     return (
         <ApisShell active="providers">

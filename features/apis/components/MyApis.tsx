@@ -8,7 +8,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getErrorMessage } from "@/lib/api/errors";
 
 import { API_STATUSES, formatRating } from "../constants";
-import { apisQuery, myApiStatsQuery } from "../queries";
+import { apiKeys, apisQuery, myApiStatsQuery } from "../queries";
+import { updateCachedLists } from "@/lib/api/query-cache";
+import type { NumberedPage } from "@/lib/api/query-pages";
 import type { ApiStatus, ApiSummary } from "../types";
 import { ApiCard } from "./ApiCard";
 import { ApisShell, EmptyState } from "./shared";
@@ -29,8 +31,9 @@ export function MyApis() {
     const loadedKey = list.isLoading || list.isPlaceholderData ? null : key;
     const error = list.error ? getErrorMessage(list.error) : null;
 
-    const replace = (next: ApiSummary) => queryClient.setQueryData(apisQuery(filters).queryKey,
-        (d) => (d ? { ...d, results: d.results.map((a) => (a.id === next.id ? next : a)) } : d));
+    // Toutes les listes d'API (recherches, filtres) ; une lecture partie avant le clic est relancée.
+    const replace = (next: ApiSummary) => updateCachedLists<NumberedPage<ApiSummary>>(queryClient, apiKeys.lists(),
+        (d) => ({ ...d, results: d.results.map((a) => (a.id === next.id ? next : a)) }));
     const tiles = stats ? [
         { label: "API gérées", value: stats.total, hint: `${stats.active} publiées · ${stats.drafts} brouillons`, Icon: Code2 },
         { label: "Favoris reçus", value: stats.favorites, hint: "Membres qui suivent vos API", Icon: Heart },

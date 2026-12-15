@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { type InfiniteData, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
 import { Globe, HelpCircle, Lock, Plus, Search } from "lucide-react";
 
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { Modal } from "@/components/forms/Modal";
 import { getErrorMessage } from "@/lib/api/errors";
-import { editPages, flattenPages } from "@/lib/api/query-pages";
+import { editPages, flattenPages, type NumberedPage } from "@/lib/api/query-pages";
+import { updateCachedLists } from "@/lib/api/query-cache";
 import { Skeleton } from "@/components/shared/skeletons";
 
 import { QA_TABS, questionHref, QUESTION_KINDS } from "../constants";
@@ -67,14 +68,10 @@ export function QaBoard({ collective, kind = "", onKind, technology = "", onTech
     const ask = () => (authed ? setComposing(true) : router.push(`/login?next=${encodeURIComponent(pathname)}`));
     const changeTab = (next: QaTab) => setTab(next);
     const reset = () => { setTab("all"); setSearch(""); setQuery(""); onKind?.(""); onTechnology?.(""); };
-    // Après un vote : la question est mise à jour dans toutes les listes en cache (une recherche
-    // peut changer de liste pendant le vote), puis ces listes sont relues — ce qui annule aussi une
-    // lecture partie avant le vote, qui aurait sinon réaffiché l'ancien score.
-    const replace = (question: QuestionSummary) => {
-        const lists = { queryKey: [...qaKeys.all, "questions"] };
-        queryClient.setQueriesData(lists, editPages((items: QuestionSummary[]) => items.map((q) => (q.id === question.id ? question : q))));
-        void queryClient.invalidateQueries(lists);
-    };
+    // Après un vote : la question est mise à jour dans toutes les listes (une recherche peut changer
+    // de liste pendant le vote) et une lecture partie avant le vote est relancée.
+    const replace = (question: QuestionSummary) => updateCachedLists<InfiniteData<NumberedPage<QuestionSummary>>>(queryClient,
+        qaKeys.lists(), editPages((items: QuestionSummary[]) => items.map((q) => (q.id === question.id ? question : q))));
     const ScopeIcon = collective ? (collective.isPrivate ? Lock : HelpCircle) : Globe;
 
     return (

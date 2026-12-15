@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type InfiniteData, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Heart, HelpCircle, Layers, Mail, MessageSquare, Plus, Search, Users } from "lucide-react";
@@ -12,7 +12,9 @@ import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
 import { PublicQaSpace } from "@/features/qa";
 import { getErrorMessage } from "@/lib/api/errors";
-import { flattenPages } from "@/lib/api/query-pages";
+import { flattenPages, type NumberedPage } from "@/lib/api/query-pages";
+import { updateCachedLists } from "@/lib/api/query-cache";
+
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import { SkeletonCard } from "@/components/shared/skeletons";
 
@@ -20,7 +22,7 @@ import { CATEGORIES } from "../constants";
 import {
     answerRequest, createCollective,
 } from "../services/collectives-service";
-import { collectivesQuery, myCollectiveInvitationsQuery, myCollectivesFeedQuery } from "../queries";
+import { collectiveKeys, collectivesQuery, myCollectiveInvitationsQuery, myCollectivesFeedQuery } from "../queries";
 import type { CollectiveCategory, CollectiveRequest, CollectiveScope, CollectiveSummary, CoverTone } from "../types";
 import { CollectiveCard } from "./CollectiveCard";
 import { CollectiveBadge } from "./shared";
@@ -92,10 +94,10 @@ function CollectivesSpace() {
     const filtered = Boolean(query || category || scope !== "all");
     const reset = () => { setSearch(""); setQuery(""); setScope("all"); setCategory(""); };
     const replace = (updated: CollectiveSummary) =>
-        queryClient.setQueryData(options.queryKey, (data) => data && {
+        updateCachedLists<InfiniteData<NumberedPage<CollectiveSummary>>>(queryClient, collectiveKeys.lists(), (data) => ({
             ...data,
             pages: data.pages.map((page) => ({ ...page, results: page.results.map((c) => (c.id === updated.id ? { ...c, ...updated } : c)) })),
-        });
+        }));
 
     return (
         <div>

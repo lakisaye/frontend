@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { type InfiniteData, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 
 import { getErrorMessage } from "@/lib/api/errors";
+import { updateCachedLists } from "@/lib/api/query-cache";
 
-import { feedQuery } from "../queries";
+import { feedQuery, postKeys } from "../queries";
 import type { FeedFilters, Post } from "../types";
 
 /**
@@ -41,9 +42,18 @@ export function useFeed(filters: FeedFilters, version = 0) {
         [queryClient, queryKey],
     );
 
+    // Un j'aime, un enregistrement ou une suppression vaut pour tous les fils (accueil, abonnements,
+    // auteur) ; une lecture partie avant le clic est relancée. Une publication ne va qu'au fil affiché.
+    const updateAll = useCallback(
+        (change: (posts: Post[]) => Post[]) =>
+            updateCachedLists<InfiniteData<{ results: Post[] }>>(queryClient, postKeys.feeds(), (data) =>
+                ({ ...data, pages: data.pages.map((page) => ({ ...page, results: change(page.results) })) })),
+        [queryClient],
+    );
+
     const prepend = useCallback((post: Post) => update((list, index) => (index === 0 ? [post, ...list] : list)), [update]);
-    const replace = useCallback((post: Post) => update((list) => list.map((p) => (p.id === post.id ? post : p))), [update]);
-    const remove = useCallback((id: string) => update((list) => list.filter((p) => p.id !== id)), [update]);
+    const replace = useCallback((post: Post) => updateAll((list) => list.map((p) => (p.id === post.id ? post : p))), [updateAll]);
+    const remove = useCallback((id: string) => updateAll((list) => list.filter((p) => p.id !== id)), [updateAll]);
     const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
     const loadMore = useCallback(async () => {
         if (hasNextPage && !isFetchingNextPage) await fetchNextPage();

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { deleteUsers, pendingCode } from "./helpers/backend";
-import { login, PASSWORD, signupAndVerify } from "./helpers/auth";
+import { login, PASSWORD, signupAndVerify, formReady } from "./helpers/auth";
 
 /**
  * Parcours complets du module accounts, contre le vrai backend Django (localhost:8000).
@@ -69,6 +69,7 @@ test("mot de passe oublié : code par e-mail puis nouveau mot de passe", async (
     const context = await browser.newContext();
     const anon = await context.newPage();
     await anon.goto("/forgot-password");
+    await formReady(anon, "#email");
     await anon.locator("#email").fill(`${username}@example.com`);
     await anon.getByRole("button", { name: "Envoyer le code de vérification" }).click();
     await expect(anon.getByText("Vérifiez votre boîte de réception")).toBeVisible();

@@ -11,7 +11,9 @@ import { getErrorMessage } from "@/lib/api/errors";
 import { LOGIN_ROUTE } from "@/lib/auth/redirect";
 
 import { PROJECT_FILTERS, plural, projectHref, type ProjectFilterId } from "../constants";
-import { projectsQuery, projectTechnologiesQuery } from "../queries";
+import { projectKeys, projectsQuery, projectTechnologiesQuery } from "../queries";
+import { updateCachedLists } from "@/lib/api/query-cache";
+import type { NumberedPage } from "@/lib/api/query-pages";
 import type { ProjectFilters, ProjectSort, ProjectSummary } from "../types";
 import { ProjectCard } from "./ProjectCard";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
@@ -48,7 +50,7 @@ export function ProjectsCatalog() {
     const error = list.error ? getErrorMessage(list.error) : null;
     const technologies = useQuery(projectTechnologiesQuery()).data ?? [];
     const setProjects = (change: (list: ProjectSummary[]) => ProjectSummary[]) =>
-        queryClient.setQueryData(projectsQuery(filters).queryKey, (page) => page && { ...page, results: change(page.results) });
+        updateCachedLists<NumberedPage<ProjectSummary>>(queryClient, projectKeys.lists(), (page) => ({ ...page, results: change(page.results) }));
 
     useEffect(() => {
         const timer = setTimeout(() => setSearch(searchInput.trim()), 300);

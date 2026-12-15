@@ -81,9 +81,9 @@ test("j'aime regroupés, commentaire, mention et badge", async ({ browser }) => 
     await ada.getByRole("tab", { name: "Non lues" }).click();
     await expect(ada.getByText("Vous êtes à jour")).toBeVisible();
 
-    // Eve : mentionnée dans le commentaire, visible dans le filtre « Mentions ».
+    // Eve : mentionnée dans le commentaire, visible dans la catégorie « Mentions » (colonne latérale).
     await eve.goto("/notifications");
-    await eve.getByRole("tab", { name: /Mentions/ }).click();
+    await eve.getByRole("button", { name: /^Mentions/ }).click();
     await expect(eve.getByRole("link", { name: new RegExp(`${BOB} vous a mentionné dans un commentaire`) })).toBeVisible();
     await eve.getByRole("button", { name: "Supprimer la notification" }).first().click();
     await expect(eve.getByText("Personne ne vous a encore mentionné")).toBeVisible();

@@ -7,7 +7,9 @@ import { useSession } from "@/features/auth/components/SessionProvider";
 import { getErrorMessage } from "@/lib/api/errors";
 import { Skeleton } from "@/components/shared/skeletons";
 
-import { projectsQuery } from "../queries";
+import { projectKeys, projectsQuery } from "../queries";
+import { updateCachedLists } from "@/lib/api/query-cache";
+import type { NumberedPage } from "@/lib/api/query-pages";
 import type { ProjectSummary } from "../types";
 import { ProjectCard } from "./ProjectCard";
 
@@ -22,7 +24,7 @@ export function ProfileProjects({ username: requested }: { username?: string }) 
     const projects = list.data?.results ?? [];
     const error = list.error ? getErrorMessage(list.error) : null;
     const setProjects = (change: (list: ProjectSummary[]) => ProjectSummary[]) =>
-        queryClient.setQueryData(options.queryKey, (page) => page && { ...page, results: change(page.results) });
+        updateCachedLists<NumberedPage<ProjectSummary>>(queryClient, projectKeys.lists(), (page) => ({ ...page, results: change(page.results) }));
 
     if (list.isLoading) return <Skeleton className="h-48 rounded-xl" />;
     if (error) return <p role="alert" className="text-sm text-red-600">{error}</p>;

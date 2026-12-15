@@ -8,12 +8,6 @@ import type { NotificationActor, NotificationCategory, NotificationFilter, Notif
 export const NOTIFICATION_FILTERS: { id: NotificationFilter; label: string }[] = [
     { id: "all", label: "Toutes" },
     { id: "unread", label: "Non lues" },
-    { id: "mention", label: "Mentions" },
-    { id: "invitation", label: "Invitations" },
-    { id: "social", label: "Communauté" },
-    { id: "qa", label: "Q&R" },
-    { id: "project", label: "Projets" },
-    { id: "api", label: "API" },
 ];
 
 export const CATEGORY_META: Record<NotificationCategory, { label: string; hint: string; Icon: LucideIcon; color: string }> = {

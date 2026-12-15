@@ -9,7 +9,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getErrorMessage } from "@/lib/api/errors";
 
 import { API_CATEGORIES, AUTH_METHODS, PRICINGS, PROTOCOLS, SORTS } from "../constants";
-import { apiCategoriesQuery, apisQuery } from "../queries";
+import { apiKeys, apiCategoriesQuery, apisQuery } from "../queries";
+import { updateCachedLists } from "@/lib/api/query-cache";
+import type { NumberedPage } from "@/lib/api/query-pages";
 import type { ApiFilters, ApiSummary } from "../types";
 import { ApiCard } from "./ApiCard";
 import { CollectionPicker } from "./CollectionPicker";
@@ -54,8 +56,9 @@ export function ApiCatalog() {
     const counts = Object.fromEntries(categories.map((c) => [c.id, c.apis_count]));
     const total = categories.reduce((sum, c) => sum + c.apis_count, 0);
     const pages = data ? Math.max(1, Math.ceil(data.count / 20)) : 1; // PAGE_SIZE du backend
-    const replace = (next: ApiSummary) =>
-        queryClient.setQueryData(apisQuery(query).queryKey, (d) => (d ? { ...d, results: d.results.map((a) => (a.id === next.id ? next : a)) } : d));
+    // Toutes les listes d'API (recherches, filtres) ; une lecture partie avant le clic est relancée.
+    const replace = (next: ApiSummary) => updateCachedLists<NumberedPage<ApiSummary>>(queryClient, apiKeys.lists(),
+        (d) => ({ ...d, results: d.results.map((a) => (a.id === next.id ? next : a)) }));
 
     return (
         <ApisShell active="explore">

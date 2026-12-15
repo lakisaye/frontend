@@ -8,7 +8,8 @@ import type { QaFilters } from "./types";
 export const qaKeys = {
     all: ["qa"] as const,
     thread: (id: string) => [...qaKeys.all, "thread", id] as const,
-    questions: (filters: Omit<QaFilters, "page">) => [...qaKeys.all, "questions", filters] as const,
+    lists: () => [...qaKeys.all, "questions"] as const,
+    questions: (filters: Omit<QaFilters, "page">) => [...qaKeys.lists(), filters] as const,
     stats: (collective?: string) => [...qaKeys.all, "stats", collective ?? ""] as const,
     member: (username: string) => [...qaKeys.all, "member", username.toLowerCase()] as const,
 };

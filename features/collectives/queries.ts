@@ -12,7 +12,8 @@ type CollectiveFilters = { search?: string; category?: string; scope?: Collectiv
 
 export const collectiveKeys = {
     all: ["collectives"] as const,
-    list: (filters: CollectiveFilters) => [...collectiveKeys.all, "list", filters] as const,
+    lists: () => [...collectiveKeys.all, "list"] as const,
+    list: (filters: CollectiveFilters) => [...collectiveKeys.lists(), filters] as const,
     detail: (slug: string) => [...collectiveKeys.all, "detail", slug] as const,
     myFeed: () => [...collectiveKeys.all, "my-feed"] as const,
     myInvitations: () => [...collectiveKeys.all, "my-invitations"] as const,
