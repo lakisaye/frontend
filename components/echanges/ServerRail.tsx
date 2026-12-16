@@ -4,9 +4,7 @@ import React, { useState } from 'react';
 import {
   Compass,
   MessageCircle,
-  Moon,
   Plus,
-  Sun,
 } from 'lucide-react';
 import { Avatar } from '@/components/Avatar';
 import type { ExchangeCommunity, ExchangeMember, PresenceStatus } from '@/data/echangesData';
@@ -21,7 +19,8 @@ export type RailViewMode = 'dm' | 'community' | 'discover';
 
 interface ServerRailProps {
   theme: ExchangeTheme;
-  onToggleTheme: () => void;
+  /** Conservé pour la future gestion du thème ; plus de bouton pour l'instant. */
+  onToggleTheme?: () => void;
   viewMode: RailViewMode;
   joinedCommunities: ExchangeCommunity[];
   activeCommunityId: string | null;
@@ -36,7 +35,6 @@ interface ServerRailProps {
 
 export function ServerRail({
   theme,
-  onToggleTheme,
   viewMode,
   joinedCommunities,
   activeCommunityId,
@@ -186,26 +184,8 @@ export function ServerRail({
         </div>
       </div>
 
-      {/* Pied de barre : Bascule thème + Statut de présence */}
+      {/* Pied de barre : statut de présence (bascule de thème retirée, thème revu plus tard) */}
       <div className="relative flex flex-col items-center gap-2.5 pt-2">
-        <button
-          type="button"
-          onClick={onToggleTheme}
-          title={theme === 'dark' ? 'Passer au thème clair' : 'Passer au thème sombre'}
-          aria-label={theme === 'dark' ? 'Passer au thème clair' : 'Passer au thème sombre'}
-          className={`flex h-10 w-10 items-center justify-center rounded-xl border transition-colors ${
-            t.isDark
-              ? 'border-[#2e3340] bg-[#1d2028] text-amber-300 hover:bg-[#2a2e39]'
-              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
-          }`}
-        >
-          {theme === 'dark' ? (
-            <Sun className="h-4 w-4" aria-hidden="true" />
-          ) : (
-            <Moon className="h-4 w-4" aria-hidden="true" />
-          )}
-        </button>
-
         <div className="relative">
           <button
             type="button"

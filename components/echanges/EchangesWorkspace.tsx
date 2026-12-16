@@ -101,9 +101,7 @@ export function EchangesWorkspace() {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<PersistedState>;
-        if (parsed.theme === 'dark' || parsed.theme === 'light') {
-          setTheme(parsed.theme);
-        }
+        // Thème sombre retiré pour l'instant : on reste en clair même si « dark » a été enregistré.
         if (Array.isArray(parsed.communities) && parsed.communities.length > 0) {
           setCommunities(parsed.communities);
         }
