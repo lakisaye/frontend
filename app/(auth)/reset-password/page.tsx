@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { AuthShell } from '@/features/auth/components/AuthShell';
 import { evaluatePasswordStrength } from '@/features/auth/components/authHelpers';
+import { PASSWORD_RULES } from '@/features/auth/shema/register-shema';
 import {
   clearResetDraft,
   loadResetDraft,
@@ -52,8 +53,10 @@ export default function ResetPasswordPage() {
     setError(null);
     if (!draft) return;
 
-    if (strength.score < 2) {
-      setError('Veuillez choisir un mot de passe respectant au moins 2 critères de sécurité.');
+    // Mêmes règles qu'à l'inscription : un mot de passe refusé à l'inscription l'est aussi ici.
+    const failed = PASSWORD_RULES.find((rule) => !rule.test(password));
+    if (failed) {
+      setError(`Mot de passe trop faible : ${failed.message.charAt(0).toLowerCase()}${failed.message.slice(1)}`);
       return;
     }
     if (password !== confirmPassword) {

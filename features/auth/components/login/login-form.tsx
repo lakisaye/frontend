@@ -10,7 +10,9 @@ import {
 import Link from 'next/link';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { loginSchema } from '@/features/auth/shema/login-shema';
+import { loginPayload, loginSchema, type LoginValues } from '@/features/auth/shema/login-shema';
+import { isApiError } from '@/lib/api/errors';
+import { splitAllauthErrors } from '../../lib/allauth-errors';
 import { loginService } from '../../services/auth-service';
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group';
@@ -20,23 +22,13 @@ import { Spinner } from '@/components/ui/spinner';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 import { DEFAULT_AUTHENTICATED_ROUTE, safeNextPath } from '@/lib/auth/redirect';
+import { getOnboardingStatus } from '@/features/onboarding/services/onboarding-service';
 
-
-type AllauthError = {
-    message?: string;
-    code?: string;
-    param?: string;
-};
 
 type AllauthBody = {
     status?: number;
-    errors?: AllauthError[];
-    data?: {
-        flows?: { id: string; is_pending?: boolean }[];
-    };
-    meta?: {
-        is_authenticated?: boolean;
-    };
+    data?: { flows?: { id: string; is_pending?: boolean }[] };
+    meta?: { is_authenticated?: boolean };
 };
 
 export default function LoginForm() {
@@ -50,69 +42,60 @@ export default function LoginForm() {
         handleSubmit,
         formState: { errors },
         setError,
-        reset
-    } = useForm({
+        setValue,
+        setFocus,
+    } = useForm<LoginValues>({
         resolver: zodResolver(loginSchema),
+        defaultValues: { username: "", password: "" },
     });
 
-    async function onSubmit(data: { username: string; password: string }) {
+    async function onSubmit(data: LoginValues) {
         setServerError(null);
         setSubmitting(true);
+        // Vrai quand on part vers une autre page : le bouton reste « en cours » jusqu'au changement
+        // (sinon un second clic relancerait la requête pendant le chargement de la page suivante).
+        let leaving = false;
 
         try {
-            const result = (await loginService(data)) as AllauthBody;
+            const result = (await loginService(loginPayload(data))) as AllauthBody;
 
             if (result.meta?.is_authenticated) {
+                // Configuration du compte pas encore faite (ni passée) : onboarding d'abord.
+                const onboarded = await getOnboardingStatus().then((s) => s.completed, () => true);
+                if (!onboarded) {
+                    leaving = true;
+                    router.replace("/onboarding");
+                    return;
+                }
                 // Retour vers la page privée demandée avant la connexion (?next=), sinon l'accueil.
                 const next = new URLSearchParams(window.location.search).get("next");
+                leaving = true;
                 router.replace(safeNextPath(next) ?? DEFAULT_AUTHENTICATED_ROUTE);
                 return;
             }
 
-            setServerError("Connexion impossible.");
+            setServerError("Connexion impossible. Réessayez.");
         } catch (err: unknown) {
-            const thrown = err as { status?: number; data?: AllauthBody };
-            const body = thrown.data;
-            const status = thrown.status ?? body?.status;
-
-            if (status === 400 && Array.isArray(body?.errors)) {
-                const messages: string[] = [];
-
-                for (const item of body.errors) {
-                    const message = item.message ?? "Valeur invalide.";
-
-                    if (item.param === "username" || item.param === "password") {
-                        setError(item.param, { type: "server", message });
-                    } else {
-                        messages.push(message);
-                    }
-                }
-
-                if (messages.length > 0) {
-                    setServerError(messages.join(" "));
-                }
-                return;
-            }
-
-            if (status === 401) {
-                const flows = body?.data?.flows ?? [];
-                const verificationPending = flows.some(
-                    (flow) => flow.id === "verify_email" && flow.is_pending
-                );
-
-                if (verificationPending) {
+            // Compte créé mais e-mail pas encore confirmé : allauth répond 401 avec l'étape en attente.
+            if (isApiError(err) && err.status === 401) {
+                const body = err.data as AllauthBody | null;
+                if (body?.data?.flows?.some((flow) => flow.id === "verify_email" && flow.is_pending)) {
+                    leaving = true;
                     router.push("/verify-email");
                     return;
                 }
-
-                setServerError("Identifiants incorrects.");
-                return;
             }
 
-            setServerError("Une erreur est survenue.");
+            // « Identifiant ou mot de passe incorrect » : message général (on ne dit pas lequel des deux est faux).
+            const { fieldErrors, formError } = splitAllauthErrors(err, ["username"] as const);
+            if (fieldErrors.username) setError("username", { type: "server", message: fieldErrors.username });
+            setServerError(formError);
+
+            // On vide seulement le mot de passe (sans effacer les messages) et on y replace le curseur.
+            setValue("password", "");
+            setFocus("password");
         } finally {
-            reset((prev) => ({ ...prev, password: "" }));
-            setSubmitting(false);
+            if (!leaving) setSubmitting(false);
         }
     }
 
@@ -124,9 +107,17 @@ export default function LoginForm() {
 
         <FieldGroup>
             <Field data-invalid={errors.username ? true : undefined}>
-                <FieldLabel htmlFor="username">Nom d&apos;utilisateur</FieldLabel>
+                <FieldLabel htmlFor="username">Nom d&apos;utilisateur ou e-mail</FieldLabel>
                 <InputGroup>
-                    <InputGroupInput {...register('username')} aria-invalid={errors.username ? true : undefined} id="username" placeholder="Username" />
+                    <InputGroupInput
+                        {...register('username')}
+                        aria-invalid={errors.username ? true : undefined}
+                        id="username"
+                        placeholder="pseudo ou vous@domaine.com"
+                        autoComplete="username"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                    />
                     <InputGroupAddon align="inline-start">
                         <AtSign className="text-muted-foreground" />
                     </InputGroupAddon>
@@ -134,7 +125,7 @@ export default function LoginForm() {
                 <FieldDescription>{errors.username && errors.username.message}</FieldDescription>
             </Field>
 
-            <Field>
+            <Field data-invalid={errors.password ? true : undefined}>
                 <FieldLabel htmlFor="password">Mot de passe</FieldLabel>
                 <InputGroup>
                     <InputGroupInput
@@ -142,7 +133,8 @@ export default function LoginForm() {
                         id="password"
                         type={showPassword ? 'text' : 'password'}
                         placeholder="Votre mot de passe"
-                        autoComplete="off"
+                        autoComplete="current-password"
+                        aria-invalid={errors.password ? true : undefined}
                     />
                     <InputGroupAddon>
                         <Lock />
@@ -151,12 +143,13 @@ export default function LoginForm() {
                         <InputGroupButton
                             size="icon-xs"
                             onClick={() => setShowPassword((v) => !v)}
+                            aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
                         >
                             {showPassword ? <EyeOff /> : <Eye />}
                         </InputGroupButton>
                     </InputGroupAddon>
                 </InputGroup>
-
+                <FieldDescription>{errors.password && errors.password.message}</FieldDescription>
             </Field>
 
             <Field orientation="horizontal">

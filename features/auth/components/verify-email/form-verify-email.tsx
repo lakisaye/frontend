@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from "react";
-import { loadAuthDraft } from "../authHelpers";
+import { loadAuthDraft, navigateTo } from "../authHelpers";
 import { ArrowRight, RefreshCw } from "lucide-react";
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/components/ui/input-otp";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { resendVerificationEmail, verifyEmailCode } from "../../services/auth-service";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { getErrorMessage } from "@/lib/api/errors";
 
 type AllauthError = {
     message?: string;
@@ -29,6 +30,8 @@ export default function FormVerifyEmail() {
     const [submitting, setSubmitting] = useState(false);
     const [resending, setResending] = useState(false);
     const [cooldown, setCooldown] = useState(30);
+    // Code annulé côté serveur (3 essais ratés, délai dépassé ou session perdue) : allauth répond 409.
+    const [expired, setExpired] = useState(false);
     const email = loadAuthDraft().email;
 
     useEffect(() => {
@@ -54,8 +57,17 @@ export default function FormVerifyEmail() {
             router.replace("/onboarding");
         } catch (err: unknown) {
             const thrown = err as { status?: number; data?: AllauthBody };
+            if (thrown.status === 409) {
+                setExpired(true);
+                setCode("");
+                return;
+            }
             const messages = thrown.data?.errors?.map((item) => item.message).filter(Boolean);
-            setServerError(messages?.join(" ") || "Le code est incorrect ou a expiré.");
+            setServerError(
+                thrown.status === 429
+                    ? "Trop de tentatives. Patientez quelques minutes avant de réessayer."
+                    : messages?.join(" ") || getErrorMessage(err)
+            );
             setCode("");
         } finally {
             setSubmitting(false);
@@ -78,14 +90,36 @@ export default function FormVerifyEmail() {
             );
         } catch (err: unknown) {
             const thrown = err as { status?: number };
+            if (thrown.status === 409) {
+                setExpired(true);
+                return;
+            }
             setServerError(
                 thrown.status === 429
                     ? "Veuillez patienter avant de demander un nouveau code."
-                    : "Impossible de renvoyer le code pour le moment."
+                    : getErrorMessage(err)
             );
         } finally {
             setResending(false);
         }
+    }
+
+    if (expired) {
+        return (
+            <div className="mt-6 space-y-4">
+                <Alert variant="destructive">
+                    <AlertDescription>
+                        Ce code n&apos;est plus valable (trop d&apos;essais ou délai dépassé).
+                        Reconnectez-vous : un nouveau code vous sera envoyé automatiquement.
+                    </AlertDescription>
+                </Alert>
+                {/* Rechargement complet : Next garde l'état des pages déjà visitées, on repart donc de zéro. */}
+                <Button variant="auth" onClick={() => navigateTo("/login")}>
+                    <span>Se reconnecter pour recevoir un nouveau code</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Button>
+            </div>
+        );
     }
 
     return <>

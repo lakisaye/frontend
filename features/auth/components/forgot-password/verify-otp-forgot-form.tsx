@@ -44,8 +44,11 @@ export default function VerifyOtpForgotForm({ email, onVerified, onRestart }: Pr
         setInfo(null);
         setSubmitting(true);
 
+        let leaving = false;
         try {
             await checkPasswordResetCode(code);
+            // On part vers /reset-password : le bouton reste « en cours » jusqu'au changement de page.
+            leaving = true;
             onVerified(code);
         } catch (err) {
             if (isResetProcessMissing(err)) {
@@ -57,7 +60,7 @@ export default function VerifyOtpForgotForm({ email, onVerified, onRestart }: Pr
             }
             setCode('');
         } finally {
-            setSubmitting(false);
+            if (!leaving) setSubmitting(false);
         }
     };
 

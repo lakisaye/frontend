@@ -3,8 +3,10 @@
 import { evaluatePasswordStrength } from "@/features/auth/components/authHelpers";
 import { ArrowRight, AtSign, Mail, Lock, EyeOff, Eye, Check } from "lucide-react";
 import { useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
-import { registerSchema } from "../../shema/register-shema";
+import { useForm, useWatch } from "react-hook-form";
+import { isApiError } from "@/lib/api/errors";
+import { splitAllauthErrors } from "../../lib/allauth-errors";
+import { registerSchema, type RegisterValues } from "../../shema/register-shema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -28,8 +30,10 @@ export default function RegisterForm() {
         register,
         handleSubmit,
         formState: { errors },
-        watch
-    } = useForm({
+        setError,
+        setFocus,
+        control,
+    } = useForm<RegisterValues>({
         resolver: zodResolver(registerSchema),
         defaultValues: {
             password: "",
@@ -39,63 +43,51 @@ export default function RegisterForm() {
         }
     });
 
-    const password = watch("password");
-    // const username = watch("username");
-
-    // const normalizedHandle = useMemo(
-    //     () => username.trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_-]/g, ''),
-    //     [username],
-    // );
+    const password = useWatch({ control, name: "password" });
     const strength = useMemo(() => evaluatePasswordStrength(password), [password]);
 
 
-    async function onSubmit(data: { username: string; email: string; password: string; password2: string }) {
-        if (!submitting) {
-            setServerError(null);
-            try {
-                setSubmitting(true);
-                const result = await registerService(data);
-                saveAuthDraft({ email: data.email, fullName: data.username });
+    async function onSubmit(data: RegisterValues) {
+        if (submitting) return;
+        setServerError(null);
+        setSubmitting(true);
+        // Vrai quand on part vers une autre page : le bouton reste « en cours » jusqu'au changement
+        // (sinon un second clic relancerait la requête pendant le chargement de la page suivante).
+        let leaving = false;
+        try {
+            const result = await registerService({ username: data.username, email: data.email, password: data.password });
+            saveAuthDraft({ email: data.email, fullName: data.username });
 
-                const resultData = result as {
-                    meta?: { is_authenticated?: boolean };
-                    data?: { flows?: { id: string; is_pending?: boolean }[] };
-                };
-                if (resultData.meta?.is_authenticated) {
-                    router.replace("/onboarding");
-                    return;
-                }
-                if (resultData.data?.flows?.some((flow) => flow.id === "verify_email" && flow.is_pending)) {
-                    router.push("/verify-email");
-                    return;
-                }
-                setServerError("Inscription impossible.");
-            } catch (err: unknown) {
-                const thrown = err as {
-                    status?: number;
-                    data?: {
-                        errors?: { message?: string; param?: string }[];
-                    };
-                };
-                const body = thrown.data as {
-                    errors?: { message?: string; param?: string }[];
-                } | undefined;
-                const status = thrown.status;
-
-                if (status === 401) {
-                    saveAuthDraft({ email: data.email, fullName: data.username });
-                    router.push("/verify-email");
-                    return;
-                }
-
-                if (Array.isArray(body?.errors) && body.errors.length > 0) {
-                    setServerError(body.errors.map((item) => item.message).filter(Boolean).join(" "));
-                } else {
-                    setServerError("Une erreur est survenue lors de l'inscription.");
-                }
-            } finally {
-                setSubmitting(false);
+            if (result.meta?.is_authenticated) {
+                leaving = true;
+                router.replace("/onboarding");
+                return;
             }
+            if (result.data?.flows?.some((flow) => flow.id === "verify_email" && flow.is_pending)) {
+                leaving = true;
+                router.push("/verify-email");
+                return;
+            }
+            setServerError("Inscription impossible. Réessayez.");
+        } catch (err: unknown) {
+            // Compte créé, confirmation de l'e-mail en attente : allauth répond 401 avec l'étape « verify_email ».
+            if (isApiError(err) && err.status === 401) {
+                saveAuthDraft({ email: data.email, fullName: data.username });
+                leaving = true;
+                router.push("/verify-email");
+                return;
+            }
+
+            // Erreurs du serveur (« nom déjà pris », « mot de passe trop courant »…) : sous le bon champ.
+            const { fieldErrors, formError } = splitAllauthErrors(err, ["username", "email", "password"] as const);
+            const fields = Object.keys(fieldErrors) as (keyof typeof fieldErrors)[];
+            for (const field of fields) {
+                setError(field, { type: "server", message: fieldErrors[field] });
+            }
+            if (fields.length) setFocus(fields[0]);
+            setServerError(formError);
+        } finally {
+            if (!leaving) setSubmitting(false);
         }
     }
 
@@ -127,7 +119,7 @@ export default function RegisterForm() {
 
 
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5" noValidate>
             {serverError && <Alert variant="destructive" className="max-w-md">
                 <AlertDescription>{serverError}</AlertDescription>
             </Alert>}
@@ -136,25 +128,18 @@ export default function RegisterForm() {
                 <Field data-invalid={errors.username ? true : undefined}>
                     <FieldLabel htmlFor="username">Nom d&apos;utilisateur</FieldLabel>
                     <InputGroup>
-                        <InputGroupInput {...register('username')} autoComplete="off" aria-invalid={errors.username ? true : undefined} id="username" placeholder="Username" />
+                        <InputGroupInput {...register('username')} autoComplete="username" autoCapitalize="none" spellCheck={false} aria-invalid={errors.username ? true : undefined} id="username" placeholder="Username" />
                         <InputGroupAddon align="inline-start">
                             <AtSign className="text-muted-foreground" />
                         </InputGroupAddon>
                     </InputGroup>
-                    {/* {normalizedHandle && (
-                        <FieldDescription>Votre adresse publique :{' '}
-                            <span className="font-semibold text-blue-600">
-                                sangisa.dev/@{normalizedHandle}
-                            </span>
-                        </FieldDescription>
-                    )} */}
                     <FieldDescription>{errors.username && errors.username.message}</FieldDescription>
                 </Field>
 
                 <Field data-invalid={errors.email ? true : undefined}>
                     <FieldLabel htmlFor="email">Adresse e-mail</FieldLabel>
                     <InputGroup>
-                        <InputGroupInput {...register('email')} aria-invalid={errors.email ? true : undefined} id="email" placeholder="vous@domaine.com" />
+                        <InputGroupInput {...register('email')} aria-invalid={errors.email ? true : undefined} id="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" placeholder="vous@domaine.com" />
                         <InputGroupAddon align="inline-start">
                             <Mail className="text-muted-foreground" />
                         </InputGroupAddon>
@@ -169,9 +154,9 @@ export default function RegisterForm() {
                             {...register('password')}
                             id="password"
                             type={showPassword ? 'text' : 'password'}
-                            aria-invalid={errors.email ? true : undefined}
+                            aria-invalid={errors.password ? true : undefined}
                             placeholder="Minimum 8 caractères"
-                            autoComplete="off"
+                            autoComplete="new-password"
                         />
                         <InputGroupAddon>
                             <Lock />
@@ -180,6 +165,7 @@ export default function RegisterForm() {
                             <InputGroupButton
                                 size="icon-xs"
                                 onClick={() => setShowPassword((v) => !v)}
+                                aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
                             >
                                 {showPassword ? <EyeOff /> : <Eye />}
                             </InputGroupButton>
@@ -215,23 +201,25 @@ export default function RegisterForm() {
                             </span>
                         </FieldDescription>
                     )}
-
+                    {errors.password && (
+                        <p role="alert" className="text-sm text-destructive">{errors.password.message}</p>
+                    )}
                 </Field>
 
-                {strength.score >= 3 && <Field data-invalid={errors.password2 ? true : undefined}>
-                    <FieldLabel htmlFor="password2">Confirmé votre mot de passe</FieldLabel>
+                <Field data-invalid={errors.password2 ? true : undefined}>
+                    <FieldLabel htmlFor="password2">Confirmez votre mot de passe</FieldLabel>
                     <InputGroup>
                         <InputGroupInput
                             {...register('password2')}
                             aria-invalid={errors.password2 ? true : undefined}
                             id="password2"
-                            type='password'
+                            type={showPassword ? 'text' : 'password'}
                             placeholder="Saisissez à nouveau le mot de passe"
-                            autoComplete="off"
+                            autoComplete="new-password"
                         />
                     </InputGroup>
-
-                </Field>}
+                    <FieldDescription>{errors.password2 && errors.password2.message}</FieldDescription>
+                </Field>
 
                 <Field orientation="horizontal">
                     <Checkbox
