@@ -1,7 +1,8 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 
 import {
-    getApi, getCollection, getMyApiStats, listApiCategories, listApis, listCollections, listProjectApis, listProviders,
+    getApi, getCollection, getMyApiStats, getPlaygroundStats, listApiCategories, listApis, listCollections,
+    listPlaygroundHistory, listProjectApis, listProviders,
 } from "./services/apis-service";
 import type { ApiFilters } from "./types";
 
@@ -16,6 +17,8 @@ export const apiKeys = {
     collections: () => [...apiKeys.all, "collections"] as const,
     collection: (id: string) => [...apiKeys.all, "collection", id] as const,
     myStats: () => [...apiKeys.all, "my-stats"] as const,
+    playgroundHistory: () => [...apiKeys.all, "playground", "history"] as const,
+    playgroundStats: (slug: string, days: number) => [...apiKeys.all, "playground", "stats", slug, days] as const,
 };
 
 /**
@@ -79,5 +82,22 @@ export function projectApisQuery(projectSlug: string) {
     return queryOptions({
         queryKey: [...apiKeys.all, "project", projectSlug] as const,
         queryFn: ({ signal }) => listProjectApis(projectSlug, signal),
+    });
+}
+
+/** Mon historique du Playground (toutes API confondues, 100 appels au plus). */
+export function playgroundHistoryQuery() {
+    return queryOptions({
+        queryKey: apiKeys.playgroundHistory(),
+        queryFn: ({ signal }) => listPlaygroundHistory("", signal),
+    });
+}
+
+/** Statistiques anonymes d'usage du Playground (gestionnaires de l'API). */
+export function playgroundStatsQuery(slug: string, days: 7 | 30) {
+    return queryOptions({
+        queryKey: apiKeys.playgroundStats(slug, days),
+        queryFn: ({ signal }) => getPlaygroundStats(slug, days, signal),
+        placeholderData: keepPreviousData,
     });
 }

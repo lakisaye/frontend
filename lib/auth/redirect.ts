@@ -18,7 +18,7 @@ export const PUBLIC_ROUTES = [
 ];
 
 /** Exceptions privées à l'intérieur des routes publiques. */
-export const PRIVATE_ROUTES = ["/organizations/new", "/explore/publish", "/explore/my-apis", "/explore/collections"];
+export const PRIVATE_ROUTES = ["/organizations/new", "/explore/publish", "/explore/my-apis", "/explore/collections", "/explore/playground"];
 
 export const LOGIN_ROUTE = "/login";
 export const DEFAULT_AUTHENTICATED_ROUTE = "/home";

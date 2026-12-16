@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, ChevronDown, GitBranch, Lock, Plus, Sparkles, Trash2 } from "lucide-react";
+import { Check, ChevronDown, FlaskConical, GitBranch, Lock, Plus, Sparkles, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
@@ -11,6 +12,7 @@ import { curlExample, HTTP_METHODS, linesOf, METHOD_BADGE } from "../constants";
 import { addEndpoint, addPlan, addVersion, deleteEndpoint, deletePlan, deleteVersion } from "../services/apis-service";
 import type { Api, Endpoint, HttpMethod } from "../types";
 import { CodeBlock } from "./CodeBlock";
+import { PlaygroundStats } from "./PlaygroundStats";
 import { EmptyState } from "./shared";
 
 export { CodeBlock };
@@ -44,6 +46,8 @@ export function DocsTab({ api, onChanged }: { api: Api; onChanged: () => void })
                     </button>
                 )}
             </div>
+
+            {api.can_manage && api.status !== "draft" && <PlaygroundStats slug={api.slug} />}
 
             {adding && <EndpointForm api={api} onCancel={() => setAdding(false)} onDone={() => { setAdding(false); onChanged(); }} />}
 
@@ -84,7 +88,15 @@ function EndpointRow({ api, endpoint, open, onToggle, onChanged }: {
             </button>
             {open && (
                 <div className="space-y-4 border-t border-slate-100 px-4 py-4">
-                    <p className="text-sm text-slate-700">{endpoint.description || endpoint.summary}</p>
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                        <p className="text-sm text-slate-700">{endpoint.description || endpoint.summary}</p>
+                        {api.status !== "archived" && (
+                            <Link href={`/explore/playground?api=${api.slug}&endpoint=${endpoint.id}`}
+                                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800">
+                                <FlaskConical className="size-3.5" aria-hidden="true" /> Tester
+                            </Link>
+                        )}
+                    </div>
                     {(endpoint.parameters?.length ?? 0) > 0 && (
                         <div className="overflow-x-auto">
                             <table className="w-full text-left text-xs">

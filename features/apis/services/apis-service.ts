@@ -6,7 +6,7 @@ import type { Paginated } from "@/features/collectives/types";
 import type {
     Api, ApiCategoryCount, ApiFilters, ApiInput, ApiSummary, Collection, CollectionDetail, CollectionInput,
     Discussion, DiscussionInput, Endpoint, EndpointInput, FavoriteResult, MyApiStats, Plan, PlanInput, ProjectApi,
-    ProjectApiList, ApiRelation, Provider, ProviderFollowResult, Reply, Review, ReviewInput, Version, VersionInput,
+    ProjectApiList, ApiRelation, PlaygroundCall, PlaygroundInput, PlaygroundResult, PlaygroundStats, Provider, ProviderFollowResult, Reply, Review, ReviewInput, Version, VersionInput,
 } from "../types";
 
 const BASE = "/api/v1/apis";
@@ -75,3 +75,14 @@ export const listProjectApis = (project: string, signal?: AbortSignal) =>
 export const linkProjectApi = (project: string, api: string, relation: ApiRelation) =>
     http.post<ProjectApi>(`${BASE}/project-links/`, { project, api, relation });
 export const unlinkProjectApi = (id: string) => http.delete(`${BASE}/project-links/${id}/`);
+
+// --- Playground : appel relayé par le serveur, historique (30 jours), statistiques ---------
+export const runPlayground = (slug: string, data: PlaygroundInput) =>
+    http.post<PlaygroundResult>(`${one(slug)}/playground/`, data);
+export const listPlaygroundHistory = (apiSlug = "", signal?: AbortSignal) =>
+    http.get<Paginated<PlaygroundCall>>(withQuery(`${BASE}/playground/history/`, { api: apiSlug || undefined, page_size: 100 }), { signal });
+export const clearPlaygroundHistory = (apiSlug = "") =>
+    http.delete(withQuery(`${BASE}/playground/history/`, { api: apiSlug || undefined }));
+export const deletePlaygroundCall = (id: string) => http.delete(`${BASE}/playground/history/${id}/`);
+export const getPlaygroundStats = (slug: string, days: 7 | 30, signal?: AbortSignal) =>
+    http.get<PlaygroundStats>(withQuery(`${one(slug)}/playground/stats/`, { days }), { signal });

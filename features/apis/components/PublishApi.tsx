@@ -25,7 +25,7 @@ import { PageHeaderCard } from "@/components/shared/Card";
 
 const STEPS = [
     { id: 1, label: "Informations générales", fields: ["name", "tagline", "description", "category", "technologies"] },
-    { id: 2, label: "Configuration technique", fields: ["protocol", "auth_method", "data_format", "base_url", "version", "openapi_url"] },
+    { id: 2, label: "Configuration technique", fields: ["protocol", "auth_method", "data_format", "base_url", "sandbox_url", "version", "openapi_url"] },
     { id: 3, label: "Documentation", fields: ["features", "use_cases", "getting_started"] },
     { id: 4, label: "Accès et visibilité", fields: ["organization", "visibility", "pricing", "website", "terms"] },
     { id: 5, label: "Publication", fields: ["status"] },
@@ -34,7 +34,7 @@ const STEPS = [
 interface Form {
     name: string; tagline: string; description: string; category: ApiInput["category"]; tone: NonNullable<ApiInput["tone"]>;
     protocol: NonNullable<ApiInput["protocol"]>; auth_method: NonNullable<ApiInput["auth_method"]>;
-    data_format: NonNullable<ApiInput["data_format"]>; base_url: string; version: string; openapi_url: string;
+    data_format: NonNullable<ApiInput["data_format"]>; base_url: string; sandbox_url: string; version: string; openapi_url: string;
     features: string; use_cases: string; getting_started: string;
     organization: string; visibility: NonNullable<ApiInput["visibility"]>; pricing: NonNullable<ApiInput["pricing"]>;
     website: string; terms: string;
@@ -42,13 +42,14 @@ interface Form {
 
 const BLANK: Form = {
     name: "", tagline: "", description: "", category: "payment", tone: "blue", protocol: "rest", auth_method: "api_key",
-    data_format: "json", base_url: "https://", version: "v1.0.0", openapi_url: "", features: "", use_cases: "",
+    data_format: "json", base_url: "https://", sandbox_url: "", version: "v1.0.0", openapi_url: "", features: "", use_cases: "",
     getting_started: "", organization: "", visibility: "public", pricing: "freemium", website: "", terms: "",
 };
 
 const fromApi = (api: Api): Form => ({
     name: api.name, tagline: api.tagline, description: api.description, category: api.category, tone: api.tone,
     protocol: api.protocol, auth_method: api.auth_method, data_format: api.data_format, base_url: api.base_url,
+    sandbox_url: api.sandbox_url,
     version: api.version, openapi_url: api.openapi_url, features: api.features.join("\n"), use_cases: api.use_cases.join("\n"),
     getting_started: api.getting_started, organization: api.organization_slug ?? "", visibility: api.visibility,
     pricing: api.pricing, website: api.website, terms: api.terms,
@@ -97,7 +98,7 @@ export function PublishApi() {
         const data: ApiInput = {
             name: form.name.trim(), tagline: form.tagline.trim(), description: form.description.trim(), category: form.category,
             tone: form.tone, protocol: form.protocol, auth_method: form.auth_method, data_format: form.data_format,
-            base_url: form.base_url.trim(), version: form.version.trim(), openapi_url: form.openapi_url.trim(),
+            base_url: form.base_url.trim(), sandbox_url: form.sandbox_url.trim(), version: form.version.trim(), openapi_url: form.openapi_url.trim(),
             features: linesOf(form.features), use_cases: linesOf(form.use_cases), getting_started: form.getting_started.trim(),
             visibility: form.visibility, pricing: form.pricing, website: form.website.trim(), terms: form.terms.trim(),
             technologies: technologies.map((t) => t.id), status,
@@ -211,6 +212,8 @@ export function PublishApi() {
                                 </Select>
                             </div>
                             <Input id="api-base-url" label="URL de base" type="url" value={form.base_url} onChange={(e) => set({ base_url: e.target.value })} error={errors.base_url} required placeholder="https://api.exemple.cd/v1" />
+                            <Input id="api-sandbox-url" label="URL du bac à sable (facultatif)" type="url" value={form.sandbox_url} onChange={(e) => set({ sandbox_url: e.target.value })} error={errors.sandbox_url} placeholder="https://sandbox.exemple.cd/v1"
+                                hint="Données de test : le Playground l'appelle par défaut. Il n'appelle que des adresses HTTPS." />
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <Input id="api-version" label="Version courante" value={form.version} onChange={(e) => set({ version: e.target.value })} error={errors.version} placeholder="v1.0.0" />
                                 <Input id="api-openapi" label="Spécification OpenAPI (facultatif)" type="url" value={form.openapi_url} onChange={(e) => set({ openapi_url: e.target.value })} error={errors.openapi_url} placeholder="https://…/openapi.json" />

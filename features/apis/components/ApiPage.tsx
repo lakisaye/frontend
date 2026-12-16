@@ -1,7 +1,7 @@
 "use client";
 
 import {
-    ArrowLeft, BookOpen, Check, Copy, FolderGit2, GitBranch, Globe, Heart, LayoutGrid, Lock, MessageSquare, Pencil,
+    ArrowLeft, BookOpen, Check, Copy, FlaskConical, FolderGit2, GitBranch, Globe, Heart, LayoutGrid, Lock, MessageSquare, Pencil,
     Share2, Star, Tag,
 } from "lucide-react";
 import Link from "next/link";
@@ -161,6 +161,12 @@ export function ApiPage({ slug }: { slug: string }) {
                             {copied === "share" ? <Check className="size-3.5 text-emerald-600" aria-hidden="true" /> : <Share2 className="size-3.5" aria-hidden="true" />}
                             {copied === "share" ? "Lien copié" : "Partager"}
                         </button>
+                        {api.status !== "archived" && (
+                            <Link href={`/explore/playground?api=${api.slug}`}
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100">
+                                <FlaskConical className="size-3.5" aria-hidden="true" /> Tester
+                            </Link>
+                        )}
                         {api.can_manage && (
                             <Link href={`/explore/publish?edit=${api.slug}`}
                                 className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">

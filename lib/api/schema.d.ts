@@ -214,6 +214,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/apis/{slug}/playground/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Exécuter une requête dans le Playground
+         * @description Relaie un appel vers l'API (URL de base ou bac à sable déclarés uniquement).
+         */
+        post: operations["apis_playground_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/{slug}/playground/stats/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Statistiques anonymes d'usage du Playground, pour les gestionnaires de l'API. */
+        get: operations["apis_playground_stats_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/apis/{slug}/reviews/": {
         parameters: {
             query?: never;
@@ -408,6 +445,44 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["apis_plans_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/playground/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Mes appels des 30 derniers jours (100 au plus), et effacement. */
+        get: operations["apis_playground_history_list"];
+        put?: never;
+        post?: never;
+        /**
+         * Effacer mon historique (tout, ou d'une API)
+         * @description Mes appels des 30 derniers jours (100 au plus), et effacement.
+         */
+        delete: operations["apis_playground_history_clear"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/playground/history/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Effacer un appel de mon historique */
+        delete: operations["apis_playground_history_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2335,6 +2410,12 @@ export interface components {
              */
             readonly base_url: string;
             /**
+             * URL du bac à sable
+             * Format: uri
+             * @description Facultative : le Playground l'utilise par défaut (données de test).
+             */
+            readonly sandbox_url: string;
+            /**
              * Site officiel
              * Format: uri
              */
@@ -2530,6 +2611,11 @@ export interface components {
              * Format: uri
              */
             base_url: string;
+            /**
+             * URL du bac à sable
+             * @description Facultative : le Playground l'utilise par défaut (données de test).
+             */
+            sandbox_url?: string;
             /** Site officiel */
             website?: string;
             /** Spécification OpenAPI */
@@ -3794,6 +3880,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["OrganizationSummary"][];
         };
+        PaginatedPlaygroundCallList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PlaygroundCall"][];
+        };
         PaginatedPostList: {
             /**
              * Format: uri
@@ -3924,6 +4025,11 @@ export interface components {
              * Format: uri
              */
             base_url?: string;
+            /**
+             * URL du bac à sable
+             * @description Facultative : le Playground l'utilise par défaut (données de test).
+             */
+            sandbox_url?: string;
             /** Site officiel */
             website?: string;
             /** Spécification OpenAPI */
@@ -4214,6 +4320,136 @@ export interface components {
             /** Format: int64 */
             position?: number;
         };
+        PlaygroundApi: {
+            /** Identifiant */
+            readonly slug: string;
+            /** Nom */
+            readonly name: string;
+            /** Couleur */
+            readonly tone: components["schemas"]["ApiToneEnum"];
+        };
+        /**
+         * @description * `header` - En-tête
+         *     * `query` - Paramètre
+         * @enum {string}
+         */
+        PlaygroundAuthLocationEnum: "header" | "query";
+        PlaygroundAuthRequest: {
+            /** @default none */
+            type: components["schemas"]["PlaygroundAuthTypeEnum"];
+            /**
+             * @description Clé d'API : nom de l'en-tête ou du paramètre.
+             * @default
+             */
+            name: string;
+            /** @default header */
+            location: components["schemas"]["PlaygroundAuthLocationEnum"];
+            /**
+             * @description Jamais enregistrée.
+             * @default
+             */
+            value: string;
+        };
+        /**
+         * @description * `none` - Aucune
+         *     * `bearer` - Bearer
+         *     * `api_key` - Clé d'API
+         * @enum {string}
+         */
+        PlaygroundAuthTypeEnum: "none" | "bearer" | "api_key";
+        PlaygroundCall: {
+            /** Format: uuid */
+            readonly id: string;
+            api: components["schemas"]["PlaygroundApi"];
+            /** Format: uuid */
+            readonly endpoint: string | null;
+            readonly endpoint_summary: string;
+            readonly target: components["schemas"]["PlaygroundTargetEnum"];
+            readonly method: components["schemas"]["HttpMethodEnum"];
+            readonly path: string;
+            query: components["schemas"]["PlaygroundStoredPair"][];
+            headers: components["schemas"]["PlaygroundStoredPair"][];
+            readonly body: string;
+            readonly auth_type: string;
+            readonly status_code: number | null;
+            readonly error: string;
+            readonly duration_ms: number;
+            readonly response_size: number;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        PlaygroundEndpointStats: {
+            calls: number;
+            /** Format: double */
+            success_rate: number | null;
+            median_ms: number | null;
+            /** Format: uuid */
+            id: string;
+            method: string;
+            path: string;
+        };
+        PlaygroundHeader: {
+            name: string;
+            value: string;
+        };
+        PlaygroundPairRequest: {
+            key: string;
+            /** @default  */
+            value: string;
+        };
+        PlaygroundRequestRequest: {
+            /**
+             * @description Par défaut : bac à sable s'il existe, sinon production.
+             *
+             *     * `sandbox` - Bac à sable
+             *     * `base` - Production
+             */
+            target?: components["schemas"]["PlaygroundTargetEnum"];
+            method: components["schemas"]["HttpMethodEnum"];
+            /** @default / */
+            path: string;
+            query?: components["schemas"]["PlaygroundPairRequest"][];
+            headers?: components["schemas"]["PlaygroundPairRequest"][];
+            auth?: components["schemas"]["PlaygroundAuthRequest"];
+            body?: string;
+        };
+        PlaygroundResult: {
+            status_code: number | null;
+            reason: string;
+            headers: components["schemas"]["PlaygroundHeader"][];
+            /** @description Vide si la réponse n'est pas du texte. */
+            body: string | null;
+            content_type: string;
+            /** @description blocked, dns, timeout, too_large, tls, network ou vide. */
+            error: string;
+            error_message: string;
+            call: components["schemas"]["PlaygroundCall"];
+        };
+        PlaygroundStats: {
+            calls: number;
+            /** Format: double */
+            success_rate: number | null;
+            median_ms: number | null;
+            days: number;
+            endpoints: components["schemas"]["PlaygroundEndpointStats"][];
+            undocumented: components["schemas"]["PlaygroundSummary"];
+        };
+        PlaygroundStoredPair: {
+            key: string;
+            value: string;
+        };
+        PlaygroundSummary: {
+            calls: number;
+            /** Format: double */
+            success_rate: number | null;
+            median_ms: number | null;
+        };
+        /**
+         * @description * `sandbox` - Bac à sable
+         *     * `base` - Production
+         * @enum {string}
+         */
+        PlaygroundTargetEnum: "sandbox" | "base";
         Post: {
             /** Format: uuid */
             readonly id: string;
@@ -5618,6 +5854,60 @@ export interface operations {
             };
         };
     };
+    apis_playground_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaygroundRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PlaygroundRequestRequest"];
+                "multipart/form-data": components["schemas"]["PlaygroundRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaygroundResult"];
+                };
+            };
+        };
+    };
+    apis_playground_stats_retrieve: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `7` - 7 jours
+                 *     * `30` - 30 jours
+                 */
+                days?: 7 | 30;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaygroundStats"];
+                };
+            };
+        };
+    };
     apis_reviews_list: {
         parameters: {
             query?: {
@@ -5991,6 +6281,71 @@ export interface operations {
         };
     };
     apis_plans_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apis_playground_history_list: {
+        parameters: {
+            query?: {
+                api?: string;
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPlaygroundCallList"];
+                };
+            };
+        };
+    };
+    apis_playground_history_clear: {
+        parameters: {
+            query?: {
+                api?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apis_playground_history_destroy: {
         parameters: {
             query?: never;
             header?: never;

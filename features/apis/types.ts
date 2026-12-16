@@ -54,3 +54,12 @@ export interface ApiFilters {
     sort?: ApiSort;
     page?: number;
 }
+
+// --- Playground -------------------------------------------------------------------------
+export type PlaygroundInput = Schemas["PlaygroundRequestRequest"];
+export type PlaygroundResult = Schemas["PlaygroundResult"];
+export type PlaygroundCall = Schemas["PlaygroundCall"];
+export type PlaygroundStats = Schemas["PlaygroundStats"];
+export type PlaygroundTarget = Schemas["PlaygroundTargetEnum"];
+export type PlaygroundAuthType = Schemas["PlaygroundAuthTypeEnum"];
+export type PlaygroundAuthLocation = Schemas["PlaygroundAuthLocationEnum"];
