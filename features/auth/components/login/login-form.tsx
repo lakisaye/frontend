@@ -8,7 +8,7 @@ import {
     Lock,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginPayload, loginSchema, type LoginValues } from '@/features/auth/shema/login-shema';
 import { isApiError } from '@/lib/api/errors';
@@ -44,9 +44,10 @@ export default function LoginForm() {
         setError,
         setValue,
         setFocus,
+        control,
     } = useForm<LoginValues>({
         resolver: zodResolver(loginSchema),
-        defaultValues: { username: "", password: "" },
+        defaultValues: { username: "", password: "", remember: false },
     });
 
     async function onSubmit(data: LoginValues) {
@@ -153,11 +154,22 @@ export default function LoginForm() {
             </Field>
 
             <Field orientation="horizontal">
-                <Checkbox
-                    id="terms"
-                    defaultChecked={false}
+                <Controller
+                    control={control}
+                    name="remember"
+                    render={({ field }) => (
+                        <Checkbox
+                            id="remember"
+                            name={field.name}
+                            checked={field.value}
+                            onCheckedChange={(checked) => field.onChange(checked === true)}
+                            onBlur={field.onBlur}
+                            inputRef={field.ref}
+                            aria-labelledby="remember-label"
+                        />
+                    )}
                 />
-                <FieldLabel htmlFor="terms">
+                <FieldLabel id="remember-label" htmlFor="remember">
                     Se souvenir de moi
                 </FieldLabel>
             </Field>
