@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTwoWaySticky } from "@/lib/hooks/use-two-way-sticky";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, Check, Eye, ShieldCheck, Sparkles } from "lucide-react";
 import { m } from "motion/react";
@@ -49,6 +50,8 @@ export function OnboardingWizard() {
     const { user } = useSession();
     const [state, setState] = useState<OnboardingState>(INITIAL_STATE);
     const [stepIndex, setStepIndex] = useState(0);
+    // Aperçu du profil plus haut que l'écran : collé par le bas en descendant, par le haut en remontant.
+    const previewRef = useTwoWaySticky<HTMLDivElement>({ top: 104 });
     const headingRef = useRef<HTMLHeadingElement>(null);
     const firstRender = useRef(true);
     const [ready, setReady] = useState(false);
@@ -302,7 +305,7 @@ export function OnboardingWizard() {
 
                 {/* Aperçu en direct */}
                 <aside className="hidden xl:block" aria-label="Aperçu de votre profil">
-                    <div className="sticky top-26 space-y-3">
+                    <div ref={previewRef} className="sticky top-26 space-y-3">
                         <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
                             <Eye className="size-3.5" /> Aperçu de votre profil
                         </p>

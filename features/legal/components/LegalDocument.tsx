@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, FileText, Info, ShieldCheck } from "lucide-react";
 
+import { TwoWaySticky } from "@/components/shared/TwoWaySticky";
+
 import logo from "@/public/logo.png";
 import { cn } from "cn";
 
@@ -75,23 +77,26 @@ export function LegalDocument({ document }: { document: LegalDocumentData }) {
                 )}
 
                 <div className="mt-10 grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-12">
-                    <aside className="lg:sticky lg:top-24 lg:self-start">
-                        <nav aria-label="Sommaire" className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/70">
-                            <p className="px-2 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Sommaire</p>
-                            <ol className="space-y-0.5">
-                                {document.sections.map((section, index) => (
-                                    <li key={section.id}>
-                                        <a
-                                            href={`#${section.id}`}
-                                            className="flex gap-2 rounded-lg px-2 py-1.5 text-sm text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
-                                        >
-                                            <span className="w-5 shrink-0 tabular-nums text-slate-400">{index + 1}.</span>
-                                            <span>{section.title}</span>
-                                        </a>
-                                    </li>
-                                ))}
-                            </ol>
-                        </nav>
+                    {/* Sommaire collant dans les deux sens : il peut être plus haut que l'écran. */}
+                    <aside>
+                        <TwoWaySticky top={96} className="lg:sticky lg:top-24">
+                            <nav aria-label="Sommaire" className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/70">
+                                <p className="px-2 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Sommaire</p>
+                                <ol className="space-y-0.5">
+                                    {document.sections.map((section, index) => (
+                                        <li key={section.id}>
+                                            <a
+                                                href={`#${section.id}`}
+                                                className="flex gap-2 rounded-lg px-2 py-1.5 text-sm text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+                                            >
+                                                <span className="w-5 shrink-0 tabular-nums text-slate-400">{index + 1}.</span>
+                                                <span>{section.title}</span>
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ol>
+                            </nav>
+                        </TwoWaySticky>
                     </aside>
 
                     <article className="rounded-2xl bg-white px-5 py-8 shadow-sm ring-1 ring-slate-200/70 sm:px-10 sm:py-10">

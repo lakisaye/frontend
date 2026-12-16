@@ -15,6 +15,7 @@ import { PostCard } from "./PostCard";
 import { PostComposer, type ComposerExtraKind } from "./PostComposer";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import { SkeletonPost } from "@/components/shared/skeletons";
+import { useTwoWaySticky } from "@/lib/hooks/use-two-way-sticky";
 
 type FeedTab = "all" | "following" | "code" | "question" | "project" | "saved";
 
@@ -32,6 +33,8 @@ export function HomeFeed({ composerExtraKinds }: { composerExtraKinds?: Composer
     const router = useRouter();
     const params = useSearchParams();
     const [tab, setTab] = useState<FeedTab>("all");
+    // Colonne de gauche plus haute que l'écran : collée par le bas en descendant, par le haut en remontant.
+    const sidebarRef = useTwoWaySticky<HTMLDivElement>();
     const [searchInput, setSearchInput] = useState("");
     const [search, setSearch] = useState("");
     const tag = params.get("tag") ?? "";
@@ -85,7 +88,7 @@ export function HomeFeed({ composerExtraKinds }: { composerExtraKinds?: Composer
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <aside aria-label="Espace personnel" className="hidden lg:col-span-3 lg:block">
-                    <div className="sticky top-20 space-y-5">
+                    <div ref={sidebarRef} className="sticky top-20 space-y-5">
                         <MyProfileCard profile={profile} />
                         <SuggestionsCard onFollowChange={() => setFollowVersion((n) => n + 1)} />
                     </div>
