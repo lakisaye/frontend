@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { BookmarkPlus, UserPlus } from 'lucide-react';
+import Link from 'next/link';
+import { BookmarkPlus, ChevronDown, CircleUserRound, UserPlus } from 'lucide-react';
 
-import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { Spinner } from '@/components/ui/spinner';
 import { ProfileAvatar } from '@/features/profiles/components/ProfileAvatar';
 
@@ -11,15 +12,19 @@ import { forgetSavedLogin, listSavedLogins, loginWithSavedLogin, saveCurrentLogi
 import { navigateTo } from '../authHelpers';
 import { useSession } from '../SessionProvider';
 
+/** Nombre d'autres comptes visibles avant « Voir tous les profils ». */
+const PREVIEW = 1;
+
 /**
- * Section « Changer de compte » du menu profil : les autres comptes enregistrés sur
- * cet appareil (bascule en un clic), « Enregistrer ce compte » et « Ajouter un compte ».
- * Chargée à l'ouverture du menu.
+ * Carte du haut du menu profil : mon profil, les autres comptes enregistrés sur cet
+ * appareil (bascule en un clic) et « Voir tous les profils » (tous les comptes,
+ * « Enregistrer ce compte », « Ajouter un compte »). Chargée à l'ouverture du menu.
  */
-export function AccountSwitcher() {
+export function AccountSwitcher({ name, avatar }: { name: string; avatar?: string | null }) {
     const { logout } = useSession();
     const [accounts, setAccounts] = useState<SavedLogin[] | null>(null);
     const [switching, setSwitching] = useState<string | null>(null);
+    const [expanded, setExpanded] = useState(false);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -29,6 +34,7 @@ export function AccountSwitcher() {
 
     const others = (accounts ?? []).filter((account) => !account.is_current);
     const currentSaved = (accounts ?? []).some((account) => account.is_current);
+    const shown = expanded ? others : others.slice(0, PREVIEW);
 
     async function switchTo(account: SavedLogin) {
         setSwitching(account.id);
@@ -48,43 +54,69 @@ export function AccountSwitcher() {
         if (saved) setAccounts((list) => [saved, ...(list ?? []).filter((item) => !item.is_current)]);
     }
 
+    const row = 'gap-3 rounded-lg px-2 py-2 text-[15px] font-semibold text-slate-900 focus:bg-slate-100';
+
     return (
-        <>
-            <DropdownMenuGroup>
-                <DropdownMenuLabel>Changer de compte</DropdownMenuLabel>
-                {accounts === null && (
-                    <div className="flex items-center gap-2 px-2 py-2 text-xs text-slate-500" role="status">
-                        <Spinner /> Chargement…
-                    </div>
-                )}
-                {others.map((account) => (
+        <div className="rounded-xl bg-white p-1.5 shadow-[0_2px_12px_rgba(15,23,42,0.12)] ring-1 ring-slate-200/70">
+            <DropdownMenuItem className={row} render={<Link href="/profile" />}>
+                <ProfileAvatar name={name} src={avatar} size="md" />
+                <span className="min-w-0 flex-1 truncate">{name}</span>
+            </DropdownMenuItem>
+
+            {accounts === null && (
+                <div className="flex items-center gap-2 px-3 py-2 text-xs text-slate-500" role="status">
+                    <Spinner /> Chargement des comptes…
+                </div>
+            )}
+
+            {shown.map((account) => (
+                <div key={account.id}>
+                    <div className="mx-2 my-1 h-px bg-slate-200" aria-hidden="true" />
                     <DropdownMenuItem
-                        key={account.id}
-                        className="py-1.5"
+                        className={row}
                         disabled={switching !== null}
                         closeOnClick={false}
                         onClick={() => void switchTo(account)}
+                        aria-label={`Basculer vers ${account.display_name}`}
                     >
-                        <ProfileAvatar name={account.display_name} src={account.avatar} size="sm" />
+                        <ProfileAvatar name={account.display_name} src={account.avatar} size="md" />
                         <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm font-medium text-slate-900">{account.display_name}</span>
-                            <span className="block truncate text-xs text-slate-500">@{account.username}</span>
+                            <span className="block truncate">{account.display_name}</span>
+                            <span className="block truncate text-xs font-normal text-slate-500">@{account.username}</span>
                         </span>
                         {switching === account.id && <Spinner />}
                     </DropdownMenuItem>
-                ))}
-                {accounts !== null && !currentSaved && (
-                    <DropdownMenuItem className="py-2" onClick={() => void saveThisAccount()}>
-                        <BookmarkPlus />
-                        Enregistrer ce compte sur cet appareil
+                </div>
+            ))}
+
+            {expanded && (
+                <>
+                    <div className="mx-2 my-1 h-px bg-slate-200" aria-hidden="true" />
+                    {accounts !== null && !currentSaved && (
+                        <DropdownMenuItem className="gap-3 rounded-lg px-2 py-2 text-sm font-medium text-slate-800 focus:bg-slate-100"
+                            onClick={() => void saveThisAccount()} closeOnClick={false}>
+                            <span className="flex size-9 items-center justify-center rounded-full bg-slate-100"><BookmarkPlus className="size-[18px]" /></span>
+                            Enregistrer ce compte sur cet appareil
+                        </DropdownMenuItem>
+                    )}
+                    <DropdownMenuItem className="gap-3 rounded-lg px-2 py-2 text-sm font-medium text-slate-800 focus:bg-slate-100"
+                        disabled={switching !== null} onClick={() => void logout()}>
+                        <span className="flex size-9 items-center justify-center rounded-full bg-slate-100"><UserPlus className="size-[18px]" /></span>
+                        Ajouter un compte
                     </DropdownMenuItem>
-                )}
-                <DropdownMenuItem className="py-2" disabled={switching !== null} onClick={() => void logout()}>
-                    <UserPlus />
-                    Ajouter un compte
-                </DropdownMenuItem>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-        </>
+                </>
+            )}
+
+            <div className="mx-2 my-1 h-px bg-slate-200" aria-hidden="true" />
+            <DropdownMenuItem
+                closeOnClick={false}
+                onClick={() => setExpanded((value) => !value)}
+                aria-expanded={expanded}
+                className="mx-1 mt-1.5 mb-1 justify-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-900 focus:bg-slate-200"
+            >
+                {expanded ? <ChevronDown className="size-[18px] rotate-180" /> : <CircleUserRound className="size-[18px]" />}
+                {expanded ? 'Réduire' : 'Voir tous les profils'}
+            </DropdownMenuItem>
+        </div>
     );
 }
