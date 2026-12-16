@@ -1440,6 +1440,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/profiles/me/onboarding/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Onboarding : état (GET) et enregistrement de toutes les étapes en une fois (POST). */
+        get: operations["profiles_me_onboarding_retrieve"];
+        put?: never;
+        /** @description Onboarding : état (GET) et enregistrement de toutes les étapes en une fois (POST). */
+        post: operations["profiles_me_onboarding_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/me/onboarding/skip/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description « Passer pour l'instant » : l'onboarding n'est plus proposé à la connexion. */
+        post: operations["profiles_me_onboarding_skip_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profiles/me/skills/": {
         parameters: {
             query?: never;
@@ -2111,6 +2146,13 @@ export interface components {
              */
             answer: string | null;
         };
+        /**
+         * @description * `developer` - Développeur
+         *     * `entrepreneur` - Entrepreneur
+         *     * `both` - Développeur et entrepreneur
+         * @enum {string}
+         */
+        AccountTypeEnum: "developer" | "entrepreneur" | "both";
         Answer: {
             /** Format: uuid */
             readonly id: string;
@@ -2442,6 +2484,13 @@ export interface components {
         BannerToneEnum: "blue" | "orange" | "emerald" | "slate" | "violet";
         /** @enum {unknown} */
         BlankEnum: "";
+        /**
+         * @description * `freelance` - Mission ponctuelle
+         *     * `hire` - Recrutement
+         *     * `cofounder` - Associé technique
+         * @enum {string}
+         */
+        CollaborationEnum: "freelance" | "hire" | "cofounder";
         Collaborator: {
             /** Format: uuid */
             readonly id: string;
@@ -2991,6 +3040,14 @@ export interface components {
             readonly is_current: boolean;
             description?: string;
         };
+        /**
+         * @description * `student` - Étudiant
+         *     * `junior` - Junior
+         *     * `confirmed` - Confirmé
+         *     * `senior` - Senior
+         * @enum {string}
+         */
+        ExperienceLevelEnum: "student" | "junior" | "confirmed" | "senior";
         ExperienceRequest: {
             /** Poste */
             title: string;
@@ -3021,6 +3078,16 @@ export interface components {
         FollowRequest: {
             following: boolean;
         };
+        /**
+         * @description * `website` - Un site web
+         *     * `mobile_app` - Une application mobile
+         *     * `ecommerce` - Une boutique en ligne
+         *     * `automation` - Automatiser une tâche
+         *     * `integration` - Connecter mes outils
+         *     * `advice` - Besoin de conseils
+         * @enum {string}
+         */
+        GoalsEnum: "website" | "mobile_app" | "ecommerce" | "automation" | "integration" | "advice";
         HashtagTrend: {
             name: string;
             posts_count: number;
@@ -3117,6 +3184,15 @@ export interface components {
             /** Format: binary */
             logo: string;
         };
+        /**
+         * @description * `freelance` - Missions freelance
+         *     * `job` - Un emploi
+         *     * `open_source` - Projets open source
+         *     * `mentoring` - Du mentorat
+         *     * `cofounder` - Rejoindre une startup
+         * @enum {string}
+         */
+        LookingForEnum: "freelance" | "job" | "open_source" | "mentoring" | "cofounder";
         /**
          * @description Compte de l'utilisateur connecté.
          *
@@ -3331,6 +3407,40 @@ export interface components {
         };
         /** @enum {unknown} */
         NullEnum: null;
+        OnboardingCompanyRequest: {
+            name: string;
+            sector?: components["schemas"]["SectorEnum"] | components["schemas"]["BlankEnum"];
+            size?: components["schemas"]["OrganizationSizeEnum"] | components["schemas"]["BlankEnum"];
+            website?: string;
+        };
+        OnboardingNeedRequest: {
+            goals?: components["schemas"]["GoalsEnum"][];
+            collaboration?: components["schemas"]["CollaborationEnum"][];
+            timeline?: components["schemas"]["TimelineEnum"] | components["schemas"]["BlankEnum"];
+        };
+        /** @description Toutes les étapes de l'onboarding, envoyées en une fois. */
+        OnboardingRequest: {
+            account_type: components["schemas"]["AccountTypeEnum"];
+            first_name: string;
+            last_name: string;
+            headline?: string;
+            location?: string;
+            bio?: string;
+            skills?: components["schemas"]["SkillInputRequest"][];
+            experience_level?: components["schemas"]["ExperienceLevelEnum"] | components["schemas"]["BlankEnum"];
+            /** @default false */
+            open_to_opportunities: boolean;
+            looking_for?: components["schemas"]["LookingForEnum"][];
+            company?: components["schemas"]["OnboardingCompanyRequest"] | null;
+            need?: components["schemas"]["OnboardingNeedRequest"] | null;
+        };
+        /** @description État de l'onboarding du membre connecté (+ valeurs pour pré-remplir). */
+        OnboardingStatus: {
+            completed: boolean;
+            account_type: string;
+            first_name: string;
+            last_name: string;
+        };
         Organization: {
             /** Format: uuid */
             readonly id: string;
@@ -3363,6 +3473,9 @@ export interface components {
             /** Taille */
             size?: components["schemas"]["OrganizationSizeEnum"] | components["schemas"]["BlankEnum"];
             readonly size_label: string;
+            /** Secteur d'activité */
+            sector?: components["schemas"]["SectorEnum"] | components["schemas"]["BlankEnum"];
+            readonly sector_label: string;
             /** Année de création */
             founded_year?: number | null;
             readonly technologies: components["schemas"]["TechnologySummary"][];
@@ -3437,6 +3550,8 @@ export interface components {
             location?: string;
             /** Taille */
             size?: components["schemas"]["OrganizationSizeEnum"] | components["schemas"]["BlankEnum"];
+            /** Secteur d'activité */
+            sector?: components["schemas"]["SectorEnum"] | components["schemas"]["BlankEnum"];
             /** Année de création */
             founded_year?: number | null;
             technologies?: string[];
@@ -3878,6 +3993,8 @@ export interface components {
             location?: string;
             /** Taille */
             size?: components["schemas"]["OrganizationSizeEnum"] | components["schemas"]["BlankEnum"];
+            /** Secteur d'activité */
+            sector?: components["schemas"]["SectorEnum"] | components["schemas"]["BlankEnum"];
             /** Année de création */
             founded_year?: number | null;
             technologies?: string[];
@@ -4639,6 +4756,20 @@ export interface components {
             /** @default  */
             caption: string;
         };
+        /**
+         * @description * `commerce` - Commerce & distribution
+         *     * `finance` - Finance & assurance
+         *     * `health` - Santé
+         *     * `agriculture` - Agriculture & agroalimentaire
+         *     * `education` - Éducation & formation
+         *     * `logistics` - Transport & logistique
+         *     * `media` - Médias & communication
+         *     * `public` - Secteur public & ONG
+         *     * `tech` - Numérique & services
+         *     * `other` - Autre
+         * @enum {string}
+         */
+        SectorEnum: "commerce" | "finance" | "health" | "agriculture" | "education" | "logistics" | "media" | "public" | "tech" | "other";
         SkillInputRequest: {
             /** Format: uuid */
             technology: string;
@@ -4787,6 +4918,13 @@ export interface components {
             /** @default staging */
             environment: components["schemas"]["TestEnvironmentEnum"];
         };
+        /**
+         * @description * `asap` - Dès que possible
+         *     * `1-3_months` - Dans 1 à 3 mois
+         *     * `exploring` - Se renseigne
+         * @enum {string}
+         */
+        TimelineEnum: "asap" | "1-3_months" | "exploring";
         Toggle: {
             starred?: boolean;
             following?: boolean;
@@ -7992,6 +8130,69 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    profiles_me_onboarding_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingStatus"];
+                };
+            };
+        };
+    };
+    profiles_me_onboarding_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnboardingRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OnboardingRequest"];
+                "multipart/form-data": components["schemas"]["OnboardingRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingStatus"];
+                };
+            };
+        };
+    };
+    profiles_me_onboarding_skip_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingStatus"];
+                };
             };
         };
     };
