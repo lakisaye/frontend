@@ -6,6 +6,8 @@ describe("redirections d'authentification", () => {
     it("reconnaît les routes publiques et leurs sous-chemins", () => {
         expect(isPublicRoute("/login")).toBe(true);
         expect(isPublicRoute("/technologies")).toBe(true);
+        expect(isPublicRoute("/terms")).toBe(true);
+        expect(isPublicRoute("/privacy")).toBe(true);
         expect(isPublicRoute("/technologies/python")).toBe(true);
         expect(isPublicRoute("/home")).toBe(false);
         expect(isPublicRoute("/loginx")).toBe(false);

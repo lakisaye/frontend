@@ -3,7 +3,8 @@
 import { evaluatePasswordStrength } from "@/features/auth/components/authHelpers";
 import { ArrowRight, AtSign, Mail, Lock, EyeOff, Eye, Check } from "lucide-react";
 import { useMemo, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import Link from "next/link";
 import { isApiError } from "@/lib/api/errors";
 import { splitAllauthErrors } from "../../lib/allauth-errors";
 import { registerSchema, type RegisterValues } from "../../shema/register-shema";
@@ -40,10 +41,12 @@ export default function RegisterForm() {
             password2: "",
             username: "",
             email: "",
+            terms: false,
         }
     });
 
     const password = useWatch({ control, name: "password" });
+    const termsAccepted = useWatch({ control, name: "terms" });
     const strength = useMemo(() => evaluatePasswordStrength(password), [password]);
 
 
@@ -55,7 +58,7 @@ export default function RegisterForm() {
         // (sinon un second clic relancerait la requête pendant le chargement de la page suivante).
         let leaving = false;
         try {
-            const result = await registerService({ username: data.username, email: data.email, password: data.password });
+            const result = await registerService({ username: data.username, email: data.email, password: data.password, terms: data.terms });
             saveAuthDraft({ email: data.email, fullName: data.username });
 
             if (result.meta?.is_authenticated) {
@@ -79,7 +82,7 @@ export default function RegisterForm() {
             }
 
             // Erreurs du serveur (« nom déjà pris », « mot de passe trop courant »…) : sous le bon champ.
-            const { fieldErrors, formError } = splitAllauthErrors(err, ["username", "email", "password"] as const);
+            const { fieldErrors, formError } = splitAllauthErrors(err, ["username", "email", "password", "terms"] as const);
             const fields = Object.keys(fieldErrors) as (keyof typeof fieldErrors)[];
             for (const field of fields) {
                 setError(field, { type: "server", message: fieldErrors[field] });
@@ -221,17 +224,39 @@ export default function RegisterForm() {
                     <FieldDescription>{errors.password2 && errors.password2.message}</FieldDescription>
                 </Field>
 
-                <Field orientation="horizontal">
-                    <Checkbox
-                        id="terms"
-                        defaultChecked={false}
+                <Field orientation="horizontal" data-invalid={!!errors.terms}>
+                    <Controller
+                        control={control}
+                        name="terms"
+                        render={({ field }) => (
+                            <Checkbox
+                                id="terms"
+                                name={field.name}
+                                checked={field.value}
+                                onCheckedChange={(checked) => field.onChange(checked === true)}
+                                onBlur={field.onBlur}
+                                inputRef={field.ref}
+                                aria-invalid={!!errors.terms}
+                                aria-labelledby="terms-label"
+                                aria-describedby="terms-help"
+                            />
+                        )}
                     />
                     <FieldContent>
-                        <FieldLabel htmlFor="terms">
-                            Conditions d&apos;utilisation et la politique de confidentialité.
+                        <FieldLabel id="terms-label" htmlFor="terms" className="block font-normal leading-snug">
+                            J&apos;accepte les{" "}
+                            {/* Nouvel onglet : le formulaire déjà rempli n'est pas perdu. */}
+                            <Link href="/terms" target="_blank" className="font-semibold text-blue-600 hover:underline">
+                                conditions d&apos;utilisation
+                            </Link>{" "}
+                            et la{" "}
+                            <Link href="/privacy" target="_blank" className="font-semibold text-blue-600 hover:underline">
+                                politique de confidentialité
+                            </Link>{" "}
+                            de Sangisa.
                         </FieldLabel>
-                        <FieldDescription>
-                            En cochant cette case, vous acceptez les conditions de Sangisa.
+                        <FieldDescription id="terms-help">
+                            {errors.terms?.message ?? "Obligatoire pour créer votre compte."}
                         </FieldDescription>
                     </FieldContent>
                 </Field>
@@ -239,7 +264,8 @@ export default function RegisterForm() {
 
             <Button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || !termsAccepted}
+                title={termsAccepted ? undefined : "Acceptez les conditions pour continuer"}
                 variant="auth">
                 {submitting && <Spinner />}
                 S&apos;inscrire <ArrowRight className="h-4 w-4" aria-hidden="true" />

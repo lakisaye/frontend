@@ -21,6 +21,7 @@ export async function signupAndVerify(page: Page, username: string, password = P
     await page.locator("#email").fill(`${username}@example.com`);
     await page.locator("#password").fill(password);
     await page.locator("#password2").fill(password);
+    await page.locator("#terms").click();
     await page.getByRole("button", { name: /S'inscrire/ }).click();
 
     await page.waitForURL("**/verify-email");

@@ -40,6 +40,10 @@ export const registerSchema = z
             if (failed) ctx.addIssue({ code: "custom", message: failed.message });
         }),
         password2: z.string().min(1, "Confirmez votre mot de passe."),
+        // Obligatoire (vérifié aussi par le serveur) : le bouton reste grisé tant que la case est vide.
+        terms: z.boolean().refine((value) => value, {
+            message: "Vous devez accepter les conditions d'utilisation et la politique de confidentialité.",
+        }),
     })
     .refine((data) => !data.password2 || data.password === data.password2, {
         message: "Les deux mots de passe ne sont pas identiques.",

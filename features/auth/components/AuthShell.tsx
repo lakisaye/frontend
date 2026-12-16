@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import { HeartHandshake, MessageCircle, Users } from 'lucide-react';
 import { Avatar } from '@/components/Avatar';
 
@@ -85,6 +86,13 @@ export function AuthShell({
           </section>
         </div>
       </main>
+      <footer className="px-4 pb-6 text-center text-xs text-slate-500">
+        <nav aria-label="Informations légales" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+          <Link href="/terms" className="hover:text-slate-900 hover:underline">Conditions d&apos;utilisation</Link>
+          <Link href="/privacy" className="hover:text-slate-900 hover:underline">Politique de confidentialité</Link>
+          <span>© Sangisa</span>
+        </nav>
+      </footer>
     </div>
   );
 }

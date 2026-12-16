@@ -6,6 +6,8 @@ export const PUBLIC_ROUTES = [
     "/reset-password",
     "/verify-email",
     "/verify-2fa",
+    "/terms",
+    "/privacy",
     "/technologies",
     "/organizations",
     "/members",
