@@ -22,6 +22,98 @@ export interface paths {
         patch: operations["accounts_me_partial_update"];
         trace?: never;
     };
+    "/api/v1/accounts/me/saved-devices/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Appareils sur lesquels le compte connecté est enregistré. */
+        get: operations["accounts_me_saved_devices_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounts/me/saved-devices/{saved_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description DELETE : annule l'enregistrement du compte sur un appareil (y compris un autre). */
+        delete: operations["accounts_me_saved_devices_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounts/saved-logins/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description GET : comptes enregistrés sur cet appareil (accessible sans être connecté).
+         *     POST : enregistre le compte connecté sur cet appareil.
+         */
+        get: operations["accounts_saved_logins_list"];
+        put?: never;
+        /**
+         * @description GET : comptes enregistrés sur cet appareil (accessible sans être connecté).
+         *     POST : enregistre le compte connecté sur cet appareil.
+         */
+        post: operations["accounts_saved_logins_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounts/saved-logins/{saved_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description DELETE : retire un compte enregistré de cet appareil. */
+        delete: operations["accounts_saved_logins_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounts/saved-logins/{saved_id}/login/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description POST : se connecte (ou bascule) sur un compte enregistré de cet appareil. */
+        post: operations["accounts_saved_logins_login_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/apis/": {
         parameters: {
             query?: never;
@@ -4733,6 +4825,26 @@ export interface components {
             /** Version testée */
             version_tested?: string;
         };
+        /** @description Appareil sur lequel le compte connecté est enregistré (Paramètres > Sécurité). */
+        SavedDevice: {
+            /** Format: uuid */
+            id: string;
+            device: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            last_used_at: string | null;
+            is_this_device: boolean;
+        };
+        /** @description Compte enregistré sur cet appareil (tuile de la page de connexion, menu de changement). */
+        SavedLogin: {
+            /** Format: uuid */
+            id: string;
+            username: string;
+            display_name: string;
+            avatar: string | null;
+            is_current: boolean;
+        };
         Screenshot: {
             /** Format: uuid */
             readonly id: string;
@@ -5051,6 +5163,138 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Me"];
                 };
+            };
+        };
+    };
+    accounts_me_saved_devices_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedDevice"][];
+                };
+            };
+        };
+    };
+    accounts_me_saved_devices_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                saved_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounts_saved_logins_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedLogin"][];
+                };
+            };
+        };
+    };
+    accounts_saved_logins_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedLogin"];
+                };
+            };
+        };
+    };
+    accounts_saved_logins_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                saved_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Pas enregistré sur cet appareil */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounts_saved_logins_login_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                saved_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedLogin"];
+                };
+            };
+            /** @description Compte enregistré introuvable ou expiré */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

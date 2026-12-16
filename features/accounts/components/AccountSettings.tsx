@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, LogOut, RotateCcw, Settings, ShieldCheck, UserRound } from "lucide-react";
+import { AlertCircle, LogOut, MonitorSmartphone, RotateCcw, Settings, ShieldCheck, UserRound } from "lucide-react";
 
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { PageHeaderCard } from "@/components/shared/Card";
@@ -12,6 +12,7 @@ import { meQuery } from "../queries";
 import type { Me } from "../types";
 import { AccountInfoForm } from "./AccountInfoForm";
 import { ChangePasswordForm } from "./ChangePasswordForm";
+import { SavedDevices } from "./SavedDevices";
 
 /** Page « Paramètres du compte » : informations, sécurité, session. */
 export function AccountSettings() {
@@ -59,6 +60,10 @@ export function AccountSettings() {
 
                     <Section icon={<ShieldCheck className="size-4" />} title="Sécurité" id="securite">
                         <ChangePasswordForm />
+                    </Section>
+
+                    <Section icon={<MonitorSmartphone className="size-4" />} title="Appareils enregistrés" id="appareils">
+                        <SavedDevices />
                     </Section>
 
                     <Section icon={<LogOut className="size-4" />} title="Session" id="session">

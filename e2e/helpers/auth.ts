@@ -21,7 +21,7 @@ export async function signupAndVerify(page: Page, username: string, password = P
     await page.locator("#email").fill(`${username}@example.com`);
     await page.locator("#password").fill(password);
     await page.locator("#password2").fill(password);
-    await page.locator("#terms").click();
+    await page.getByRole("checkbox", { name: /J.accepte les conditions/ }).click();
     await page.getByRole("button", { name: /S'inscrire/ }).click();
 
     await page.waitForURL("**/verify-email");
@@ -29,6 +29,9 @@ export async function signupAndVerify(page: Page, username: string, password = P
     await page.locator("#otp-verification").fill(await pendingCode(page.context()));
     await page.getByRole("button", { name: "Valider et continuer" }).click();
     await page.waitForURL("**/onboarding");
+    // Compte prêt à l'emploi : on passe l'onboarding (sinon chaque connexion y ramène).
+    await page.getByRole("button", { name: /^Passer/ }).click();
+    await page.waitForURL("**/home");
 }
 
 export async function login(page: Page, username: string, password: string) {
@@ -37,4 +40,12 @@ export async function login(page: Page, username: string, password: string) {
     await page.locator("#username").fill(username);
     await page.getByPlaceholder("Votre mot de passe").fill(password);
     await page.getByRole("button", { name: "Se connecter", exact: true }).click();
+
+    // Après une connexion par mot de passe, « Enregistrer vos informations de connexion ? »
+    // peut s'afficher : les tests répondent « Pas maintenant » pour continuer vers la page visée.
+    await page.waitForURL((url) => url.pathname !== "/login");
+    if (new URL(page.url()).pathname === "/save-login") {
+        await page.getByRole("button", { name: "Pas maintenant" }).click();
+        await page.waitForURL((url) => url.pathname !== "/save-login");
+    }
 }

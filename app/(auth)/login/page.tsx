@@ -1,5 +1,6 @@
 import { AuthShell } from '@/features/auth/components/AuthShell';
 import LoginForm from '@/features/auth/components/login/login-form';
+import { SavedLoginTiles } from '@/features/auth/components/saved-logins/SavedLoginTiles';
 import Link from 'next/link';
 import { GoogleLogo } from '@/components/googleLogo';
 import { GitHubLogo } from '@/components/githubLogo';
@@ -23,6 +24,10 @@ async function LoginPageContent() {
 
   return (
     <AuthShell
+      // Comptes enregistrés sur cet appareil (rien s'il n'y en a pas) ; la présentation
+      // de la communauté est réservée à l'inscription.
+      recentConnexion={<SavedLoginTiles />}
+      showCommunity={false}
       asideTitle="Partagez et construisez avec des personnes qui vous ressemblent."
       asideSubtitle="Retrouvez vos discussions, vos communautés, vos projets et les opportunités partagées chaque jour par vos pairs."
     >

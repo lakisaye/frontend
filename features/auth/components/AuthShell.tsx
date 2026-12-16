@@ -6,7 +6,10 @@ import { Avatar } from '@/components/Avatar';
 interface AuthShellProps {
   asideTitle: string;
   asideSubtitle: string;
+  /** « Connexions récentes » (page de connexion), affichées sous le titre de gauche. */
   recentConnexion?: React.ReactNode | null;
+  /** Membres et repères de la communauté sous le texte de gauche (inscription). */
+  showCommunity?: boolean;
   children: React.ReactNode;
 }
 
@@ -18,6 +21,7 @@ export function AuthShell({
   asideTitle,
   asideSubtitle,
   recentConnexion,
+  showCommunity = true,
   children,
 }: AuthShellProps) {
 
@@ -33,14 +37,16 @@ export function AuthShell({
               <h1 className="mt-5 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-[34px] sm:leading-[1.18]">
                 {asideTitle}
               </h1>
+
+              {/* Connexions récentes : au-dessus du texte d'accroche */}
+              {recentConnexion}
+
               <p className="mt-3 max-w-lg text-base leading-relaxed text-slate-600">
                 {asideSubtitle}
               </p>
             </div>
 
-            {/* Connexion recents */}
-            {recentConnexion}
-
+            {showCommunity && <>
             {/* Preuve sociale chaleureuse */}
             <div className="flex flex-wrap items-center gap-4 pt-1">
               <div className="flex -space-x-2.5">
@@ -78,6 +84,7 @@ export function AuthShell({
                 <span>Entraide &amp; projets</span>
               </span>
             </div>
+            </>}
           </section>
 
           {/* Colonne droite : Carte blanche élevée façon réseau social */}

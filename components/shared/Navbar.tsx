@@ -31,6 +31,7 @@ import { Avatar } from '@/components/Avatar';
 import { initialsOf, useSession } from '@/features/auth/components/SessionProvider';
 import { loginUrlFor } from '@/lib/auth/redirect';
 import { NavNotificationBadge } from '@/features/notifications';
+import { AccountSwitcher } from '@/features/auth/components/saved-logins/AccountSwitcher';
 import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useRouter } from '@bprogress/next/app';
@@ -249,6 +250,7 @@ export function Navbar() {
                   </Link>
                 </div>
                 <DropdownMenuSeparator />
+                <AccountSwitcher />
                 <DropdownMenuGroup>
                   <DropdownMenuItem className="py-2">
                     <LayoutDashboard />

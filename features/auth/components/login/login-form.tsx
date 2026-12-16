@@ -21,13 +21,12 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Spinner } from '@/components/ui/spinner';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
-import { DEFAULT_AUTHENTICATED_ROUTE, safeNextPath } from '@/lib/auth/redirect';
-import { getOnboardingStatus } from '@/features/onboarding/services/onboarding-service';
+import { destinationAfterPasswordLogin } from '../../lib/after-login';
 
 
 type AllauthBody = {
     status?: number;
-    data?: { flows?: { id: string; is_pending?: boolean }[] };
+    data?: { flows?: { id: string; is_pending?: boolean }[]; user?: { username?: string } };
     meta?: { is_authenticated?: boolean };
 };
 
@@ -61,17 +60,12 @@ export default function LoginForm() {
             const result = (await loginService(loginPayload(data))) as AllauthBody;
 
             if (result.meta?.is_authenticated) {
-                // Configuration du compte pas encore faite (ni passée) : onboarding d'abord.
-                const onboarded = await getOnboardingStatus().then((s) => s.completed, () => true);
-                if (!onboarded) {
-                    leaving = true;
-                    router.replace("/onboarding");
-                    return;
-                }
-                // Retour vers la page privée demandée avant la connexion (?next=), sinon l'accueil.
+                // Onboarding, ?next= ou accueil ; en passant par « Enregistrer vos informations ? »
+                // si ce compte n'est pas encore enregistré sur cet appareil.
                 const next = new URLSearchParams(window.location.search).get("next");
+                const destination = await destinationAfterPasswordLogin(result.data?.user?.username, next);
                 leaving = true;
-                router.replace(safeNextPath(next) ?? DEFAULT_AUTHENTICATED_ROUTE);
+                router.replace(destination);
                 return;
             }
 
