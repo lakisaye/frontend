@@ -15,6 +15,9 @@ function markCacheStale() {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
+/** Adresse absolue d'un chemin du backend (formulaires envoyés par le navigateur). */
+export const backendUrl = (path: string) => new URL(path, API_URL).toString();
+
 if (!API_URL) {
     throw new Error("NEXT_PUBLIC_API_URL n'est pas configurée");
 }
@@ -22,10 +25,10 @@ if (!API_URL) {
 const SAFE_METHODS = ["GET", "HEAD", "OPTIONS", "TRACE"];
 
 /**
- * La fonction qui recupere le token csrf
- * @returns 
+ * Jeton CSRF de Django (aussi utilisé pour les formulaires envoyés hors fetch,
+ * ex. la redirection vers Google / GitHub).
  */
-async function getCsrfToken(): Promise<string> {
+export async function getCsrfToken(): Promise<string> {
     const response = await fetch(
         new URL("/csrf/", API_URL),
         {

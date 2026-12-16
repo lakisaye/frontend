@@ -29,7 +29,7 @@ test("inscription, compte, changement de mot de passe, déconnexion, reconnexion
 
     // Paramètres du compte : données réelles de /api/v1/accounts/me/
     await page.goto("/settings/account");
-    await expect(page.getByRole("heading", { name: "Paramètres du compte" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Informations personnelles" })).toBeVisible();
     await expect(page.locator("#email")).toHaveValue(`${username}@example.com`);
 
     await page.locator("#first_name").fill("Ada");
@@ -39,6 +39,7 @@ test("inscription, compte, changement de mot de passe, déconnexion, reconnexion
     await expect(page.getByLabel("Menu du profil")).toContainText("AL"); // Navbar à jour
 
     // Mauvais mot de passe actuel : erreur du backend sur le champ
+    await page.goto("/settings/security");
     await page.locator("#current_password").fill("Faux-mot-de-passe-1!");
     await page.locator("#new_password").fill(NEW_PASSWORD);
     await page.locator("#confirm_password").fill(NEW_PASSWORD);
@@ -50,6 +51,7 @@ test("inscription, compte, changement de mot de passe, déconnexion, reconnexion
     await expect(page.getByText("Mot de passe modifié. Vous restez connecté.")).toBeVisible({ timeout: 20_000 }); // hachage lent en dev
 
     // Déconnexion
+    await page.goto("/settings/account");
     await page.locator("#session").getByRole("button", { name: "Se déconnecter" }).click();
     await page.waitForURL("**/login");
     await page.goto("/settings/account");

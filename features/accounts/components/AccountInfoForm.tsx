@@ -57,7 +57,7 @@ export function AccountInfoForm({ me, onSaved }: { me: Me; onSaved: (me: Me) => 
                 <TextField id="username" label="Nom d'utilisateur" value={`@${me.username}`} readOnly
                     hint="Identifiant public, non modifiable." />
                 <TextField id="email" label="Adresse e-mail" value={me.email} readOnly
-                    hint="Le changement d'e-mail arrivera dans une prochaine version." />
+                    hint="Pour la changer, utilisez le lien ci-dessous." />
                 <TextField id="first_name" label="Prénom" autoComplete="given-name"
                     error={errors.first_name?.message} {...register("first_name")} />
                 <TextField id="last_name" label="Nom" autoComplete="family-name"

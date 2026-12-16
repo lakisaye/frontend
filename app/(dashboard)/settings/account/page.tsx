@@ -1,6 +1,10 @@
-import { AccountSettings } from "@/features/accounts/components/AccountSettings";
+import type { Metadata } from "next";
 
-/** Page Paramètres du compte (/settings/account) — page privée. */
-export default function AccountSettingsPage() {
-    return <AccountSettings />;
+import { AccountInfoSettings } from "@/features/accounts/components/AccountSettings";
+
+export const metadata: Metadata = { title: "Informations personnelles · Paramètres · Lakisaye" };
+
+/** Informations personnelles (/settings/account) — page privée. */
+export default function Page() {
+    return <AccountInfoSettings />;
 }

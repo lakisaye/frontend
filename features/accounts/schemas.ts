@@ -6,23 +6,31 @@ export const accountInfoSchema = z.object({
 });
 export type AccountInfoValues = z.infer<typeof accountInfoSchema>;
 
-export const changePasswordSchema = z
+const newPassword = z
+    .string()
+    .min(8, "Au moins 8 caractères")
+    .regex(/[A-Z]/, "Au moins une majuscule")
+    .regex(/[0-9]/, "Au moins un chiffre")
+    .regex(/[^A-Za-z0-9]/, "Au moins un symbole");
+
+/**
+ * `hasPassword` faux : compte créé avec Google / GitHub, sans mot de passe ; on en
+ * définit un (aucun mot de passe actuel à saisir).
+ */
+export const passwordSchemaFor = (hasPassword: boolean) => z
     .object({
-        current_password: z.string().min(1, "Saisissez votre mot de passe actuel"),
-        new_password: z
-            .string()
-            .min(8, "Au moins 8 caractères")
-            .regex(/[A-Z]/, "Au moins une majuscule")
-            .regex(/[0-9]/, "Au moins un chiffre")
-            .regex(/[^A-Za-z0-9]/, "Au moins un symbole"),
+        current_password: hasPassword ? z.string().min(1, "Saisissez votre mot de passe actuel") : z.string(),
+        new_password: newPassword,
         confirm_password: z.string(),
     })
     .refine((data) => data.new_password === data.confirm_password, {
         message: "Les mots de passe ne correspondent pas",
         path: ["confirm_password"],
     })
-    .refine((data) => data.new_password !== data.current_password, {
+    .refine((data) => !hasPassword || data.new_password !== data.current_password, {
         message: "Le nouveau mot de passe doit être différent de l'actuel",
         path: ["new_password"],
     });
+
+export const changePasswordSchema = passwordSchemaFor(true);
 export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;

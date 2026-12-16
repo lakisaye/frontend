@@ -5081,6 +5081,17 @@ export interface components {
             avatar: string | null;
             is_current: boolean;
         };
+        /** @description Compte enregistré sur cet appareil (tuile de la page de connexion, menu de changement). */
+        SavedLoginResult: {
+            /** Format: uuid */
+            id: string;
+            username: string;
+            display_name: string;
+            avatar: string | null;
+            is_current: boolean;
+            /** @description Vrai : la session n'est pas encore ouverte, il faut le code de double authentification (POST /_allauth/browser/v1/auth/2fa/authenticate). */
+            mfa_required: boolean;
+        };
         Screenshot: {
             /** Format: uuid */
             readonly id: string;
@@ -5522,7 +5533,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SavedLogin"];
+                    "application/json": components["schemas"]["SavedLoginResult"];
                 };
             };
             /** @description Compte enregistré introuvable ou expiré */

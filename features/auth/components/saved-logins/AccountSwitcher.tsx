@@ -39,9 +39,10 @@ export function AccountSwitcher({ name, avatar }: { name: string; avatar?: strin
     async function switchTo(account: SavedLogin) {
         setSwitching(account.id);
         try {
-            await loginWithSavedLogin(account.id);
+            const result = await loginWithSavedLogin(account.id);
             // Rechargement complet : aucune donnée de l'ancien compte ne reste à l'écran.
-            navigateTo('/home');
+            // Double authentification activée sur ce compte : son code d'abord.
+            navigateTo(result.mfa_required ? '/verify-2fa' : '/home');
         } catch {
             // Enregistrement expiré (mot de passe changé…) : on le retire et on passe par la connexion.
             await forgetSavedLogin(account.id).catch(() => undefined);

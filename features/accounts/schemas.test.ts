@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { accountInfoSchema, changePasswordSchema } from "./schemas";
+import { accountInfoSchema, changePasswordSchema, passwordSchemaFor } from "./schemas";
 
 describe("schémas du compte", () => {
     it("nettoie les espaces du prénom et du nom", () => {
@@ -31,5 +31,14 @@ describe("schémas du compte", () => {
 
     it("refuse un mot de passe faible", () => {
         expect(changePasswordSchema.safeParse({ ...valid, new_password: "faible", confirm_password: "faible" }).success).toBe(false);
+    });
+
+    it("permet de définir un premier mot de passe sans l'actuel (compte Google / GitHub)", () => {
+        expect(passwordSchemaFor(false).safeParse({ ...valid, current_password: "" }).success).toBe(true);
+        expect(changePasswordSchema.safeParse({ ...valid, current_password: "" }).success).toBe(false);
+    });
+
+    it("garde les règles du nouveau mot de passe sans mot de passe actuel", () => {
+        expect(passwordSchemaFor(false).safeParse({ current_password: "", new_password: "faible", confirm_password: "faible" }).success).toBe(false);
     });
 });

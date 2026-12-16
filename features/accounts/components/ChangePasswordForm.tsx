@@ -7,11 +7,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { AllauthResponse } from "@/features/auth/types/auth-type";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 
-import { changePasswordSchema, type ChangePasswordValues } from "../schemas";
+import { useSession } from "@/features/auth/components/SessionProvider";
+
+import { passwordSchemaFor, type ChangePasswordValues } from "../schemas";
 import { changePassword } from "../services/accounts-service";
 import { FormMessage, SubmitButton, TextField } from "./form-ui";
 
 export function ChangePasswordForm() {
+    const { user, refresh } = useSession();
+    // Compte créé avec Google / GitHub : pas encore de mot de passe, on en définit un.
+    const hasPassword = user?.has_usable_password ?? true;
     const [serverError, setServerError] = useState<string | null>(null);
     const [success, setSuccess] = useState(false);
 
@@ -22,7 +27,7 @@ export function ChangePasswordForm() {
         reset,
         formState: { errors, isSubmitting },
     } = useForm<ChangePasswordValues>({
-        resolver: zodResolver(changePasswordSchema),
+        resolver: zodResolver(passwordSchemaFor(hasPassword)),
         defaultValues: { current_password: "", new_password: "", confirm_password: "" },
     });
 
@@ -30,9 +35,10 @@ export function ChangePasswordForm() {
         setServerError(null);
         setSuccess(false);
         try {
-            await changePassword(values.current_password, values.new_password);
+            await changePassword(hasPassword ? values.current_password : "", values.new_password);
             reset();
             setSuccess(true);
+            if (!hasPassword) await refresh();
         } catch (error) {
             const body = isApiError(error) ? (error.data as AllauthResponse | null) : null;
             const items = body?.errors ?? [];
@@ -50,11 +56,18 @@ export function ChangePasswordForm() {
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
             {serverError && <FormMessage type="error">{serverError}</FormMessage>}
-            {success && <FormMessage type="success">Mot de passe modifié. Vous restez connecté.</FormMessage>}
+            {success && <FormMessage type="success">{hasPassword ? "Mot de passe modifié." : "Mot de passe enregistré."} Vous restez connecté.</FormMessage>}
 
-            <TextField id="current_password" type="password" label="Mot de passe actuel"
-                autoComplete="current-password" error={errors.current_password?.message}
-                {...register("current_password")} />
+            {hasPassword ? (
+                <TextField id="current_password" type="password" label="Mot de passe actuel"
+                    autoComplete="current-password" error={errors.current_password?.message}
+                    {...register("current_password")} />
+            ) : (
+                <p className="text-sm text-slate-600">
+                    Vous vous connectez avec Google ou GitHub. Définissez un mot de passe pour pouvoir aussi
+                    vous connecter avec votre e-mail.
+                </p>
+            )}
             <div className="grid gap-4 sm:grid-cols-2">
                 <TextField id="new_password" type="password" label="Nouveau mot de passe"
                     autoComplete="new-password" error={errors.new_password?.message}
@@ -66,7 +79,7 @@ export function ChangePasswordForm() {
             </div>
 
             <div className="flex justify-end">
-                <SubmitButton pending={isSubmitting}>Changer le mot de passe</SubmitButton>
+                <SubmitButton pending={isSubmitting}>{hasPassword ? "Changer le mot de passe" : "Définir un mot de passe"}</SubmitButton>
             </div>
         </form>
     );

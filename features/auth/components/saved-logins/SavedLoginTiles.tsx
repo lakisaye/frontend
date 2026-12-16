@@ -34,8 +34,13 @@ export function SavedLoginTiles() {
         setError(null);
         setOpening(account.id);
         try {
-            await loginWithSavedLogin(account.id);
+            const result = await loginWithSavedLogin(account.id);
             const next = new URLSearchParams(window.location.search).get('next');
+            // Double authentification : l'appareil remplace le mot de passe, pas le code.
+            if (result.mfa_required) {
+                navigateTo(`/verify-2fa${next ? `?next=${encodeURIComponent(next)}` : ''}`);
+                return;
+            }
             // Rechargement complet : la nouvelle session repart d'un état propre.
             navigateTo(await homeAfterLogin(next));
         } catch (err) {

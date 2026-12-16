@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, LogOut, MonitorSmartphone, RotateCcw, Settings, ShieldCheck, UserRound } from "lucide-react";
+import { AlertCircle, ArrowLeft, Link2, LogOut, MonitorSmartphone, RotateCcw, ShieldCheck, Smartphone, UserRound } from "lucide-react";
 
 import { useSession } from "@/features/auth/components/SessionProvider";
-import { PageHeaderCard } from "@/components/shared/Card";
 import { getErrorMessage } from "@/lib/api/errors";
 
 import { meQuery } from "../queries";
@@ -13,10 +13,40 @@ import type { Me } from "../types";
 import { AccountInfoForm } from "./AccountInfoForm";
 import { ChangePasswordForm } from "./ChangePasswordForm";
 import { SavedDevices } from "./SavedDevices";
+import { ConnectedAccounts } from "./security/ConnectedAccounts";
+import { EmailChange } from "./security/EmailChange";
+import { TwoFactorSettings } from "./security/TwoFactorSettings";
 
-/** Page « Paramètres du compte » : informations, sécurité, session. */
-export function AccountSettings() {
-    const { logout } = useSession();
+/** Cadre d'une page de paramètres : titre, description, retour (petit écran). */
+function SettingsPage({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+    return (
+        <div className="mx-auto max-w-3xl space-y-4 px-4 py-6 sm:px-6">
+            <Link href="/settings" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 lg:hidden">
+                <ArrowLeft className="size-4" /> Paramètres
+            </Link>
+            <header className="surface px-5 py-5 sm:px-6">
+                <h1 className="font-display text-2xl font-bold text-slate-900">{title}</h1>
+                <p className="mt-1 text-sm text-slate-600">{description}</p>
+            </header>
+            {children}
+        </div>
+    );
+}
+
+function Section({ id, icon, title, children }: { id: string; icon: ReactNode; title: string; children: ReactNode }) {
+    return (
+        <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 surface p-5 sm:p-6">
+            <h2 id={`${id}-title`} className="-mx-5 mb-5 flex items-center gap-2 border-b border-slate-100 px-5 pb-4 sm:-mx-6 sm:px-6 font-display text-base font-semibold text-slate-900">
+                <span className="text-slate-500">{icon}</span> {title}
+            </h2>
+            {children}
+        </section>
+    );
+}
+
+/** /settings/account : informations, adresse e-mail, session. */
+export function AccountInfoSettings() {
+    const { logout, refresh } = useSession();
     const queryClient = useQueryClient();
     const query = useQuery(meQuery());
     const me = query.data ?? null;
@@ -25,19 +55,7 @@ export function AccountSettings() {
     const [loggingOut, setLoggingOut] = useState(false);
 
     return (
-        <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
-            <PageHeaderCard
-                title={
-                    <span className="flex items-center gap-3">
-                        <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-                            <Settings className="size-5" />
-                        </span>
-                        Paramètres du compte
-                    </span>
-                }
-                description="Vos informations de connexion et la sécurité de votre compte."
-            />
-
+        <SettingsPage title="Informations personnelles" description="Votre nom, votre identifiant public et votre adresse e-mail.">
             {error ? (
                 <div role="alert" className="flex flex-col items-center gap-3 rounded-xl border border-red-100 bg-red-50 p-8 text-center shadow-card">
                     <AlertCircle className="size-6 text-red-600" />
@@ -50,20 +68,15 @@ export function AccountSettings() {
             ) : !me ? (
                 <div className="space-y-4" aria-busy="true">
                     <div className="h-64 skeleton rounded-xl" />
-                    <div className="h-56 skeleton rounded-xl" />
+                    <div className="h-24 skeleton rounded-xl" />
                 </div>
             ) : (
                 <>
                     <Section icon={<UserRound className="size-4" />} title="Informations du compte" id="informations">
                         <AccountInfoForm me={me} onSaved={setMe} />
-                    </Section>
-
-                    <Section icon={<ShieldCheck className="size-4" />} title="Sécurité" id="securite">
-                        <ChangePasswordForm />
-                    </Section>
-
-                    <Section icon={<MonitorSmartphone className="size-4" />} title="Appareils enregistrés" id="appareils">
-                        <SavedDevices />
+                        <div className="mt-4">
+                            <EmailChange current={me.email} onChanged={() => Promise.all([query.refetch(), refresh()])} />
+                        </div>
                     </Section>
 
                     <Section icon={<LogOut className="size-4" />} title="Session" id="session">
@@ -86,17 +99,42 @@ export function AccountSettings() {
                     </Section>
                 </>
             )}
-        </div>
+        </SettingsPage>
     );
 }
 
-function Section({ id, icon, title, children }: { id: string; icon: ReactNode; title: string; children: ReactNode }) {
+/** /settings/security : mot de passe et double authentification. */
+export function SecuritySettings() {
     return (
-        <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 surface p-5 sm:p-6">
-            <h2 id={`${id}-title`} className="-mx-5 mb-5 flex items-center gap-2 border-b border-slate-100 px-5 pb-4 sm:-mx-6 sm:px-6 font-display text-base font-semibold text-slate-900">
-                <span className="text-slate-500">{icon}</span> {title}
-            </h2>
-            {children}
-        </section>
+        <SettingsPage title="Mot de passe et sécurité" description="Gardez votre compte protégé, même si votre mot de passe fuite.">
+            <Section icon={<ShieldCheck className="size-4" />} title="Mot de passe" id="mot-de-passe">
+                <ChangePasswordForm />
+            </Section>
+            <Section icon={<Smartphone className="size-4" />} title="Double authentification" id="double-authentification">
+                <TwoFactorSettings />
+            </Section>
+        </SettingsPage>
+    );
+}
+
+/** /settings/connections : comptes Google / GitHub liés. */
+export function ConnectionsSettings() {
+    return (
+        <SettingsPage title="Comptes liés" description="Connectez-vous en un clic avec un compte Google ou GitHub que vous avez lié.">
+            <Section icon={<Link2 className="size-4" />} title="Google et GitHub" id="connexions">
+                <ConnectedAccounts />
+            </Section>
+        </SettingsPage>
+    );
+}
+
+/** /settings/devices : appareils enregistrés pour la connexion en un clic. */
+export function DevicesSettings() {
+    return (
+        <SettingsPage title="Appareils enregistrés" description="Les navigateurs où votre compte s'ouvre en un clic depuis la page de connexion.">
+            <Section icon={<MonitorSmartphone className="size-4" />} title="Vos appareils" id="appareils">
+                <SavedDevices />
+            </Section>
+        </SettingsPage>
     );
 }

@@ -26,7 +26,7 @@ async function routes() {
     return [
         "/home", "/community", "/members", "/projects", "/organizations", "/technologies", "/notifications",
         "/explore", "/explore/providers", "/explore/my-apis", "/explore/collections", "/explore/publish", "/explore/playground",
-        "/profile", "/settings/account", "/organizations/new", "/echanges", "/opportunites",
+        "/profile", "/settings", "/settings/account", "/settings/security", "/settings/connections", "/settings/devices", "/organizations/new", "/echanges", "/opportunites",
         "/opportunites/emplois", "/opportunites/missions", "/opportunites/equipes",
         api && `/apis/${api}`, project && `/projects/${project}`, org && `/organizations/${org}`,
         collective && `/community/${collective}`, question && `/community/questions/${question}`,

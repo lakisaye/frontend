@@ -13,9 +13,10 @@ export function updateMe(data: MeUpdate) {
 }
 
 /** Changement de mot de passe (allauth). Erreurs 400 : `errors[].param` = current_password | new_password. */
+/** `currentPassword` vide : premier mot de passe d'un compte créé avec Google / GitHub. */
 export function changePassword(currentPassword: string, newPassword: string) {
     return api.post<unknown>("/_allauth/browser/v1/account/password/change", {
-        current_password: currentPassword,
+        ...(currentPassword ? { current_password: currentPassword } : {}),
         new_password: newPassword,
     });
 }

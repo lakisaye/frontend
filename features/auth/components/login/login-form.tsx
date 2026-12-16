@@ -79,6 +79,13 @@ export default function LoginForm() {
                     router.push("/verify-email");
                     return;
                 }
+                // Double authentification activée : le code est demandé sur /verify-2fa.
+                if (body?.data?.flows?.some((flow) => flow.id === "mfa_authenticate" && flow.is_pending)) {
+                    leaving = true;
+                    const next = new URLSearchParams(window.location.search).get("next");
+                    router.push(`/verify-2fa${next ? `?next=${encodeURIComponent(next)}` : ""}`);
+                    return;
+                }
             }
 
             // « Identifiant ou mot de passe incorrect » : message général (on ne dit pas lequel des deux est faux).

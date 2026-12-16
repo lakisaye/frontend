@@ -14,8 +14,8 @@ import { profileQuery } from '@/features/profiles/queries';
 type Icon = ComponentType<{ className?: string }>;
 
 const ITEMS: { label: string; href: string; icon: Icon; more?: boolean }[] = [
-    { label: 'Paramètres et confidentialité', href: '/settings/account', icon: Settings, more: true },
-    { label: 'Sécurité et mot de passe', href: '/settings/account#securite', icon: ShieldCheck },
+    { label: 'Paramètres et confidentialité', href: '/settings', icon: Settings, more: true },
+    { label: 'Sécurité et mot de passe', href: '/settings/security', icon: ShieldCheck },
     { label: 'Mes projets', href: '/projects', icon: FolderGit2 },
     { label: 'Mes organisations', href: '/organizations', icon: Landmark },
     { label: 'Mes API et statistiques', href: '/explore/my-apis', icon: LayoutDashboard },

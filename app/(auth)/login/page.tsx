@@ -2,8 +2,7 @@ import { AuthShell } from '@/features/auth/components/AuthShell';
 import LoginForm from '@/features/auth/components/login/login-form';
 import { SavedLoginTiles } from '@/features/auth/components/saved-logins/SavedLoginTiles';
 import Link from 'next/link';
-import { GoogleLogo } from '@/components/googleLogo';
-import { GitHubLogo } from '@/components/githubLogo';
+import { SocialButtons } from '@/features/auth/components/social/SocialButtons';
 import { Suspense } from 'react';
 import { redirectAuthenticatedUser } from '@/features/auth/server';
 
@@ -50,31 +49,13 @@ async function LoginPageContent() {
         </Suspense>
 
 
-        {/* Séparateur social */}
-        <div className="my-5 border-t border-slate-200" />
-
-        {/* Connexion rapide OAuth */}
-        <div>
-          <p className="mb-2.5 text-center text-[11px] font-medium text-slate-400">
-            Ou continuer en un clic avec
-          </p>
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100"
-            >
-              <GoogleLogo size={20} />
-              <span>Google</span>
-            </button>
-            <button
-              type="button"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100"
-            >
-              <GitHubLogo size={20} />
-              <span>GitHub</span>
-            </button>
-          </div>
-        </div>
+        {/* Google / GitHub (cachés tant qu'aucun fournisseur n'est configuré) */}
+        <SocialButtons
+          before={<>
+            <div className="my-5 border-t border-slate-200" />
+            <p className="mb-2.5 text-center text-[11px] font-medium text-slate-400">Ou continuer en un clic avec</p>
+          </>}
+        />
       </div>
     </AuthShell>
   );

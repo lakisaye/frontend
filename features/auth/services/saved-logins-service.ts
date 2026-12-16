@@ -7,6 +7,8 @@ import type { Schemas } from "@/lib/api/types";
  */
 export type SavedLogin = Schemas["SavedLogin"];
 export type SavedDevice = Schemas["SavedDevice"];
+/** `mfa_required` : session pas encore ouverte, le code de double authentification est attendu. */
+export type SavedLoginResult = Schemas["SavedLoginResult"];
 
 const URL = "/api/v1/accounts/saved-logins/";
 const DEVICES_URL = "/api/v1/accounts/me/saved-devices/";
@@ -23,7 +25,7 @@ export function saveCurrentLogin() {
 
 /** Ouvre la session d'un compte enregistré (ou bascule dessus). */
 export function loginWithSavedLogin(id: string) {
-    return api.post<SavedLogin>(`${URL}${id}/login/`);
+    return api.post<SavedLoginResult>(`${URL}${id}/login/`);
 }
 
 /** Retire un compte de cet appareil. */
