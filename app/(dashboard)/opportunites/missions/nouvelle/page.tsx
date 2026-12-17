@@ -1,9 +1,10 @@
-import React from 'react';
-import { CreateMissionWorkspace } from '@/components/opportunities/CreateMissionWorkspace';
+import type { Metadata } from "next";
 
-/**
- * Page de création et publication d'une mission (/opportunites/missions/nouvelle).
- */
-export default function CreateMissionPage() {
-  return <CreateMissionWorkspace />;
+import { MissionForm } from "@/features/missions";
+
+export const metadata: Metadata = { title: "Publier une mission · Lakisaye" };
+
+/** Publier une mission (/opportunites/missions/nouvelle) : tout membre connecté. */
+export default function Route() {
+  return <MissionForm />;
 }

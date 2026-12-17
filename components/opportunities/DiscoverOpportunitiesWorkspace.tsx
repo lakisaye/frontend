@@ -16,37 +16,33 @@ import {
 } from 'lucide-react';
 import { Avatar } from '@/components/Avatar';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { MissionCard } from '@/components/opportunities/OpportunityCards';
+import { MissionCard, useToggleMissionSave } from '@/features/missions';
+import { useMissionActivityCounts } from '@/features/missions/components/Activities';
+import { missionsQuery } from '@/features/missions/queries';
+import { formatCompensation } from '@/features/missions/constants';
+import { useMyApplicationsCount } from '@/features/opportunities/components/Activities';
 import { useSession } from '@/features/auth/components/SessionProvider';
 import { JobCard } from '@/features/opportunities';
 import { useDebounced, useToggleSave } from '@/features/opportunities/hooks';
 import { jobsQuery } from '@/features/opportunities/queries';
 import { OpportunitiesShell } from '@/components/opportunities/OpportunitiesShell';
-import {
-  computeProfileCompletion,
-  filterAndSortMissions,
-} from '@/components/opportunities/opportunitiesService';
+import { computeProfileCompletion } from '@/components/opportunities/opportunitiesService';
 import { useOpportunitiesStore } from '@/components/opportunities/useOpportunitiesStore';
 
 export function DiscoverOpportunitiesWorkspace() {
   const {
-    missions,
     organizations,
-    participations,
-    applications,
-    favoriteMissionIds,
     followedOrganizationIds,
     profile,
-    currentUserId,
-    toggleFavoriteMission,
     toggleFollowOrganization,
   } = useOpportunitiesStore();
 
   const [globalQuery, setGlobalQuery] = useState('');
   const { status } = useSession();
   const { toggle: toggleSaveJob } = useToggleSave();
+  const { toggle: toggleSaveMission } = useToggleMissionSave();
 
-  // Offres d'emploi : données réelles (les missions restent la maquette jusqu'à la phase 3).
+  // Offres d'emploi et missions : données réelles.
   const recentJobsQuery = useInfiniteQuery(jobsQuery({ sort: 'recent' }));
   const suggestedJobsQuery = useInfiniteQuery({
     ...jobsQuery({ sort: 'relevance' }),
@@ -64,76 +60,31 @@ export function DiscoverOpportunitiesWorkspace() {
 
   const completion = useMemo(() => computeProfileCompletion(profile), [profile]);
 
-  const openMissions = useMemo(
-    () => missions.filter((m) => m.status !== 'Brouillon'),
-    [missions],
-  );
+  const recentMissionsQuery = useInfiniteQuery(missionsQuery({ sort: 'recent' }));
+  const suggestedMissionsQuery = useInfiniteQuery({
+    ...missionsQuery({ sort: 'relevance' }),
+    enabled: status === 'authenticated',
+  });
+  const searchedMissionsQuery = useInfiniteQuery({
+    ...missionsQuery({ search: jobSearch }),
+    enabled: jobSearch.length > 0,
+  });
+  const openMissionsCount = recentMissionsQuery.data?.pages[0]?.count ?? 0;
+  const recentMissionPage = recentMissionsQuery.data?.pages[0]?.results;
+  const recentMissions = recentMissionPage?.slice(0, 3) ?? [];
+  const popularMissions = [...(recentMissionPage ?? [])]
+    .sort((a, b) => b.proposals_count - a.proposals_count)
+    .slice(0, 3);
+  const suggestedMissions = suggestedMissionsQuery.data?.pages[0]?.results.slice(0, 2) ?? [];
+  const missionCounts = useMissionActivityCounts();
+  const applicationsCount = useMyApplicationsCount();
 
-  const participatedIds = useMemo(
-    () =>
-      new Set(
-        participations
-          .filter((p) => p.userId === currentUserId)
-          .map((p) => p.missionId),
-      ),
-    [participations, currentUserId],
-  );
-
-  const searchResults = useMemo(() => {
-    const q = globalQuery.trim();
-    if (!q) return null;
-    const matchedMissions = filterAndSortMissions(missions, {
-      query: q,
-      category: 'all',
-      skill: '',
-      compensation: 'all',
-      budgetRange: 'all',
-      location: '',
-      workMode: 'all',
-      participationMode: 'all',
-      sortBy: 'relevance',
-      userSkills: profile.skills,
-    });
-    const matchedJobs = jobSearch ? (searchedJobsData?.pages[0]?.results ?? []) : [];
-    return { matchedMissions, matchedJobs };
-  }, [globalQuery, missions, jobSearch, searchedJobsData, profile.skills]);
-
-  const recentMissions = useMemo(
-    () =>
-      [...openMissions]
-        .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
-        .slice(0, 3),
-    [openMissions],
-  );
-
-  const popularMissions = useMemo(
-    () =>
-      [...openMissions]
-        .sort(
-          (a, b) =>
-            b.participantsCount - a.participantsCount ||
-            b.popularityScore - a.popularityScore,
-        )
-        .slice(0, 3),
-    [openMissions],
-  );
-
-  const suggestedMissions = useMemo(
-    () =>
-      filterAndSortMissions(missions, {
-        query: '',
-        category: 'all',
-        skill: '',
-        compensation: 'all',
-        budgetRange: 'all',
-        location: '',
-        workMode: 'all',
-        participationMode: 'all',
-        sortBy: 'relevance',
-        userSkills: profile.skills,
-      }).slice(0, 2),
-    [missions, profile.skills],
-  );
+  const searchResults = jobSearch
+    ? {
+        matchedMissions: searchedMissionsQuery.data?.pages[0]?.results ?? [],
+        matchedJobs: searchedJobsData?.pages[0]?.results ?? [],
+      }
+    : null;
 
   return (
     <OpportunitiesShell activeSection="discover">
@@ -188,7 +139,7 @@ export function DiscoverOpportunitiesWorkspace() {
                   className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800"
                 >
                   <Rocket className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Explorer les missions ({openMissions.length})</span>
+                  <span>Explorer les missions ({openMissionsCount})</span>
                 </Link>
                 <Link
                   href="/opportunites/emplois"
@@ -268,7 +219,7 @@ export function DiscoverOpportunitiesWorkspace() {
             <div>
               <p className="text-xs text-slate-500">Missions actives</p>
               <p className="mt-1 font-mono text-xl font-bold text-slate-900 tabular-nums">
-                {openMissions.length}
+                {openMissionsCount}
               </p>
             </div>
             <div>
@@ -286,7 +237,7 @@ export function DiscoverOpportunitiesWorkspace() {
             <div>
               <p className="text-xs text-slate-500">Participations & candidatures</p>
               <p className="mt-1 font-mono text-xl font-bold text-slate-900 tabular-nums">
-                {participations.length + applications.length}
+                {missionCounts.participations + applicationsCount}
               </p>
             </div>
           </div>
@@ -323,9 +274,7 @@ export function DiscoverOpportunitiesWorkspace() {
                         <MissionCard
                           key={m.id}
                           mission={m}
-                          isFavorite={favoriteMissionIds.includes(m.id)}
-                          onToggleFavorite={toggleFavoriteMission}
-                          hasParticipated={participatedIds.has(m.id)}
+                          onToggleSave={toggleSaveMission}
                         />
                       ))}
                     </div>
@@ -375,9 +324,7 @@ export function DiscoverOpportunitiesWorkspace() {
               <MissionCard
                 key={`sug-m-${m.id}`}
                 mission={m}
-                isFavorite={favoriteMissionIds.includes(m.id)}
-                onToggleFavorite={toggleFavoriteMission}
-                hasParticipated={participatedIds.has(m.id)}
+                onToggleSave={toggleSaveMission}
               />
             ))}
             {suggestedJobs.map((j) => (
@@ -412,9 +359,7 @@ export function DiscoverOpportunitiesWorkspace() {
               <MissionCard
                 key={m.id}
                 mission={m}
-                isFavorite={favoriteMissionIds.includes(m.id)}
-                onToggleFavorite={toggleFavoriteMission}
-                hasParticipated={participatedIds.has(m.id)}
+                onToggleSave={toggleSaveMission}
               />
             ))}
           </div>
@@ -471,12 +416,12 @@ export function DiscoverOpportunitiesWorkspace() {
                 >
                   <div className="min-w-0">
                     <p className="text-[11px] font-medium text-slate-500">
-                      <span className="font-semibold text-blue-700">{m.category}</span>
+                      <span className="font-semibold text-blue-700">{m.category_label}</span>
                       <span aria-hidden="true"> · </span>
-                      <span>{m.participationMode}</span>
+                      <span>{m.mode_label}</span>
                       <span aria-hidden="true"> · </span>
                       <span className="font-mono tabular-nums">
-                        {m.participantsCount} participants
+                        {m.proposals_count} proposition{m.proposals_count > 1 ? 's' : ''}
                       </span>
                     </p>
                     <Link
@@ -486,7 +431,7 @@ export function DiscoverOpportunitiesWorkspace() {
                       {m.title}
                     </Link>
                     <p className="mt-0.5 text-xs text-slate-500">
-                      {m.creatorName} · {m.budgetLabel}
+                      {m.publisher.name} · {formatCompensation(m)}
                     </p>
                   </div>
                   <Link
@@ -514,9 +459,6 @@ export function DiscoverOpportunitiesWorkspace() {
             <div className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
               {organizations.map((org) => {
                 const isFollowed = followedOrganizationIds.includes(org.id);
-                const orgOpenMissions = openMissions.filter(
-                  (m) => m.organizationId === org.id,
-                ).length;
 
                 return (
                   <div
@@ -536,9 +478,6 @@ export function DiscoverOpportunitiesWorkspace() {
                         </p>
                         <p className="truncate text-[11px] text-slate-500">
                           {org.sector} · {org.location}
-                        </p>
-                        <p className="mt-0.5 font-mono text-[11px] text-slate-500 tabular-nums">
-                          {orgOpenMissions} mission(s)
                         </p>
                       </div>
                     </div>

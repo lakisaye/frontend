@@ -40,7 +40,11 @@ export function OpportunitiesShell({
 }: OpportunitiesShellProps) {
   const { toasts, dismissToast } = useOpportunitiesStore();
   // Notifications non lues de la catégorie Emplois (candidatures, entretiens).
-  const unreadNotificationsCount = useNotificationCounts()?.by_category.job ?? 0;
+  const byCategory = useNotificationCounts()?.by_category;
+  const unreadJobs = byCategory?.job ?? 0;
+  const unreadMissions = byCategory?.mission ?? 0;
+  const unreadNotificationsCount = unreadJobs + unreadMissions;
+  const notificationsCategory = unreadMissions > 0 && unreadJobs === 0 ? 'mission' : 'job';
   const [publishOpen, setPublishOpen] = useState(false);
   const publishRef = useRef<HTMLDivElement>(null);
 
@@ -149,7 +153,7 @@ export function OpportunitiesShell({
             </Link>
 
             <Link
-              href="/notifications?categorie=job"
+              href={`/notifications?categorie=${notificationsCategory}`}
               aria-label={`Notifications (${unreadNotificationsCount} non lues)`}
               className={`relative inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 activeSection === 'notifications'

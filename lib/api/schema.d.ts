@@ -961,6 +961,300 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/missions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Missions ouvertes (filtres, tri) et publication d'une mission. */
+        get: operations["missions_list"];
+        put?: never;
+        /** @description Missions ouvertes (filtres, tri) et publication d'une mission. */
+        post: operations["missions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["missions_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["missions_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["missions_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Annuler la mission */
+        post: operations["missions_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/deliveries/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Livraisons (publieur et prestataire) */
+        get: operations["missions_deliveries_list"];
+        put?: never;
+        /** Livrer la mission (prestataire) */
+        post: operations["missions_deliveries_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Historique (publieur et prestataire) */
+        get: operations["missions_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/proposals/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Propositions reçues (publieur) ou la mienne */
+        get: operations["missions_proposals_list"];
+        put?: never;
+        /** Envoyer une proposition */
+        post: operations["missions_proposals_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/questions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Questions publiques */
+        get: operations["missions_questions_list"];
+        put?: never;
+        /** Poser une question */
+        post: operations["missions_questions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/save/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enregistrer la mission */
+        post: operations["missions_save_create"];
+        /** Retirer la mission des enregistrées */
+        delete: operations["missions_save_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/similar/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Missions ouvertes du même domaine */
+        get: operations["missions_similar_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/deliveries/{id}/files/{file}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fichier livré (PDF) */
+        get: operations["missions_deliveries_files_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/deliveries/{id}/review/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Valider la livraison ou demander des corrections */
+        post: operations["missions_deliveries_review_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/proposals/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["missions_proposals_retrieve"];
+        put?: never;
+        post?: never;
+        /** Retirer ma proposition (en attente) */
+        delete: operations["missions_proposals_destroy"];
+        options?: never;
+        head?: never;
+        /** Modifier ma proposition (en attente) */
+        patch: operations["missions_proposals_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/missions/proposals/{id}/accept/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retenir la proposition (attribue la mission) */
+        post: operations["missions_proposals_accept_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/proposals/{id}/decline/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ne pas retenir la proposition */
+        post: operations["missions_proposals_decline_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/proposals/mine/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mes propositions */
+        get: operations["missions_proposals_mine_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/questions/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Supprimer une question */
+        delete: operations["missions_questions_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/questions/{id}/answer/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Répondre (publieur) */
+        put: operations["missions_questions_answer_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications/": {
         parameters: {
             query?: never;
@@ -3031,6 +3325,9 @@ export interface components {
         BannerToneEnum: "blue" | "orange" | "emerald" | "slate" | "violet";
         /** @enum {unknown} */
         BlankEnum: "";
+        CancelRequest: {
+            reason: string;
+        };
         /** @description Le candidat tel que le voient les recruteurs (lu sur son profil public). */
         Candidate: {
             /** Format: uuid */
@@ -3414,6 +3711,18 @@ export interface components {
             content: string;
         };
         /**
+         * @description * `fixed` - Prix fixe
+         *     * `negotiable` - Budget négociable
+         *     * `hourly` - Tarif horaire
+         *     * `daily` - Tarif journalier
+         *     * `milestones` - Paiement par étapes
+         *     * `volunteer` - Bénévole
+         *     * `equity` - Participation au capital
+         *     * `other` - Autre
+         * @enum {string}
+         */
+        CompensationModelEnum: "fixed" | "negotiable" | "hourly" | "daily" | "milestones" | "volunteer" | "equity" | "other";
+        /**
          * @description * `cdi` - CDI
          *     * `cdd` - CDD
          *     * `internship` - Stage
@@ -3435,6 +3744,67 @@ export interface components {
         CvUploadRequest: {
             /** Format: binary */
             file: string;
+        };
+        DecisionRequest: {
+            /** @default  */
+            message: string;
+        };
+        Delivery: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly author_name: string;
+            /** Description */
+            message: string;
+            /** Dépôt de code */
+            repository_url?: string;
+            /** Démonstration */
+            demo_url?: string;
+            /** Maquettes */
+            design_url?: string;
+            files: components["schemas"]["DeliveryFile"][];
+            status: components["schemas"]["DeliveryStatusEnum"];
+            status_label: string;
+            /** Retour du publieur */
+            review_comment?: string;
+            /**
+             * Évaluée le
+             * Format: date-time
+             */
+            reviewed_at?: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `accepted` - accepted
+         *     * `changes` - changes
+         * @enum {string}
+         */
+        DeliveryDecisionEnum: "accepted" | "changes";
+        DeliveryFile: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            size: number;
+            readonly url: string;
+        };
+        DeliveryReviewRequest: {
+            decision: components["schemas"]["DeliveryDecisionEnum"];
+            /** @default  */
+            comment: string;
+        };
+        /**
+         * @description * `submitted` - En évaluation
+         *     * `accepted` - Validée
+         *     * `changes` - Corrections demandées
+         * @enum {string}
+         */
+        DeliveryStatusEnum: "submitted" | "accepted" | "changes";
+        DeliveryWriteRequest: {
+            message: string;
+            repository_url?: string;
+            demo_url?: string;
+            design_url?: string;
+            files?: string[];
         };
         Discussion: {
             /** Format: uuid */
@@ -4211,6 +4581,378 @@ export interface components {
          * @enum {string}
          */
         MembershipRoleEnum: "admin" | "member";
+        Milestone: {
+            title: string;
+            percentage: number;
+        };
+        MilestoneRequest: {
+            title: string;
+            percentage: number;
+        };
+        /** @description Fiche complète d'une mission. */
+        Mission: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Titre */
+            title: string;
+            readonly publisher: components["schemas"]["MissionPublisher"];
+            /** Catégorie */
+            category?: components["schemas"]["MissionCategoryEnum"];
+            category_label: string;
+            /** Domaine */
+            domain?: components["schemas"]["JobDomainEnum"];
+            domain_label: string;
+            /** Mode de participation */
+            mode?: components["schemas"]["ParticipationModeEnum"];
+            mode_label: string;
+            /** Résumé */
+            summary: string;
+            /** Lieu */
+            location: string;
+            /** Mode de travail */
+            work_mode?: components["schemas"]["WorkModeEnum"];
+            work_mode_label: string;
+            /** Expérience */
+            experience_level?: components["schemas"]["JobExperienceLevelEnum"];
+            experience_label: string;
+            technologies: components["schemas"]["TechnologySummary"][];
+            skills: string[];
+            /** Rémunération */
+            compensation_model?: components["schemas"]["CompensationModelEnum"];
+            compensation_label: string;
+            /**
+             * Montant
+             * Format: int64
+             * @description Prix, budget minimum, tarif unitaire ou total des étapes.
+             */
+            amount?: number | null;
+            /**
+             * Budget maximum
+             * Format: int64
+             */
+            amount_max?: number | null;
+            /** Devise */
+            currency?: components["schemas"]["CurrencyEnum"];
+            /**
+             * Heures ou jours estimés
+             * Format: int64
+             */
+            estimated_units?: number | null;
+            /** Précisions */
+            compensation_terms?: string;
+            /**
+             * Début
+             * Format: date
+             */
+            start_date?: string | null;
+            /**
+             * Date limite des propositions
+             * Format: date
+             */
+            proposal_deadline?: string | null;
+            /**
+             * Date limite de livraison
+             * Format: date
+             */
+            delivery_deadline?: string | null;
+            status: components["schemas"]["MissionStatusEnum"];
+            status_label: string;
+            accepts_proposals: boolean;
+            /**
+             * Publiée le
+             * Format: date-time
+             */
+            published_at?: string | null;
+            /** @default 0 */
+            proposals_count: number;
+            /** @default false */
+            is_saved: boolean;
+            /** @default false */
+            can_manage: boolean;
+            readonly is_assignee: boolean;
+            /** @description Ma proposition pour cette mission, ou null. */
+            readonly my_proposal: components["schemas"]["MyProposalRef"] | null;
+            description: string;
+            /** Contexte et objectifs */
+            objectives?: string;
+            /** Problème à résoudre */
+            problem?: string;
+            /** Cahier des charges */
+            specifications?: string;
+            deliverables: string[];
+            acceptance_criteria: string[];
+            /** Conditions de participation */
+            conditions?: string;
+            milestones: components["schemas"]["Milestone"][];
+            /** Durée estimée */
+            estimated_duration?: string;
+            /** @description Prestataire retenu : visible par le publieur et le prestataire seulement. */
+            readonly assignee: components["schemas"]["Candidate"] | null;
+            /**
+             * Attribuée le
+             * Format: date-time
+             */
+            assigned_at?: string | null;
+            /**
+             * Terminée le
+             * Format: date-time
+             */
+            completed_at?: string | null;
+            /**
+             * Annulée le
+             * Format: date-time
+             */
+            cancelled_at?: string | null;
+            /** Motif d'annulation */
+            cancel_reason?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        MissionAnswerWriteRequest: {
+            answer: string;
+        };
+        /**
+         * @description * `challenge` - Défi technique
+         *     * `service` - Prestation professionnelle
+         *     * `project` - Projet
+         *     * `expertise` - Expertise
+         *     * `collaboration` - Collaboration
+         *     * `volunteering` - Bénévolat
+         * @enum {string}
+         */
+        MissionCategoryEnum: "challenge" | "service" | "project" | "expertise" | "collaboration" | "volunteering";
+        MissionEvent: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Type */
+            kind: components["schemas"]["MissionEventKindEnum"];
+            kind_label: string;
+            readonly actor_name: string;
+            message?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `published` - Mission publiée
+         *     * `assigned` - Mission attribuée
+         *     * `delivered` - Livraison envoyée
+         *     * `changes` - Corrections demandées
+         *     * `completed` - Mission validée
+         *     * `cancelled` - Mission annulée
+         * @enum {string}
+         */
+        MissionEventKindEnum: "published" | "assigned" | "delivered" | "changes" | "completed" | "cancelled";
+        /** @description Qui publie : une organisation, ou un membre en son nom. */
+        MissionPublisher: {
+            kind: components["schemas"]["ApiPublisherKindEnum"];
+            name: string;
+            /** @description Slug de l'organisation ou pseudo du membre. */
+            handle: string;
+            /** @description Logo de l'organisation ou photo du membre. */
+            logo: string | null;
+            headline: string;
+            url: string;
+        };
+        MissionQuestion: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly author: components["schemas"]["MissionPublisher"];
+            /** Question */
+            body: string;
+            /** Réponse */
+            answer?: string;
+            /**
+             * Répondue le
+             * Format: date-time
+             */
+            answered_at?: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly can_delete: boolean;
+        };
+        MissionQuestionWriteRequest: {
+            body: string;
+        };
+        MissionSaved: {
+            is_saved: boolean;
+        };
+        /**
+         * @description * `draft` - Brouillon
+         *     * `open` - Ouverte
+         *     * `in_progress` - En cours
+         *     * `in_review` - En évaluation
+         *     * `completed` - Terminée
+         *     * `cancelled` - Annulée
+         * @enum {string}
+         */
+        MissionStatusEnum: "draft" | "open" | "in_progress" | "in_review" | "completed" | "cancelled";
+        /** @description Carte d'une mission (listes). */
+        MissionSummary: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Titre */
+            title: string;
+            readonly publisher: components["schemas"]["MissionPublisher"];
+            /** Catégorie */
+            category?: components["schemas"]["MissionCategoryEnum"];
+            category_label: string;
+            /** Domaine */
+            domain?: components["schemas"]["JobDomainEnum"];
+            domain_label: string;
+            /** Mode de participation */
+            mode?: components["schemas"]["ParticipationModeEnum"];
+            mode_label: string;
+            /** Résumé */
+            summary: string;
+            /** Lieu */
+            location: string;
+            /** Mode de travail */
+            work_mode?: components["schemas"]["WorkModeEnum"];
+            work_mode_label: string;
+            /** Expérience */
+            experience_level?: components["schemas"]["JobExperienceLevelEnum"];
+            experience_label: string;
+            technologies: components["schemas"]["TechnologySummary"][];
+            skills: string[];
+            /** Rémunération */
+            compensation_model?: components["schemas"]["CompensationModelEnum"];
+            compensation_label: string;
+            /**
+             * Montant
+             * Format: int64
+             * @description Prix, budget minimum, tarif unitaire ou total des étapes.
+             */
+            amount?: number | null;
+            /**
+             * Budget maximum
+             * Format: int64
+             */
+            amount_max?: number | null;
+            /** Devise */
+            currency?: components["schemas"]["CurrencyEnum"];
+            /**
+             * Heures ou jours estimés
+             * Format: int64
+             */
+            estimated_units?: number | null;
+            /** Précisions */
+            compensation_terms?: string;
+            /**
+             * Début
+             * Format: date
+             */
+            start_date?: string | null;
+            /**
+             * Date limite des propositions
+             * Format: date
+             */
+            proposal_deadline?: string | null;
+            /**
+             * Date limite de livraison
+             * Format: date
+             */
+            delivery_deadline?: string | null;
+            status: components["schemas"]["MissionStatusEnum"];
+            status_label: string;
+            accepts_proposals: boolean;
+            /**
+             * Publiée le
+             * Format: date-time
+             */
+            published_at?: string | null;
+            /** @default 0 */
+            proposals_count: number;
+            /** @default false */
+            is_saved: boolean;
+            /** @default false */
+            can_manage: boolean;
+            readonly is_assignee: boolean;
+            /** @description Ma proposition pour cette mission, ou null. */
+            readonly my_proposal: components["schemas"]["MyProposalRef"] | null;
+        };
+        MissionWriteRequest: {
+            /** @description Organisation qui publie (création) ; vide : en mon nom. */
+            organization?: string;
+            title: string;
+            /** Catégorie */
+            category?: components["schemas"]["MissionCategoryEnum"];
+            /** Domaine */
+            domain?: components["schemas"]["JobDomainEnum"];
+            summary: string;
+            description: string;
+            /** Contexte et objectifs */
+            objectives?: string;
+            /** Problème à résoudre */
+            problem?: string;
+            /** Cahier des charges */
+            specifications?: string;
+            deliverables?: string[];
+            acceptance_criteria?: string[];
+            /** Conditions de participation */
+            conditions?: string;
+            location: string;
+            /** Mode de travail */
+            work_mode?: components["schemas"]["WorkModeEnum"];
+            /** Expérience */
+            experience_level?: components["schemas"]["JobExperienceLevelEnum"];
+            technologies?: string[];
+            skills?: string[];
+            /** Rémunération */
+            compensation_model?: components["schemas"]["CompensationModelEnum"];
+            /**
+             * Montant
+             * Format: int64
+             * @description Prix, budget minimum, tarif unitaire ou total des étapes.
+             */
+            amount?: number | null;
+            /**
+             * Budget maximum
+             * Format: int64
+             */
+            amount_max?: number | null;
+            /** Devise */
+            currency?: components["schemas"]["CurrencyEnum"];
+            /**
+             * Heures ou jours estimés
+             * Format: int64
+             */
+            estimated_units?: number | null;
+            /** Précisions */
+            compensation_terms?: string;
+            milestones?: components["schemas"]["MilestoneRequest"][];
+            /**
+             * Début
+             * Format: date
+             */
+            start_date?: string | null;
+            /**
+             * Date limite des propositions
+             * Format: date
+             */
+            proposal_deadline?: string | null;
+            /**
+             * Date limite de livraison
+             * Format: date
+             */
+            delivery_deadline?: string | null;
+            /** Durée estimée */
+            estimated_duration?: string;
+            /**
+             * @description Publier (open) ou garder en brouillon (draft).
+             *
+             *     * `draft` - draft
+             *     * `open` - open
+             */
+            status?: components["schemas"]["MissionWriteStatusEnum"];
+        };
+        /**
+         * @description * `draft` - draft
+         *     * `open` - open
+         * @enum {string}
+         */
+        MissionWriteStatusEnum: "draft" | "open";
         MyApiStats: {
             total: number;
             active: number;
@@ -4270,6 +5012,12 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        MyProposalRef: {
+            /** Format: uuid */
+            id: string;
+            status: components["schemas"]["ProposalStatusEnum"];
+            status_label: string;
+        };
         NotesWriteRequest: {
             notes: string;
         };
@@ -4307,9 +5055,10 @@ export interface components {
          *     * `project` - Projets
          *     * `api` - API
          *     * `job` - Emplois
+         *     * `mission` - Missions
          * @enum {string}
          */
-        NotificationCategoryEnum: "social" | "mention" | "invitation" | "qa" | "project" | "api" | "job";
+        NotificationCategoryEnum: "social" | "mention" | "invitation" | "qa" | "project" | "api" | "job" | "mission";
         NotificationCount: {
             unread: number;
             by_category: components["schemas"]["UnreadByCategory"];
@@ -4345,9 +5094,15 @@ export interface components {
          *     * `job_application` - Nouvelle candidature
          *     * `job_stage` - Évolution d'une candidature
          *     * `job_interview` - Invitation à un entretien
+         *     * `mission_proposal` - Nouvelle proposition sur une mission
+         *     * `mission_decision` - Réponse à une proposition
+         *     * `mission_delivery` - Livraison d'une mission
+         *     * `mission_review` - Évaluation d'une livraison
+         *     * `mission_question` - Question sur une mission
+         *     * `mission_answer` - Réponse à une question sur une mission
          * @enum {string}
          */
-        NotificationKindEnum: "follow" | "post_like" | "post_comment" | "mention" | "collective_invitation" | "collective_request" | "collective_accepted" | "collective_like" | "collective_comment" | "org_invitation" | "org_request" | "org_accepted" | "qa_answer" | "qa_accepted" | "qa_collaborator_invite" | "qa_collaborator_joined" | "qa_ecosystem" | "project_invitation" | "project_joined" | "project_entry" | "project_star" | "project_tester" | "api_review" | "api_discussion" | "api_reply" | "api_version" | "api_published" | "job_application" | "job_stage" | "job_interview";
+        NotificationKindEnum: "follow" | "post_like" | "post_comment" | "mention" | "collective_invitation" | "collective_request" | "collective_accepted" | "collective_like" | "collective_comment" | "org_invitation" | "org_request" | "org_accepted" | "qa_answer" | "qa_accepted" | "qa_collaborator_invite" | "qa_collaborator_joined" | "qa_ecosystem" | "project_invitation" | "project_joined" | "project_entry" | "project_star" | "project_tester" | "api_review" | "api_discussion" | "api_reply" | "api_version" | "api_published" | "job_application" | "job_stage" | "job_interview" | "mission_proposal" | "mission_decision" | "mission_delivery" | "mission_review" | "mission_question" | "mission_answer";
         NotificationReadAllRequest: {
             category?: (components["schemas"]["NotificationCategoryEnum"] | components["schemas"]["NullEnum"]) | null;
         };
@@ -4643,6 +5398,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Member"][];
         };
+        PaginatedMissionSummaryList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["MissionSummary"][];
+        };
         PaginatedNotificationList: {
             /**
              * Format: uri
@@ -4785,6 +5555,11 @@ export interface components {
             /** @default  */
             example: string;
         };
+        /**
+         * @description * `attribution` - Attribution
+         * @enum {string}
+         */
+        ParticipationModeEnum: "attribution";
         PatchedAnswerWriteRequest: {
             body?: string;
             /** Fichier */
@@ -5042,6 +5817,81 @@ export interface components {
             role?: components["schemas"]["MemberRoleEnum"];
             title?: string;
         };
+        PatchedMissionWriteRequest: {
+            /** @description Organisation qui publie (création) ; vide : en mon nom. */
+            organization?: string;
+            title?: string;
+            /** Catégorie */
+            category?: components["schemas"]["MissionCategoryEnum"];
+            /** Domaine */
+            domain?: components["schemas"]["JobDomainEnum"];
+            summary?: string;
+            description?: string;
+            /** Contexte et objectifs */
+            objectives?: string;
+            /** Problème à résoudre */
+            problem?: string;
+            /** Cahier des charges */
+            specifications?: string;
+            deliverables?: string[];
+            acceptance_criteria?: string[];
+            /** Conditions de participation */
+            conditions?: string;
+            location?: string;
+            /** Mode de travail */
+            work_mode?: components["schemas"]["WorkModeEnum"];
+            /** Expérience */
+            experience_level?: components["schemas"]["JobExperienceLevelEnum"];
+            technologies?: string[];
+            skills?: string[];
+            /** Rémunération */
+            compensation_model?: components["schemas"]["CompensationModelEnum"];
+            /**
+             * Montant
+             * Format: int64
+             * @description Prix, budget minimum, tarif unitaire ou total des étapes.
+             */
+            amount?: number | null;
+            /**
+             * Budget maximum
+             * Format: int64
+             */
+            amount_max?: number | null;
+            /** Devise */
+            currency?: components["schemas"]["CurrencyEnum"];
+            /**
+             * Heures ou jours estimés
+             * Format: int64
+             */
+            estimated_units?: number | null;
+            /** Précisions */
+            compensation_terms?: string;
+            milestones?: components["schemas"]["MilestoneRequest"][];
+            /**
+             * Début
+             * Format: date
+             */
+            start_date?: string | null;
+            /**
+             * Date limite des propositions
+             * Format: date
+             */
+            proposal_deadline?: string | null;
+            /**
+             * Date limite de livraison
+             * Format: date
+             */
+            delivery_deadline?: string | null;
+            /** Durée estimée */
+            estimated_duration?: string;
+            /**
+             * @description Publier (open) ou garder en brouillon (draft).
+             *
+             *     * `draft` - draft
+             *     * `open` - open
+             */
+            status?: components["schemas"]["MissionWriteStatusEnum"];
+        };
         PatchedNotificationReadRequest: {
             is_read?: boolean;
         };
@@ -5138,6 +5988,12 @@ export interface components {
             demo_url?: string;
             /** Couleur */
             cover_tone?: components["schemas"]["ProjectCoverToneEnum"];
+        };
+        PatchedProposalWriteRequest: {
+            amount?: number | null;
+            delay?: string;
+            message?: string;
+            methodology?: string;
         };
         PatchedQuestionWriteRequest: {
             /** Type */
@@ -5718,6 +6574,61 @@ export interface components {
             /** Couleur */
             cover_tone?: components["schemas"]["ProjectCoverToneEnum"];
         };
+        Proposal: {
+            /** Format: uuid */
+            readonly id: string;
+            mission: components["schemas"]["ProposalMission"];
+            author: components["schemas"]["Candidate"];
+            /**
+             * Montant proposé
+             * Format: int64
+             */
+            amount?: number | null;
+            /** Délai estimé */
+            delay: string;
+            /** Présentation */
+            message: string;
+            /** Méthodologie */
+            methodology?: string;
+            status: components["schemas"]["ProposalStatusEnum"];
+            status_label: string;
+            /**
+             * Décidée le
+             * Format: date-time
+             */
+            decided_at?: string | null;
+            /** Message du publieur */
+            decision_message?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /** @description La mission, vue depuis une proposition. */
+        ProposalMission: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            readonly publisher: components["schemas"]["MissionPublisher"];
+            status: components["schemas"]["MissionStatusEnum"];
+            status_label: string;
+            currency: string;
+            /** Format: date */
+            proposal_deadline: string | null;
+        };
+        /**
+         * @description * `pending` - En attente
+         *     * `accepted` - Retenue
+         *     * `declined` - Non retenue
+         * @enum {string}
+         */
+        ProposalStatusEnum: "pending" | "accepted" | "declined";
+        ProposalWriteRequest: {
+            amount?: number | null;
+            delay: string;
+            message: string;
+            methodology?: string;
+        };
         Provider: {
             kind: components["schemas"]["ApiPublisherKindEnum"];
             name: string;
@@ -6232,6 +7143,7 @@ export interface components {
             project: number;
             api: number;
             job: number;
+            mission: number;
         };
         /**
          * @description * `-1` - -1
@@ -8317,6 +9229,679 @@ export interface operations {
             };
         };
     };
+    missions_list: {
+        parameters: {
+            query?: {
+                /** @description Missions qui me sont attribuées. */
+                assigned?: boolean;
+                /**
+                 * @description * `challenge` - Défi technique
+                 *     * `service` - Prestation professionnelle
+                 *     * `project` - Projet
+                 *     * `expertise` - Expertise
+                 *     * `collaboration` - Collaboration
+                 *     * `volunteering` - Bénévolat
+                 */
+                category?: "challenge" | "service" | "project" | "expertise" | "collaboration" | "volunteering" | "";
+                /**
+                 * @description * `fixed` - Prix fixe
+                 *     * `negotiable` - Budget négociable
+                 *     * `hourly` - Tarif horaire
+                 *     * `daily` - Tarif journalier
+                 *     * `milestones` - Paiement par étapes
+                 *     * `volunteer` - Bénévole
+                 *     * `equity` - Participation au capital
+                 *     * `other` - Autre
+                 */
+                compensation_model?: "fixed" | "negotiable" | "hourly" | "daily" | "milestones" | "volunteer" | "equity" | "other" | "";
+                /**
+                 * @description * `software` - Ingénierie logicielle
+                 *     * `data` - Data & IA
+                 *     * `product` - Design & Produit
+                 *     * `cloud` - Infrastructure & Cloud
+                 *     * `security` - Cybersécurité
+                 *     * `marketing` - Marketing & Communication
+                 *     * `sales` - Commercial & Vente
+                 *     * `finance` - Finance & Comptabilité
+                 *     * `hr` - Ressources humaines
+                 *     * `operations` - Support & Opérations
+                 *     * `legal` - Juridique
+                 *     * `other` - Autre
+                 */
+                domain?: "software" | "data" | "product" | "cloud" | "security" | "marketing" | "sales" | "finance" | "hr" | "operations" | "legal" | "other" | "";
+                /**
+                 * @description * `any` - Tous niveaux
+                 *     * `junior` - Junior (0–1 an)
+                 *     * `intermediate` - Intermédiaire (2–3 ans)
+                 *     * `senior` - Confirmé / Senior (4 ans et plus)
+                 */
+                experience_level?: "any" | "junior" | "intermediate" | "senior" | "";
+                location?: string;
+                /** @description Missions que je publie, tous statuts. */
+                mine?: boolean;
+                organization?: string;
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+                /** @description Pseudo d'un membre qui publie en son nom. */
+                publisher?: string;
+                /** @description Mes missions enregistrées. */
+                saved?: boolean;
+                search?: string;
+                skill?: string;
+                /**
+                 * @description * `recent` - Plus récentes
+                 *     * `deadline` - Date limite proche
+                 *     * `relevance` - Pertinence (mes compétences)
+                 */
+                sort?: "recent" | "deadline" | "relevance";
+                technology?: string;
+                /**
+                 * @description * `remote` - Télétravail
+                 *     * `hybrid` - Hybride
+                 *     * `onsite` - Présentiel
+                 */
+                work_mode?: "remote" | "hybrid" | "onsite" | "";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedMissionSummaryList"];
+                };
+            };
+        };
+    };
+    missions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MissionWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MissionWriteRequest"];
+                "multipart/form-data": components["schemas"]["MissionWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mission"];
+                };
+            };
+        };
+    };
+    missions_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mission"];
+                };
+            };
+        };
+    };
+    missions_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    missions_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedMissionWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedMissionWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedMissionWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mission"];
+                };
+            };
+        };
+    };
+    missions_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CancelRequest"];
+                "multipart/form-data": components["schemas"]["CancelRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mission"];
+                };
+            };
+        };
+    };
+    missions_deliveries_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Delivery"][];
+                };
+            };
+        };
+    };
+    missions_deliveries_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["DeliveryWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Delivery"];
+                };
+            };
+        };
+    };
+    missions_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissionEvent"][];
+                };
+            };
+        };
+    };
+    missions_proposals_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Proposal"][];
+                };
+            };
+        };
+    };
+    missions_proposals_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProposalWriteRequest"];
+                "multipart/form-data": components["schemas"]["ProposalWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Proposal"];
+                };
+            };
+        };
+    };
+    missions_questions_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissionQuestion"][];
+                };
+            };
+        };
+    };
+    missions_questions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MissionQuestionWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MissionQuestionWriteRequest"];
+                "multipart/form-data": components["schemas"]["MissionQuestionWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissionQuestion"];
+                };
+            };
+        };
+    };
+    missions_save_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissionSaved"];
+                };
+            };
+        };
+    };
+    missions_save_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    missions_similar_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissionSummary"][];
+                };
+            };
+        };
+    };
+    missions_deliveries_files_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    missions_deliveries_review_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryReviewRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeliveryReviewRequest"];
+                "multipart/form-data": components["schemas"]["DeliveryReviewRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Delivery"];
+                };
+            };
+        };
+    };
+    missions_proposals_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Proposal"];
+                };
+            };
+        };
+    };
+    missions_proposals_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    missions_proposals_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedProposalWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedProposalWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedProposalWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Proposal"];
+                };
+            };
+        };
+    };
+    missions_proposals_accept_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DecisionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DecisionRequest"];
+                "multipart/form-data": components["schemas"]["DecisionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Proposal"];
+                };
+            };
+        };
+    };
+    missions_proposals_decline_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DecisionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DecisionRequest"];
+                "multipart/form-data": components["schemas"]["DecisionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Proposal"];
+                };
+            };
+        };
+    };
+    missions_proposals_mine_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Proposal"][];
+                };
+            };
+        };
+    };
+    missions_questions_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    missions_questions_answer_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MissionAnswerWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MissionAnswerWriteRequest"];
+                "multipart/form-data": components["schemas"]["MissionAnswerWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissionQuestion"];
+                };
+            };
+        };
+    };
     notifications_list: {
         parameters: {
             query?: {
@@ -8332,8 +9917,9 @@ export interface operations {
                  *     * `project` - project
                  *     * `api` - api
                  *     * `job` - job
+                 *     * `mission` - mission
                  */
-                filter?: "all" | "unread" | "social" | "mention" | "invitation" | "qa" | "project" | "api" | "job";
+                filter?: "all" | "unread" | "social" | "mention" | "invitation" | "qa" | "project" | "api" | "job" | "mission";
             };
             header?: never;
             path?: never;

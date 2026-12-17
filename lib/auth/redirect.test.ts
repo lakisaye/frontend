@@ -24,6 +24,11 @@ describe("redirections d'authentification", () => {
         expect(isPublicRoute("/opportunites/emplois/6f1c7c2e-0b1a-4b7f-9c1d-2a3b4c5d6e7f")).toBe(true);
         expect(isPublicRoute("/opportunites/emplois/nouvelle")).toBe(false);
         expect(isPublicRoute("/opportunites/emplois/6f1c7c2e-0b1a-4b7f-9c1d-2a3b4c5d6e7f/modifier")).toBe(false);
+        expect(isPublicRoute("/opportunites/missions")).toBe(true);
+        expect(isPublicRoute("/opportunites/missions/6f1c7c2e-0b1a-4b7f-9c1d-2a3b4c5d6e7f")).toBe(true);
+        expect(isPublicRoute("/opportunites/missions/nouvelle")).toBe(false);
+        expect(isPublicRoute("/opportunites/missions/6f1c7c2e-0b1a-4b7f-9c1d-2a3b4c5d6e7f/modifier")).toBe(false);
+        expect(isPublicRoute("/opportunites/missions/6f1c7c2e-0b1a-4b7f-9c1d-2a3b4c5d6e7f/gestion")).toBe(false);
         expect(isPublicRoute("/opportunites")).toBe(false);
         // Publication partagée : publique ; le fil (/home) reste privé
         expect(isPublicRoute("/posts/0c9f6e7a-1b2c-4d5e-8f90-123456789abc")).toBe(true);

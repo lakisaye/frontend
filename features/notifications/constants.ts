@@ -1,6 +1,7 @@
 import {
     AtSign, BadgeCheck, Briefcase, Bug, Building2, CalendarClock, Code2, GitBranch, FlaskConical, FolderGit2, Handshake, Heart, type LucideIcon,
     MessageCircle, MessageSquareReply, Rocket, Star, UserCheck, UserPlus, Users,
+    MessageCircleQuestion, PackageCheck,
 } from "lucide-react";
 
 import type { NotificationActor, NotificationCategory, NotificationFilter, NotificationKind } from "./types";
@@ -18,6 +19,7 @@ export const CATEGORY_META: Record<NotificationCategory, { label: string; hint: 
     project: { label: "Projets", hint: "Journal, étoiles, testeurs", Icon: FolderGit2, color: "bg-violet-100 text-violet-700" },
     api: { label: "API", hint: "Avis, discussions, versions", Icon: Code2, color: "bg-cyan-100 text-cyan-700" },
     job: { label: "Emplois", hint: "Candidatures et entretiens", Icon: Briefcase, color: "bg-blue-100 text-blue-700" },
+    mission: { label: "Missions", hint: "Propositions, livraisons, questions", Icon: Rocket, color: "bg-indigo-100 text-indigo-700" },
 };
 
 /** Pastille posée sur l'avatar : icône et couleur du type de notification. */
@@ -52,6 +54,12 @@ export const KIND_META: Record<NotificationKind, { Icon: LucideIcon; color: stri
     job_application: { Icon: Briefcase, color: "bg-blue-700" },
     job_stage: { Icon: BadgeCheck, color: "bg-blue-700" },
     job_interview: { Icon: CalendarClock, color: "bg-amber-500" },
+    mission_proposal: { Icon: Rocket, color: "bg-indigo-600" },
+    mission_decision: { Icon: BadgeCheck, color: "bg-indigo-600" },
+    mission_delivery: { Icon: PackageCheck, color: "bg-indigo-600" },
+    mission_review: { Icon: BadgeCheck, color: "bg-emerald-600" },
+    mission_question: { Icon: MessageCircleQuestion, color: "bg-indigo-600" },
+    mission_answer: { Icon: MessageCircleQuestion, color: "bg-indigo-600" },
 };
 
 /** Invitations et demandes : un bouton « Répondre » mène à la page où l'on accepte. */

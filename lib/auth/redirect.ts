@@ -17,16 +17,17 @@ export const PUBLIC_ROUTES = [
     "/explore",
     "/apis",
     "/opportunites/emplois",
+    "/opportunites/missions",
 ];
 
 /** Exceptions privées à l'intérieur des routes publiques. */
 export const PRIVATE_ROUTES = [
     "/organizations/new", "/explore/publish", "/explore/my-apis", "/explore/collections", "/explore/playground",
-    "/opportunites/emplois/nouvelle",
+    "/opportunites/emplois/nouvelle", "/opportunites/missions/nouvelle",
 ];
 
-/** Pages de modification (« …/modifier ») : toujours privées, même sous une route publique. */
-export const PRIVATE_SUFFIXES = ["/modifier"];
+/** Pages de modification (« …/modifier ») et de gestion : toujours privées, même sous une route publique. */
+export const PRIVATE_SUFFIXES = ["/modifier", "/gestion"];
 
 export const LOGIN_ROUTE = "/login";
 export const DEFAULT_AUTHENTICATED_ROUTE = "/home";
