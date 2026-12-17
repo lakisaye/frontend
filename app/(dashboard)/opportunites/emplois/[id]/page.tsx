@@ -1,14 +1,21 @@
-import React from 'react';
-import { JobDetailWorkspace } from '@/components/opportunities/JobDetailWorkspace';
+import { Suspense } from "react";
+import type { Metadata } from "next";
 
-interface JobDetailPageProps {
-  params?: { id?: string };
+import { JobDetail } from "@/features/opportunities";
+import { DetailSkeleton } from "@/components/shared/skeletons";
+
+export const metadata: Metadata = { title: "Offre d'emploi · Lakisaye" };
+
+/** Fiche d'une offre d'emploi (/opportunites/emplois/[id]) : page publique. */
+export default function Route(props: PageProps<"/opportunites/emplois/[id]">) {
+  return (
+    <Suspense fallback={<DetailSkeleton label="Chargement de l'offre" />}>
+      <Resolved params={props.params} />
+    </Suspense>
+  );
 }
 
-/**
- * Page détaillée d'une offre d'emploi (/opportunites/emplois/[id]).
- */
-export default function JobDetailPage({ params }: JobDetailPageProps) {
-  const jobId = params?.id ?? 'job-201';
-  return <JobDetailWorkspace key={jobId} jobId={jobId} />;
+async function Resolved({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <JobDetail key={id} id={id} />;
 }

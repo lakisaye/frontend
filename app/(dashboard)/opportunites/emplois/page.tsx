@@ -1,9 +1,16 @@
-import React from 'react';
-import { JobsExploreWorkspace } from '@/components/opportunities/JobsExploreWorkspace';
+import { Suspense } from "react";
+import type { Metadata } from "next";
 
-/**
- * Page Découvrir les offres d'emploi (/opportunites/emplois).
- */
-export default function JobsExplorePage() {
-  return <JobsExploreWorkspace />;
+import { JobsExplore } from "@/features/opportunities";
+import { CatalogSkeleton } from "@/components/shared/skeletons";
+
+export const metadata: Metadata = { title: "Offres d'emploi · Lakisaye" };
+
+/** Offres d'emploi (/opportunites/emplois) : page publique. */
+export default function Route() {
+  return (
+    <Suspense fallback={<CatalogSkeleton label="Chargement des offres d'emploi" />}>
+      <JobsExplore />
+    </Suspense>
+  );
 }

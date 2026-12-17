@@ -1030,6 +1030,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/opportunities/jobs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Offres d'emploi ouvertes (filtres, tri) et publication d'une offre. */
+        get: operations["opportunities_jobs_list"];
+        put?: never;
+        /** @description Offres d'emploi ouvertes (filtres, tri) et publication d'une offre. */
+        post: operations["opportunities_jobs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/opportunities/jobs/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["opportunities_jobs_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["opportunities_jobs_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["opportunities_jobs_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/opportunities/jobs/{id}/save/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enregistrer l'offre */
+        post: operations["opportunities_jobs_save_create"];
+        /** Retirer l'offre des enregistrées */
+        delete: operations["opportunities_jobs_save_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/opportunities/jobs/{id}/similar/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Offres ouvertes du même domaine */
+        get: operations["opportunities_jobs_similar_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/opportunities/jobs/organizations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Organisations au nom desquelles je peux publier */
+        get: operations["opportunities_jobs_organizations_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/": {
         parameters: {
             query?: never;
@@ -3031,6 +3117,25 @@ export interface components {
         CommentRequest: {
             content: string;
         };
+        /**
+         * @description * `cdi` - CDI
+         *     * `cdd` - CDD
+         *     * `internship` - Stage
+         *     * `apprenticeship` - Alternance
+         *     * `freelance` - Freelance
+         *     * `consultant` - Consultant
+         *     * `temporary` - Intérim
+         *     * `other` - Autre
+         * @enum {string}
+         */
+        ContractTypeEnum: "cdi" | "cdd" | "internship" | "apprenticeship" | "freelance" | "consultant" | "temporary" | "other";
+        /**
+         * @description * `XAF` - FCFA (XAF)
+         *     * `EUR` - Euro (EUR)
+         *     * `USD` - Dollar (USD)
+         * @enum {string}
+         */
+        CurrencyEnum: "XAF" | "EUR" | "USD";
         Discussion: {
             /** Format: uuid */
             readonly id: string;
@@ -3218,14 +3323,6 @@ export interface components {
             readonly is_current: boolean;
             description?: string;
         };
-        /**
-         * @description * `student` - Étudiant
-         *     * `junior` - Junior
-         *     * `confirmed` - Confirmé
-         *     * `senior` - Senior
-         * @enum {string}
-         */
-        ExperienceLevelEnum: "student" | "junior" | "confirmed" | "senior";
         ExperienceRequest: {
             /** Poste */
             title: string;
@@ -3297,6 +3394,301 @@ export interface components {
          * @enum {string}
          */
         InviteRoleEnum: "member" | "admin";
+        /** @description Fiche complète d'une offre. */
+        Job: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Intitulé */
+            title: string;
+            readonly organization: components["schemas"]["JobOrganization"];
+            /** Service */
+            department?: string;
+            /** Domaine */
+            domain?: components["schemas"]["JobDomainEnum"];
+            domain_label: string;
+            /** Lieu */
+            location: string;
+            /** Contrat */
+            contract_type?: components["schemas"]["ContractTypeEnum"];
+            contract_label: string;
+            /** Mode de travail */
+            work_mode?: components["schemas"]["WorkModeEnum"];
+            work_mode_label: string;
+            /** Temps de travail */
+            working_time?: components["schemas"]["WorkingTimeEnum"];
+            working_time_label: string;
+            /** Expérience */
+            experience_level?: components["schemas"]["JobExperienceLevelEnum"];
+            experience_label: string;
+            /**
+             * Salaire minimum
+             * Format: int64
+             */
+            salary_min?: number | null;
+            /**
+             * Salaire maximum
+             * Format: int64
+             */
+            salary_max?: number | null;
+            /** Devise */
+            currency?: components["schemas"]["CurrencyEnum"];
+            /** Période */
+            salary_period?: components["schemas"]["SalaryPeriodEnum"];
+            /** À négocier */
+            salary_negotiable?: boolean;
+            /** Résumé */
+            summary: string;
+            technologies: components["schemas"]["TechnologySummary"][];
+            required_skills: string[];
+            /**
+             * Date limite
+             * Format: date
+             */
+            deadline?: string | null;
+            /**
+             * @description Une offre publiée dont la date limite est passée est « closed ».
+             *
+             *     * `draft` - Brouillon
+             *     * `published` - Publiée
+             *     * `closed` - Clôturée
+             */
+            status: components["schemas"]["JobStatusEnum"];
+            is_open: boolean;
+            /**
+             * Publiée le
+             * Format: date-time
+             */
+            published_at?: string | null;
+            /** @default false */
+            is_saved: boolean;
+            /** @default false */
+            can_manage: boolean;
+            /** Postes */
+            positions_count?: number;
+            /** Durée du contrat */
+            contract_duration?: string;
+            /**
+             * Prise de fonction
+             * Format: date
+             * @description Vide : dès que possible.
+             */
+            start_date?: string | null;
+            benefits: string[];
+            description: string;
+            responsibilities: string[];
+            objectives: string[];
+            daily_tasks: string[];
+            /** Formation */
+            education?: string;
+            /** Profil recherché */
+            sought_profile?: string;
+            optional_skills: string[];
+            languages: string[];
+            certifications: string[];
+            /** CV demandé */
+            require_cv?: boolean;
+            /** Lettre demandée */
+            require_cover_letter?: boolean;
+            /** Portfolio demandé */
+            require_portfolio?: boolean;
+            other_documents: string[];
+            questions: string[];
+            /**
+             * Clôturée le
+             * Format: date-time
+             */
+            closed_at?: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description * `software` - Ingénierie logicielle
+         *     * `data` - Data & IA
+         *     * `product` - Design & Produit
+         *     * `cloud` - Infrastructure & Cloud
+         *     * `security` - Cybersécurité
+         *     * `marketing` - Marketing & Communication
+         *     * `sales` - Commercial & Vente
+         *     * `finance` - Finance & Comptabilité
+         *     * `hr` - Ressources humaines
+         *     * `operations` - Support & Opérations
+         *     * `legal` - Juridique
+         *     * `other` - Autre
+         * @enum {string}
+         */
+        JobDomainEnum: "software" | "data" | "product" | "cloud" | "security" | "marketing" | "sales" | "finance" | "hr" | "operations" | "legal" | "other";
+        /**
+         * @description * `any` - Tous niveaux
+         *     * `junior` - Junior (0–1 an)
+         *     * `intermediate` - Intermédiaire (2–3 ans)
+         *     * `senior` - Confirmé / Senior (4 ans et plus)
+         * @enum {string}
+         */
+        JobExperienceLevelEnum: "any" | "junior" | "intermediate" | "senior";
+        /** @description Organisation qui recrute, telle qu'affichée sur une offre. */
+        JobOrganization: {
+            name: string;
+            slug: string;
+            logo: string | null;
+            sector: string;
+            sector_label: string;
+            size_label: string;
+            tagline: string;
+            url: string;
+        };
+        /**
+         * @description * `draft` - Brouillon
+         *     * `published` - Publiée
+         *     * `closed` - Clôturée
+         * @enum {string}
+         */
+        JobStatusEnum: "draft" | "published" | "closed";
+        /** @description Carte d'une offre (listes). */
+        JobSummary: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Intitulé */
+            title: string;
+            readonly organization: components["schemas"]["JobOrganization"];
+            /** Service */
+            department?: string;
+            /** Domaine */
+            domain?: components["schemas"]["JobDomainEnum"];
+            domain_label: string;
+            /** Lieu */
+            location: string;
+            /** Contrat */
+            contract_type?: components["schemas"]["ContractTypeEnum"];
+            contract_label: string;
+            /** Mode de travail */
+            work_mode?: components["schemas"]["WorkModeEnum"];
+            work_mode_label: string;
+            /** Temps de travail */
+            working_time?: components["schemas"]["WorkingTimeEnum"];
+            working_time_label: string;
+            /** Expérience */
+            experience_level?: components["schemas"]["JobExperienceLevelEnum"];
+            experience_label: string;
+            /**
+             * Salaire minimum
+             * Format: int64
+             */
+            salary_min?: number | null;
+            /**
+             * Salaire maximum
+             * Format: int64
+             */
+            salary_max?: number | null;
+            /** Devise */
+            currency?: components["schemas"]["CurrencyEnum"];
+            /** Période */
+            salary_period?: components["schemas"]["SalaryPeriodEnum"];
+            /** À négocier */
+            salary_negotiable?: boolean;
+            /** Résumé */
+            summary: string;
+            technologies: components["schemas"]["TechnologySummary"][];
+            required_skills: string[];
+            /**
+             * Date limite
+             * Format: date
+             */
+            deadline?: string | null;
+            /**
+             * @description Une offre publiée dont la date limite est passée est « closed ».
+             *
+             *     * `draft` - Brouillon
+             *     * `published` - Publiée
+             *     * `closed` - Clôturée
+             */
+            status: components["schemas"]["JobStatusEnum"];
+            is_open: boolean;
+            /**
+             * Publiée le
+             * Format: date-time
+             */
+            published_at?: string | null;
+            /** @default false */
+            is_saved: boolean;
+            /** @default false */
+            can_manage: boolean;
+        };
+        JobWriteRequest: {
+            /** @description Organisation qui publie (création uniquement, obligatoire). */
+            organization?: string;
+            title: string;
+            /** Service */
+            department?: string;
+            /** Domaine */
+            domain?: components["schemas"]["JobDomainEnum"];
+            /** Postes */
+            positions_count?: number;
+            location: string;
+            /** Contrat */
+            contract_type?: components["schemas"]["ContractTypeEnum"];
+            /** Mode de travail */
+            work_mode?: components["schemas"]["WorkModeEnum"];
+            /** Temps de travail */
+            working_time?: components["schemas"]["WorkingTimeEnum"];
+            /** Durée du contrat */
+            contract_duration?: string;
+            /**
+             * Prise de fonction
+             * Format: date
+             * @description Vide : dès que possible.
+             */
+            start_date?: string | null;
+            /**
+             * Salaire minimum
+             * Format: int64
+             */
+            salary_min?: number | null;
+            /**
+             * Salaire maximum
+             * Format: int64
+             */
+            salary_max?: number | null;
+            /** Devise */
+            currency?: components["schemas"]["CurrencyEnum"];
+            /** Période */
+            salary_period?: components["schemas"]["SalaryPeriodEnum"];
+            /** À négocier */
+            salary_negotiable?: boolean;
+            benefits?: string[];
+            summary: string;
+            description: string;
+            responsibilities?: string[];
+            objectives?: string[];
+            daily_tasks?: string[];
+            /** Expérience */
+            experience_level?: components["schemas"]["JobExperienceLevelEnum"];
+            /** Formation */
+            education?: string;
+            /** Profil recherché */
+            sought_profile?: string;
+            technologies?: string[];
+            required_skills?: string[];
+            optional_skills?: string[];
+            languages?: string[];
+            certifications?: string[];
+            /** CV demandé */
+            require_cv?: boolean;
+            /** Lettre demandée */
+            require_cover_letter?: boolean;
+            /** Portfolio demandé */
+            require_portfolio?: boolean;
+            other_documents?: string[];
+            questions?: string[];
+            /**
+             * Date limite
+             * Format: date
+             */
+            deadline?: string | null;
+            /** Statut */
+            status?: components["schemas"]["JobStatusEnum"];
+        };
         JoinCollaboratorRequest: {
             /** @default  */
             role: string;
@@ -3591,6 +3983,14 @@ export interface components {
             size?: components["schemas"]["OrganizationSizeEnum"] | components["schemas"]["BlankEnum"];
             website?: string;
         };
+        /**
+         * @description * `student` - Étudiant
+         *     * `junior` - Junior
+         *     * `confirmed` - Confirmé
+         *     * `senior` - Senior
+         * @enum {string}
+         */
+        OnboardingExperienceLevelEnum: "student" | "junior" | "confirmed" | "senior";
         OnboardingNeedRequest: {
             goals?: components["schemas"]["GoalsEnum"][];
             collaboration?: components["schemas"]["CollaborationEnum"][];
@@ -3605,7 +4005,7 @@ export interface components {
             location?: string;
             bio?: string;
             skills?: components["schemas"]["SkillInputRequest"][];
-            experience_level?: components["schemas"]["ExperienceLevelEnum"] | components["schemas"]["BlankEnum"];
+            experience_level?: components["schemas"]["OnboardingExperienceLevelEnum"] | components["schemas"]["BlankEnum"];
             /** @default false */
             open_to_opportunities: boolean;
             looking_for?: components["schemas"]["LookingForEnum"][];
@@ -3836,6 +4236,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Discussion"][];
+        };
+        PaginatedJobSummaryList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["JobSummary"][];
         };
         PaginatedMemberList: {
             /** @example 123 */
@@ -4153,6 +4568,80 @@ export interface components {
              */
             end_date?: string | null;
             description?: string;
+        };
+        PatchedJobWriteRequest: {
+            /** @description Organisation qui publie (création uniquement, obligatoire). */
+            organization?: string;
+            title?: string;
+            /** Service */
+            department?: string;
+            /** Domaine */
+            domain?: components["schemas"]["JobDomainEnum"];
+            /** Postes */
+            positions_count?: number;
+            location?: string;
+            /** Contrat */
+            contract_type?: components["schemas"]["ContractTypeEnum"];
+            /** Mode de travail */
+            work_mode?: components["schemas"]["WorkModeEnum"];
+            /** Temps de travail */
+            working_time?: components["schemas"]["WorkingTimeEnum"];
+            /** Durée du contrat */
+            contract_duration?: string;
+            /**
+             * Prise de fonction
+             * Format: date
+             * @description Vide : dès que possible.
+             */
+            start_date?: string | null;
+            /**
+             * Salaire minimum
+             * Format: int64
+             */
+            salary_min?: number | null;
+            /**
+             * Salaire maximum
+             * Format: int64
+             */
+            salary_max?: number | null;
+            /** Devise */
+            currency?: components["schemas"]["CurrencyEnum"];
+            /** Période */
+            salary_period?: components["schemas"]["SalaryPeriodEnum"];
+            /** À négocier */
+            salary_negotiable?: boolean;
+            benefits?: string[];
+            summary?: string;
+            description?: string;
+            responsibilities?: string[];
+            objectives?: string[];
+            daily_tasks?: string[];
+            /** Expérience */
+            experience_level?: components["schemas"]["JobExperienceLevelEnum"];
+            /** Formation */
+            education?: string;
+            /** Profil recherché */
+            sought_profile?: string;
+            technologies?: string[];
+            required_skills?: string[];
+            optional_skills?: string[];
+            languages?: string[];
+            certifications?: string[];
+            /** CV demandé */
+            require_cv?: boolean;
+            /** Lettre demandée */
+            require_cover_letter?: boolean;
+            /** Portfolio demandé */
+            require_portfolio?: boolean;
+            other_documents?: string[];
+            questions?: string[];
+            /**
+             * Date limite
+             * Format: date
+             */
+            deadline?: string | null;
+            /** Statut */
+            status?: components["schemas"]["JobStatusEnum"];
         };
         /**
          * @description Compte de l'utilisateur connecté.
@@ -4866,6 +5355,11 @@ export interface components {
             following: boolean;
             followers_count: number;
         };
+        PublishableOrganization: {
+            name: string;
+            slug: string;
+            logo: string | null;
+        };
         /** @description Éditeur affiché : l'organisation, sinon le membre auteur. */
         Publisher: {
             kind: components["schemas"]["ApiPublisherKindEnum"];
@@ -5061,6 +5555,12 @@ export interface components {
             /** Version testée */
             version_tested?: string;
         };
+        /**
+         * @description * `month` - par mois
+         *     * `year` - par an
+         * @enum {string}
+         */
+        SalaryPeriodEnum: "month" | "year";
         /** @description Appareil sur lequel le compte connecté est enregistré (Paramètres > Sécurité). */
         SavedDevice: {
             /** Format: uuid */
@@ -5091,6 +5591,9 @@ export interface components {
             is_current: boolean;
             /** @description Vrai : la session n'est pas encore ouverte, il faut le code de double authentification (POST /_allauth/browser/v1/auth/2fa/authenticate). */
             mfa_required: boolean;
+        };
+        SavedResult: {
+            is_saved: boolean;
         };
         Screenshot: {
             /** Format: uuid */
@@ -5360,6 +5863,19 @@ export interface components {
             score: number;
             my_vote: number;
         };
+        /**
+         * @description * `remote` - Télétravail
+         *     * `hybrid` - Hybride
+         *     * `onsite` - Présentiel
+         * @enum {string}
+         */
+        WorkModeEnum: "remote" | "hybrid" | "onsite";
+        /**
+         * @description * `full_time` - Temps plein
+         *     * `part_time` - Temps partiel
+         * @enum {string}
+         */
+        WorkingTimeEnum: "full_time" | "part_time";
     };
     responses: never;
     parameters: never;
@@ -7488,6 +8004,262 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NotificationCount"];
+                };
+            };
+        };
+    };
+    opportunities_jobs_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `cdi` - CDI
+                 *     * `cdd` - CDD
+                 *     * `internship` - Stage
+                 *     * `apprenticeship` - Alternance
+                 *     * `freelance` - Freelance
+                 *     * `consultant` - Consultant
+                 *     * `temporary` - Intérim
+                 *     * `other` - Autre
+                 */
+                contract_type?: "cdi" | "cdd" | "internship" | "apprenticeship" | "freelance" | "consultant" | "temporary" | "other" | "";
+                /**
+                 * @description * `software` - Ingénierie logicielle
+                 *     * `data` - Data & IA
+                 *     * `product` - Design & Produit
+                 *     * `cloud` - Infrastructure & Cloud
+                 *     * `security` - Cybersécurité
+                 *     * `marketing` - Marketing & Communication
+                 *     * `sales` - Commercial & Vente
+                 *     * `finance` - Finance & Comptabilité
+                 *     * `hr` - Ressources humaines
+                 *     * `operations` - Support & Opérations
+                 *     * `legal` - Juridique
+                 *     * `other` - Autre
+                 */
+                domain?: "software" | "data" | "product" | "cloud" | "security" | "marketing" | "sales" | "finance" | "hr" | "operations" | "legal" | "other" | "";
+                /**
+                 * @description * `any` - Tous niveaux
+                 *     * `junior` - Junior (0–1 an)
+                 *     * `intermediate` - Intermédiaire (2–3 ans)
+                 *     * `senior` - Confirmé / Senior (4 ans et plus)
+                 */
+                experience_level?: "any" | "junior" | "intermediate" | "senior" | "";
+                location?: string;
+                /** @description Offres des organisations que je gère, tous statuts. */
+                mine?: boolean;
+                organization?: string;
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+                /** @description Mes offres enregistrées. */
+                saved?: boolean;
+                search?: string;
+                skill?: string;
+                /**
+                 * @description * `recent` - Plus récentes
+                 *     * `relevance` - Pertinence (mes compétences)
+                 */
+                sort?: "recent" | "relevance";
+                technology?: string;
+                /**
+                 * @description * `remote` - Télétravail
+                 *     * `hybrid` - Hybride
+                 *     * `onsite` - Présentiel
+                 */
+                work_mode?: "remote" | "hybrid" | "onsite" | "";
+                /**
+                 * @description * `full_time` - Temps plein
+                 *     * `part_time` - Temps partiel
+                 */
+                working_time?: "full_time" | "part_time" | "";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedJobSummaryList"];
+                };
+            };
+        };
+    };
+    opportunities_jobs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["JobWriteRequest"];
+                "multipart/form-data": components["schemas"]["JobWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+        };
+    };
+    opportunities_jobs_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+        };
+    };
+    opportunities_jobs_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    opportunities_jobs_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedJobWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedJobWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedJobWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+        };
+    };
+    opportunities_jobs_save_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedResult"];
+                };
+            };
+        };
+    };
+    opportunities_jobs_save_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    opportunities_jobs_similar_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSummary"][];
+                };
+            };
+        };
+    };
+    opportunities_jobs_organizations_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishableOrganization"][];
                 };
             };
         };

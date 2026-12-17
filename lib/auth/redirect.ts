@@ -16,10 +16,17 @@ export const PUBLIC_ROUTES = [
     "/projects",
     "/explore",
     "/apis",
+    "/opportunites/emplois",
 ];
 
 /** Exceptions privées à l'intérieur des routes publiques. */
-export const PRIVATE_ROUTES = ["/organizations/new", "/explore/publish", "/explore/my-apis", "/explore/collections", "/explore/playground"];
+export const PRIVATE_ROUTES = [
+    "/organizations/new", "/explore/publish", "/explore/my-apis", "/explore/collections", "/explore/playground",
+    "/opportunites/emplois/nouvelle",
+];
+
+/** Pages de modification (« …/modifier ») : toujours privées, même sous une route publique. */
+export const PRIVATE_SUFFIXES = ["/modifier"];
 
 export const LOGIN_ROUTE = "/login";
 export const DEFAULT_AUTHENTICATED_ROUTE = "/home";
@@ -29,6 +36,7 @@ export const PUBLIC_PREFIXES = ["/profile/", "/posts/"];
 
 export function isPublicRoute(pathname: string): boolean {
     if (PRIVATE_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))) return false;
+    if (PRIVATE_SUFFIXES.some((suffix) => pathname.endsWith(suffix))) return false;
     return (
         PUBLIC_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))
         || PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix) && pathname.length > prefix.length)

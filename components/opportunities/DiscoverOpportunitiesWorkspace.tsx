@@ -15,11 +15,15 @@ import {
   Users,
 } from 'lucide-react';
 import { Avatar } from '@/components/Avatar';
-import { JobCard, MissionCard } from '@/components/opportunities/OpportunityCards';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { MissionCard } from '@/components/opportunities/OpportunityCards';
+import { useSession } from '@/features/auth/components/SessionProvider';
+import { JobCard } from '@/features/opportunities';
+import { useDebounced, useToggleSave } from '@/features/opportunities/hooks';
+import { jobsQuery } from '@/features/opportunities/queries';
 import { OpportunitiesShell } from '@/components/opportunities/OpportunitiesShell';
 import {
   computeProfileCompletion,
-  filterAndSortJobs,
   filterAndSortMissions,
 } from '@/components/opportunities/opportunitiesService';
 import { useOpportunitiesStore } from '@/components/opportunities/useOpportunitiesStore';
@@ -27,31 +31,42 @@ import { useOpportunitiesStore } from '@/components/opportunities/useOpportuniti
 export function DiscoverOpportunitiesWorkspace() {
   const {
     missions,
-    jobs,
     organizations,
     participations,
     applications,
     favoriteMissionIds,
-    favoriteJobIds,
     followedOrganizationIds,
     profile,
     currentUserId,
     toggleFavoriteMission,
-    toggleFavoriteJob,
     toggleFollowOrganization,
   } = useOpportunitiesStore();
 
   const [globalQuery, setGlobalQuery] = useState('');
+  const { status } = useSession();
+  const { toggle: toggleSaveJob } = useToggleSave();
+
+  // Offres d'emploi : données réelles (les missions restent la maquette jusqu'à la phase 3).
+  const recentJobsQuery = useInfiniteQuery(jobsQuery({ sort: 'recent' }));
+  const suggestedJobsQuery = useInfiniteQuery({
+    ...jobsQuery({ sort: 'relevance' }),
+    enabled: status === 'authenticated',
+  });
+  const jobSearch = useDebounced(globalQuery.trim());
+  const searchedJobsQuery = useInfiniteQuery({
+    ...jobsQuery({ search: jobSearch }),
+    enabled: jobSearch.length > 0,
+  });
+  const openJobsCount = recentJobsQuery.data?.pages[0]?.count ?? 0;
+  const recentJobs = recentJobsQuery.data?.pages[0]?.results.slice(0, 3) ?? [];
+  const suggestedJobs = suggestedJobsQuery.data?.pages[0]?.results.slice(0, 2) ?? [];
+  const searchedJobsData = searchedJobsQuery.data;
 
   const completion = useMemo(() => computeProfileCompletion(profile), [profile]);
 
   const openMissions = useMemo(
     () => missions.filter((m) => m.status !== 'Brouillon'),
     [missions],
-  );
-  const publishedJobs = useMemo(
-    () => jobs.filter((j) => j.status === 'Publiée'),
-    [jobs],
   );
 
   const participatedIds = useMemo(
@@ -62,16 +77,6 @@ export function DiscoverOpportunitiesWorkspace() {
           .map((p) => p.missionId),
       ),
     [participations, currentUserId],
-  );
-
-  const appliedJobIds = useMemo(
-    () =>
-      new Set(
-        applications
-          .filter((a) => a.applicantId === currentUserId)
-          .map((a) => a.jobId),
-      ),
-    [applications, currentUserId],
   );
 
   const searchResults = useMemo(() => {
@@ -89,20 +94,9 @@ export function DiscoverOpportunitiesWorkspace() {
       sortBy: 'relevance',
       userSkills: profile.skills,
     });
-    const matchedJobs = filterAndSortJobs(jobs, {
-      query: q,
-      contractType: 'all',
-      domain: 'all',
-      skill: '',
-      experience: 'all',
-      location: '',
-      salaryMin: 'all',
-      workMode: 'all',
-      sortBy: 'relevance',
-      userSkills: profile.skills,
-    });
+    const matchedJobs = jobSearch ? (searchedJobsData?.pages[0]?.results ?? []) : [];
     return { matchedMissions, matchedJobs };
-  }, [globalQuery, missions, jobs, profile.skills]);
+  }, [globalQuery, missions, jobSearch, searchedJobsData, profile.skills]);
 
   const recentMissions = useMemo(
     () =>
@@ -124,14 +118,6 @@ export function DiscoverOpportunitiesWorkspace() {
     [openMissions],
   );
 
-  const recentJobs = useMemo(
-    () =>
-      [...publishedJobs]
-        .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
-        .slice(0, 3),
-    [publishedJobs],
-  );
-
   const suggestedMissions = useMemo(
     () =>
       filterAndSortMissions(missions, {
@@ -147,23 +133,6 @@ export function DiscoverOpportunitiesWorkspace() {
         userSkills: profile.skills,
       }).slice(0, 2),
     [missions, profile.skills],
-  );
-
-  const suggestedJobs = useMemo(
-    () =>
-      filterAndSortJobs(jobs, {
-        query: '',
-        contractType: 'all',
-        domain: 'all',
-        skill: '',
-        experience: 'all',
-        location: '',
-        salaryMin: 'all',
-        workMode: 'all',
-        sortBy: 'relevance',
-        userSkills: profile.skills,
-      }).slice(0, 2),
-    [jobs, profile.skills],
   );
 
   return (
@@ -226,7 +195,7 @@ export function DiscoverOpportunitiesWorkspace() {
                   className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-blue-300 hover:text-blue-700"
                 >
                   <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Voir les offres d’emploi ({publishedJobs.length})</span>
+                  <span>Voir les offres d’emploi ({openJobsCount})</span>
                 </Link>
                 <Link
                   href="/opportunites/equipes"
@@ -305,7 +274,7 @@ export function DiscoverOpportunitiesWorkspace() {
             <div>
               <p className="text-xs text-slate-500">Offres d’emploi ouvertes</p>
               <p className="mt-1 font-mono text-xl font-bold text-slate-900 tabular-nums">
-                {publishedJobs.length}
+                {openJobsCount}
               </p>
             </div>
             <div>
@@ -370,13 +339,7 @@ export function DiscoverOpportunitiesWorkspace() {
                     </h3>
                     <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                       {searchResults.matchedJobs.slice(0, 3).map((j) => (
-                        <JobCard
-                          key={j.id}
-                          job={j}
-                          isFavorite={favoriteJobIds.includes(j.id)}
-                          onToggleFavorite={toggleFavoriteJob}
-                          hasApplied={appliedJobIds.has(j.id)}
-                        />
+                        <JobCard key={j.id} job={j} onToggleSave={toggleSaveJob} />
                       ))}
                     </div>
                   </div>
@@ -418,13 +381,7 @@ export function DiscoverOpportunitiesWorkspace() {
               />
             ))}
             {suggestedJobs.map((j) => (
-              <JobCard
-                key={`sug-j-${j.id}`}
-                job={j}
-                isFavorite={favoriteJobIds.includes(j.id)}
-                onToggleFavorite={toggleFavoriteJob}
-                hasApplied={appliedJobIds.has(j.id)}
-              />
+              <JobCard key={`sug-j-${j.id}`} job={j} onToggleSave={toggleSaveJob} />
             ))}
           </div>
         </section>
@@ -486,13 +443,7 @@ export function DiscoverOpportunitiesWorkspace() {
 
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {recentJobs.map((j) => (
-              <JobCard
-                key={j.id}
-                job={j}
-                isFavorite={favoriteJobIds.includes(j.id)}
-                onToggleFavorite={toggleFavoriteJob}
-                hasApplied={appliedJobIds.has(j.id)}
-              />
+              <JobCard key={j.id} job={j} onToggleSave={toggleSaveJob} />
             ))}
           </div>
         </section>
@@ -563,9 +514,6 @@ export function DiscoverOpportunitiesWorkspace() {
             <div className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
               {organizations.map((org) => {
                 const isFollowed = followedOrganizationIds.includes(org.id);
-                const orgOpenJobs = publishedJobs.filter(
-                  (j) => j.organizationId === org.id,
-                ).length;
                 const orgOpenMissions = openMissions.filter(
                   (m) => m.organizationId === org.id,
                 ).length;
@@ -590,7 +538,7 @@ export function DiscoverOpportunitiesWorkspace() {
                           {org.sector} · {org.location}
                         </p>
                         <p className="mt-0.5 font-mono text-[11px] text-slate-500 tabular-nums">
-                          {orgOpenJobs} offre(s) · {orgOpenMissions} mission(s)
+                          {orgOpenMissions} mission(s)
                         </p>
                       </div>
                     </div>
