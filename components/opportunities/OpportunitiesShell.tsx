@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { useOpportunitiesStore } from '@/components/opportunities/useOpportunitiesStore';
+import { useNotificationCounts } from '@/features/notifications/store';
 
 export type OpportunitiesSection =
   | 'discover'
@@ -37,7 +38,9 @@ export function OpportunitiesShell({
   activeSection,
   children,
 }: OpportunitiesShellProps) {
-  const { unreadNotificationsCount, toasts, dismissToast } = useOpportunitiesStore();
+  const { toasts, dismissToast } = useOpportunitiesStore();
+  // Notifications non lues de la catégorie Emplois (candidatures, entretiens).
+  const unreadNotificationsCount = useNotificationCounts()?.by_category.job ?? 0;
   const [publishOpen, setPublishOpen] = useState(false);
   const publishRef = useRef<HTMLDivElement>(null);
 
@@ -146,7 +149,7 @@ export function OpportunitiesShell({
             </Link>
 
             <Link
-              href="/opportunites/notifications"
+              href="/notifications?categorie=job"
               aria-label={`Notifications (${unreadNotificationsCount} non lues)`}
               className={`relative inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 activeSection === 'notifications'

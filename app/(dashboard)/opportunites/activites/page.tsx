@@ -1,9 +1,14 @@
-import React from 'react';
+import { Suspense } from 'react';
+
 import { MyActivitiesWorkspace } from '@/components/opportunities/MyActivitiesWorkspace';
 
 /**
- * Espace personnel Mes activités (/opportunites/activites).
+ * Espace personnel Mes activités (/opportunites/activites?tab=…).
  */
 export default function MyActivitiesPage() {
-  return <MyActivitiesWorkspace />;
+  return (
+    <Suspense>
+      <MyActivitiesWorkspace />
+    </Suspense>
+  );
 }

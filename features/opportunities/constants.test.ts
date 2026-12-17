@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatSalary, skillsOf } from "./constants";
+import { formatSalary, formatSize, pdfProblem, skillsOf } from "./constants";
 
 const base = { salary_min: null, salary_max: null, currency: "XAF" as const, salary_period: "month" as const, salary_negotiable: false };
 
@@ -23,5 +23,22 @@ describe("formatSalary", () => {
 describe("compétences d'une carte", () => {
     it("technologies puis compétences libres", () => {
         expect(skillsOf({ technologies: [{ name: "Django" }] as never, required_skills: ["Paie"] })).toEqual(["Django", "Paie"]);
+    });
+});
+
+describe("documents PDF", () => {
+    const file = (name: string, size: number) => new File([new Uint8Array(size)], name, { type: "application/pdf" });
+
+    it("refuse ce qui n'est pas un PDF, vide ou trop lourd", () => {
+        expect(pdfProblem(file("cv.docx", 10))).toBe("Seuls les fichiers PDF sont acceptés.");
+        expect(pdfProblem(file("cv.pdf", 0))).toBe("Ce fichier est vide.");
+        expect(pdfProblem(file("cv.pdf", 5 * 1024 * 1024 + 1))).toBe("Le fichier dépasse 5 Mo.");
+        expect(pdfProblem(file("CV.PDF", 2048))).toBeNull();
+    });
+
+    it("taille lisible", () => {
+        expect(formatSize(200)).toBe("1 Ko");
+        expect(formatSize(250 * 1024)).toBe("250 Ko");
+        expect(formatSize(1.25 * 1024 * 1024)).toBe("1,3 Mo");
     });
 });

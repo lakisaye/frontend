@@ -5,7 +5,7 @@ import { ArrowUpRight, Bookmark, Briefcase, MapPin } from "lucide-react";
 
 import { OrganizationLogo } from "@/features/organizations/components/OrganizationLogo";
 
-import { JOB_STATUS_LABELS, formatDate, formatSalary, skillsOf } from "../constants";
+import { JOB_STATUS_LABELS, STAGE_BADGE, formatDate, formatSalary, skillsOf } from "../constants";
 import type { JobSummary } from "../types";
 
 /** Carte d'une offre d'emploi (liste, offres similaires, Découvrir). */
@@ -75,7 +75,16 @@ export function JobCard({ job, onToggleSave }: { job: JobSummary; onToggleSave?:
                         {job.deadline ? ` · Clôture ${formatDate(job.deadline)}` : ""}
                     </span>
                 </div>
-                <div className="mt-3.5 flex justify-end">
+                <div className="mt-3.5 flex items-center justify-between gap-2">
+                    {job.my_application ? (
+                        <span className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${STAGE_BADGE[job.my_application.stage]}`}>
+                            Candidature : {job.my_application.stage_label}
+                        </span>
+                    ) : job.applications_count != null ? (
+                        <Link href={`/opportunites/recrutement?offre=${job.id}`} className="text-[11px] font-semibold text-blue-700 hover:underline">
+                            {job.applications_count} candidature{job.applications_count > 1 ? "s" : ""}
+                        </Link>
+                    ) : <span />}
                     <Link href={href}
                         className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-900 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700">
                         Consulter <ArrowUpRight className="size-3.5" aria-hidden="true" />

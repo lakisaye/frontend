@@ -1,5 +1,5 @@
 import type {
-    ContractType, Currency, ExperienceLevel, JobDomain, JobStatus, JobSummary, SalaryPeriod, WorkingTime, WorkMode,
+    ApplicationStage, ContractType, Currency, InterviewKind, ExperienceLevel, JobDomain, JobStatus, JobSummary, SalaryPeriod, WorkingTime, WorkMode,
 } from "./types";
 
 /** Libellés (mêmes valeurs que les choix du backend, apps/opportunities/models.py). */
@@ -95,4 +95,58 @@ export function formatDate(value: string | null | undefined): string {
 /** Compétences à afficher sur une carte : technologies du catalogue puis compétences libres. */
 export function skillsOf(job: Pick<JobSummary, "technologies" | "required_skills">): string[] {
     return [...job.technologies.map((t) => t.name), ...job.required_skills];
+}
+
+// --- Phase 2 : candidatures ---
+
+/** Étapes dans l'ordre du tableau de recrutement (libellés du backend). */
+export const APPLICATION_STAGES: { value: ApplicationStage; label: string; column: string }[] = [
+    { value: "received", label: "Reçue", column: "Reçues" },
+    { value: "shortlisted", label: "Présélectionnée", column: "Présélectionnées" },
+    { value: "test", label: "Test technique", column: "Test technique" },
+    { value: "interview", label: "Entretien", column: "Entretien" },
+    { value: "final", label: "Sélection finale", column: "Sélection finale" },
+    { value: "rejected", label: "Non retenue", column: "Non retenues" },
+];
+
+export const STAGE_BADGE: Record<ApplicationStage, string> = {
+    received: "border-slate-200 bg-slate-50 text-slate-700",
+    shortlisted: "border-blue-200 bg-blue-50 text-blue-700",
+    test: "border-indigo-200 bg-indigo-50 text-indigo-700",
+    interview: "border-amber-200 bg-amber-50 text-amber-800",
+    final: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    rejected: "border-rose-200 bg-rose-50 text-rose-700",
+};
+
+export const INTERVIEW_KINDS: { value: InterviewKind; label: string }[] = [
+    { value: "video", label: "Visioconférence" },
+    { value: "onsite", label: "Présentiel" },
+    { value: "phone", label: "Téléphonique" },
+    { value: "live_test", label: "Test technique en direct" },
+];
+
+/** Limites des documents (identiques au backend). */
+export const MAX_PDF_BYTES = 5 * 1024 * 1024;
+export const MAX_STORED_CVS = 5;
+export const MAX_ATTACHMENTS = 3;
+
+/** Vérification côté navigateur avant envoi (le serveur revérifie la signature du PDF). */
+export function pdfProblem(file: File): string | null {
+    if (!file.name.toLowerCase().endsWith(".pdf")) return "Seuls les fichiers PDF sont acceptés.";
+    if (file.size === 0) return "Ce fichier est vide.";
+    if (file.size > MAX_PDF_BYTES) return "Le fichier dépasse 5 Mo.";
+    return null;
+}
+
+/** « 245 Ko », « 1,2 Mo ». */
+export function formatSize(bytes: number): string {
+    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} Ko`;
+    return `${(bytes / (1024 * 1024)).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} Mo`;
+}
+
+/** « mar. 22 déc. 2026 à 10:30 ». */
+export function formatDateTime(value: string): string {
+    const date = new Date(value);
+    return `${date.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" })} à ${
+        date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
 }

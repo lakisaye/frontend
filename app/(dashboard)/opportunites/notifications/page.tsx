@@ -1,9 +1,6 @@
-import React from 'react';
-import { OpportunityNotificationsWorkspace } from '@/components/opportunities/OpportunityNotificationsWorkspace';
+import { redirect } from "next/navigation";
 
-/**
- * Centre de notifications Missions & Emplois (/opportunites/notifications).
- */
-export default function OpportunityNotificationsPage() {
-  return <OpportunityNotificationsWorkspace />;
+/** Notifications du module : le centre de notifications, filtré sur la catégorie Emplois. */
+export default function Route() {
+  redirect("/notifications?categorie=job");
 }

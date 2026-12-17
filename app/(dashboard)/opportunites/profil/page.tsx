@@ -1,9 +1,10 @@
-import React from 'react';
-import { ProfessionalProfileWorkspace } from '@/components/opportunities/ProfessionalProfileWorkspace';
+import type { Metadata } from "next";
 
-/**
- * Page Mon profil professionnel (/opportunites/profil).
- */
-export default function ProfessionalProfilePage() {
-  return <ProfessionalProfileWorkspace />;
+import { ProfessionalProfile } from "@/features/opportunities";
+
+export const metadata: Metadata = { title: "Profil professionnel · Lakisaye" };
+
+/** Profil professionnel (/opportunites/profil) : dossier de candidature et CV enregistrés. */
+export default function Route() {
+  return <ProfessionalProfile />;
 }

@@ -2,6 +2,7 @@
 
 import { BellOff, CheckCheck, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -24,12 +25,16 @@ const EMPTY: Record<NotificationFilter, string> = {
     qa: "Les réponses à vos questions et les collaborations apparaîtront ici.",
     project: "Les nouvelles des projets que vous suivez apparaîtront ici.",
     api: "Les avis, discussions et nouvelles versions de vos API apparaîtront ici.",
+    job: "Les candidatures reçues, l'avancée de vos candidatures et vos entretiens apparaîtront ici.",
 };
 
 const GROUP_ORDER: DateGroup[] = ["Aujourd'hui", "Hier", "Cette semaine", "Plus ancien"];
 
 export function NotificationsCenter() {
-    const [filter, setFilter] = useState<NotificationFilter>("all");
+    // Filtre initial depuis l'URL (?categorie=job), ex. depuis l'espace Emplois.
+    const requested = useSearchParams().get("categorie");
+    const [filter, setFilter] = useState<NotificationFilter>(
+        () => (requested && requested in CATEGORY_META ? (requested as NotificationCategory) : requested === "unread" ? "unread" : "all"));
     const [error, setError] = useState<string | null>(null);
     const counts = useNotificationCounts();
 

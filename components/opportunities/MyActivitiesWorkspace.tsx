@@ -1,15 +1,13 @@
 'use client';
 
 import Link from "next/link";
+import { useSearchParams } from 'next/navigation';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Bookmark,
-  Briefcase,
   Building2,
-  Calendar,
   Check,
   Edit3,
-  Kanban,
   Plus,
   Rocket,
   Settings,
@@ -17,15 +15,22 @@ import {
   X,
 } from 'lucide-react';
 import { Avatar } from '@/components/Avatar';
-import { JobCard, MissionCard } from '@/components/opportunities/OpportunityCards';
+import { MissionCard } from '@/components/opportunities/OpportunityCards';
 import { OpportunitiesShell } from '@/components/opportunities/OpportunitiesShell';
 import {
   MISSION_STATUSES,
   formatShortDate,
-  getApplicationStageBadgeClass,
   getMissionStatusBadgeClass,
 } from '@/components/opportunities/opportunitiesService';
 import { useOpportunitiesStore } from '@/components/opportunities/useOpportunitiesStore';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import {
+  MyApplications,
+  MyJobOffers,
+  SavedJobs,
+  useMyApplicationsCount,
+} from '@/features/opportunities/components/Activities';
+import { jobsQuery } from '@/features/opportunities/queries';
 import type { MissionStatus } from '@/types/opportunities';
 
 type ActivityTab =
@@ -35,44 +40,31 @@ type ActivityTab =
   | 'equipes'
   | 'favoris';
 
+const ACTIVITY_TABS: ActivityTab[] = ['participations', 'candidatures', 'publications', 'equipes', 'favoris'];
+
 export function MyActivitiesWorkspace() {
+  const requestedTab = useSearchParams().get('tab');
+  const initialTab = ACTIVITY_TABS.find((t) => t === requestedTab) ?? 'participations';
   const {
     missions,
-    jobs,
     organizations,
     participations,
     proposals,
     submissions,
-    applications,
     teams,
     teamInvitations,
     favoriteMissionIds,
-    favoriteJobIds,
     followedOrganizationIds,
     currentUserId,
     toggleFavoriteMission,
-    toggleFavoriteJob,
     toggleFollowOrganization,
     respondToTeamInvitation,
     cancelSentInvitation,
     upsertMission,
-    upsertJobOffer,
   } = useOpportunitiesStore();
 
-  const [activeTab, setActiveTab] = useState<ActivityTab>(() => {
-    if (typeof window === 'undefined') return 'participations';
-    const param = new URLSearchParams(window.location.search).get('tab');
-    if (
-      param === 'participations' ||
-      param === 'candidatures' ||
-      param === 'publications' ||
-      param === 'equipes' ||
-      param === 'favoris'
-    ) {
-      return param;
-    }
-    return 'participations';
-  });
+  // Onglet initial lu côté serveur (?tab=…) : même rendu au serveur et au client.
+  const [activeTab, setActiveTab] = useState<ActivityTab>(initialTab);
 
   useEffect(() => {
     const syncTab = () => {
@@ -108,15 +100,14 @@ export function MyActivitiesWorkspace() {
     () => submissions.filter((s) => s.authorId === currentUserId),
     [submissions, currentUserId],
   );
-  const myApplications = useMemo(
-    () => applications.filter((a) => a.applicantId === currentUserId),
-    [applications, currentUserId],
-  );
+  // Offres d'emploi et candidatures : données réelles (les missions restent la maquette jusqu'à la phase 3).
+  const myApplicationsCount = useMyApplicationsCount();
+  const myJobsCount = useInfiniteQuery(jobsQuery({ mine: true })).data?.pages[0]?.count ?? 0;
+  const savedJobsCount = useInfiniteQuery(jobsQuery({ saved: true })).data?.pages[0]?.count ?? 0;
   const myMissions = useMemo(
     () => missions.filter((m) => m.isOwner || m.creatorId === currentUserId),
     [missions, currentUserId],
   );
-  const myJobs = useMemo(() => jobs.filter((j) => j.isOwner), [jobs]);
 
   const filteredMyMissions = useMemo(() => {
     if (missionPubFilter === 'Toutes') return myMissions;
@@ -140,7 +131,6 @@ export function MyActivitiesWorkspace() {
   const sentInvitations = teamInvitations.filter((inv) => inv.direction === 'sent');
 
   const favMissions = missions.filter((m) => favoriteMissionIds.includes(m.id));
-  const favJobs = jobs.filter((j) => favoriteJobIds.includes(j.id));
   const followedOrgs = organizations.filter((o) =>
     followedOrganizationIds.includes(o.id),
   );
@@ -154,12 +144,12 @@ export function MyActivitiesWorkspace() {
     {
       id: 'candidatures',
       label: 'Mes candidatures',
-      count: myApplications.length,
+      count: myApplicationsCount,
     },
     {
       id: 'publications',
       label: 'Mes publications',
-      count: myMissions.length + myJobs.length,
+      count: myMissions.length + myJobsCount,
     },
     {
       id: 'equipes',
@@ -169,7 +159,7 @@ export function MyActivitiesWorkspace() {
     {
       id: 'favoris',
       label: 'Mes favoris',
-      count: favMissions.length + favJobs.length + followedOrgs.length,
+      count: favMissions.length + savedJobsCount + followedOrgs.length,
     },
   ];
 
@@ -370,96 +360,7 @@ export function MyActivitiesWorkspace() {
         )}
 
         {/* 2. Mes candidatures */}
-        {activeTab === 'candidatures' && (
-          <section className="space-y-4">
-            {myApplications.length === 0 ? (
-              <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
-                <p className="font-display text-base font-bold text-slate-900">
-                  Aucune candidature envoyée pour le moment
-                </p>
-                <Link
-                  href="/opportunites/emplois"
-                  className="mt-3 inline-block rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
-                >
-                  Explorer les offres d’emploi
-                </Link>
-              </div>
-            ) : (
-              myApplications.map((app) => {
-                const job = jobs.find((j) => j.id === app.jobId);
-                return (
-                  <div
-                    key={app.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-6"
-                  >
-                    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-                      <div>
-                        <p className="text-xs font-semibold text-blue-700">
-                          {job?.organizationName} · {job?.contractType}
-                        </p>
-                        <Link
-                          href={`/opportunites/emplois/${app.jobId}`}
-                          className="mt-1 block font-display text-lg font-bold text-slate-900 hover:text-blue-700"
-                        >
-                          {job?.title}
-                        </Link>
-                        <p className="mt-1 text-xs text-slate-500">
-                          CV transmis : <span className="font-mono">{app.cvName}</span> ·
-                          Envoyée le {formatShortDate(app.appliedAt)}
-                        </p>
-                      </div>
-
-                      <span
-                        className={`inline-flex self-start rounded-lg border px-3 py-1 text-xs font-semibold ${getApplicationStageBadgeClass(
-                          app.stage,
-                        )}`}
-                      >
-                        Statut : {app.stage}
-                      </span>
-                    </div>
-
-                    {app.interview && (
-                      <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs">
-                        <p className="inline-flex items-center gap-1.5 font-bold text-amber-900">
-                          <Calendar className="h-4 w-4" aria-hidden="true" />
-                          Entretien programmé : {app.interview.type} le{' '}
-                          {app.interview.date} à {app.interview.time}
-                        </p>
-                        <p className="mt-1 text-amber-800">
-                          Lieu / Lien : {app.interview.locationOrLink}
-                        </p>
-                        <p className="mt-0.5 text-amber-700">
-                          {app.interview.instructions}
-                        </p>
-                      </div>
-                    )}
-
-                    <div className="mt-4 border-t border-slate-100 pt-3">
-                      <p className="text-xs font-semibold text-slate-800">
-                        Historique de progression
-                      </p>
-                      <ul className="mt-2 space-y-1 text-xs text-slate-600">
-                        {app.history.map((h) => (
-                          <li key={h.id} className="flex justify-between gap-2">
-                            <span>
-                              <span className="font-semibold text-slate-900">
-                                {h.stage} :{' '}
-                              </span>
-                              {h.note}
-                            </span>
-                            <span className="font-mono text-[11px] text-slate-400 tabular-nums">
-                              {formatShortDate(h.date)}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </section>
-        )}
+        {activeTab === 'candidatures' && <MyApplications />}
 
         {/* 3. Mes publications */}
         {activeTab === 'publications' && (
@@ -473,16 +374,15 @@ export function MyActivitiesWorkspace() {
                 </p>
               </div>
               <div className="rounded-xl border border-slate-200 bg-white p-4">
-                <p className="text-xs text-slate-500">Brouillons (missions & offres)</p>
+                <p className="text-xs text-slate-500">Brouillons de missions</p>
                 <p className="mt-1 font-mono text-2xl font-bold text-slate-900 tabular-nums">
-                  {myMissions.filter((m) => m.status === 'Brouillon').length +
-                    myJobs.filter((j) => j.status === 'Brouillon').length}
+                  {myMissions.filter((m) => m.status === 'Brouillon').length}
                 </p>
               </div>
               <div className="rounded-xl border border-slate-200 bg-white p-4">
                 <p className="text-xs text-slate-500">Offres d’emploi gérées</p>
                 <p className="mt-1 font-mono text-2xl font-bold text-slate-900 tabular-nums">
-                  {myJobs.length}
+                  {myJobsCount}
                 </p>
               </div>
               <div className="rounded-xl border border-slate-200 bg-white p-4">
@@ -598,72 +498,7 @@ export function MyActivitiesWorkspace() {
             </section>
 
             {/* Mes offres d'emploi publiées & brouillons */}
-            <section className="rounded-2xl border border-slate-200 bg-white p-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-slate-900">
-                  <Briefcase className="h-4 w-4 text-blue-700" aria-hidden="true" />
-                  <span>Mes offres d’emploi ({myJobs.length})</span>
-                </h2>
-                <Link
-                  href="/opportunites/recrutement"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
-                >
-                  <Kanban className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Tableau de recrutement</span>
-                </Link>
-              </div>
-
-              <div className="mt-4 divide-y divide-slate-100">
-                {myJobs.map((j) => (
-                  <div
-                    key={j.id}
-                    className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
-                  >
-                    <div>
-                      <p className="text-xs font-semibold text-slate-500">
-                        <span
-                          className={
-                            j.status === 'Brouillon'
-                              ? 'text-amber-700'
-                              : 'text-emerald-700'
-                          }
-                        >
-                          {j.status}
-                        </span>
-                        {' · '}
-                        {j.contractType} · {j.location}
-                      </p>
-                      <Link
-                        href={`/opportunites/emplois/${j.id}`}
-                        className="mt-0.5 block text-sm font-bold text-slate-900 hover:text-blue-700"
-                      >
-                        {j.title}
-                      </Link>
-                      <p className="font-mono text-xs text-slate-500 tabular-nums">
-                        {j.applicantsCount} candidature(s)
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {j.status === 'Brouillon' && (
-                        <button
-                          type="button"
-                          onClick={() => upsertJobOffer({ ...j, status: 'Publiée' }, false)}
-                          className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
-                        >
-                          Publier l’offre
-                        </button>
-                      )}
-                      <Link
-                        href="/opportunites/recrutement"
-                        className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
-                      >
-                        Candidats →
-                      </Link>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
+            <MyJobOffers />
           </div>
         )}
 
@@ -818,28 +653,7 @@ export function MyActivitiesWorkspace() {
               )}
             </section>
 
-            <section>
-              <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-slate-900">
-                <Briefcase className="h-4 w-4 text-blue-700" aria-hidden="true" />
-                <span>Offres d’emploi enregistrées ({favJobs.length})</span>
-              </h2>
-              {favJobs.length === 0 ? (
-                <p className="mt-2 text-xs text-slate-500">
-                  Aucune offre enregistrée.
-                </p>
-              ) : (
-                <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                  {favJobs.map((j) => (
-                    <JobCard
-                      key={j.id}
-                      job={j}
-                      isFavorite
-                      onToggleFavorite={toggleFavoriteJob}
-                    />
-                  ))}
-                </div>
-              )}
-            </section>
+            <SavedJobs />
 
             <section>
               <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-slate-900">

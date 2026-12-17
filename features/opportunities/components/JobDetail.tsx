@@ -5,19 +5,21 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-    AlertCircle, ArrowLeft, Bookmark, Building2, Calendar, CheckCircle2, Clock, Lock, MapPin, Pencil, RotateCcw,
-    Send, Share2, Trash2, XCircle,
+    AlertCircle, ArrowLeft, Bookmark, Building2, Calendar, CheckCircle2, Lock, MapPin, Pencil, RotateCcw,
+    Send, Share2, Trash2, Users, XCircle,
 } from "lucide-react";
 
 import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
+import { useLoginGuard } from "@/features/apis/components/shared";
 import { OrganizationLogo } from "@/features/organizations/components/OrganizationLogo";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 
-import { JOB_STATUS_LABELS, formatDate, formatSalary } from "../constants";
+import { JOB_STATUS_LABELS, STAGE_BADGE, formatDate, formatSalary } from "../constants";
 import { useToggleSave } from "../hooks";
 import { jobKeys, jobQuery, similarJobsQuery } from "../queries";
 import { deleteJob, updateJob } from "../services/jobs-service";
 import type { Job, JobStatus } from "../types";
+import { ApplyDialog } from "./ApplyDialog";
 import { JobCard } from "./JobCard";
 
 const button = "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors disabled:opacity-60";
@@ -64,6 +66,8 @@ export function JobDetail({ id }: { id: string }) {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [copied, setCopied] = useState(false);
+    const [applying, setApplying] = useState(false);
+    const requireLogin = useLoginGuard();
     const job = query.data;
 
     if (query.isLoading) {
@@ -173,9 +177,11 @@ export function JobDetail({ id }: { id: string }) {
                                     <RotateCcw className="size-3.5" aria-hidden="true" /> Republier
                                 </button>
                             )}
-                            <button type="button" disabled={busy} onClick={remove} className={`${button} border border-red-200 bg-white text-red-700 hover:bg-red-50`}>
-                                <Trash2 className="size-3.5" aria-hidden="true" /> Supprimer
-                            </button>
+                            {!job.applications_count && (
+                                <button type="button" disabled={busy} onClick={remove} className={`${button} border border-red-200 bg-white text-red-700 hover:bg-red-50`}>
+                                    <Trash2 className="size-3.5" aria-hidden="true" /> Supprimer
+                                </button>
+                            )}
                         </div>
                     </section>
                 )}
@@ -207,10 +213,20 @@ export function JobDetail({ id }: { id: string }) {
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2">
-                            {job.is_open ? (
-                                <span className={`${button} cursor-default border border-blue-100 bg-blue-50 text-blue-800`} title="Les candidatures en ligne arrivent avec la prochaine version.">
-                                    <Clock className="size-4" aria-hidden="true" /> Candidatures en ligne bientôt
-                                </span>
+                            {job.my_application ? (
+                                <Link href="/opportunites/activites?tab=candidatures"
+                                    className={`${button} border ${STAGE_BADGE[job.my_application.stage]}`}>
+                                    <CheckCircle2 className="size-4" aria-hidden="true" /> Candidature envoyée · {job.my_application.stage_label}
+                                </Link>
+                            ) : job.can_manage ? (
+                                <Link href={`/opportunites/recrutement?offre=${job.id}`} className={`${button} bg-blue-700 text-white hover:bg-blue-800`}>
+                                    <Users className="size-4" aria-hidden="true" /> Candidatures reçues ({job.applications_count ?? 0})
+                                </Link>
+                            ) : job.is_open ? (
+                                <button type="button" onClick={() => { if (!requireLogin()) setApplying(true); }}
+                                    className={`${button} bg-blue-700 text-white hover:bg-blue-800`}>
+                                    <Send className="size-4" aria-hidden="true" /> Postuler
+                                </button>
                             ) : (
                                 <span className={`${button} cursor-default bg-slate-100 text-slate-600`}>
                                     <Lock className="size-4" aria-hidden="true" /> {job.status === "draft" ? "Brouillon non publié" : "Offre clôturée"}
@@ -326,6 +342,8 @@ export function JobDetail({ id }: { id: string }) {
                         </section>
                     </aside>
                 </div>
+
+                {applying && <ApplyDialog job={job} onClose={() => setApplying(false)} />}
 
                 {similar.length > 0 && (
                     <section className="pt-2">

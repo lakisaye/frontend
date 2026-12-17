@@ -1030,6 +1030,197 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/opportunities/applications/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Une candidature (les notes ne sont renvoyées qu'aux recruteurs) */
+        get: operations["opportunities_applications_retrieve"];
+        put?: never;
+        post?: never;
+        /** Retirer ma candidature */
+        delete: operations["opportunities_applications_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/opportunities/applications/{id}/attachments/{attachment}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Document complémentaire d'une candidature */
+        get: operations["opportunities_applications_attachments_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/opportunities/applications/{id}/cv/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CV joint à une candidature (candidat et recruteurs) */
+        get: operations["opportunities_applications_cv_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/opportunities/applications/{id}/interview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Programmer ou modifier l'entretien */
+        put: operations["opportunities_applications_interview_update"];
+        post?: never;
+        /** Annuler l'entretien */
+        delete: operations["opportunities_applications_interview_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/opportunities/applications/{id}/notes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Notes privées des recruteurs */
+        put: operations["opportunities_applications_notes_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/opportunities/applications/{id}/stage/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Changer l'étape d'une candidature */
+        post: operations["opportunities_applications_stage_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/opportunities/applications/mine/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Mes candidatures, de la plus récente à la plus ancienne. */
+        get: operations["opportunities_applications_mine_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/opportunities/applications/received/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Candidatures reçues sur les offres que je gère (tableau de recrutement). */
+        get: operations["opportunities_applications_received_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/opportunities/cvs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mes CV enregistrés */
+        get: operations["opportunities_cvs_list"];
+        put?: never;
+        /** Ajouter un CV (PDF, 5 Mo) */
+        post: operations["opportunities_cvs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/opportunities/cvs/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Supprimer un CV */
+        delete: operations["opportunities_cvs_destroy"];
+        options?: never;
+        head?: never;
+        /** Renommer un CV ou en faire le CV principal */
+        patch: operations["opportunities_cvs_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/opportunities/cvs/{id}/file/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Télécharger un de mes CV */
+        get: operations["opportunities_cvs_file_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/opportunities/jobs/": {
         parameters: {
             query?: never;
@@ -1062,6 +1253,23 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["opportunities_jobs_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/opportunities/jobs/{id}/apply/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Postuler à une offre */
+        post: operations["opportunities_jobs_apply_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/opportunities/jobs/{id}/save/": {
@@ -2718,6 +2926,81 @@ export interface components {
             /** @description Publier au nom d'une organisation que vous gérez (création). */
             organization?: string;
         };
+        ApplicationAnswer: {
+            question: string;
+            answer: string;
+        };
+        ApplicationEvent: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: components["schemas"]["ApplicationEventKindEnum"];
+            kind_label: string;
+            stage: components["schemas"]["ApplicationStageEnum"];
+            stage_label: string;
+            /** Message au candidat */
+            message?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `submitted` - Candidature envoyée
+         *     * `stage` - Changement d'étape
+         *     * `interview` - Entretien programmé
+         *     * `interview_cancelled` - Entretien annulé
+         * @enum {string}
+         */
+        ApplicationEventKindEnum: "submitted" | "stage" | "interview" | "interview_cancelled";
+        ApplicationJob: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            readonly organization: components["schemas"]["JobOrganization"];
+            contract_label: string;
+            location: string;
+            status: components["schemas"]["JobStatusEnum"];
+            questions: string[];
+        };
+        /**
+         * @description * `received` - Reçue
+         *     * `shortlisted` - Présélectionnée
+         *     * `test` - Test technique
+         *     * `interview` - Entretien
+         *     * `final` - Sélection finale
+         *     * `rejected` - Non retenue
+         * @enum {string}
+         */
+        ApplicationStageEnum: "received" | "shortlisted" | "test" | "interview" | "final" | "rejected";
+        /** @description Envoi d'une candidature (multipart : fichiers PDF). */
+        ApplyRequest: {
+            /**
+             * Format: uuid
+             * @description Un CV enregistré dans le profil professionnel.
+             */
+            cv_id?: string;
+            /**
+             * Format: binary
+             * @description Ou un nouveau CV (PDF, 5 Mo).
+             */
+            cv?: string;
+            /**
+             * @description Garder ce nouveau CV dans le profil professionnel.
+             * @default false
+             */
+            save_cv: boolean;
+            cover_letter?: string;
+            portfolio_url?: string;
+            /** @description Une réponse par question, dans l'ordre. */
+            answers?: string[];
+            /** @description Documents complémentaires (PDF, 3 au maximum). */
+            attachments?: string[];
+        };
+        Attachment: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            size: number;
+            readonly url: string;
+        };
         /** @description Auteur affiché sur une publication (photo et titre lus sur son profil s'il existe). */
         Author: {
             /** Format: uuid */
@@ -2748,6 +3031,19 @@ export interface components {
         BannerToneEnum: "blue" | "orange" | "emerald" | "slate" | "violet";
         /** @enum {unknown} */
         BlankEnum: "";
+        /** @description Le candidat tel que le voient les recruteurs (lu sur son profil public). */
+        Candidate: {
+            /** Format: uuid */
+            id: string;
+            username: string;
+            readonly display_name: string;
+            readonly avatar: string | null;
+            readonly headline: string;
+            readonly location: string;
+            readonly experience_label: string;
+            readonly skills: string[];
+            readonly profile_url: string;
+        };
         /**
          * @description * `freelance` - Mission ponctuelle
          *     * `hire` - Recrutement
@@ -3136,6 +3432,10 @@ export interface components {
          * @enum {string}
          */
         CurrencyEnum: "XAF" | "EUR" | "USD";
+        CvUploadRequest: {
+            /** Format: binary */
+            file: string;
+        };
         Discussion: {
             /** Format: uuid */
             readonly id: string;
@@ -3376,6 +3676,36 @@ export interface components {
          * @enum {string}
          */
         HttpMethodEnum: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+        Interview: {
+            /**
+             * Date et heure
+             * Format: date-time
+             */
+            scheduled_at: string;
+            /** Type */
+            kind?: components["schemas"]["InterviewKindEnum"];
+            kind_label: string;
+            /** Lieu ou lien */
+            location: string;
+            instructions?: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description * `video` - Visioconférence
+         *     * `onsite` - Présentiel
+         *     * `phone` - Téléphonique
+         *     * `live_test` - Test technique en direct
+         * @enum {string}
+         */
+        InterviewKindEnum: "video" | "onsite" | "phone" | "live_test";
+        InterviewWriteRequest: {
+            /** Format: date-time */
+            scheduled_at: string;
+            kind: components["schemas"]["InterviewKindEnum"];
+            location: string;
+            instructions?: string;
+        };
         InviteCollaboratorRequest: {
             /** @default  */
             role: string;
@@ -3463,6 +3793,10 @@ export interface components {
             is_saved: boolean;
             /** @default false */
             can_manage: boolean;
+            /** @description Ma candidature à cette offre (étape visible par le candidat), ou null. */
+            readonly my_application: components["schemas"]["MyApplicationRef"] | null;
+            /** @description Nombre de candidatures reçues (gestionnaires seulement, sinon null). */
+            readonly applications_count: number | null;
             /** Postes */
             positions_count?: number;
             /** Durée du contrat */
@@ -3614,6 +3948,10 @@ export interface components {
             is_saved: boolean;
             /** @default false */
             can_manage: boolean;
+            /** @description Ma candidature à cette offre (étape visible par le candidat), ou null. */
+            readonly my_application: components["schemas"]["MyApplicationRef"] | null;
+            /** @description Nombre de candidatures reçues (gestionnaires seulement, sinon null). */
+            readonly applications_count: number | null;
         };
         JobWriteRequest: {
             /** @description Organisation qui publie (création uniquement, obligatoire). */
@@ -3884,6 +4222,37 @@ export interface components {
             rating: number | null;
             discussions: number;
         };
+        /** @description Candidature vue par le candidat (sans les notes des recruteurs). */
+        MyApplication: {
+            /** Format: uuid */
+            readonly id: string;
+            job: components["schemas"]["ApplicationJob"];
+            stage: components["schemas"]["ApplicationStageEnum"];
+            stage_label: string;
+            /** Format: date-time */
+            stage_changed_at: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Nom du CV */
+            cv_name?: string;
+            cv_size: number;
+            readonly cv_url: string | null;
+            /** Lettre de motivation */
+            cover_letter?: string;
+            /** Portfolio */
+            portfolio_url?: string;
+            answers: components["schemas"]["ApplicationAnswer"][];
+            attachments: components["schemas"]["Attachment"][];
+            readonly interview: components["schemas"]["Interview"] | null;
+            events: components["schemas"]["ApplicationEvent"][];
+            readonly can_withdraw: boolean;
+        };
+        MyApplicationRef: {
+            /** Format: uuid */
+            id: string;
+            stage: components["schemas"]["ApplicationStageEnum"];
+            stage_label: string;
+        };
         /** @description Une de mes organisations (onglet « Mes organisations »). */
         MyMembership: {
             /** Format: uuid */
@@ -3900,6 +4269,9 @@ export interface components {
             readonly can_manage: boolean;
             /** Format: date-time */
             readonly created_at: string;
+        };
+        NotesWriteRequest: {
+            notes: string;
         };
         Notification: {
             /** Format: uuid */
@@ -3934,9 +4306,10 @@ export interface components {
          *     * `qa` - Questions & réponses
          *     * `project` - Projets
          *     * `api` - API
+         *     * `job` - Emplois
          * @enum {string}
          */
-        NotificationCategoryEnum: "social" | "mention" | "invitation" | "qa" | "project" | "api";
+        NotificationCategoryEnum: "social" | "mention" | "invitation" | "qa" | "project" | "api" | "job";
         NotificationCount: {
             unread: number;
             by_category: components["schemas"]["UnreadByCategory"];
@@ -3969,9 +4342,12 @@ export interface components {
          *     * `api_reply` - Réponse dans une discussion d'API
          *     * `api_version` - Nouvelle version d'une API
          *     * `api_published` - Nouvelle API d'un fournisseur suivi
+         *     * `job_application` - Nouvelle candidature
+         *     * `job_stage` - Évolution d'une candidature
+         *     * `job_interview` - Invitation à un entretien
          * @enum {string}
          */
-        NotificationKindEnum: "follow" | "post_like" | "post_comment" | "mention" | "collective_invitation" | "collective_request" | "collective_accepted" | "collective_like" | "collective_comment" | "org_invitation" | "org_request" | "org_accepted" | "qa_answer" | "qa_accepted" | "qa_collaborator_invite" | "qa_collaborator_joined" | "qa_ecosystem" | "project_invitation" | "project_joined" | "project_entry" | "project_star" | "project_tester" | "api_review" | "api_discussion" | "api_reply" | "api_version" | "api_published";
+        NotificationKindEnum: "follow" | "post_like" | "post_comment" | "mention" | "collective_invitation" | "collective_request" | "collective_accepted" | "collective_like" | "collective_comment" | "org_invitation" | "org_request" | "org_accepted" | "qa_answer" | "qa_accepted" | "qa_collaborator_invite" | "qa_collaborator_joined" | "qa_ecosystem" | "project_invitation" | "project_joined" | "project_entry" | "project_star" | "project_tester" | "api_review" | "api_discussion" | "api_reply" | "api_version" | "api_published" | "job_application" | "job_stage" | "job_interview";
         NotificationReadAllRequest: {
             category?: (components["schemas"]["NotificationCategoryEnum"] | components["schemas"]["NullEnum"]) | null;
         };
@@ -4501,6 +4877,10 @@ export interface components {
         };
         PatchedCommentRequest: {
             content?: string;
+        };
+        PatchedCvUpdateRequest: {
+            name?: string;
+            is_default?: boolean;
         };
         PatchedEcosystemItemWriteRequest: {
             /** Type */
@@ -5489,6 +5869,36 @@ export interface components {
             /** @description Identifiant du collectif ; vide pour une question publique. */
             collective?: string;
         };
+        /** @description Candidature vue par les recruteurs : candidat et notes privées en plus. */
+        ReceivedApplication: {
+            /** Format: uuid */
+            readonly id: string;
+            job: components["schemas"]["ApplicationJob"];
+            stage: components["schemas"]["ApplicationStageEnum"];
+            stage_label: string;
+            /** Format: date-time */
+            stage_changed_at: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Nom du CV */
+            cv_name?: string;
+            cv_size: number;
+            readonly cv_url: string | null;
+            /** Lettre de motivation */
+            cover_letter?: string;
+            /** Portfolio */
+            portfolio_url?: string;
+            answers: components["schemas"]["ApplicationAnswer"][];
+            attachments: components["schemas"]["Attachment"][];
+            readonly interview: components["schemas"]["Interview"] | null;
+            events: components["schemas"]["ApplicationEvent"][];
+            readonly can_withdraw: boolean;
+            candidate: components["schemas"]["Candidate"];
+            notes: string;
+            /** Format: date-time */
+            notes_updated_at: string | null;
+            readonly notes_updated_by: string | null;
+        };
         ReorderRequest: {
             ids: string[];
         };
@@ -5656,6 +6066,11 @@ export interface components {
             is_following: boolean;
             follows_you: boolean;
         };
+        StageWriteRequest: {
+            stage: components["schemas"]["ApplicationStageEnum"];
+            /** @description Message facultatif visible par le candidat. */
+            message?: string;
+        };
         StatusCode: {
             code: number;
             /** @default  */
@@ -5665,6 +6080,23 @@ export interface components {
             code: number;
             /** @default  */
             description: string;
+        };
+        StoredCv: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Nom */
+            name: string;
+            /**
+             * Taille (octets)
+             * Format: int64
+             */
+            size: number;
+            /** CV principal */
+            is_default?: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** @description Téléchargement (propriétaire seulement). */
+            readonly url: string;
         };
         TeamInviteRequest: {
             username: string;
@@ -5799,6 +6231,7 @@ export interface components {
             qa: number;
             project: number;
             api: number;
+            job: number;
         };
         /**
          * @description * `-1` - -1
@@ -7898,8 +8331,9 @@ export interface operations {
                  *     * `qa` - qa
                  *     * `project` - project
                  *     * `api` - api
+                 *     * `job` - job
                  */
-                filter?: "all" | "unread" | "social" | "mention" | "invitation" | "qa" | "project" | "api";
+                filter?: "all" | "unread" | "social" | "mention" | "invitation" | "qa" | "project" | "api" | "job";
             };
             header?: never;
             path?: never;
@@ -8004,6 +8438,370 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NotificationCount"];
+                };
+            };
+        };
+    };
+    opportunities_applications_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivedApplication"];
+                };
+            };
+        };
+    };
+    opportunities_applications_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    opportunities_applications_attachments_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attachment: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    opportunities_applications_cv_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Pas de CV */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    opportunities_applications_interview_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InterviewWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InterviewWriteRequest"];
+                "multipart/form-data": components["schemas"]["InterviewWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivedApplication"];
+                };
+            };
+        };
+    };
+    opportunities_applications_interview_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    opportunities_applications_notes_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotesWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["NotesWriteRequest"];
+                "multipart/form-data": components["schemas"]["NotesWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivedApplication"];
+                };
+            };
+        };
+    };
+    opportunities_applications_stage_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StageWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StageWriteRequest"];
+                "multipart/form-data": components["schemas"]["StageWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivedApplication"];
+                };
+            };
+        };
+    };
+    opportunities_applications_mine_list: {
+        parameters: {
+            query?: {
+                job?: string;
+                search?: string;
+                /**
+                 * @description * `received` - Reçue
+                 *     * `shortlisted` - Présélectionnée
+                 *     * `test` - Test technique
+                 *     * `interview` - Entretien
+                 *     * `final` - Sélection finale
+                 *     * `rejected` - Non retenue
+                 */
+                stage?: "received" | "shortlisted" | "test" | "interview" | "final" | "rejected";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyApplication"][];
+                };
+            };
+        };
+    };
+    opportunities_applications_received_list: {
+        parameters: {
+            query?: {
+                job?: string;
+                search?: string;
+                /**
+                 * @description * `received` - Reçue
+                 *     * `shortlisted` - Présélectionnée
+                 *     * `test` - Test technique
+                 *     * `interview` - Entretien
+                 *     * `final` - Sélection finale
+                 *     * `rejected` - Non retenue
+                 */
+                stage?: "received" | "shortlisted" | "test" | "interview" | "final" | "rejected";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivedApplication"][];
+                };
+            };
+        };
+    };
+    opportunities_cvs_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredCv"][];
+                };
+            };
+        };
+    };
+    opportunities_cvs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["CvUploadRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredCv"];
+                };
+            };
+        };
+    };
+    opportunities_cvs_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    opportunities_cvs_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCvUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCvUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCvUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredCv"];
+                };
+            };
+        };
+    };
+    opportunities_cvs_file_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
                 };
             };
         };
@@ -8179,6 +8977,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Job"];
+                };
+            };
+        };
+    };
+    opportunities_jobs_apply_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["ApplyRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyApplication"];
                 };
             };
         };

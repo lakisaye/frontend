@@ -32,3 +32,30 @@ export interface JobFilters {
     sort?: JobSort;
     page?: number;
 }
+
+// --- Phase 2 : CV et candidatures ---
+export type StoredCv = Schemas["StoredCv"];
+export type MyApplication = Schemas["MyApplication"];
+export type ReceivedApplication = Schemas["ReceivedApplication"];
+export type ApplicationStage = Schemas["ApplicationStageEnum"];
+export type InterviewKind = Schemas["InterviewKindEnum"];
+export type Interview = Schemas["Interview"];
+export type InterviewInput = Schemas["InterviewWriteRequest"];
+export type Candidate = Schemas["Candidate"];
+
+export interface ApplicationFilters {
+    job?: string;
+    stage?: ApplicationStage | "";
+    search?: string;
+}
+
+/** Envoi d'une candidature : un CV enregistré (`cvId`) ou un nouveau fichier (`cvFile`). */
+export interface ApplyInput {
+    cvId?: string;
+    cvFile?: File | null;
+    saveCv?: boolean;
+    coverLetter: string;
+    portfolioUrl: string;
+    answers: string[];
+    attachments: File[];
+}
