@@ -4,9 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import { Building2, Plus, Users } from 'lucide-react';
-import { Avatar } from '@/components/Avatar';
 import { OpportunitiesShell } from '@/components/opportunities/OpportunitiesShell';
-import { useOpportunitiesStore } from '@/components/opportunities/useOpportunitiesStore';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import {
   MyApplications,
@@ -22,6 +20,7 @@ import {
   useMissionActivityCounts,
 } from '@/features/missions/components/Activities';
 import { TeamsPanel, useTeamCount } from '@/features/missions';
+import { FollowButton, OrganizationLogo, organizationsQuery } from '@/features/organizations';
 
 type ActivityTab =
   | 'participations'
@@ -35,12 +34,6 @@ const ACTIVITY_TABS: ActivityTab[] = ['participations', 'candidatures', 'publica
 export function MyActivitiesWorkspace() {
   const requestedTab = useSearchParams().get('tab');
   const initialTab = ACTIVITY_TABS.find((t) => t === requestedTab) ?? 'participations';
-  const {
-    organizations,
-    followedOrganizationIds,
-    toggleFollowOrganization,
-  } = useOpportunitiesStore();
-
   // Onglet initial lu côté serveur (?tab=…) : même rendu au serveur et au client.
   const [activeTab, setActiveTab] = useState<ActivityTab>(initialTab);
 
@@ -61,7 +54,7 @@ export function MyActivitiesWorkspace() {
     return () => window.removeEventListener('popstate', syncTab);
   }, []);
 
-  // Missions, équipes, offres d'emploi et candidatures : données réelles (les organisations suivies restent la maquette).
+  // Missions, équipes, offres d'emploi, candidatures et organisations suivies : données réelles.
   const missionCounts = useMissionActivityCounts();
   const myApplicationsCount = useMyApplicationsCount();
   const myJobsCount = useInfiniteQuery(jobsQuery({ mine: true })).data?.pages[0]?.count ?? 0;
@@ -69,9 +62,9 @@ export function MyActivitiesWorkspace() {
 
   const teamCount = useTeamCount();
 
-  const followedOrgs = organizations.filter((o) =>
-    followedOrganizationIds.includes(o.id),
-  );
+  const followedQuery = useInfiniteQuery(organizationsQuery({ followed: true }));
+  const followedOrgs = followedQuery.data?.pages.flatMap((p) => p.results) ?? [];
+  const followedCount = followedQuery.data?.pages[0]?.count ?? 0;
 
   const tabs: { id: ActivityTab; label: string; count: number }[] = [
     {
@@ -97,7 +90,7 @@ export function MyActivitiesWorkspace() {
     {
       id: 'favoris',
       label: 'Mes favoris',
-      count: missionCounts.saved + savedJobsCount + followedOrgs.length,
+      count: missionCounts.saved + savedJobsCount + followedCount,
     },
   ];
 
@@ -197,36 +190,34 @@ export function MyActivitiesWorkspace() {
             <section>
               <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-slate-900">
                 <Building2 className="h-4 w-4 text-blue-700" aria-hidden="true" />
-                <span>Organisations suivies ({followedOrgs.length})</span>
+                <span>Organisations suivies ({followedCount})</span>
               </h2>
-              <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {followedOrgs.map((org) => (
-                  <div
-                    key={org.id}
-                    className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4"
-                  >
-                    <div className="flex items-center gap-3">
-                      <Avatar
-                        initials={org.monogram}
-                        name={org.name}
-                        tone={org.tone}
-                        size="md"
-                      />
-                      <div>
-                        <p className="text-xs font-bold text-slate-900">{org.name}</p>
-                        <p className="text-[11px] text-slate-500">{org.sector}</p>
-                      </div>
+              {followedOrgs.length === 0 ? (
+                <p className="surface mt-3 p-5 text-sm text-slate-600">
+                  Suivez une organisation depuis sa page ou depuis{' '}
+                  <Link href="/opportunites" className="font-semibold text-blue-700 hover:underline">Découvrir</Link>{' '}
+                  pour être prévenu de ses nouvelles offres.
+                </p>
+              ) : (
+                <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {followedOrgs.map((org) => (
+                    <div key={org.id} className="surface flex items-center justify-between gap-3 p-4">
+                      <Link href={`/organizations/${org.slug}`} className="flex min-w-0 items-center gap-3">
+                        <OrganizationLogo name={org.name} src={org.logo} size="md" />
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-bold text-slate-900 hover:text-blue-700">{org.name}</p>
+                          <p className="truncate text-[11px] text-slate-500">
+                            {org.open_jobs_count > 0
+                              ? `${org.open_jobs_count} offre${org.open_jobs_count > 1 ? 's' : ''} ouverte${org.open_jobs_count > 1 ? 's' : ''}`
+                              : org.kind_label}
+                          </p>
+                        </div>
+                      </Link>
+                      <FollowButton organization={org} compact />
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => toggleFollowOrganization(org.id, org.name)}
-                      className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-                    >
-                      Ne plus suivre
-                    </button>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </section>
           </div>
         )}

@@ -18,7 +18,7 @@ const BASE = "/api/v1/organizations";
 const org = (slug: string) => `${BASE}/${encodeURIComponent(slug)}`;
 
 export function listOrganizations(filters: OrganizationFilters = {}, signal?: AbortSignal) {
-    return api.get<Paginated<OrganizationSummary>>(withQuery(`${BASE}/`, { ...filters }), { signal });
+    return api.get<Paginated<OrganizationSummary>>(withQuery(`${BASE}/`, { ...filters, followed: filters.followed || undefined, hiring: filters.hiring || undefined }), { signal });
 }
 
 export function getOrganization(slug: string, signal?: AbortSignal) {
@@ -41,6 +41,11 @@ export function uploadLogo(slug: string, file: File) {
     const body = new FormData();
     body.append("logo", file);
     return api.put<Organization>(`${org(slug)}/logo/`, body);
+}
+
+/** Suivre ou ne plus suivre une organisation (nouvelles offres notifiées). */
+export function setOrganizationFollow(slug: string, on: boolean) {
+    return on ? api.post<Organization>(`${org(slug)}/follow/`, {}) : api.delete<Organization>(`${org(slug)}/follow/`);
 }
 
 export function deleteLogo(slug: string) {

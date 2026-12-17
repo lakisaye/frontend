@@ -14,6 +14,7 @@ import { getErrorMessage } from "@/lib/api/errors";
 import { ROLE_LABELS } from "../constants";
 import { acceptRequest, cancelRequest, declineRequest, leaveOrganization, requestToJoin } from "../services/organizations-service";
 import type { Organization } from "../types";
+import { FollowButton } from "./FollowButton";
 
 const primary = "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-50";
 const secondary = "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50";
@@ -105,7 +106,15 @@ export function ViewerActions({ organization, onChanged, onEdit }: {
 
     return (
         <div className="flex flex-col items-start gap-2 sm:items-end">
-            <div className="flex flex-wrap items-center gap-2">{content}</div>
+            <div className="flex flex-wrap items-center gap-2">
+                {!viewer.role && <FollowButton organization={organization} />}
+                {content}
+            </div>
+            {organization.open_jobs_count > 0 && (
+                <Link href={`/opportunites/emplois?organization=${organization.slug}`} className="text-xs font-semibold text-blue-700 hover:underline">
+                    {organization.open_jobs_count} offre{organization.open_jobs_count > 1 ? "s" : ""} d’emploi ouverte{organization.open_jobs_count > 1 ? "s" : ""}
+                </Link>
+            )}
             {error && <p role="alert" className="max-w-xs text-xs text-red-600">{error}</p>}
 
             <Modal open={joinOpen} onClose={() => setJoinOpen(false)} title={`Rejoindre ${organization.name}`}

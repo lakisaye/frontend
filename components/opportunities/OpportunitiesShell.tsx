@@ -6,18 +6,14 @@ import {
   Activity,
   Bell,
   Briefcase,
-  CheckCircle2,
   ChevronDown,
   Compass,
-  Info,
   Kanban,
   Plus,
   Rocket,
   UserCheck,
   Users,
-  X,
 } from 'lucide-react';
-import { useOpportunitiesStore } from '@/components/opportunities/useOpportunitiesStore';
 import { useNotificationCounts } from '@/features/notifications/store';
 
 export type OpportunitiesSection =
@@ -38,7 +34,6 @@ export function OpportunitiesShell({
   activeSection,
   children,
 }: OpportunitiesShellProps) {
-  const { toasts, dismissToast } = useOpportunitiesStore();
   // Notifications non lues de la catégorie Emplois (candidatures, entretiens).
   const byCategory = useNotificationCounts()?.by_category;
   const unreadJobs = byCategory?.job ?? 0;
@@ -226,37 +221,6 @@ export function OpportunitiesShell({
       {/* Zone de contenu principale */}
       <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">{children}</div>
 
-      {/* File d'alertes Toast */}
-      {toasts.length > 0 && (
-        <div
-          aria-live="polite"
-          className="fixed right-4 bottom-4 z-50 flex max-w-sm flex-col gap-2"
-        >
-          {toasts.map((toast) => (
-            <div
-              key={toast.id}
-              className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-medium text-slate-900 shadow-lg"
-            >
-              <div className="flex items-center gap-2.5">
-                {toast.tone === 'success' ? (
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-                ) : (
-                  <Info className="h-4 w-4 shrink-0 text-blue-600" aria-hidden="true" />
-                )}
-                <span>{toast.message}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => dismissToast(toast.id)}
-                aria-label="Fermer la notification"
-                className="rounded p-0.5 text-slate-400 hover:text-slate-700"
-              >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

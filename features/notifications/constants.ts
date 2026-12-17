@@ -54,6 +54,7 @@ export const KIND_META: Record<NotificationKind, { Icon: LucideIcon; color: stri
     job_application: { Icon: Briefcase, color: "bg-blue-700" },
     job_stage: { Icon: BadgeCheck, color: "bg-blue-700" },
     job_interview: { Icon: CalendarClock, color: "bg-amber-500" },
+    job_published: { Icon: Building2, color: "bg-blue-700" },
     mission_proposal: { Icon: Rocket, color: "bg-indigo-600" },
     mission_decision: { Icon: BadgeCheck, color: "bg-indigo-600" },
     mission_delivery: { Icon: PackageCheck, color: "bg-indigo-600" },
@@ -64,6 +65,7 @@ export const KIND_META: Record<NotificationKind, { Icon: LucideIcon; color: stri
     mission_team: { Icon: Users, color: "bg-indigo-600" },
     mission_submission: { Icon: PackageCheck, color: "bg-indigo-600" },
     mission_results: { Icon: Trophy, color: "bg-amber-500" },
+    mission_deadline: { Icon: CalendarClock, color: "bg-amber-500" },
 };
 
 /** Invitations et demandes : un bouton « Répondre » mène à la page où l'on accepte. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Crown, FileText, Medal, Paperclip, Trophy, UserPlus, Users, X } from "lucide-react";
@@ -372,9 +372,15 @@ export function CompetitionWorkspace({ mission }: { mission: Mission }) {
 
 /** Classement public d'une compétition terminée. */
 export function Results({ mission }: { mission: Mission }) {
-    if (!mission.results.length) return null;
+    const ref = useRef<HTMLElement>(null);
+    const hasResults = mission.results.length > 0;
+    // La fiche se charge après la navigation : le navigateur n'a pas pu suivre l'ancre (lien de notification).
+    useEffect(() => {
+        if (hasResults && window.location.hash === "#resultats") ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, [hasResults]);
+    if (!hasResults) return null;
     return (
-        <section id="resultats" className="surface scroll-mt-24 p-6">
+        <section ref={ref} id="resultats" className="surface scroll-mt-24 p-6">
             <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-slate-900">
                 <Trophy className="size-4 text-amber-500" aria-hidden="true" /> Résultats
             </h2>

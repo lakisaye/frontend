@@ -1,7 +1,7 @@
 'use client';
 
 import Link from "next/link";
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ArrowRight,
   Briefcase,
@@ -14,8 +14,7 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
-import { Avatar } from '@/components/Avatar';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { MissionCard, useToggleMissionSave } from '@/features/missions';
 import { useMissionActivityCounts } from '@/features/missions/components/Activities';
 import { missionsQuery } from '@/features/missions/queries';
@@ -26,17 +25,67 @@ import { JobCard } from '@/features/opportunities';
 import { useDebounced, useToggleSave } from '@/features/opportunities/hooks';
 import { jobsQuery } from '@/features/opportunities/queries';
 import { OpportunitiesShell } from '@/components/opportunities/OpportunitiesShell';
-import { computeProfileCompletion } from '@/components/opportunities/opportunitiesService';
-import { useOpportunitiesStore } from '@/components/opportunities/useOpportunitiesStore';
+import { FollowButton, OrganizationLogo, organizationsQuery } from '@/features/organizations';
+import { profileCompletion } from '@/features/profiles/constants';
+import { profileQuery } from '@/features/profiles/queries';
+import { LOGIN_ROUTE } from '@/lib/auth/redirect';
+
+/** Complétion du vrai profil (ou invitation à se connecter). */
+function ProfileCompletionCard({ authenticated }: { authenticated: boolean }) {
+  const profile = useQuery({ ...profileQuery(), enabled: authenticated }).data;
+  if (!authenticated) {
+    return (
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 lg:col-span-5">
+        <p className="text-xs font-semibold text-slate-900">Votre profil professionnel</p>
+        <p className="mt-1 text-xs text-slate-600">
+          Connectez-vous pour postuler, proposer vos services, participer aux compétitions et recevoir des
+          suggestions adaptées à vos compétences.
+        </p>
+        <Link href={`${LOGIN_ROUTE}?next=${encodeURIComponent('/opportunites')}`}
+          className="mt-4 inline-flex items-center gap-1 rounded-lg bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-800">
+          Se connecter <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+      </div>
+    );
+  }
+  if (!profile) return <div className="h-40 skeleton rounded-xl lg:col-span-5" aria-busy="true" />;
+  const { percent, steps } = profileCompletion(profile);
+  const missing = steps.filter((step) => !step.done);
+  return (
+    <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 lg:col-span-5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-slate-900">Complétion du profil professionnel</p>
+          <p className="mt-0.5 truncate text-xs text-slate-500">
+            {profile.user.display_name}{profile.headline ? ` · ${profile.headline}` : ''}
+          </p>
+        </div>
+        <span className="font-mono text-base font-bold text-blue-700 tabular-nums">{percent}%</span>
+      </div>
+      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200" role="progressbar"
+        aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Complétion du profil professionnel">
+        <div className="h-full rounded-full bg-blue-700 transition-all duration-300" style={{ width: `${percent}%` }} />
+      </div>
+      {missing.length > 0 ? (
+        <p className="mt-3 text-xs text-slate-600">À compléter : {missing.slice(0, 2).map((step) => step.label.toLowerCase()).join(', ')}</p>
+      ) : (
+        <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Profil complet et prêt pour candidatures et missions
+        </p>
+      )}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-3">
+        <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+          {steps.length - missing.length}/{steps.length} rubriques validées
+        </span>
+        <Link href="/opportunites/profil" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline">
+          <span>Gérer mon profil</span> <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 export function DiscoverOpportunitiesWorkspace() {
-  const {
-    organizations,
-    followedOrganizationIds,
-    profile,
-    toggleFollowOrganization,
-  } = useOpportunitiesStore();
-
   const [globalQuery, setGlobalQuery] = useState('');
   const { status } = useSession();
   const { toggle: toggleSaveJob } = useToggleSave();
@@ -58,7 +107,12 @@ export function DiscoverOpportunitiesWorkspace() {
   const suggestedJobs = suggestedJobsQuery.data?.pages[0]?.results.slice(0, 2) ?? [];
   const searchedJobsData = searchedJobsQuery.data;
 
-  const completion = useMemo(() => computeProfileCompletion(profile), [profile]);
+  const authenticated = status === 'authenticated';
+  const profile = useQuery({ ...profileQuery(), enabled: authenticated }).data;
+  const skillNames = profile?.skills.map((s) => s.technology.name) ?? [];
+  const hiringQuery = useInfiniteQuery(organizationsQuery({ hiring: true }));
+  const hiringCount = hiringQuery.data?.pages[0]?.count ?? 0;
+  const hiring = hiringQuery.data?.pages[0]?.results.slice(0, 5) ?? [];
 
   const recentMissionsQuery = useInfiniteQuery(missionsQuery({ sort: 'recent' }));
   const suggestedMissionsQuery = useInfiniteQuery({
@@ -159,59 +213,7 @@ export function DiscoverOpportunitiesWorkspace() {
             </div>
 
             {/* Bloc de complétion du profil professionnel */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 lg:col-span-5">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold text-slate-900">
-                    Complétion du profil professionnel
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    {profile.fullName} · {profile.profession}
-                  </p>
-                </div>
-                <span className="font-mono text-base font-bold text-blue-700 tabular-nums">
-                  {completion.percentage}%
-                </span>
-              </div>
-
-              <div
-                className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200"
-                role="progressbar"
-                aria-valuenow={completion.percentage}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label="Complétion du profil professionnel"
-              >
-                <div
-                  className="h-full rounded-full bg-blue-700 transition-all duration-300"
-                  style={{ width: `${completion.percentage}%` }}
-                />
-              </div>
-
-              {completion.missingItems.length > 0 ? (
-                <p className="mt-3 text-xs text-slate-600">
-                  À compléter : {completion.missingItems.slice(0, 2).join(', ')}
-                </p>
-              ) : (
-                <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
-                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  Profil complet et prêt pour candidatures et missions
-                </p>
-              )}
-
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-3">
-                <span className="font-mono text-[11px] text-slate-500 tabular-nums">
-                  {completion.completedChecks}/{completion.totalChecks} rubriques validées
-                </span>
-                <Link
-                  href="/opportunites/profil"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline"
-                >
-                  <span>Gérer mon profil</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
+            <ProfileCompletionCard authenticated={authenticated} />
           </div>
 
           {/* Statistiques générales en ligne pleine largeur */}
@@ -229,9 +231,9 @@ export function DiscoverOpportunitiesWorkspace() {
               </p>
             </div>
             <div>
-              <p className="text-xs text-slate-500">Organisations partenaires</p>
+              <p className="text-xs text-slate-500">Organisations qui recrutent</p>
               <p className="mt-1 font-mono text-xl font-bold text-slate-900 tabular-nums">
-                {organizations.length}
+                {hiringCount}
               </p>
             </div>
             <div>
@@ -299,7 +301,7 @@ export function DiscoverOpportunitiesWorkspace() {
         )}
 
         {/* Suggestions d'opportunités personnalisées */}
-        <section>
+        {authenticated && (suggestedMissions.length > 0 || suggestedJobs.length > 0) && <section>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="inline-flex items-center gap-2 font-display text-lg font-bold text-slate-900">
@@ -307,7 +309,11 @@ export function DiscoverOpportunitiesWorkspace() {
                 <span>Suggestions pour votre profil</span>
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">
-                Sélectionnées selon vos compétences : {profile.skills.slice(0, 4).join(' · ')}
+                {skillNames.length > 0 ? (
+                  <>Sélectionnées selon vos compétences : {skillNames.slice(0, 4).join(' · ')}</>
+                ) : (
+                  <>Ajoutez des compétences à <Link href="/opportunites/profil" className="font-semibold text-blue-700 hover:underline">votre profil</Link> pour des suggestions plus précises.</>
+                )}
               </p>
             </div>
             <Link
@@ -331,7 +337,7 @@ export function DiscoverOpportunitiesWorkspace() {
               <JobCard key={`sug-j-${j.id}`} job={j} onToggleSave={toggleSaveJob} />
             ))}
           </div>
-        </section>
+        </section>}
 
         {/* Missions récemment publiées */}
         <section>
@@ -451,51 +457,34 @@ export function DiscoverOpportunitiesWorkspace() {
                 <Building2 className="h-4 w-4 text-blue-700" aria-hidden="true" />
                 <span>Organisations qui recrutent</span>
               </h2>
-              <span className="font-mono text-xs text-slate-500 tabular-nums">
-                {organizations.length} actives
-              </span>
+              <Link href="/organizations" className="text-xs font-semibold text-blue-700 hover:underline">
+                Annuaire
+              </Link>
             </div>
 
-            <div className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
-              {organizations.map((org) => {
-                const isFollowed = followedOrganizationIds.includes(org.id);
-
-                return (
-                  <div
-                    key={org.id}
-                    className="flex items-center justify-between gap-3 p-4"
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <Avatar
-                        initials={org.monogram}
-                        name={org.name}
-                        tone={org.tone}
-                        size="md"
-                      />
+            {hiringQuery.isLoading ? (
+              <div className="mt-4 h-40 skeleton rounded-xl" />
+            ) : hiring.length === 0 ? (
+              <p className="surface mt-4 p-4 text-sm text-slate-600">Aucune organisation ne recrute en ce moment.</p>
+            ) : (
+              <div className="surface mt-4 divide-y divide-slate-100">
+                {hiring.map((org) => (
+                  <div key={org.id} className="flex items-center justify-between gap-3 p-4">
+                    <Link href={`/organizations/${org.slug}`} className="flex min-w-0 items-center gap-3">
+                      <OrganizationLogo name={org.name} src={org.logo} size="md" />
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-slate-900">
-                          {org.name}
-                        </p>
+                        <p className="truncate text-xs font-bold text-slate-900 hover:text-blue-700">{org.name}</p>
                         <p className="truncate text-[11px] text-slate-500">
-                          {org.sector} · {org.location}
+                          {org.open_jobs_count} offre{org.open_jobs_count > 1 ? 's' : ''} ouverte{org.open_jobs_count > 1 ? 's' : ''}
+                          {org.location ? ` · ${org.location}` : ''}
                         </p>
                       </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => toggleFollowOrganization(org.id, org.name)}
-                      className={`whitespace-nowrap shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                        isFollowed
-                          ? 'border border-blue-200 bg-blue-50 text-blue-700'
-                          : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                      }`}
-                    >
-                      {isFollowed ? 'Suivie' : 'Suivre'}
-                    </button>
+                    </Link>
+                    <FollowButton organization={org} compact />
                   </div>
-                );
-              })}
-            </div>
+                ))}
+              </div>
+            )}
           </section>
         </div>
       </div>

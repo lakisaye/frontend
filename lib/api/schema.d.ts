@@ -1999,6 +1999,24 @@ export interface paths {
         patch: operations["organizations_partial_update"];
         trace?: never;
     };
+    "/api/v1/organizations/{slug}/follow/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Suivre (POST) ou ne plus suivre (DELETE) une organisation. */
+        post: operations["organizations_follow_create"];
+        /** @description Suivre (POST) ou ne plus suivre (DELETE) une organisation. */
+        delete: operations["organizations_follow_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{slug}/invitations/": {
         parameters: {
             query?: never;
@@ -5552,9 +5570,11 @@ export interface components {
          *     * `mission_team` - Vie d'une équipe de compétition
          *     * `mission_submission` - Nouvelle soumission sur une compétition
          *     * `mission_results` - Résultats d'une compétition
+         *     * `mission_deadline` - Échéance d'une mission
+         *     * `job_published` - Offre d'une organisation suivie
          * @enum {string}
          */
-        NotificationKindEnum: "follow" | "post_like" | "post_comment" | "mention" | "collective_invitation" | "collective_request" | "collective_accepted" | "collective_like" | "collective_comment" | "org_invitation" | "org_request" | "org_accepted" | "qa_answer" | "qa_accepted" | "qa_collaborator_invite" | "qa_collaborator_joined" | "qa_ecosystem" | "project_invitation" | "project_joined" | "project_entry" | "project_star" | "project_tester" | "api_review" | "api_discussion" | "api_reply" | "api_version" | "api_published" | "job_application" | "job_stage" | "job_interview" | "mission_proposal" | "mission_decision" | "mission_delivery" | "mission_review" | "mission_question" | "mission_answer" | "mission_team_invitation" | "mission_team" | "mission_submission" | "mission_results";
+        NotificationKindEnum: "follow" | "post_like" | "post_comment" | "mention" | "collective_invitation" | "collective_request" | "collective_accepted" | "collective_like" | "collective_comment" | "org_invitation" | "org_request" | "org_accepted" | "qa_answer" | "qa_accepted" | "qa_collaborator_invite" | "qa_collaborator_joined" | "qa_ecosystem" | "project_invitation" | "project_joined" | "project_entry" | "project_star" | "project_tester" | "api_review" | "api_discussion" | "api_reply" | "api_version" | "api_published" | "job_application" | "job_stage" | "job_interview" | "mission_proposal" | "mission_decision" | "mission_delivery" | "mission_review" | "mission_question" | "mission_answer" | "mission_team_invitation" | "mission_team" | "mission_submission" | "mission_results" | "mission_deadline" | "job_published";
         NotificationReadAllRequest: {
             category?: (components["schemas"]["NotificationCategoryEnum"] | components["schemas"]["NullEnum"]) | null;
         };
@@ -5628,6 +5648,12 @@ export interface components {
             readonly logo: string | null;
             /** @default 0 */
             readonly members_count: number;
+            /** @default 0 */
+            readonly followers_count: number;
+            /** @default 0 */
+            readonly open_jobs_count: number;
+            /** @default false */
+            readonly is_followed: boolean;
             description?: string;
             /** Site web */
             website?: string;
@@ -5695,6 +5721,12 @@ export interface components {
             readonly logo: string | null;
             /** @default 0 */
             readonly members_count: number;
+            /** @default 0 */
+            readonly followers_count: number;
+            /** @default 0 */
+            readonly open_jobs_count: number;
+            /** @default false */
+            readonly is_followed: boolean;
         };
         OrganizationWriteRequest: {
             /** Nom */
@@ -11940,6 +11972,8 @@ export interface operations {
     organizations_list: {
         parameters: {
             query?: {
+                followed?: boolean;
+                hiring?: boolean;
                 kind?: string;
                 member?: string;
                 /** @description Un numéro de page de l'ensemble des résultats. */
@@ -12054,6 +12088,47 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Organization"];
                 };
+            };
+        };
+    };
+    organizations_follow_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+        };
+    };
+    organizations_follow_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -17,5 +17,7 @@ export interface OrganizationFilters {
     search?: string;
     kind?: OrganizationKind | "";
     member?: string;
+    followed?: boolean;
+    hiring?: boolean;
     page?: number;
 }

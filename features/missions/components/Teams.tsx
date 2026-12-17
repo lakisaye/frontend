@@ -9,6 +9,9 @@ import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShel
 import { Modal } from "@/features/opportunities/components/Modal";
 import { formatDate } from "@/features/opportunities/constants";
 import { refreshNotificationCounts } from "@/features/notifications";
+import { useDebounced } from "@/features/opportunities/hooks";
+import { ProfileAvatar } from "@/features/profiles/components/ProfileAvatar";
+import { listMembers } from "@/features/social/services/social-service";
 
 import { MISSION_STATUS } from "../constants";
 import { missionKeys, missionsQuery, myInvitationsQuery, myTeamsQuery } from "../queries";
@@ -169,6 +172,46 @@ function Invitations({ title, icon, items, received = false }: { title: string; 
     );
 }
 
+/** Champ « Inviter un membre » : suggestions de l'annuaire au fil de la frappe. */
+function MemberSearch({ value, onChange, exclude }: { value: string; onChange: (username: string) => void; exclude: string[] }) {
+    const [open, setOpen] = useState(false);
+    const search = useDebounced(value.trim().replace(/^@/, ""));
+    const results = useQuery({
+        queryKey: ["social", "members", "search", search],
+        queryFn: ({ signal }) => listMembers({ search }, signal),
+        enabled: search.length >= 2,
+        staleTime: 30_000,
+    }).data?.results.filter((m) => !exclude.includes(m.username)).slice(0, 6) ?? [];
+    const show = open && search.length >= 2 && results.length > 0;
+
+    return (
+        <div className="relative flex-1">
+            <label className="block text-xs font-semibold text-slate-700">Inviter un membre
+                <input value={value} role="combobox" aria-expanded={show} aria-controls="team-member-suggestions" aria-autocomplete="list"
+                    onChange={(e) => { onChange(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
+                    onBlur={() => setTimeout(() => setOpen(false), 150)} placeholder="Nom ou nom d’utilisateur" className={field} />
+            </label>
+            {show && (
+                <ul id="team-member-suggestions" role="listbox"
+                    className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+                    {results.map((m) => (
+                        <li key={m.id} role="option" aria-selected={false}>
+                            <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { onChange(m.username); setOpen(false); }}
+                                className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-slate-50">
+                                <ProfileAvatar name={m.display_name} src={m.avatar} size="sm" />
+                                <span className="min-w-0">
+                                    <span className="block truncate text-xs font-semibold text-slate-900">{m.display_name}</span>
+                                    <span className="block truncate text-[11px] text-slate-500">@{m.username}{m.headline ? ` · ${m.headline}` : ""}</span>
+                                </span>
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+    );
+}
+
 function TeamDetail({ team }: { team: Team }) {
     const { busy, error, run } = useTeamActions();
     const [username, setUsername] = useState("");
@@ -225,10 +268,7 @@ function TeamDetail({ team }: { team: Team }) {
             {team.is_leader && editable && (
                 <div className="space-y-3 border-t border-slate-100 pt-4">
                     <form onSubmit={invite} className="flex flex-col gap-2 sm:flex-row sm:items-end">
-                        <label className="block flex-1 text-xs font-semibold text-slate-700">Inviter un membre
-                            <input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Nom d’utilisateur (ex : clemence)"
-                                className={field} />
-                        </label>
+                        <MemberSearch value={username} onChange={setUsername} exclude={team.members.map((m) => m.username)} />
                         <button type="submit" disabled={busy === "invite" || !username.trim()}
                             className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-700 px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-50">
                             <UserPlus className="size-3.5" aria-hidden="true" /> Inviter
