@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { Bookmark, FolderKanban, Rocket, Send } from "lucide-react";
+import { Bookmark, FolderKanban, Rocket, Send, Trophy } from "lucide-react";
 
 import { formatDate } from "@/features/opportunities/constants";
 
@@ -21,7 +21,8 @@ export function useMissionActivityCounts() {
     const assigned = count(useInfiniteQuery(missionsQuery({ assigned: true })).data);
     const mine = count(useInfiniteQuery(missionsQuery({ mine: true })).data);
     const saved = count(useInfiniteQuery(missionsQuery({ saved: true })).data);
-    return { participations: proposals + assigned, publications: mine, saved };
+    const competitions = count(useInfiniteQuery(missionsQuery({ participating: true })).data);
+    return { participations: proposals + assigned + competitions, publications: mine, saved };
 }
 
 /** Missions qui me sont attribuées et propositions envoyées (onglet Mes participations). */
@@ -30,6 +31,8 @@ export function MyMissionWork() {
     const proposals = useQuery(myProposalsQuery());
     const missions = assigned.data?.pages.flatMap((p) => p.results) ?? [];
     const sent = proposals.data ?? [];
+    const competitions = useInfiniteQuery(missionsQuery({ participating: true }));
+    const entered = competitions.data?.pages.flatMap((p) => p.results) ?? [];
 
     return (
         <div className="space-y-6">
@@ -54,6 +57,35 @@ export function MyMissionWork() {
                                 </div>
                                 <Link href={`/opportunites/missions/${m.id}`} className="self-start rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 sm:self-center">
                                     {m.status === "in_progress" ? "Livrer →" : "Ouvrir →"}
+                                </Link>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </section>
+
+            <section className="surface p-6">
+                <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-slate-900">
+                    <Trophy className="size-4 text-amber-500" aria-hidden="true" /> Mes compétitions ({count(competitions.data)})
+                </h2>
+                {competitions.isLoading ? <div className="mt-4 h-20 skeleton rounded-xl" /> : entered.length === 0 ? (
+                    <p className="mt-3 text-sm text-slate-600">
+                        Vous ne participez à aucune compétition. <Link href="/opportunites/missions?mode=competition" className="font-semibold text-blue-700 hover:underline">Voir les compétitions</Link>
+                    </p>
+                ) : (
+                    <div className="mt-4 divide-y divide-slate-100">
+                        {entered.map((m) => (
+                            <div key={m.id} className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
+                                <div className="min-w-0">
+                                    <p className="text-xs text-slate-500">
+                                        <span className={`mr-1.5 rounded-md border px-1.5 py-0.5 text-[11px] font-semibold ${MISSION_STATUS[m.status].badge}`}>{m.status_label}</span>
+                                        {m.publisher.name}{m.delivery_deadline ? ` · Remise le ${formatDate(m.delivery_deadline)}` : ""}
+                                    </p>
+                                    <Link href={`/opportunites/missions/${m.id}`} className="mt-1 block text-sm font-bold text-slate-900 hover:text-blue-700">{m.title}</Link>
+                                </div>
+                                <Link href={`/opportunites/missions/${m.id}${m.status === "completed" ? "#resultats" : ""}`}
+                                    className="self-start rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 sm:self-center">
+                                    {m.status === "open" ? "Soumettre →" : m.status === "completed" ? "Résultats →" : "Ouvrir →"}
                                 </Link>
                             </div>
                         ))}

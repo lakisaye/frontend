@@ -1,9 +1,10 @@
-import React from 'react';
-import { TeamsWorkspace } from '@/components/opportunities/TeamsWorkspace';
+import type { Metadata } from "next";
 
-/**
- * Page Gestion des équipes et collaborations (/opportunites/equipes).
- */
+import { TeamsWorkspace } from "@/features/missions";
+
+export const metadata: Metadata = { title: "Équipes · Lakisaye" };
+
+/** Page Gestion des équipes de compétition (/opportunites/equipes). */
 export default function TeamsPage() {
-  return <TeamsWorkspace />;
+    return <TeamsWorkspace />;
 }

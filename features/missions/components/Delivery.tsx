@@ -17,11 +17,34 @@ const DELIVERY_BADGE: Record<Delivery["status"], string> = {
     changes: "bg-amber-50 text-amber-800 border-amber-200",
 };
 
+type Links = { repository_url?: string; demo_url?: string; design_url?: string };
+type Attachment = { id: string; name: string; size: number; url: string };
+
+/** Liens (dépôt, démonstration, maquettes) et PDF joints à une livraison ou à une soumission. */
+export function DeliveryLinks({ links, files }: { links: Links; files: Attachment[] }) {
+    const items = ([["Dépôt de code", links.repository_url], ["Démonstration", links.demo_url], ["Maquettes", links.design_url]] as const)
+        .filter(([, url]) => url);
+    if (!items.length && !files.length) return null;
+    return (
+        <div className="mt-3 flex flex-wrap gap-2 text-xs">
+            {items.map(([label, url]) => (
+                <a key={label} href={url} target="_blank" rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 font-medium text-slate-700 hover:bg-slate-50">
+                    <ExternalLink className="size-3.5" aria-hidden="true" /> {label}
+                </a>
+            ))}
+            {files.map((f) => (
+                <a key={f.id} href={f.url} target="_blank" rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 font-medium text-blue-700 hover:bg-slate-50">
+                    <FileText className="size-3.5" aria-hidden="true" /> {f.name} ({formatSize(f.size)})
+                </a>
+            ))}
+        </div>
+    );
+}
+
 /** Une livraison : message, liens, fichiers PDF et retour du publieur. */
 export function DeliveryItem({ delivery, actions }: { delivery: Delivery; actions?: ReactNode }) {
-    const links = [
-        ["Dépôt de code", delivery.repository_url], ["Démonstration", delivery.demo_url], ["Maquettes", delivery.design_url],
-    ].filter(([, url]) => url);
     return (
         <article className="rounded-xl border border-slate-200 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -31,22 +54,7 @@ export function DeliveryItem({ delivery, actions }: { delivery: Delivery; action
                 <span className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${DELIVERY_BADGE[delivery.status]}`}>{delivery.status_label}</span>
             </div>
             <p className="mt-2 whitespace-pre-line text-sm text-slate-800">{delivery.message}</p>
-            {(links.length > 0 || delivery.files.length > 0) && (
-                <div className="mt-3 flex flex-wrap gap-2 text-xs">
-                    {links.map(([label, url]) => (
-                        <a key={label} href={url} target="_blank" rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 font-medium text-slate-700 hover:bg-slate-50">
-                            <ExternalLink className="size-3.5" aria-hidden="true" /> {label}
-                        </a>
-                    ))}
-                    {delivery.files.map((f) => (
-                        <a key={f.id} href={f.url} target="_blank" rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 font-medium text-blue-700 hover:bg-slate-50">
-                            <FileText className="size-3.5" aria-hidden="true" /> {f.name} ({formatSize(f.size)})
-                        </a>
-                    ))}
-                </div>
-            )}
+            <DeliveryLinks links={delivery} files={delivery.files} />
             {delivery.review_comment && (
                 <div className="mt-3 rounded-xl border-l-2 border-amber-500 bg-amber-50/60 px-3.5 py-2.5">
                     <p className="text-[11px] font-semibold text-amber-900">Retour du publieur · {formatDate(delivery.reviewed_at)}</p>

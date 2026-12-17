@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, Bookmark, Calendar, MapPin, Send } from "lucide-react";
+import { ArrowUpRight, Bookmark, Calendar, MapPin, Send, Trophy } from "lucide-react";
 
 import { OrganizationLogo } from "@/features/organizations/components/OrganizationLogo";
 import { ProfileAvatar } from "@/features/profiles/components/ProfileAvatar";
@@ -32,7 +32,8 @@ export function MissionCard({ mission, onToggleSave }: {
                 <div className="flex items-start justify-between gap-3">
                     <p className="text-xs font-medium text-slate-500">
                         <span className="font-semibold text-blue-700">{mission.category_label}</span>
-                        <span aria-hidden="true"> · </span>{mission.mode_label}
+                        <span aria-hidden="true"> · </span>
+                        <span className={mission.mode === "competition" ? "font-semibold text-amber-700" : mission.mode === "collaboration" ? "font-semibold text-indigo-700" : ""}>{mission.mode_label}</span>
                         <span aria-hidden="true"> · </span>{mission.work_mode_label}
                     </p>
                     {onToggleSave && (
@@ -85,8 +86,13 @@ export function MissionCard({ mission, onToggleSave }: {
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
                     <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-                        <Send className="size-3.5 text-slate-400" aria-hidden="true" />
-                        {mission.proposals_count} proposition{mission.proposals_count > 1 ? "s" : ""}
+                        {mission.mode === "competition" ? <>
+                            <Trophy className="size-3.5 text-slate-400" aria-hidden="true" />
+                            {mission.participants_count} participant{mission.participants_count > 1 ? "s" : ""}
+                        </> : <>
+                            <Send className="size-3.5 text-slate-400" aria-hidden="true" />
+                            {mission.proposals_count} proposition{mission.proposals_count > 1 ? "s" : ""}
+                        </>}
                     </span>
                     {mission.proposal_deadline && (
                         <span className="inline-flex items-center gap-1">

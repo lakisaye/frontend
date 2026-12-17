@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, ArrowLeft, Ban, CheckCircle2, Pencil, XCircle } from "lucide-react";
+import { AlertCircle, ArrowLeft, Ban, CheckCircle2, Pencil, Rocket, XCircle } from "lucide-react";
 
 import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
 import { Modal } from "@/features/opportunities/components/Modal";
@@ -15,8 +15,12 @@ import { getErrorMessage, isApiError } from "@/lib/api/errors";
 
 import { MISSION_STATUS, PROPOSAL_BADGE, formatAmount, formatCompensation } from "../constants";
 import { deliveriesQuery, missionKeys, missionProposalsQuery, missionQuery } from "../queries";
-import { acceptProposal, cancelMission, declineProposal, reviewDelivery } from "../services/missions-service";
+import {
+    acceptProposal, cancelMission, declineProposal, reviewDelivery, startCollaboration,
+} from "../services/missions-service";
 import type { Delivery, DeliveryDecision, Mission, Proposal } from "../types";
+import { firstError } from "./Competition";
+import { CompetitionManagement } from "./CompetitionManagement";
 import { DeliveryItem, MissionHistory } from "./Delivery";
 
 type Tab = "proposals" | "deliveries" | "history";
@@ -47,16 +51,44 @@ export function MissionManagement({ id }: { id: string }) {
 function Workspace({ mission }: { mission: Mission }) {
     const queryClient = useQueryClient();
     const highlighted = useSearchParams().get("proposition");
-    const proposals = useQuery(missionProposalsQuery(mission.id)).data ?? [];
-    const deliveries = useQuery(deliveriesQuery(mission.id)).data ?? [];
+    const competition = mission.mode === "competition";
+    const collaboration = mission.mode === "collaboration";
+    const proposals = useQuery({ ...missionProposalsQuery(mission.id), enabled: !competition }).data ?? [];
+    const deliveries = useQuery({ ...deliveriesQuery(mission.id), enabled: !competition }).data ?? [];
     const [tab, setTab] = useState<Tab>(mission.status === "in_review" ? "deliveries" : "proposals");
     const [cancelling, setCancelling] = useState(false);
+    const [starting, setStarting] = useState(false);
+    const [error, setError] = useState<string | null>(null);
     const status = MISSION_STATUS[mission.status];
     const pending = proposals.filter((p) => p.status === "pending").length;
     const refresh = async () => {
         await queryClient.invalidateQueries({ queryKey: missionKeys.all });
         refreshNotificationCounts();
     };
+
+    const accepted = proposals.filter((p) => p.status === "accepted").length;
+    const start = async () => {
+        if (!window.confirm(`Lancer la collaboration avec ${accepted} contributeur(s) ? Les propositions en attente seront déclinées.`)) return;
+        setStarting(true);
+        setError(null);
+        try {
+            await startCollaboration(mission.id);
+            await refresh();
+        } catch (err) {
+            setError(firstError(err));
+        } finally {
+            setStarting(false);
+        }
+    };
+
+    const stats: [string, number | string][] = competition
+        ? [["Participants", mission.participants_count], ["Équipes", mission.teams_count], ["Soumissions", mission.submissions_count],
+            ["Format", mission.participation_format_label]]
+        : collaboration
+            ? [["Propositions", proposals.length], ["En attente", pending], ["Contributeurs", `${accepted} / ${mission.max_participants ?? "—"}`],
+                ["Livraisons", deliveries.length]]
+            : [["Propositions", proposals.length], ["En attente", pending], ["Livraisons", deliveries.length],
+                ["Prestataire", mission.assignee?.display_name ?? "—"]];
 
     const tabs: { id: Tab; label: string }[] = [
         { id: "proposals", label: `Propositions reçues (${proposals.length})` },
@@ -99,8 +131,7 @@ function Workspace({ mission }: { mission: Mission }) {
                         </div>
                     </div>
                     <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-slate-100 pt-5 sm:grid-cols-4">
-                        {[["Propositions", proposals.length], ["En attente", pending], ["Livraisons", deliveries.length],
-                            ["Prestataire", mission.assignee?.display_name ?? "—"]].map(([label, value]) => (
+                        {stats.map(([label, value]) => (
                             <div key={label}>
                                 <dt className="text-xs text-slate-500">{label}</dt>
                                 <dd className={`mt-1 truncate font-bold text-slate-900 ${typeof value === "number" ? "font-mono text-xl tabular-nums" : "pt-1 text-sm"}`}>{value}</dd>
@@ -108,13 +139,29 @@ function Workspace({ mission }: { mission: Mission }) {
                         ))}
                     </dl>
                     {mission.status === "draft" && (
-                        <p className="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-600">Brouillon : publiez la mission (Modifier → Publier) pour recevoir des propositions.</p>
+                        <p className="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-600">
+                            Brouillon : publiez la mission (Modifier → Publier) pour {competition ? "ouvrir les inscriptions" : "recevoir des propositions"}.
+                        </p>
                     )}
+                    {collaboration && mission.status === "open" && (
+                        <div className="mt-4 flex flex-col gap-3 rounded-xl bg-blue-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                            <p className="text-xs text-slate-700">
+                                Retenez jusqu’à {mission.max_participants} contributeurs, puis lancez la collaboration : la mission passe « En cours »
+                                et les contributeurs livrent ensemble.
+                            </p>
+                            <button type="button" disabled={starting || accepted === 0} onClick={start}
+                                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-50">
+                                <Rocket className="size-3.5" aria-hidden="true" /> {starting ? "Lancement…" : `Lancer la collaboration (${accepted})`}
+                            </button>
+                        </div>
+                    )}
+                    {error && <p role="alert" className="mt-3 text-xs text-red-600">{error}</p>}
                     {mission.status === "cancelled" && mission.cancel_reason && (
                         <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-xs text-red-800"><span className="font-semibold">Annulée : </span>{mission.cancel_reason}</p>
                     )}
                 </section>
 
+                {competition ? <CompetitionManagement mission={mission} onChanged={refresh} /> : <>
                 <div role="tablist" className="flex items-center gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-xs">
                     {tabs.map((t) => (
                         <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
@@ -140,7 +187,9 @@ function Workspace({ mission }: { mission: Mission }) {
                     <section className="surface space-y-3 p-6">
                         {deliveries.length === 0 ? (
                             <p className="text-sm text-slate-500">
-                                {mission.assignee ? `${mission.assignee.display_name} n’a encore rien livré.` : "Retenez une proposition : le prestataire livrera ici son travail."}
+                                {mission.assignee ? `${mission.assignee.display_name} n’a encore rien livré.`
+                                    : collaboration && mission.status === "in_progress" ? "Les contributeurs n’ont encore rien livré."
+                                        : "Retenez une proposition : le prestataire livrera ici son travail."}
                             </p>
                         ) : deliveries.map((d) => (
                             <DeliveryItem key={d.id} delivery={d}
@@ -150,6 +199,7 @@ function Workspace({ mission }: { mission: Mission }) {
                 )}
 
                 {tab === "history" && <section className="surface p-6"><MissionHistory missionId={mission.id} /></section>}
+                </>}
             </div>
 
             {cancelling && <CancelDialog mission={mission} onClose={() => setCancelling(false)} onDone={refresh} />}
@@ -179,7 +229,7 @@ function ProposalCard({ proposal, mission, highlighted, onChanged }: {
             setMode(null);
             await onChanged();
         } catch (err) {
-            setError(getErrorMessage(err));
+            setError(firstError(err));
         } finally {
             setBusy(false);
         }
@@ -225,7 +275,9 @@ function ProposalCard({ proposal, mission, highlighted, onChanged }: {
             {canDecide && (mode ? (
                 <div className="mt-4 space-y-2 border-t border-slate-100 pt-4">
                     <p className="text-xs font-semibold text-slate-800">
-                        {mode === "accept"
+                        {mode === "accept" && mission.mode === "collaboration"
+                            ? `Retenir ${author.display_name} comme contributeur. La mission reste ouverte jusqu’au lancement de la collaboration.`
+                            : mode === "accept"
                             ? `Retenir ${author.display_name} : la mission passe « En cours » et les autres propositions en attente sont déclinées.`
                             : `Décliner la proposition de ${author.display_name}.`}
                     </p>
@@ -237,7 +289,7 @@ function ProposalCard({ proposal, mission, highlighted, onChanged }: {
                         <button type="button" onClick={() => setMode(null)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Annuler</button>
                         <button type="button" disabled={busy} onClick={decide}
                             className={`rounded-lg px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-60 ${mode === "accept" ? "bg-emerald-600 hover:bg-emerald-700" : "bg-slate-800 hover:bg-slate-900"}`}>
-                            {busy ? "…" : mode === "accept" ? "Confirmer l’attribution" : "Décliner"}
+                            {busy ? "…" : mode === "accept" ? (mission.mode === "collaboration" ? "Confirmer" : "Confirmer l’attribution") : "Décliner"}
                         </button>
                     </div>
                 </div>

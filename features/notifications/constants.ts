@@ -1,6 +1,6 @@
 import {
     AtSign, BadgeCheck, Briefcase, Bug, Building2, CalendarClock, Code2, GitBranch, FlaskConical, FolderGit2, Handshake, Heart, type LucideIcon,
-    MessageCircle, MessageSquareReply, Rocket, Star, UserCheck, UserPlus, Users,
+    MessageCircle, MessageSquareReply, Rocket, Star, Trophy, UserCheck, UserPlus, Users,
     MessageCircleQuestion, PackageCheck,
 } from "lucide-react";
 
@@ -60,6 +60,10 @@ export const KIND_META: Record<NotificationKind, { Icon: LucideIcon; color: stri
     mission_review: { Icon: BadgeCheck, color: "bg-emerald-600" },
     mission_question: { Icon: MessageCircleQuestion, color: "bg-indigo-600" },
     mission_answer: { Icon: MessageCircleQuestion, color: "bg-indigo-600" },
+    mission_team_invitation: { Icon: Users, color: "bg-indigo-600" },
+    mission_team: { Icon: Users, color: "bg-indigo-600" },
+    mission_submission: { Icon: PackageCheck, color: "bg-indigo-600" },
+    mission_results: { Icon: Trophy, color: "bg-amber-500" },
 };
 
 /** Invitations et demandes : un bouton « Répondre » mène à la page où l'on accepte. */

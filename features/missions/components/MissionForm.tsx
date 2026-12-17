@@ -14,24 +14,28 @@ import { TechnologyPicker, type SelectedTechnology } from "@/features/technologi
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 
 import {
-    CATEGORIES, COMPENSATION_MODELS, LIST_LIMITS, MAX_MILESTONES, PRICED, TERMS, UNITS, formatCompensation,
+    CATEGORIES, FORMATS, LIST_LIMITS, MAX_MILESTONES, MAX_PRIZES, MODES, PRICED, TERMS, UNITS, formatCompensation,
+    modelsFor,
 } from "../constants";
 import { missionKeys, missionQuery } from "../queries";
 import { createMission, updateMission } from "../services/missions-service";
-import type { Milestone, Mission, MissionInput } from "../types";
+import type { Milestone, Mission, MissionInput, ParticipationMode } from "../types";
 
 const STEPS = [
     { label: "Informations générales", fields: ["organization", "title", "category", "domain", "summary", "description", "location", "work_mode"] },
-    { label: "Participation", fields: ["experience_level", "technologies", "skills"] },
+    { label: "Participation", fields: ["mode", "participation_format", "max_team_size", "max_participants", "experience_level", "technologies", "skills"] },
     { label: "Réalisation", fields: ["objectives", "problem", "specifications", "deliverables", "acceptance_criteria", "conditions"] },
-    { label: "Rémunération", fields: ["compensation_model", "amount", "amount_max", "currency", "estimated_units", "compensation_terms", "milestones"] },
+    { label: "Rémunération", fields: ["compensation_model", "amount", "amount_max", "currency", "estimated_units", "compensation_terms", "milestones", "prizes"] },
     { label: "Calendrier", fields: ["start_date", "proposal_deadline", "delivery_deadline", "estimated_duration"] },
     { label: "Aperçu", fields: ["status"] },
 ] as const;
 
 type Status = "draft" | "open";
 
-type Draft = Omit<MissionInput, "technologies" | "amount" | "amount_max" | "estimated_units" | "deliverables" | "acceptance_criteria" | "skills" | "milestones" | "status"> & {
+type Draft = Omit<MissionInput, "technologies" | "amount" | "amount_max" | "estimated_units" | "deliverables" | "acceptance_criteria" | "skills" | "milestones" | "prizes" | "max_team_size" | "max_participants" | "status"> & {
+    max_team_size: string;
+    max_participants: string;
+    prizes: { title: string; amount: string }[];
     amount: string;
     amount_max: string;
     estimated_units: string;
@@ -49,6 +53,8 @@ const today = () => new Date().toISOString().slice(0, 10);
 function emptyDraft(): Draft {
     return {
         organization: "", title: "", category: "service", domain: "software", summary: "", description: "",
+        mode: "attribution", participation_format: "individual", max_team_size: "4", max_participants: "",
+        prizes: [{ title: "1er prix", amount: "" }],
         objectives: "", problem: "", specifications: "", deliverables: "", acceptance_criteria: "", conditions: "",
         location: "", work_mode: "remote", experience_level: "any", skills: "", compensation_model: "fixed",
         amount: "", amount_max: "", currency: "USD", estimated_units: "", compensation_terms: "",
@@ -60,6 +66,9 @@ function emptyDraft(): Draft {
 function draftOf(m: Mission): Draft {
     return {
         organization: m.publisher.kind === "organization" ? m.publisher.handle : "", title: m.title, category: m.category,
+        mode: m.mode, participation_format: m.participation_format, max_team_size: m.max_team_size?.toString() ?? "4",
+        max_participants: m.max_participants?.toString() ?? "",
+        prizes: m.prizes.length ? m.prizes.map((p) => ({ title: p.title, amount: String(p.amount) })) : emptyDraft().prizes,
         domain: m.domain, summary: m.summary, description: m.description, objectives: m.objectives ?? "", problem: m.problem ?? "",
         specifications: m.specifications ?? "", deliverables: m.deliverables.join("\n"),
         acceptance_criteria: m.acceptance_criteria.join("\n"), conditions: m.conditions ?? "", location: m.location,
@@ -74,10 +83,18 @@ function draftOf(m: Mission): Draft {
 }
 
 function toInput(draft: Draft, technologies: SelectedTechnology[], status: Status, editing: boolean): Partial<MissionInput> {
-    const { organization, amount, amount_max, estimated_units, deliverables, acceptance_criteria, skills, milestones, ...rest } = draft;
+    const { organization, amount, amount_max, estimated_units, deliverables, acceptance_criteria, skills, milestones,
+        prizes, max_team_size, max_participants, ...rest } = draft;
     const model = draft.compensation_model ?? "fixed";
+    const competition = draft.mode === "competition";
     return {
         ...rest, ...(editing ? {} : { organization }),
+        participation_format: competition ? draft.participation_format : "individual",
+        max_team_size: competition && draft.participation_format !== "individual" ? number(max_team_size) : null,
+        max_participants: draft.mode === "attribution" ? null : number(max_participants),
+        prizes: model === "reward"
+            ? prizes.filter((p) => p.title.trim() && p.amount.trim()).map((p) => ({ title: p.title.trim(), amount: number(p.amount) ?? 0 }))
+            : [],
         amount: PRICED.includes(model) ? number(amount) : null,
         amount_max: model === "negotiable" ? number(amount_max) : null,
         estimated_units: UNITS.includes(model) ? number(estimated_units) : null,
@@ -103,7 +120,17 @@ export function checkStep(step: number, draft: Draft): Record<string, string> {
         if (draft.description.trim().length < 30) errors.description = "Au moins 30 caractères.";
         if (draft.location.trim().length < 2) errors.location = "Indiquez une ville (ou « Télétravail »).";
     }
-    if (step === 1 && commas(draft.skills).length > LIST_LIMITS.skills) errors.skills = `${LIST_LIMITS.skills} compétences au maximum.`;
+    if (step === 1) {
+        if (commas(draft.skills).length > LIST_LIMITS.skills) errors.skills = `${LIST_LIMITS.skills} compétences au maximum.`;
+        const size = number(draft.max_team_size), count = number(draft.max_participants);
+        if (draft.mode === "competition" && draft.participation_format !== "individual" && !(size && size >= 2 && size <= 10)) {
+            errors.max_team_size = "Une équipe compte de 2 à 10 membres.";
+        }
+        if (draft.mode === "competition" && count !== null && count < 2) errors.max_participants = "Au moins 2 participants, ou laissez vide.";
+        if (draft.mode === "collaboration" && !(count && count >= 2 && count <= 20)) {
+            errors.max_participants = "Une collaboration réunit de 2 à 20 contributeurs.";
+        }
+    }
     if (step === 2) {
         if (lines(draft.deliverables).length > LIST_LIMITS.deliverables) errors.deliverables = `${LIST_LIMITS.deliverables} éléments au maximum.`;
         if (lines(draft.acceptance_criteria).length > LIST_LIMITS.acceptance_criteria) errors.acceptance_criteria = `${LIST_LIMITS.acceptance_criteria} éléments au maximum.`;
@@ -113,6 +140,10 @@ export function checkStep(step: number, draft: Draft): Record<string, string> {
         if (PRICED.includes(model) && !amount) errors.amount = "Indiquez le montant.";
         if (model === "negotiable" && amount && max && max < amount) errors.amount_max = "Le maximum doit être supérieur ou égal au minimum.";
         if (TERMS.includes(model) && !(draft.compensation_terms ?? "").trim()) errors.compensation_terms = "Précisez la rétribution proposée.";
+        if (model === "reward" && amount) {
+            const total = draft.prizes.reduce((sum, p) => sum + (number(p.amount) ?? 0), 0);
+            if (total > amount) errors.prizes = "Les prix dépassent la dotation totale.";
+        }
         if (model === "milestones") {
             const steps = draft.milestones.filter((s) => s.title.trim());
             const total = steps.reduce((sum, s) => sum + (Number(s.percentage) || 0), 0);
@@ -123,7 +154,10 @@ export function checkStep(step: number, draft: Draft): Record<string, string> {
     if (step === 4) {
         if (draft.proposal_deadline && draft.proposal_deadline < today()) errors.proposal_deadline = "La date limite est passée.";
         if (draft.start_date && draft.delivery_deadline && draft.delivery_deadline < draft.start_date) errors.delivery_deadline = "La livraison ne peut pas précéder le début.";
-        if (draft.proposal_deadline && draft.delivery_deadline && draft.delivery_deadline < draft.proposal_deadline) errors.delivery_deadline = "La livraison ne peut pas précéder la fin des propositions.";
+        if (draft.proposal_deadline && draft.delivery_deadline && draft.delivery_deadline < draft.proposal_deadline) {
+            errors.delivery_deadline = draft.mode === "competition" ? "La remise ne peut pas précéder la fin des inscriptions."
+                : "La livraison ne peut pas précéder la fin des propositions.";
+        }
     }
     return errors;
 }
@@ -185,6 +219,16 @@ function MissionWizard({ mission, organizations }: { mission?: Mission; organiza
     const model = draft.compensation_model ?? "fixed";
 
     const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }));
+    const competition = draft.mode === "competition";
+    // Des participants sont inscrits : le mode ne change plus (le serveur le refuse aussi).
+    const modeLocked = Boolean(mission && (mission.proposals_count > 0 || mission.participants_count > 0));
+    const setMode = (mode: ParticipationMode) => setDraft((d) => {
+        const allowed = modelsFor(mode).map((m) => m.value);
+        const current = d.compensation_model ?? "fixed";
+        return { ...d, mode, compensation_model: allowed.includes(current) ? current : allowed[0] };
+    });
+    const setPrize = (i: number, patch: Partial<Draft["prizes"][number]>) =>
+        set("prizes", draft.prizes.map((p, j) => (j === i ? { ...p, ...patch } : p)));
     const setMilestone = (i: number, patch: Partial<Draft["milestones"][number]>) =>
         set("milestones", draft.milestones.map((s, j) => (j === i ? { ...s, ...patch } : s)));
     const progress = Math.round(((step + 1) / STEPS.length) * 100);
@@ -330,20 +374,42 @@ function MissionWizard({ mission, organizations }: { mission?: Mission; organiza
                             <h2 className="font-display text-base font-bold text-slate-900 sm:col-span-2">2. Participation</h2>
                             <div className="space-y-2 sm:col-span-2">
                                 <p className="text-xs font-semibold text-slate-700">Mode de participation</p>
-                                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                                    <div className="rounded-xl border-2 border-blue-600 bg-blue-50/50 p-3">
-                                        <p className="text-sm font-bold text-slate-900">Attribution</p>
-                                        <p className="mt-0.5 text-[11px] text-slate-600">Vous recevez des propositions et choisissez un prestataire.</p>
-                                    </div>
-                                    {[["Compétition", "Plusieurs participants soumettent, vous classez les meilleurs."],
-                                        ["Collaboration", "Des équipes se forment pour réaliser la mission."]].map(([title, text]) => (
-                                        <div key={title} className="rounded-xl border border-dashed border-slate-200 p-3 opacity-70">
-                                            <p className="text-sm font-bold text-slate-500">{title} <span className="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold">Bientôt</span></p>
-                                            <p className="mt-0.5 text-[11px] text-slate-500">{text}</p>
-                                        </div>
+                                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Mode de participation">
+                                    {MODES.map((m) => (
+                                        <button key={m.value} type="button" role="radio" aria-checked={draft.mode === m.value}
+                                            disabled={modeLocked && draft.mode !== m.value} onClick={() => setMode(m.value)}
+                                            className={`rounded-xl p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${draft.mode === m.value
+                                                ? "border-2 border-blue-600 bg-blue-50/50" : "border border-slate-200 hover:bg-slate-50"}`}>
+                                            <span className="block text-sm font-bold text-slate-900">{m.label}</span>
+                                            <span className="mt-0.5 block text-[11px] text-slate-600">{m.hint}</span>
+                                        </button>
                                     ))}
                                 </div>
+                                {errors.mode && <p className="text-xs text-red-600">{errors.mode}</p>}
+                                {modeLocked && <p className="text-[11px] text-slate-500">Des membres participent déjà : le mode ne change plus.</p>}
                             </div>
+                            {draft.mode === "competition" && (
+                                <>
+                                    <Field label="Format" error={errors.participation_format}>
+                                        <select value={draft.participation_format} onChange={(e) => set("participation_format", e.target.value as Draft["participation_format"])} className={`${input} bg-white`}>
+                                            {FORMATS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
+                                        </select>
+                                    </Field>
+                                    {draft.participation_format !== "individual" ? (
+                                        <Field label="Taille maximale d’une équipe *" error={errors.max_team_size} hint="De 2 à 10 membres, chef compris.">
+                                            <input type="number" min={2} max={10} value={draft.max_team_size} onChange={(e) => set("max_team_size", e.target.value)} aria-invalid={Boolean(errors.max_team_size)} className={input} />
+                                        </Field>
+                                    ) : <div className="hidden sm:block" />}
+                                    <Field label="Nombre maximal de participants" error={errors.max_participants} hint="Vide : sans limite.">
+                                        <input type="number" min={2} value={draft.max_participants} onChange={(e) => set("max_participants", e.target.value)} aria-invalid={Boolean(errors.max_participants)} className={input} />
+                                    </Field>
+                                </>
+                            )}
+                            {draft.mode === "collaboration" && (
+                                <Field label="Nombre de contributeurs recherchés *" error={errors.max_participants} hint="De 2 à 20 : vous en retiendrez au plus autant.">
+                                    <input type="number" min={2} max={20} value={draft.max_participants} onChange={(e) => set("max_participants", e.target.value)} aria-invalid={Boolean(errors.max_participants)} className={input} />
+                                </Field>
+                            )}
                             <Field label="Niveau d’expérience" error={errors.experience_level}>
                                 <select value={draft.experience_level} onChange={(e) => set("experience_level", e.target.value as Draft["experience_level"])} className={`${input} bg-white`}>
                                     {EXPERIENCE_LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
@@ -390,7 +456,7 @@ function MissionWizard({ mission, organizations }: { mission?: Mission; organiza
                                 Information affichée sur la mission : Lakisaye ne traite aucun paiement, il se règle directement avec le prestataire.
                             </p>
                             <div className="grid grid-cols-2 gap-2 sm:col-span-2 sm:grid-cols-4" role="radiogroup" aria-label="Modèle de rémunération">
-                                {COMPENSATION_MODELS.map((m) => (
+                                {modelsFor(draft.mode ?? "attribution").map((m) => (
                                     <button key={m.value} type="button" role="radio" aria-checked={model === m.value} onClick={() => set("compensation_model", m.value)}
                                         className={`rounded-xl border p-2.5 text-left transition-colors ${model === m.value ? "border-blue-600 bg-blue-50/60 ring-1 ring-blue-600" : "border-slate-200 hover:bg-slate-50"}`}>
                                         <span className="block text-xs font-bold text-slate-900">{m.label}</span>
@@ -400,7 +466,7 @@ function MissionWizard({ mission, organizations }: { mission?: Mission; organiza
                             </div>
                             {PRICED.includes(model) && (
                                 <>
-                                    <Field label={model === "negotiable" ? "Budget minimum *" : model === "hourly" ? "Tarif horaire *" : model === "daily" ? "Tarif journalier *" : model === "milestones" ? "Montant total *" : "Montant *"} error={errors.amount}>
+                                    <Field label={model === "negotiable" ? "Budget minimum *" : model === "hourly" ? "Tarif horaire *" : model === "daily" ? "Tarif journalier *" : model === "milestones" ? "Montant total *" : model === "reward" ? "Dotation totale *" : "Montant *"} error={errors.amount}>
                                         <input inputMode="numeric" value={draft.amount} onChange={(e) => set("amount", e.target.value)} aria-invalid={Boolean(errors.amount)} className={input} />
                                     </Field>
                                     <Field label="Devise" error={errors.currency}>
@@ -409,6 +475,32 @@ function MissionWizard({ mission, organizations }: { mission?: Mission; organiza
                                         </select>
                                     </Field>
                                 </>
+                            )}
+                            {model === "reward" && (
+                                <div className="sm:col-span-2">
+                                    <p className="text-xs font-semibold text-slate-700">Prix par rang ({draft.prizes.length}/{MAX_PRIZES})</p>
+                                    <p className="text-[11px] text-slate-500">Facultatif : le 1er prix va au 1er du classement, et ainsi de suite.</p>
+                                    {errors.prizes && <p className="mt-1 text-xs text-red-600">{errors.prizes}</p>}
+                                    <ul className="mt-2 space-y-2">
+                                        {draft.prizes.map((p, i) => (
+                                            <li key={i} className="flex items-center gap-2">
+                                                <span className="w-6 text-right font-mono text-xs font-bold text-slate-500">{i + 1}.</span>
+                                                <input value={p.title} onChange={(e) => setPrize(i, { title: e.target.value })} maxLength={120}
+                                                    aria-label={`Intitulé du prix ${i + 1}`} placeholder={`${i + 1}${i ? "e" : "er"} prix`} className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none" />
+                                                <input inputMode="numeric" value={p.amount} onChange={(e) => setPrize(i, { amount: e.target.value })}
+                                                    aria-label={`Montant du prix ${i + 1}`} placeholder="Montant" className="w-28 rounded-xl border border-slate-200 px-3 py-2 text-right text-sm focus:border-blue-600 focus:outline-none" />
+                                                <button type="button" aria-label={`Supprimer le prix ${i + 1}`} onClick={() => set("prizes", draft.prizes.filter((_, j) => j !== i))}
+                                                    className="text-slate-400 hover:text-red-600"><Trash2 className="size-4" /></button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    {draft.prizes.length < MAX_PRIZES && (
+                                        <button type="button" onClick={() => set("prizes", [...draft.prizes, { title: `${draft.prizes.length + 1}e prix`, amount: "" }])}
+                                            className="mt-2 inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                                            <Plus className="size-3.5" aria-hidden="true" /> Ajouter un prix
+                                        </button>
+                                    )}
+                                </div>
                             )}
                             {model === "negotiable" && (
                                 <Field label="Budget maximum" error={errors.amount_max}>
@@ -460,10 +552,11 @@ function MissionWizard({ mission, organizations }: { mission?: Mission; organiza
                             <Field label="Date de début" error={errors.start_date}>
                                 <input type="date" value={draft.start_date ?? ""} onChange={(e) => set("start_date", e.target.value || null)} className={input} />
                             </Field>
-                            <Field label="Date limite des propositions" error={errors.proposal_deadline} hint="Vide : propositions ouvertes jusqu’à l’attribution.">
+                            <Field label={competition ? "Date limite d’inscription" : "Date limite des propositions"} error={errors.proposal_deadline}
+                                hint={competition ? "Vide : inscriptions ouvertes jusqu’à la clôture." : "Vide : propositions ouvertes jusqu’à l’attribution."}>
                                 <input type="date" min={today()} value={draft.proposal_deadline ?? ""} onChange={(e) => set("proposal_deadline", e.target.value || null)} aria-invalid={Boolean(errors.proposal_deadline)} className={input} />
                             </Field>
-                            <Field label="Date limite de livraison" error={errors.delivery_deadline}>
+                            <Field label={competition ? "Date limite de remise des travaux" : "Date limite de livraison"} error={errors.delivery_deadline}>
                                 <input type="date" value={draft.delivery_deadline ?? ""} onChange={(e) => set("delivery_deadline", e.target.value || null)} aria-invalid={Boolean(errors.delivery_deadline)} className={input} />
                             </Field>
                             <Field label="Durée estimée" error={errors.estimated_duration}>
@@ -479,7 +572,7 @@ function MissionWizard({ mission, organizations }: { mission?: Mission; organiza
                             </h2>
                             <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-5 text-xs">
                                 <p className="font-semibold text-blue-700">
-                                    {label(CATEGORIES, draft.category ?? "service")} · Attribution · {label(WORK_MODES, draft.work_mode ?? "remote")} · {draft.location}
+                                    {label(CATEGORIES, draft.category ?? "service")} · {label(MODES, draft.mode ?? "attribution")} · {label(WORK_MODES, draft.work_mode ?? "remote")} · {draft.location}
                                 </p>
                                 <h3 className="font-display text-xl font-bold text-slate-900">{draft.title}</h3>
                                 <p className="text-slate-500">Publiée par {publisherName}</p>

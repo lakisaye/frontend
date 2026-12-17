@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-    AlertCircle, ArrowLeft, Bookmark, Calendar, CheckCircle2, FolderKanban, MapPin, Pencil, Send, Share2, Trash2,
+    AlertCircle, ArrowLeft, Bookmark, Calendar, CheckCircle2, FolderKanban, MapPin, Pencil, Send, Share2, Trash2, Trophy, UserCheck,
 } from "lucide-react";
 
 import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
@@ -13,11 +13,14 @@ import { useLoginGuard } from "@/features/apis/components/shared";
 import { formatDate } from "@/features/opportunities/constants";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 
-import { MISSION_STATUS, PROPOSAL_BADGE, deadlineLabel, formatAmount, formatCompensation, missionSkills } from "../constants";
+import {
+    MISSION_STATUS, MODE_EXPLANATION, PROPOSAL_BADGE, deadlineLabel, formatAmount, formatCompensation, missionSkills,
+} from "../constants";
 import { useToggleMissionSave } from "../hooks";
 import { missionKeys, missionProposalsQuery, missionQuery, similarMissionsQuery } from "../queries";
-import { deleteMission, withdrawProposal } from "../services/missions-service";
+import { deleteMission, joinCompetition, leaveCompetition, withdrawProposal } from "../services/missions-service";
 import type { Mission } from "../types";
+import { CompetitionWorkspace, Results, firstError } from "./Competition";
 import { AssigneeWorkspace } from "./Delivery";
 import { MissionCard, PublisherAvatar } from "./MissionCard";
 import { ProposalDialog } from "./ProposalDialog";
@@ -107,6 +110,29 @@ function MissionView({ mission }: { mission: Mission }) {
     const status = MISSION_STATUS[mission.status];
     const skills = missionSkills(mission);
     const editable = mission.status === "draft" || mission.status === "open";
+    const competition = mission.mode === "competition";
+    const participation = mission.my_participation;
+    const teamOnly = mission.participation_format === "team";
+    const manageCount = competition
+        ? `${mission.participants_count} participant${mission.participants_count > 1 ? "s" : ""}`
+        : `${mission.proposals_count} proposition${mission.proposals_count > 1 ? "s" : ""}`;
+    const deletable = mission.proposals_count === 0 && mission.participants_count === 0;
+
+    const participate = async (join: boolean) => {
+        if (requireLogin()) return;
+        if (!join && !window.confirm(participation?.team
+            ? "Retirer votre inscription ? Vous quitterez aussi votre équipe." : "Retirer votre inscription à la compétition ?")) return;
+        setBusy(true);
+        setError(null);
+        try {
+            await (join ? joinCompetition(mission.id) : leaveCompetition(mission.id));
+            await queryClient.invalidateQueries({ queryKey: missionKeys.all });
+        } catch (err) {
+            setError(firstError(err));
+        } finally {
+            setBusy(false);
+        }
+    };
 
     const remove = async () => {
         if (!window.confirm(`Supprimer définitivement la mission « ${mission.title} » ?`)) return;
@@ -154,8 +180,9 @@ function MissionView({ mission }: { mission: Mission }) {
                             <h1 className="mt-2 font-display text-2xl font-bold text-slate-900 sm:text-3xl">{mission.title}</h1>
                             <div className="mt-2 flex flex-wrap items-center gap-2">
                                 <span className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${status.badge}`}>{status.label}</span>
+                                <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">{mission.mode_label}</span>
                                 {mission.accepts_proposals && mission.proposal_deadline && (
-                                    <span className="text-xs font-medium text-amber-700">{deadlineLabel(mission.proposal_deadline)}</span>
+                                    <span className="text-xs font-medium text-amber-700">{deadlineLabel(mission.proposal_deadline, undefined, competition)}</span>
                                 )}
                             </div>
                             <Link href={mission.publisher.url} className="mt-4 flex w-fit items-center gap-2.5">
@@ -174,8 +201,23 @@ function MissionView({ mission }: { mission: Mission }) {
                             <div className="flex flex-wrap items-center gap-2">
                                 {mission.can_manage ? (
                                     <Link href={`/opportunites/missions/${mission.id}/gestion`} className={`${button} bg-blue-700 text-white hover:bg-blue-800`}>
-                                        <FolderKanban className="size-3.5" aria-hidden="true" /> Gérer ({mission.proposals_count} proposition{mission.proposals_count > 1 ? "s" : ""})
+                                        <FolderKanban className="size-3.5" aria-hidden="true" /> Gérer ({manageCount})
                                     </Link>
+                                ) : competition ? (
+                                    participation ? (
+                                        <span className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-700">
+                                            <UserCheck className="size-3.5" aria-hidden="true" />
+                                            {participation.team ? `Inscrit · équipe ${participation.team.name}` : "Inscrit"}
+                                        </span>
+                                    ) : mission.accepts_proposals ? (
+                                        <button type="button" disabled={busy} onClick={() => participate(true)} className={`${button} bg-blue-700 text-white hover:bg-blue-800`}>
+                                            <Trophy className="size-3.5" aria-hidden="true" /> {teamOnly ? "S’inscrire (puis former une équipe)" : "Participer"}
+                                        </button>
+                                    ) : (
+                                        <span className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-600">
+                                            {mission.status === "open" ? "Inscriptions closes" : status.label}
+                                        </span>
+                                    )
                                 ) : mission.my_proposal ? (
                                     <span className={`rounded-xl border px-3.5 py-2.5 text-xs font-semibold ${PROPOSAL_BADGE[mission.my_proposal.status]}`}>
                                         Proposition envoyée · {mission.my_proposal.status_label}
@@ -204,12 +246,18 @@ function MissionView({ mission }: { mission: Mission }) {
                                     <Link href={`/opportunites/missions/${mission.id}/modifier`} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">
                                         <Pencil className="size-3.5" aria-hidden="true" /> Modifier
                                     </Link>
-                                    {mission.proposals_count === 0 && (
+                                    {deletable && (
                                         <button type="button" disabled={busy} onClick={remove} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-700">
                                             <Trash2 className="size-3.5" aria-hidden="true" /> Supprimer
                                         </button>
                                     )}
                                 </div>
+                            )}
+                            {competition && participation && mission.status === "open" && !participation.submission_id && (
+                                <button type="button" disabled={busy} onClick={() => participate(false)}
+                                    className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-700">
+                                    Retirer mon inscription
+                                </button>
                             )}
                             {mission.my_proposal?.status === "pending" && (
                                 <div className="flex gap-2">
@@ -222,8 +270,7 @@ function MissionView({ mission }: { mission: Mission }) {
 
                     <div className="mt-5 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-700">
                         <span className="font-semibold text-slate-900">Mode {mission.mode_label} : </span>
-                        les membres envoient une proposition (prix, délai, méthode) ; le publieur retient un prestataire, qui livre son travail.
-                        Le publieur valide la livraison ou demande des corrections. Lakisaye ne gère pas les paiements : ils se règlent directement entre vous.
+                        {MODE_EXPLANATION[mission.mode ?? "attribution"]} Lakisaye ne gère pas les paiements : ils se règlent directement entre vous.
                     </div>
                     {mission.status === "cancelled" && mission.cancel_reason && (
                         <p className="mt-3 rounded-xl bg-red-50 px-4 py-3 text-xs text-red-800"><span className="font-semibold">Mission annulée : </span>{mission.cancel_reason}</p>
@@ -239,7 +286,9 @@ function MissionView({ mission }: { mission: Mission }) {
                     </div>
                 )}
 
+                {mission.status === "completed" && <Results mission={mission} />}
                 {mission.is_assignee && <AssigneeWorkspace mission={mission} />}
+                {competition && !mission.can_manage && <CompetitionWorkspace mission={mission} />}
 
                 <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
                     <div className="space-y-5 lg:col-span-8">
@@ -292,6 +341,16 @@ function MissionView({ mission }: { mission: Mission }) {
                             <h2 className="font-display text-sm font-bold text-slate-900">Rémunération</h2>
                             <p className="mt-2 font-mono text-lg font-bold text-slate-900 tabular-nums">{formatCompensation(mission)}</p>
                             <p className="text-xs text-slate-500">{mission.compensation_label}</p>
+                            {mission.prizes.length > 0 && (
+                                <ol className="mt-3 space-y-1.5 text-xs">
+                                    {mission.prizes.map((p, i) => (
+                                        <li key={i} className={`flex justify-between gap-2 rounded-lg px-2.5 py-1.5 ${i === 0 ? "bg-amber-50" : "bg-slate-50"}`}>
+                                            <span className="text-slate-700">{i + 1}. {p.title}</span>
+                                            <span className="font-mono font-semibold text-slate-900 tabular-nums">{formatAmount(p.amount, mission.currency)}</span>
+                                        </li>
+                                    ))}
+                                </ol>
+                            )}
                             {mission.milestones.length > 0 && (
                                 <ol className="mt-3 space-y-1.5 text-xs">
                                     {mission.milestones.map((m, i) => (
@@ -313,8 +372,8 @@ function MissionView({ mission }: { mission: Mission }) {
                             </h2>
                             <dl className="mt-3 space-y-2 text-xs">
                                 {mission.start_date && <Row label="Début">{formatDate(mission.start_date)}</Row>}
-                                {mission.proposal_deadline && <Row label="Fin des propositions">{formatDate(mission.proposal_deadline)}</Row>}
-                                {mission.delivery_deadline && <Row label="Livraison attendue">{formatDate(mission.delivery_deadline)}</Row>}
+                                {mission.proposal_deadline && <Row label={competition ? "Fin des inscriptions" : "Fin des propositions"}>{formatDate(mission.proposal_deadline)}</Row>}
+                                {mission.delivery_deadline && <Row label={competition ? "Remise des travaux" : "Livraison attendue"}>{formatDate(mission.delivery_deadline)}</Row>}
                                 {mission.estimated_duration && <Row label="Durée estimée">{mission.estimated_duration}</Row>}
                                 {mission.published_at && <Row label="Publiée le">{formatDate(mission.published_at)}</Row>}
                             </dl>
@@ -323,12 +382,40 @@ function MissionView({ mission }: { mission: Mission }) {
                         <section className="surface p-5">
                             <h2 className="font-display text-sm font-bold text-slate-900">En bref</h2>
                             <dl className="mt-3 space-y-2 text-xs">
-                                <Row label="Propositions reçues"><span className="font-mono tabular-nums">{mission.proposals_count}</span></Row>
+                                {competition ? (
+                                    <>
+                                        <Row label="Format">{mission.participation_format_label}</Row>
+                                        <Row label="Participants">
+                                            <span className="font-mono tabular-nums">{mission.participants_count}{mission.max_participants ? ` / ${mission.max_participants}` : ""}</span>
+                                        </Row>
+                                        {mission.participation_format !== "individual" && <Row label="Équipes"><span className="font-mono tabular-nums">{mission.teams_count}</span></Row>}
+                                        <Row label="Soumissions"><span className="font-mono tabular-nums">{mission.submissions_count}</span></Row>
+                                    </>
+                                ) : (
+                                    <Row label="Propositions reçues"><span className="font-mono tabular-nums">{mission.proposals_count}</span></Row>
+                                )}
+                                {mission.mode === "collaboration" && mission.max_participants && (
+                                    <Row label="Contributeurs recherchés"><span className="font-mono tabular-nums">{mission.max_participants}</span></Row>
+                                )}
                                 <Row label="Lieu"><span className="inline-flex items-center gap-1"><MapPin className="size-3" aria-hidden="true" />{mission.location}</span></Row>
                                 <Row label="Expérience">{mission.experience_label}</Row>
                                 {mission.assignee && <Row label="Prestataire"><Link href={mission.assignee.profile_url} className="text-blue-700 hover:underline">{mission.assignee.display_name}</Link></Row>}
                             </dl>
                         </section>
+
+                        {mission.contributors.length > 0 && (
+                            <section className="surface p-5">
+                                <h2 className="font-display text-sm font-bold text-slate-900">Contributeurs ({mission.contributors.length})</h2>
+                                <ul className="mt-3 space-y-2">
+                                    {mission.contributors.map((c) => (
+                                        <li key={c.id} className="text-xs">
+                                            <Link href={c.profile_url} className="font-semibold text-slate-900 hover:text-blue-700">{c.display_name}</Link>
+                                            {c.headline && <span className="block truncate text-slate-500">{c.headline}</span>}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </section>
+                        )}
                     </aside>
                 </div>
 

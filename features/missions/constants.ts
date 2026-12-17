@@ -1,6 +1,9 @@
 import { CURRENCIES } from "@/features/opportunities/constants";
 
-import type { CompensationModel, MissionCategory, MissionStatus, MissionSummary, ProposalStatus } from "./types";
+import type {
+    CompensationModel, MissionCategory, MissionStatus, MissionSummary, ParticipationFormat, ParticipationMode, ProposalStatus,
+    SubmissionStatus,
+} from "./types";
 
 /** Libellés (mêmes valeurs que les choix du backend, apps/missions/models.py). */
 export const CATEGORIES: { value: MissionCategory; label: string }[] = [
@@ -14,6 +17,7 @@ export const CATEGORIES: { value: MissionCategory; label: string }[] = [
 
 export const COMPENSATION_MODELS: { value: CompensationModel; label: string; hint: string }[] = [
     { value: "fixed", label: "Prix fixe", hint: "Un montant global pour toute la mission." },
+    { value: "reward", label: "Récompense", hint: "Une dotation partagée entre les gagnants." },
     { value: "negotiable", label: "Budget négociable", hint: "Une fourchette ; le prix se fixe avec le prestataire." },
     { value: "hourly", label: "Tarif horaire", hint: "Un tarif par heure et une estimation du nombre d’heures." },
     { value: "daily", label: "Tarif journalier", hint: "Un tarif par jour et une estimation du nombre de jours." },
@@ -24,7 +28,37 @@ export const COMPENSATION_MODELS: { value: CompensationModel; label: string; hin
 ];
 
 /** Modèles qui demandent un montant, une estimation d'unités, une précision écrite. */
-export const PRICED: CompensationModel[] = ["fixed", "negotiable", "hourly", "daily", "milestones"];
+export const PRICED: CompensationModel[] = ["fixed", "reward", "negotiable", "hourly", "daily", "milestones"];
+/** Modèles permis selon le mode (une compétition se récompense, est bénévole ou autre). */
+export const COMPETITION_MODELS: CompensationModel[] = ["reward", "volunteer", "other"];
+export const modelsFor = (mode: ParticipationMode) =>
+    COMPENSATION_MODELS.filter((m) => (mode === "competition" ? COMPETITION_MODELS.includes(m.value) : m.value !== "reward"));
+
+export const MODES: { value: ParticipationMode; label: string; hint: string }[] = [
+    { value: "attribution", label: "Attribution", hint: "Vous recevez des propositions et choisissez un prestataire." },
+    { value: "collaboration", label: "Collaboration", hint: "Vous retenez plusieurs contributeurs qui réalisent la mission ensemble." },
+    { value: "competition", label: "Compétition", hint: "Les participants soumettent leur travail ; vous classez les meilleurs." },
+];
+
+/** Explication affichée sur la fiche, selon le mode. */
+export const MODE_EXPLANATION: Record<ParticipationMode, string> = {
+    attribution: "les membres envoient une proposition (prix, délai, méthode) ; le publieur retient un prestataire, qui livre son travail. Le publieur valide la livraison ou demande des corrections.",
+    collaboration: "les membres envoient une proposition ; le publieur retient plusieurs contributeurs puis lance la collaboration. Les contributeurs livrent ensemble ; le publieur valide ou demande des corrections.",
+    competition: "les membres s’inscrivent, seuls ou en équipe selon le format, et soumettent leur travail avant la date limite. Le publieur évalue les soumissions et publie le classement des gagnants.",
+};
+
+export const FORMATS: { value: ParticipationFormat; label: string }[] = [
+    { value: "individual", label: "Individuelle" },
+    { value: "team", label: "En équipe" },
+    { value: "both", label: "Individuelle ou en équipe" },
+];
+
+export const SUBMISSION_BADGE: Record<SubmissionStatus, string> = {
+    submitted: "bg-indigo-50 text-indigo-700 border-indigo-200",
+    evaluated: "bg-slate-100 text-slate-700 border-slate-200",
+    winner: "bg-amber-50 text-amber-800 border-amber-300",
+};
+export const MAX_PRIZES = 5;
 export const UNITS: CompensationModel[] = ["hourly", "daily"];
 export const TERMS: CompensationModel[] = ["equity", "other"];
 
@@ -77,6 +111,8 @@ export function formatCompensation(mission: Pay): string {
             return `${formatAmount(amount, currency)} / jour${units ? ` (~${units} j)` : ""}`;
         case "milestones":
             return `${formatAmount(amount, currency)} par étapes`;
+        case "reward":
+            return `${formatAmount(amount, currency)} de dotation`;
         default:
             return formatAmount(amount, currency);
     }
@@ -89,12 +125,13 @@ export function missionSkills(mission: Pick<MissionSummary, "technologies" | "sk
 }
 
 /** « Plus que 3 jours », « Dernier jour », « Clôturée » : relatif à aujourd'hui. */
-export function deadlineLabel(deadline: string | null | undefined, today = new Date()): string {
+export function deadlineLabel(deadline: string | null | undefined, today = new Date(), competition = false): string {
     if (!deadline) return "";
     const end = new Date(`${deadline}T00:00:00`);
     const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     const days = Math.round((end.getTime() - start.getTime()) / 86_400_000);
-    if (days < 0) return "Propositions closes";
-    if (days === 0) return "Dernier jour pour proposer";
-    return `Plus que ${days} jour${days > 1 ? "s" : ""} pour proposer`;
+    const verb = competition ? "s’inscrire" : "proposer";
+    if (days < 0) return competition ? "Inscriptions closes" : "Propositions closes";
+    if (days === 0) return `Dernier jour pour ${verb}`;
+    return `Plus que ${days} jour${days > 1 ? "s" : ""} pour ${verb}`;
 }

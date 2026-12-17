@@ -15,6 +15,17 @@ export type Delivery = Schemas["Delivery"];
 export type DeliveryDecision = Schemas["DeliveryDecisionEnum"];
 export type MissionEvent = Schemas["MissionEvent"];
 export type MissionQuestion = Schemas["MissionQuestion"];
+export type ParticipationMode = Schemas["ParticipationModeEnum"];
+export type ParticipationFormat = Schemas["ParticipationFormatEnum"];
+export type Prize = Schemas["Prize"];
+export type MissionResult = Schemas["Result"];
+export type Team = Schemas["Team"];
+export type TeamMember = Schemas["TeamMember"];
+export type TeamInvitation = Schemas["TeamInvitation"];
+export type MyInvitations = Schemas["MyInvitations"];
+export type Participant = Schemas["Participant"];
+export type Submission = Schemas["Submission"];
+export type SubmissionStatus = Schemas["SubmissionStatusEnum"];
 
 export type MissionSort = "recent" | "deadline" | "relevance";
 
@@ -22,6 +33,7 @@ export interface MissionFilters {
     search?: string;
     category?: MissionCategory | "";
     domain?: Schemas["JobDomainEnum"] | "";
+    mode?: ParticipationMode | "";
     work_mode?: Schemas["WorkModeEnum"] | "";
     compensation_model?: CompensationModel | "";
     experience_level?: Schemas["JobExperienceLevelEnum"] | "";
@@ -33,6 +45,7 @@ export interface MissionFilters {
     mine?: boolean;
     saved?: boolean;
     assigned?: boolean;
+    participating?: boolean;
     sort?: MissionSort;
     page?: number;
 }
@@ -43,4 +56,20 @@ export interface DeliveryInput {
     demo_url: string;
     design_url: string;
     files: File[];
+}
+
+export interface SubmissionInput {
+    title: string;
+    description: string;
+    repository_url: string;
+    demo_url: string;
+    design_url: string;
+    files: File[];
+    remove_files?: string[];
+}
+
+export interface TeamInput {
+    name: string;
+    description?: string;
+    open_to_join?: boolean;
 }

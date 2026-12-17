@@ -1,8 +1,8 @@
 import { infiniteQueryOptions, keepPreviousData, queryOptions } from "@tanstack/react-query";
 
 import {
-    getMission, getMissionHistory, listDeliveries, listMissionProposals, listMissions, listMyProposals, listQuestions,
-    listSimilarMissions,
+    getMission, getMissionHistory, listDeliveries, listMissionProposals, listMissions, listMyInvitations, listMyProposals,
+    listMyTeams, listParticipants, listQuestions, listSimilarMissions, listSubmissions, listTeams,
 } from "./services/missions-service";
 import type { MissionFilters } from "./types";
 
@@ -17,6 +17,11 @@ export const missionKeys = {
     deliveries: (id: string) => [...missionKeys.all, "deliveries", id] as const,
     history: (id: string) => [...missionKeys.all, "history", id] as const,
     questions: (id: string) => [...missionKeys.all, "questions", id] as const,
+    teams: (id: string) => [...missionKeys.all, "teams", id] as const,
+    submissions: (id: string) => [...missionKeys.all, "submissions", id] as const,
+    participants: (id: string) => [...missionKeys.all, "participants", id] as const,
+    myTeams: () => [...missionKeys.all, "my-teams"] as const,
+    myInvitations: () => [...missionKeys.all, "my-invitations"] as const,
 };
 
 /** Missions page par page ; la liste précédente reste affichée pendant un changement de filtre. */
@@ -44,3 +49,13 @@ export const historyQuery = (id: string) =>
     queryOptions({ queryKey: missionKeys.history(id), queryFn: ({ signal }) => getMissionHistory(id, signal) });
 export const questionsQuery = (id: string) =>
     queryOptions({ queryKey: missionKeys.questions(id), queryFn: ({ signal }) => listQuestions(id, signal) });
+export const teamsQuery = (id: string) =>
+    queryOptions({ queryKey: missionKeys.teams(id), queryFn: ({ signal }) => listTeams(id, signal) });
+export const submissionsQuery = (id: string) =>
+    queryOptions({ queryKey: missionKeys.submissions(id), queryFn: ({ signal }) => listSubmissions(id, signal) });
+export const participantsQuery = (id: string) =>
+    queryOptions({ queryKey: missionKeys.participants(id), queryFn: ({ signal }) => listParticipants(id, signal) });
+export const myTeamsQuery = () =>
+    queryOptions({ queryKey: missionKeys.myTeams(), queryFn: ({ signal }) => listMyTeams(signal) });
+export const myInvitationsQuery = () =>
+    queryOptions({ queryKey: missionKeys.myInvitations(), queryFn: ({ signal }) => listMyInvitations(signal) });

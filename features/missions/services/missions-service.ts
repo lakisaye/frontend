@@ -5,18 +5,20 @@ import type { Paginated } from "@/features/collectives/types";
 
 import type {
     Delivery, DeliveryDecision, DeliveryInput, Mission, MissionEvent, MissionFilters, MissionInput, MissionQuestion,
-    MissionSummary, Proposal, ProposalInput,
+    MissionSummary, MyInvitations, Participant, Proposal, ProposalInput, Submission, SubmissionInput, Team, TeamInput,
+    TeamInvitation,
 } from "../types";
 
 const BASE = "/api/v1/missions";
 const one = (id: string) => `${BASE}/${id}`;
 
 export function listMissions(filters: MissionFilters = {}, signal?: AbortSignal) {
-    const { search, sort, mine, saved, assigned, page, ...rest } = filters;
+    const { search, sort, mine, saved, assigned, participating, page, ...rest } = filters;
     return http.get<Paginated<MissionSummary>>(
         withQuery(`${BASE}/`, {
             ...rest, search: search?.trim() || undefined, sort: sort === "recent" ? undefined : sort,
-            mine: mine || undefined, saved: saved || undefined, assigned: assigned || undefined, page,
+            mine: mine || undefined, saved: saved || undefined, assigned: assigned || undefined,
+            participating: participating || undefined, page,
         }),
         { signal },
     );
@@ -71,3 +73,50 @@ export const askQuestion = (id: string, body: string) => http.post<MissionQuesti
 export const answerQuestion = (pk: string, answer: string) =>
     http.put<MissionQuestion>(`${BASE}/questions/${pk}/answer/`, { answer });
 export const deleteQuestion = (pk: string) => http.delete(`${BASE}/questions/${pk}/`);
+
+// --- Collaboration ---
+export const startCollaboration = (id: string) => http.post<Mission>(`${one(id)}/start/`, {});
+
+// --- Compétitions : inscription, équipes, invitations ---
+export const joinCompetition = (id: string) => http.post<Mission>(`${one(id)}/participation/`, {});
+export const leaveCompetition = (id: string) => http.delete<Mission>(`${one(id)}/participation/`);
+export const listParticipants = (id: string, signal?: AbortSignal) =>
+    http.get<Participant[]>(`${one(id)}/participants/`, { signal });
+export const listTeams = (id: string, signal?: AbortSignal) => http.get<Team[]>(`${one(id)}/teams/`, { signal });
+export const createTeam = (id: string, data: TeamInput) => http.post<Team>(`${one(id)}/teams/`, data);
+export const listMyTeams = (signal?: AbortSignal) => http.get<Team[]>(`${BASE}/teams/mine/`, { signal });
+export const updateTeam = (pk: string, data: Partial<TeamInput>) => http.patch<Team>(`${BASE}/teams/${pk}/`, data);
+export const disbandTeam = (pk: string) => http.delete(`${BASE}/teams/${pk}/`);
+export const joinTeam = (pk: string) => http.post<Team>(`${BASE}/teams/${pk}/join/`, {});
+export const leaveTeam = (pk: string) => http.post(`${BASE}/teams/${pk}/leave/`, {});
+export const removeTeamMember = (pk: string, userId: string) => http.delete<Team>(`${BASE}/teams/${pk}/members/${userId}/`);
+export const inviteToTeam = (pk: string, username: string) =>
+    http.post<TeamInvitation>(`${BASE}/teams/${pk}/invitations/`, { username });
+export const listMyInvitations = (signal?: AbortSignal) => http.get<MyInvitations>(`${BASE}/invitations/mine/`, { signal });
+export const acceptInvitation = (pk: string) => http.post<Team>(`${BASE}/invitations/${pk}/accept/`, {});
+export const declineInvitation = (pk: string) => http.post(`${BASE}/invitations/${pk}/decline/`, {});
+export const cancelInvitation = (pk: string) => http.delete(`${BASE}/invitations/${pk}/`);
+
+// --- Compétitions : soumissions, évaluation, résultats ---
+function submissionForm(input: Partial<SubmissionInput>) {
+    const form = new FormData();
+    for (const field of ["title", "description", "repository_url", "demo_url", "design_url"] as const) {
+        if (input[field] !== undefined) form.append(field, input[field] ?? "");
+    }
+    for (const file of input.files ?? []) form.append("files", file);
+    for (const pk of input.remove_files ?? []) form.append("remove_files", pk);
+    return form;
+}
+
+export const listSubmissions = (id: string, signal?: AbortSignal) =>
+    http.get<Submission[]>(`${one(id)}/submissions/`, { signal });
+export const sendSubmission = (id: string, input: SubmissionInput) =>
+    http.post<Submission>(`${one(id)}/submissions/`, submissionForm(input));
+export const updateSubmission = (pk: string, input: Partial<SubmissionInput>) =>
+    http.patch<Submission>(`${BASE}/submissions/${pk}/`, submissionForm(input));
+export const withdrawSubmission = (pk: string) => http.delete(`${BASE}/submissions/${pk}/`);
+export const evaluateSubmission = (pk: string, score: number | null, comment = "") =>
+    http.put<Submission>(`${BASE}/submissions/${pk}/evaluation/`, { score, comment });
+export const closeCompetition = (id: string) => http.post<Mission>(`${one(id)}/close/`, {});
+export const publishResults = (id: string, ranking: { submission: string; rank: number }[]) =>
+    http.post<Mission>(`${one(id)}/results/`, { ranking });

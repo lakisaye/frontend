@@ -1012,6 +1012,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/missions/{id}/close/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Clôturer la compétition et passer à l'évaluation */
+        post: operations["missions_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/missions/{id}/deliveries/": {
         parameters: {
             query?: never;
@@ -1042,6 +1059,41 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/participants/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Participants (publieur) */
+        get: operations["missions_participants_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/participation/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** S'inscrire à la compétition */
+        post: operations["missions_participation_create"];
+        /** Retirer mon inscription */
+        delete: operations["missions_participation_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1083,6 +1135,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/missions/{id}/results/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publier le classement des gagnants */
+        post: operations["missions_results_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/missions/{id}/save/": {
         parameters: {
             query?: never;
@@ -1118,6 +1187,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/missions/{id}/start/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lancer la collaboration (publieur) */
+        post: operations["missions_start_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/submissions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Soumissions (toutes pour le publieur, la mienne sinon) */
+        get: operations["missions_submissions_list"];
+        put?: never;
+        /** Soumettre mon travail (ou celui de mon équipe) */
+        post: operations["missions_submissions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/teams/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Équipes d'une compétition */
+        get: operations["missions_teams_list"];
+        put?: never;
+        /** Créer une équipe (j'en deviens le chef) */
+        post: operations["missions_teams_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/missions/deliveries/{id}/files/{file}/": {
         parameters: {
             query?: never;
@@ -1146,6 +1268,74 @@ export interface paths {
         put?: never;
         /** Valider la livraison ou demander des corrections */
         post: operations["missions_deliveries_review_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/invitations/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Annuler l'invitation (chef) */
+        delete: operations["missions_invitations_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/invitations/{id}/accept/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accepter l'invitation */
+        post: operations["missions_invitations_accept_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/invitations/{id}/decline/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Décliner l'invitation */
+        post: operations["missions_invitations_decline_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/invitations/mine/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Invitations reçues et envoyées */
+        get: operations["missions_invitations_mine_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1248,6 +1438,163 @@ export interface paths {
         get?: never;
         /** Répondre (publieur) */
         put: operations["missions_questions_answer_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/submissions/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Une soumission */
+        get: operations["missions_submissions_retrieve"];
+        put?: never;
+        post?: never;
+        /** Retirer la soumission */
+        delete: operations["missions_submissions_destroy"];
+        options?: never;
+        head?: never;
+        /** Modifier la soumission */
+        patch: operations["missions_submissions_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/missions/submissions/{id}/evaluation/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Noter une soumission (publieur) */
+        put: operations["missions_submissions_evaluation_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/submissions/{id}/files/{file}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fichier soumis (PDF) */
+        get: operations["missions_submissions_files_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/teams/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Une équipe */
+        get: operations["missions_teams_retrieve"];
+        put?: never;
+        post?: never;
+        /** Dissoudre l'équipe (chef) */
+        delete: operations["missions_teams_destroy"];
+        options?: never;
+        head?: never;
+        /** Modifier l'équipe (chef) */
+        patch: operations["missions_teams_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/missions/teams/{id}/invitations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Inviter un membre (chef) */
+        post: operations["missions_teams_invitations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/teams/{id}/join/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rejoindre une équipe ouverte */
+        post: operations["missions_teams_join_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/teams/{id}/leave/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Quitter l'équipe */
+        post: operations["missions_teams_leave_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/teams/{id}/members/{user}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Retirer un membre (chef) */
+        delete: operations["missions_teams_members_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/teams/mine/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mes équipes */
+        get: operations["missions_teams_mine_list"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -3712,6 +4059,7 @@ export interface components {
         };
         /**
          * @description * `fixed` - Prix fixe
+         *     * `reward` - Récompense
          *     * `negotiable` - Budget négociable
          *     * `hourly` - Tarif horaire
          *     * `daily` - Tarif journalier
@@ -3721,7 +4069,7 @@ export interface components {
          *     * `other` - Autre
          * @enum {string}
          */
-        CompensationModelEnum: "fixed" | "negotiable" | "hourly" | "daily" | "milestones" | "volunteer" | "equity" | "other";
+        CompensationModelEnum: "fixed" | "reward" | "negotiable" | "hourly" | "daily" | "milestones" | "volunteer" | "equity" | "other";
         /**
          * @description * `cdi` - CDI
          *     * `cdd` - CDD
@@ -3969,6 +4317,11 @@ export interface components {
             hashtags?: string[];
             images?: string[];
             alts?: string[];
+        };
+        EvaluationRequest: {
+            score?: number | null;
+            /** @default  */
+            comment: string;
         };
         Experience: {
             /** Format: uuid */
@@ -4605,6 +4958,19 @@ export interface components {
             /** Mode de participation */
             mode?: components["schemas"]["ParticipationModeEnum"];
             mode_label: string;
+            participation_format: components["schemas"]["ParticipationFormatEnum"];
+            participation_format_label: string;
+            /**
+             * Taille maximale d'une équipe
+             * Format: int64
+             */
+            max_team_size?: number | null;
+            /**
+             * Nombre maximal
+             * Format: int64
+             * @description Compétition : participants inscrits (vide : sans limite). Collaboration : contributeurs retenus.
+             */
+            max_participants?: number | null;
             /** Résumé */
             summary: string;
             /** Lieu */
@@ -4665,11 +5031,23 @@ export interface components {
             published_at?: string | null;
             /** @default 0 */
             proposals_count: number;
+            /** @default 0 */
+            participants_count: number;
+            /** @default 0 */
+            teams_count: number;
+            /** @default 0 */
+            submissions_count: number;
             /** @default false */
             is_saved: boolean;
             /** @default false */
             can_manage: boolean;
+            /** @description Prestataire retenu (attribution) ou contributeur retenu (collaboration). */
             readonly is_assignee: boolean;
+            /**
+             * @description Inscrit à cette compétition.
+             * @default false
+             */
+            is_participant: boolean;
             /** @description Ma proposition pour cette mission, ou null. */
             readonly my_proposal: components["schemas"]["MyProposalRef"] | null;
             description: string;
@@ -4684,10 +5062,17 @@ export interface components {
             /** Conditions de participation */
             conditions?: string;
             milestones: components["schemas"]["Milestone"][];
+            prizes: components["schemas"]["Prize"][];
             /** Durée estimée */
             estimated_duration?: string;
             /** @description Prestataire retenu : visible par le publieur et le prestataire seulement. */
             readonly assignee: components["schemas"]["Candidate"] | null;
+            /** @description Collaboration : contributeurs retenus, visibles par le publieur et les contributeurs. */
+            readonly contributors: components["schemas"]["Candidate"][];
+            /** @description Compétition : mon inscription, ou null. */
+            readonly my_participation: components["schemas"]["MyParticipation"] | null;
+            /** @description Compétition terminée : les gagnants, publics. */
+            readonly results: components["schemas"]["Result"][];
             /**
              * Attribuée le
              * Format: date-time
@@ -4737,13 +5122,16 @@ export interface components {
         /**
          * @description * `published` - Mission publiée
          *     * `assigned` - Mission attribuée
+         *     * `started` - Collaboration lancée
+         *     * `closed` - Participations closes
+         *     * `results` - Résultats publiés
          *     * `delivered` - Livraison envoyée
          *     * `changes` - Corrections demandées
          *     * `completed` - Mission validée
          *     * `cancelled` - Mission annulée
          * @enum {string}
          */
-        MissionEventKindEnum: "published" | "assigned" | "delivered" | "changes" | "completed" | "cancelled";
+        MissionEventKindEnum: "published" | "assigned" | "started" | "closed" | "results" | "delivered" | "changes" | "completed" | "cancelled";
         /** @description Qui publie : une organisation, ou un membre en son nom. */
         MissionPublisher: {
             kind: components["schemas"]["ApiPublisherKindEnum"];
@@ -4804,6 +5192,19 @@ export interface components {
             /** Mode de participation */
             mode?: components["schemas"]["ParticipationModeEnum"];
             mode_label: string;
+            participation_format: components["schemas"]["ParticipationFormatEnum"];
+            participation_format_label: string;
+            /**
+             * Taille maximale d'une équipe
+             * Format: int64
+             */
+            max_team_size?: number | null;
+            /**
+             * Nombre maximal
+             * Format: int64
+             * @description Compétition : participants inscrits (vide : sans limite). Collaboration : contributeurs retenus.
+             */
+            max_participants?: number | null;
             /** Résumé */
             summary: string;
             /** Lieu */
@@ -4864,13 +5265,29 @@ export interface components {
             published_at?: string | null;
             /** @default 0 */
             proposals_count: number;
+            /** @default 0 */
+            participants_count: number;
+            /** @default 0 */
+            teams_count: number;
+            /** @default 0 */
+            submissions_count: number;
             /** @default false */
             is_saved: boolean;
             /** @default false */
             can_manage: boolean;
+            /** @description Prestataire retenu (attribution) ou contributeur retenu (collaboration). */
             readonly is_assignee: boolean;
+            /**
+             * @description Inscrit à cette compétition.
+             * @default false
+             */
+            is_participant: boolean;
             /** @description Ma proposition pour cette mission, ou null. */
             readonly my_proposal: components["schemas"]["MyProposalRef"] | null;
+        };
+        MissionTeamInviteRequest: {
+            /** @description Pseudo du membre à inviter. */
+            username: string;
         };
         MissionWriteRequest: {
             /** @description Organisation qui publie (création) ; vide : en mon nom. */
@@ -4880,6 +5297,19 @@ export interface components {
             category?: components["schemas"]["MissionCategoryEnum"];
             /** Domaine */
             domain?: components["schemas"]["JobDomainEnum"];
+            /** Mode de participation */
+            mode?: components["schemas"]["ParticipationModeEnum"];
+            /**
+             * Format
+             * @description Compétition : individuelle, en équipe, ou les deux.
+             *
+             *     * `individual` - Individuelle
+             *     * `team` - En équipe
+             *     * `both` - Individuelle ou en équipe
+             */
+            participation_format?: components["schemas"]["ParticipationFormatEnum"];
+            max_team_size?: number | null;
+            max_participants?: number | null;
             summary: string;
             description: string;
             /** Contexte et objectifs */
@@ -4922,6 +5352,7 @@ export interface components {
             /** Précisions */
             compensation_terms?: string;
             milestones?: components["schemas"]["MilestoneRequest"][];
+            prizes?: components["schemas"]["PrizeRequest"][];
             /**
              * Début
              * Format: date
@@ -4995,6 +5426,10 @@ export interface components {
             stage: components["schemas"]["ApplicationStageEnum"];
             stage_label: string;
         };
+        MyInvitations: {
+            received: components["schemas"]["TeamInvitation"][];
+            sent: components["schemas"]["TeamInvitation"][];
+        };
         /** @description Une de mes organisations (onglet « Mes organisations »). */
         MyMembership: {
             /** Format: uuid */
@@ -5012,11 +5447,24 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        MyParticipation: {
+            team: components["schemas"]["MyTeamRef"] | null;
+            /** Format: uuid */
+            submission_id: string | null;
+            /** Format: date-time */
+            joined_at: string;
+        };
         MyProposalRef: {
             /** Format: uuid */
             id: string;
             status: components["schemas"]["ProposalStatusEnum"];
             status_label: string;
+        };
+        MyTeamRef: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            is_leader: boolean;
         };
         NotesWriteRequest: {
             notes: string;
@@ -5100,9 +5548,13 @@ export interface components {
          *     * `mission_review` - Évaluation d'une livraison
          *     * `mission_question` - Question sur une mission
          *     * `mission_answer` - Réponse à une question sur une mission
+         *     * `mission_team_invitation` - Invitation dans une équipe de compétition
+         *     * `mission_team` - Vie d'une équipe de compétition
+         *     * `mission_submission` - Nouvelle soumission sur une compétition
+         *     * `mission_results` - Résultats d'une compétition
          * @enum {string}
          */
-        NotificationKindEnum: "follow" | "post_like" | "post_comment" | "mention" | "collective_invitation" | "collective_request" | "collective_accepted" | "collective_like" | "collective_comment" | "org_invitation" | "org_request" | "org_accepted" | "qa_answer" | "qa_accepted" | "qa_collaborator_invite" | "qa_collaborator_joined" | "qa_ecosystem" | "project_invitation" | "project_joined" | "project_entry" | "project_star" | "project_tester" | "api_review" | "api_discussion" | "api_reply" | "api_version" | "api_published" | "job_application" | "job_stage" | "job_interview" | "mission_proposal" | "mission_decision" | "mission_delivery" | "mission_review" | "mission_question" | "mission_answer";
+        NotificationKindEnum: "follow" | "post_like" | "post_comment" | "mention" | "collective_invitation" | "collective_request" | "collective_accepted" | "collective_like" | "collective_comment" | "org_invitation" | "org_request" | "org_accepted" | "qa_answer" | "qa_accepted" | "qa_collaborator_invite" | "qa_collaborator_joined" | "qa_ecosystem" | "project_invitation" | "project_joined" | "project_entry" | "project_star" | "project_tester" | "api_review" | "api_discussion" | "api_reply" | "api_version" | "api_published" | "job_application" | "job_stage" | "job_interview" | "mission_proposal" | "mission_decision" | "mission_delivery" | "mission_review" | "mission_question" | "mission_answer" | "mission_team_invitation" | "mission_team" | "mission_submission" | "mission_results";
         NotificationReadAllRequest: {
             category?: (components["schemas"]["NotificationCategoryEnum"] | components["schemas"]["NullEnum"]) | null;
         };
@@ -5555,11 +6007,28 @@ export interface components {
             /** @default  */
             example: string;
         };
+        Participant: {
+            /** Format: uuid */
+            readonly id: string;
+            user: components["schemas"]["Candidate"];
+            readonly team_name: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         /**
-         * @description * `attribution` - Attribution
+         * @description * `individual` - Individuelle
+         *     * `team` - En équipe
+         *     * `both` - Individuelle ou en équipe
          * @enum {string}
          */
-        ParticipationModeEnum: "attribution";
+        ParticipationFormatEnum: "individual" | "team" | "both";
+        /**
+         * @description * `attribution` - Attribution
+         *     * `collaboration` - Collaboration
+         *     * `competition` - Compétition
+         * @enum {string}
+         */
+        ParticipationModeEnum: "attribution" | "collaboration" | "competition";
         PatchedAnswerWriteRequest: {
             body?: string;
             /** Fichier */
@@ -5825,6 +6294,19 @@ export interface components {
             category?: components["schemas"]["MissionCategoryEnum"];
             /** Domaine */
             domain?: components["schemas"]["JobDomainEnum"];
+            /** Mode de participation */
+            mode?: components["schemas"]["ParticipationModeEnum"];
+            /**
+             * Format
+             * @description Compétition : individuelle, en équipe, ou les deux.
+             *
+             *     * `individual` - Individuelle
+             *     * `team` - En équipe
+             *     * `both` - Individuelle ou en équipe
+             */
+            participation_format?: components["schemas"]["ParticipationFormatEnum"];
+            max_team_size?: number | null;
+            max_participants?: number | null;
             summary?: string;
             description?: string;
             /** Contexte et objectifs */
@@ -5867,6 +6349,7 @@ export interface components {
             /** Précisions */
             compensation_terms?: string;
             milestones?: components["schemas"]["MilestoneRequest"][];
+            prizes?: components["schemas"]["PrizeRequest"][];
             /**
              * Début
              * Format: date
@@ -6008,6 +6491,23 @@ export interface components {
             technologies?: string[];
             /** @description Identifiant du collectif ; vide pour une question publique. */
             collective?: string;
+        };
+        PatchedSubmissionWriteRequest: {
+            title?: string;
+            description?: string;
+            repository_url?: string;
+            demo_url?: string;
+            design_url?: string;
+            files?: string[];
+            /** @description Modification : fichiers à retirer. */
+            remove_files?: string[];
+        };
+        PatchedTeamWriteRequest: {
+            name?: string;
+            /** @default  */
+            description: string;
+            /** @default false */
+            open_to_join: boolean;
         };
         Plan: {
             /** Format: uuid */
@@ -6290,6 +6790,14 @@ export interface components {
             code_language?: string;
             code?: string;
             hashtags?: string[];
+        };
+        Prize: {
+            title: string;
+            amount: number;
+        };
+        PrizeRequest: {
+            title: string;
+            amount: number;
         };
         /** @description Profil public complet. */
         Profile: {
@@ -6780,6 +7288,11 @@ export interface components {
             /** @description Identifiant du collectif ; vide pour une question publique. */
             collective?: string;
         };
+        RankingEntryRequest: {
+            /** Format: uuid */
+            submission: string;
+            rank: number;
+        };
         /** @description Candidature vue par les recruteurs : candidat et notes privées en plus. */
         ReceivedApplication: {
             /** Format: uuid */
@@ -6851,6 +7364,18 @@ export interface components {
          * @enum {string}
          */
         ResourceKindEnum: "documentation" | "tutorial" | "repository" | "example" | "guide" | "link";
+        Result: {
+            rank: number;
+            /** @description Équipe ou membre gagnant. */
+            name: string;
+            /** @description Titre de la soumission. */
+            title: string;
+            is_team: boolean;
+            prize: components["schemas"]["Prize"] | null;
+        };
+        ResultsWriteRequest: {
+            ranking: components["schemas"]["RankingEntryRequest"][];
+        };
         Review: {
             /** Format: uuid */
             readonly id: string;
@@ -7009,8 +7534,142 @@ export interface components {
             /** @description Téléchargement (propriétaire seulement). */
             readonly url: string;
         };
+        Submission: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Titre */
+            title: string;
+            description: string;
+            /** Dépôt de code */
+            repository_url?: string;
+            /** Démonstration */
+            demo_url?: string;
+            /** Maquettes */
+            design_url?: string;
+            files: components["schemas"]["SubmissionFile"][];
+            readonly author_name: string;
+            readonly team_name: string;
+            status: components["schemas"]["SubmissionStatusEnum"];
+            status_label: string;
+            /**
+             * Note sur 100
+             * Format: int64
+             */
+            score?: number | null;
+            /** Commentaire du publieur */
+            comment?: string;
+            /**
+             * Rang
+             * Format: int64
+             */
+            rank?: number | null;
+            /**
+             * Évaluée le
+             * Format: date-time
+             */
+            evaluated_at?: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        SubmissionFile: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            size: number;
+            readonly url: string;
+        };
+        /**
+         * @description * `submitted` - Soumise
+         *     * `evaluated` - Évaluée
+         *     * `winner` - Gagnante
+         * @enum {string}
+         */
+        SubmissionStatusEnum: "submitted" | "evaluated" | "winner";
+        SubmissionWriteRequest: {
+            title: string;
+            description: string;
+            repository_url?: string;
+            demo_url?: string;
+            design_url?: string;
+            files?: string[];
+            /** @description Modification : fichiers à retirer. */
+            remove_files?: string[];
+        };
+        Team: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Nom */
+            name: string;
+            /** Présentation */
+            description?: string;
+            /** Ouverte à tous */
+            open_to_join?: boolean;
+            mission: components["schemas"]["TeamMission"];
+            readonly members: components["schemas"]["TeamMember"][];
+            /** @default 0 */
+            members_count: number;
+            /** @default false */
+            has_submission: boolean;
+            readonly is_member: boolean;
+            readonly is_leader: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        TeamInvitation: {
+            /** Format: uuid */
+            readonly id: string;
+            team: components["schemas"]["TeamRef"];
+            readonly user: components["schemas"]["TeamMember"];
+            readonly invited_by_name: string;
+            status: components["schemas"]["TeamInvitationStatusEnum"];
+            status_label: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `pending` - En attente
+         *     * `accepted` - Acceptée
+         *     * `declined` - Refusée
+         * @enum {string}
+         */
+        TeamInvitationStatusEnum: "pending" | "accepted" | "declined";
         TeamInviteRequest: {
             username: string;
+        };
+        TeamMember: {
+            /** Format: uuid */
+            id: string;
+            username: string;
+            name: string;
+            avatar: string | null;
+            headline: string;
+            is_leader: boolean;
+        };
+        TeamMission: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            status: components["schemas"]["MissionStatusEnum"];
+            status_label: string;
+            participation_format: components["schemas"]["ParticipationFormatEnum"];
+            max_team_size: number | null;
+            /** Format: date */
+            delivery_deadline: string | null;
+        };
+        TeamRef: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            mission: components["schemas"]["TeamMission"];
+        };
+        TeamWriteRequest: {
+            name: string;
+            /** @default  */
+            description: string;
+            /** @default false */
+            open_to_join: boolean;
         };
         Technology: {
             /** Format: uuid */
@@ -9232,7 +9891,7 @@ export interface operations {
     missions_list: {
         parameters: {
             query?: {
-                /** @description Missions qui me sont attribuées. */
+                /** @description Missions que je réalise (prestataire ou contributeur). */
                 assigned?: boolean;
                 /**
                  * @description * `challenge` - Défi technique
@@ -9245,6 +9904,7 @@ export interface operations {
                 category?: "challenge" | "service" | "project" | "expertise" | "collaboration" | "volunteering" | "";
                 /**
                  * @description * `fixed` - Prix fixe
+                 *     * `reward` - Récompense
                  *     * `negotiable` - Budget négociable
                  *     * `hourly` - Tarif horaire
                  *     * `daily` - Tarif journalier
@@ -9253,7 +9913,7 @@ export interface operations {
                  *     * `equity` - Participation au capital
                  *     * `other` - Autre
                  */
-                compensation_model?: "fixed" | "negotiable" | "hourly" | "daily" | "milestones" | "volunteer" | "equity" | "other" | "";
+                compensation_model?: "fixed" | "reward" | "negotiable" | "hourly" | "daily" | "milestones" | "volunteer" | "equity" | "other" | "";
                 /**
                  * @description * `software` - Ingénierie logicielle
                  *     * `data` - Data & IA
@@ -9279,11 +9939,19 @@ export interface operations {
                 location?: string;
                 /** @description Missions que je publie, tous statuts. */
                 mine?: boolean;
+                /**
+                 * @description * `attribution` - Attribution
+                 *     * `collaboration` - Collaboration
+                 *     * `competition` - Compétition
+                 */
+                mode?: "attribution" | "collaboration" | "competition" | "";
                 organization?: string;
                 /** @description Un numéro de page de l'ensemble des résultats. */
                 page?: number;
                 /** @description Nombre de résultats à retourner par page. */
                 page_size?: number;
+                /** @description Compétitions auxquelles je suis inscrit. */
+                participating?: boolean;
                 /** @description Pseudo d'un membre qui publie en son nom. */
                 publisher?: string;
                 /** @description Mes missions enregistrées. */
@@ -9440,6 +10108,27 @@ export interface operations {
             };
         };
     };
+    missions_close_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mission"];
+                };
+            };
+        };
+    };
     missions_deliveries_list: {
         parameters: {
             query?: never;
@@ -9504,6 +10193,68 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MissionEvent"][];
                 };
+            };
+        };
+    };
+    missions_participants_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Participant"][];
+                };
+            };
+        };
+    };
+    missions_participation_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mission"];
+                };
+            };
+        };
+    };
+    missions_participation_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -9603,6 +10354,33 @@ export interface operations {
             };
         };
     };
+    missions_results_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResultsWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ResultsWriteRequest"];
+                "multipart/form-data": components["schemas"]["ResultsWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mission"];
+                };
+            };
+        };
+    };
     missions_save_create: {
         parameters: {
             query?: never;
@@ -9665,6 +10443,121 @@ export interface operations {
             };
         };
     };
+    missions_start_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mission"];
+                };
+            };
+        };
+    };
+    missions_submissions_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Submission"][];
+                };
+            };
+        };
+    };
+    missions_submissions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["SubmissionWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Submission"];
+                };
+            };
+        };
+    };
+    missions_teams_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Team"][];
+                };
+            };
+        };
+    };
+    missions_teams_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TeamWriteRequest"];
+                "multipart/form-data": components["schemas"]["TeamWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Team"];
+                };
+            };
+        };
+    };
     missions_deliveries_files_retrieve: {
         parameters: {
             query?: never;
@@ -9710,6 +10603,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Delivery"];
+                };
+            };
+        };
+    };
+    missions_invitations_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    missions_invitations_accept_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Team"];
+                };
+            };
+        };
+    };
+    missions_invitations_decline_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    missions_invitations_mine_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyInvitations"];
                 };
             };
         };
@@ -9898,6 +10871,297 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MissionQuestion"];
+                };
+            };
+        };
+    };
+    missions_submissions_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Submission"];
+                };
+            };
+        };
+    };
+    missions_submissions_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    missions_submissions_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["PatchedSubmissionWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Submission"];
+                };
+            };
+        };
+    };
+    missions_submissions_evaluation_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EvaluationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EvaluationRequest"];
+                "multipart/form-data": components["schemas"]["EvaluationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Submission"];
+                };
+            };
+        };
+    };
+    missions_submissions_files_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    missions_teams_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Team"];
+                };
+            };
+        };
+    };
+    missions_teams_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    missions_teams_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTeamWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTeamWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedTeamWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Team"];
+                };
+            };
+        };
+    };
+    missions_teams_invitations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MissionTeamInviteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MissionTeamInviteRequest"];
+                "multipart/form-data": components["schemas"]["MissionTeamInviteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamInvitation"];
+                };
+            };
+        };
+    };
+    missions_teams_join_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Team"];
+                };
+            };
+        };
+    };
+    missions_teams_leave_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    missions_teams_members_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                user: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    missions_teams_mine_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Team"][];
                 };
             };
         };

@@ -6,3 +6,4 @@ export { MissionCard } from "./components/MissionCard";
 export { missionKeys, missionsQuery, myProposalsQuery } from "./queries";
 export { useToggleMissionSave } from "./hooks";
 export type { Mission, MissionSummary, Proposal } from "./types";
+export { TeamsPanel, TeamsWorkspace, useTeamCount } from "./components/Teams";

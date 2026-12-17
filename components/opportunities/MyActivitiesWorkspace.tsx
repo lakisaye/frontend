@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useSearchParams } from 'next/navigation';
-import React, { useEffect, useMemo, useState } from 'react';
-import { Building2, Check, Plus, Users, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Building2, Plus, Users } from 'lucide-react';
 import { Avatar } from '@/components/Avatar';
 import { OpportunitiesShell } from '@/components/opportunities/OpportunitiesShell';
 import { useOpportunitiesStore } from '@/components/opportunities/useOpportunitiesStore';
@@ -21,6 +21,7 @@ import {
   SavedMissions,
   useMissionActivityCounts,
 } from '@/features/missions/components/Activities';
+import { TeamsPanel, useTeamCount } from '@/features/missions';
 
 type ActivityTab =
   | 'participations'
@@ -36,13 +37,8 @@ export function MyActivitiesWorkspace() {
   const initialTab = ACTIVITY_TABS.find((t) => t === requestedTab) ?? 'participations';
   const {
     organizations,
-    teams,
-    teamInvitations,
     followedOrganizationIds,
-    currentUserId,
     toggleFollowOrganization,
-    respondToTeamInvitation,
-    cancelSentInvitation,
   } = useOpportunitiesStore();
 
   // Onglet initial lu côté serveur (?tab=…) : même rendu au serveur et au client.
@@ -65,27 +61,13 @@ export function MyActivitiesWorkspace() {
     return () => window.removeEventListener('popstate', syncTab);
   }, []);
 
-  // Missions, offres d'emploi et candidatures : données réelles (les équipes restent la maquette jusqu'à la phase 4).
+  // Missions, équipes, offres d'emploi et candidatures : données réelles (les organisations suivies restent la maquette).
   const missionCounts = useMissionActivityCounts();
   const myApplicationsCount = useMyApplicationsCount();
   const myJobsCount = useInfiniteQuery(jobsQuery({ mine: true })).data?.pages[0]?.count ?? 0;
   const savedJobsCount = useInfiniteQuery(jobsQuery({ saved: true })).data?.pages[0]?.count ?? 0;
 
-  const createdTeams = useMemo(
-    () => teams.filter((t) => t.leaderId === currentUserId),
-    [teams, currentUserId],
-  );
-  const joinedTeams = useMemo(
-    () =>
-      teams.filter(
-        (t) => t.memberIds.includes(currentUserId) && t.leaderId !== currentUserId,
-      ),
-    [teams, currentUserId],
-  );
-  const receivedInvitations = teamInvitations.filter(
-    (inv) => inv.direction === 'received',
-  );
-  const sentInvitations = teamInvitations.filter((inv) => inv.direction === 'sent');
+  const teamCount = useTeamCount();
 
   const followedOrgs = organizations.filter((o) =>
     followedOrganizationIds.includes(o.id),
@@ -110,7 +92,7 @@ export function MyActivitiesWorkspace() {
     {
       id: 'equipes',
       label: 'Mes équipes',
-      count: createdTeams.length + joinedTeams.length,
+      count: teamCount,
     },
     {
       id: 'favoris',
@@ -201,116 +183,7 @@ export function MyActivitiesWorkspace() {
                 <span>Ouvrir l’espace complet des équipes</span>
               </Link>
             </div>
-
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <section className="rounded-2xl border border-slate-200 bg-white p-6">
-                <h2 className="font-display text-base font-bold text-slate-900">
-                  Équipes créées ({createdTeams.length})
-                </h2>
-                <div className="mt-3 space-y-3">
-                  {createdTeams.map((t) => (
-                    <div
-                      key={t.id}
-                      className="rounded-xl border border-slate-200 p-4 text-xs"
-                    >
-                      <p className="font-bold text-slate-900">{t.name}</p>
-                      <p className="mt-0.5 text-slate-600">{t.description}</p>
-                      <p className="mt-1 font-mono text-[11px] text-slate-500">
-                        {t.memberIds.length} membre(s)
-                      </p>
-                    </div>
-                  ))}
-                </div>
-
-                <h3 className="mt-6 font-display text-base font-bold text-slate-900">
-                  Équipes rejointes ({joinedTeams.length})
-                </h3>
-                <div className="mt-3 space-y-3">
-                  {joinedTeams.map((t) => (
-                    <div
-                      key={t.id}
-                      className="rounded-xl border border-slate-200 p-4 text-xs"
-                    >
-                      <p className="font-bold text-slate-900">{t.name}</p>
-                      <p className="mt-0.5 text-slate-600">{t.description}</p>
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              <section className="rounded-2xl border border-slate-200 bg-white p-6 space-y-5">
-                <div>
-                  <h2 className="font-display text-base font-bold text-slate-900">
-                    Invitations reçues ({receivedInvitations.length})
-                  </h2>
-                  <div className="mt-3 space-y-2.5">
-                    {receivedInvitations.map((inv) => (
-                      <div
-                        key={inv.id}
-                        className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 p-3 text-xs"
-                      >
-                        <div>
-                          <p className="font-bold text-slate-900">{inv.teamName}</p>
-                          <p className="text-[11px] text-slate-500">
-                            De {inv.fromUserName} · {inv.status}
-                          </p>
-                        </div>
-                        {inv.status === 'En attente' && (
-                          <div className="flex gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => respondToTeamInvitation(inv.id, true)}
-                              className="rounded-lg bg-emerald-600 p-1.5 text-white hover:bg-emerald-700"
-                              aria-label="Accepter"
-                            >
-                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => respondToTeamInvitation(inv.id, false)}
-                              className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
-                              aria-label="Refuser"
-                            >
-                              <X className="h-3.5 w-3.5" aria-hidden="true" />
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="border-t border-slate-100 pt-4">
-                  <h3 className="font-display text-base font-bold text-slate-900">
-                    Invitations envoyées ({sentInvitations.length})
-                  </h3>
-                  <div className="mt-3 space-y-2.5">
-                    {sentInvitations.map((inv) => (
-                      <div
-                        key={inv.id}
-                        className="flex items-center justify-between rounded-xl border border-slate-200 p-3 text-xs"
-                      >
-                        <div>
-                          <p className="font-bold text-slate-900">{inv.toUserName}</p>
-                          <p className="text-[11px] text-slate-500">
-                            {inv.teamName} · {inv.status}
-                          </p>
-                        </div>
-                        {inv.status === 'En attente' && (
-                          <button
-                            type="button"
-                            onClick={() => cancelSentInvitation(inv.id)}
-                            className="text-[11px] font-semibold text-slate-600 hover:text-rose-600"
-                          >
-                            Annuler
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </section>
-            </div>
+            <TeamsPanel />
           </div>
         )}
 

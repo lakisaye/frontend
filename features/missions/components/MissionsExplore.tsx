@@ -13,7 +13,7 @@ import { DOMAINS, EXPERIENCE_LEVELS, WORK_MODES } from "@/features/opportunities
 import { useDebounced } from "@/features/opportunities/hooks";
 import { getErrorMessage } from "@/lib/api/errors";
 
-import { CATEGORIES, COMPENSATION_MODELS } from "../constants";
+import { CATEGORIES, COMPENSATION_MODELS, MODES } from "../constants";
 import { useToggleMissionSave } from "../hooks";
 import { missionsQuery } from "../queries";
 import type { MissionFilters } from "../types";
@@ -22,7 +22,7 @@ import { MissionCard } from "./MissionCard";
 type Scope = "all" | "saved" | "mine";
 
 const EMPTY: MissionFilters = {
-    search: "", category: "", domain: "", work_mode: "", compensation_model: "", experience_level: "",
+    search: "", category: "", domain: "", mode: "", work_mode: "", compensation_model: "", experience_level: "",
     location: "", skill: "", sort: "recent",
 };
 
@@ -38,6 +38,7 @@ export function MissionsExplore() {
     const [filters, setFilters] = useState<MissionFilters>(() => ({
         ...EMPTY, organization: params.get("organization") ?? "", technology: params.get("technology") ?? "",
         publisher: params.get("membre") ?? "",
+        mode: MODES.find((m) => m.value === params.get("mode"))?.value ?? "",
     }));
     const { toggle, error: saveError } = useToggleMissionSave();
 
@@ -121,7 +122,13 @@ export function MissionsExplore() {
                         ))}
                     </div>
 
-                    <div className="mt-4 grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2 lg:grid-cols-6">
+                    <div className="mt-4 grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+                        <label className="block text-[11px] font-medium text-slate-500">Mode
+                            <select value={filters.mode} onChange={(e) => update({ mode: e.target.value as MissionFilters["mode"] })} className={field}>
+                                <option value="">Tous modes</option>
+                                {MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+                            </select>
+                        </label>
                         <label className="block text-[11px] font-medium text-slate-500">Domaine
                             <select value={filters.domain} onChange={(e) => update({ domain: e.target.value as MissionFilters["domain"] })} className={field}>
                                 <option value="">Tous domaines</option>

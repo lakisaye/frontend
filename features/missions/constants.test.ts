@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { deadlineLabel, formatCompensation, missionSkills } from "./constants";
+import { deadlineLabel, formatCompensation, missionSkills, modelsFor } from "./constants";
 
 const pay = { amount: 1500, amount_max: null, currency: "USD" as const, estimated_units: null, compensation_terms: "" };
 
@@ -27,4 +27,19 @@ describe("date limite des propositions", () => {
 it("compétences sans doublon", () => {
     const technologies = [{ name: "Django" }] as never;
     expect(missionSkills({ technologies, skills: ["django", "Paiement mobile"] })).toEqual(["Django", "Paiement mobile"]);
+});
+
+describe("modes collectifs", () => {
+    it("réserve la récompense aux compétitions", () => {
+        expect(modelsFor("competition").map((m) => m.value)).toEqual(["reward", "volunteer", "other"]);
+        expect(modelsFor("attribution").some((m) => m.value === "reward")).toBe(false);
+        expect(modelsFor("collaboration").some((m) => m.value === "fixed")).toBe(true);
+    });
+
+    it("affiche la dotation et parle d'inscription pour une compétition", () => {
+        const today = new Date(2026, 11, 10);
+        expect(formatCompensation({ ...pay, compensation_model: "reward", amount: 1000, currency: "USD" })).toBe("1 000 $ de dotation");
+        expect(deadlineLabel("2026-12-13", today, true)).toBe("Plus que 3 jours pour s’inscrire");
+        expect(deadlineLabel("2026-12-01", today, true)).toBe("Inscriptions closes");
+    });
 });
