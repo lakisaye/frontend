@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Pencil, Terminal, Trash2 } from "lucide-react";
+import { CheckCircle2, Pencil, Trash2 } from "lucide-react";
 
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
+import { CodeSnippet } from "@/components/shared/CodeSnippet";
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -79,13 +80,7 @@ export function AnswerCard({ answer, canParticipate, canAccept, onAccept, onChan
                 )}
 
                 {answer.code && (
-                    <div className="mt-3 overflow-hidden rounded-lg bg-slate-950 text-slate-100">
-                        <div className="flex items-center justify-between border-b border-slate-800 px-3.5 py-1.5 font-mono text-[11px] text-slate-400">
-                            <span className="inline-flex items-center gap-1.5"><Terminal className="size-3 text-orange-400" aria-hidden="true" /> {answer.code_filename || "solution"}</span>
-                            <span>{answer.code_language}</span>
-                        </div>
-                        <pre className="overflow-x-auto p-3.5 font-mono text-xs leading-relaxed text-slate-200"><code>{answer.code}</code></pre>
-                    </div>
+                    <CodeSnippet code={answer.code} language={answer.code_language} filename={answer.code_filename} title="solution" className="mt-3" />
                 )}
 
                 {error && <p role="alert" className="mt-2 text-xs text-red-600">{error}</p>}

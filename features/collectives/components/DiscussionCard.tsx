@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, Copy, Heart, MessageSquare, MoreHorizontal, Pin, PinOff, Send, Trash2 } from "lucide-react";
+import { Heart, MessageSquare, MoreHorizontal, Pin, PinOff, Send, Trash2 } from "lucide-react";
 
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
+import { CodeSnippet } from "@/components/shared/CodeSnippet";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
@@ -36,7 +37,6 @@ export function DiscussionCard({ slug, post, isMember, onChange, onDelete }: {
     const [comment, setComment] = useState("");
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [copied, setCopied] = useState(false);
     const kind = POST_KINDS[post.kind ?? "debate"];
     const comments = allComments ?? post.latest_comments;
     const hidden = post.comments_count - comments.length;
@@ -73,12 +73,6 @@ export function DiscussionCard({ slug, post, isMember, onChange, onDelete }: {
         setAllComments((list) => (list ?? post.latest_comments).filter((c) => c.id !== id));
         onChange({ ...post, comments_count: post.comments_count - 1, latest_comments: post.latest_comments.filter((c) => c.id !== id) });
     });
-
-    const copyCode = async () => {
-        await navigator.clipboard.writeText(post.code ?? "");
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1500);
-    };
 
     return (
         <article id={`post-${post.id}`} className={`scroll-mt-24 rounded-xl border bg-white shadow-card p-5 ${post.is_pinned ? "border-orange-200 ring-1 ring-orange-100" : "border-slate-200"}`}>
@@ -157,15 +151,7 @@ export function DiscussionCard({ slug, post, isMember, onChange, onDelete }: {
             )}
 
             {post.code && !editing && (
-                <div className="mt-4 overflow-hidden rounded-lg bg-slate-950">
-                    <div className="flex items-center justify-between border-b border-white/10 px-3 py-1.5 text-[11px] text-slate-400">
-                        <span className="font-mono">{post.code_filename || post.code_language || "extrait"}</span>
-                        <button type="button" onClick={() => void copyCode()} className="inline-flex items-center gap-1 hover:text-white">
-                            {copied ? <Check className="size-3" /> : <Copy className="size-3" />}{copied ? "Copié" : "Copier"}
-                        </button>
-                    </div>
-                    <pre className="overflow-x-auto p-3 font-mono text-xs leading-relaxed text-slate-100"><code>{post.code}</code></pre>
-                </div>
+                <CodeSnippet code={post.code} language={post.code_language} filename={post.code_filename} className="mt-4" />
             )}
 
             {/* Réactions et participants */}

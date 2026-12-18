@@ -3,7 +3,7 @@
 import { Check, Copy } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { useCopy } from "./CodeBlock";
+import { useCopy } from "@/lib/hooks/use-copy";
 
 /** Au-delà, la coloration est coupée (réponses jusqu'à 1 Mo : rendu trop lourd). */
 const HIGHLIGHT_LIMIT = 2000;

@@ -3,8 +3,9 @@
 import { ArrowRight, CheckCircle2, ExternalLink, FolderGit2, Lightbulb, Rocket } from "lucide-react";
 import Link from "next/link";
 
+import { CodeSnippet } from "@/components/shared/CodeSnippet";
+
 import type { Api } from "../types";
-import { CodeBlock } from "./CodeBlock";
 
 const card = "surface p-5";
 
@@ -35,7 +36,7 @@ export function CommunityPreview({ api, openTab }: { api: Api; openTab: (tab: "d
                         <p className="mt-2 whitespace-pre-line text-sm text-slate-700">{api.getting_started}</p>
                         {api.endpoints[0] && (
                             <div className="mt-4">
-                                <CodeBlock label={`${api.endpoints[0].method ?? "GET"} ${api.endpoints[0].path}`}
+                                <CodeSnippet title={`${api.endpoints[0].method ?? "GET"} ${api.endpoints[0].path}`} language="bash"
                                     code={`curl "${api.base_url.replace(/\/+$/, "")}${api.endpoints[0].path}" \\\n  -H "Authorization: Bearer <VOTRE_CLE>"`} />
                             </div>
                         )}

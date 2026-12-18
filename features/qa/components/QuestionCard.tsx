@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { CheckCircle2, Eye, MessageSquare, Sparkles, Terminal, Users } from "lucide-react";
+import { CheckCircle2, Eye, MessageSquare, Sparkles, Users } from "lucide-react";
 
+import { CodeSnippet } from "@/components/shared/CodeSnippet";
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
 
@@ -69,15 +70,7 @@ export function QuestionCard({ question, canVote, onChange, onTechnology }: {
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{question.excerpt}</p>
 
                 {question.code && (
-                    <div className="mt-3 overflow-hidden rounded-lg bg-slate-950 text-slate-100">
-                        <div className="flex items-center justify-between border-b border-slate-800 px-3.5 py-1.5 font-mono text-[11px] text-slate-400">
-                            <span className="inline-flex items-center gap-1.5">
-                                <Terminal className="size-3 text-orange-400" aria-hidden="true" /> {question.code_filename || "extrait"}
-                            </span>
-                            <span>{question.code_language}</span>
-                        </div>
-                        <pre className="max-h-40 overflow-hidden p-3.5 font-mono text-xs leading-relaxed text-slate-200"><code>{question.code}</code></pre>
-                    </div>
+                    <CodeSnippet code={question.code} language={question.code_language} filename={question.code_filename} preview className="mt-3" />
                 )}
 
                 {question.technologies.length > 0 && (

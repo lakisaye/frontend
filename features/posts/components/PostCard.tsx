@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
-    ArrowUpRight, Bookmark, Check, Code2, Copy, ExternalLink, FolderGit2, Heart, Link2, Lock, MessageSquare, MoreHorizontal, Pencil, Terminal, Trash2,
+    ArrowUpRight, Bookmark, Check, Code2, ExternalLink, FolderGit2, Heart, Link2, Lock, MessageSquare, MoreHorizontal, Pencil, Trash2,
 } from "lucide-react";
 
+import { CodeSnippet } from "@/components/shared/CodeSnippet";
 import { ApiMonogram } from "@/features/apis/components/shared";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { ProfileAvatar } from "@/features/profiles";
@@ -50,7 +51,7 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
     const router = useRouter();
     const { status } = useSession();
     const [commentsOpen, setCommentsOpen] = useState(defaultCommentsOpen);
-    const [copied, setCopied] = useState<"code" | "link" | null>(null);
+    const [copied, setCopied] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const [editing, setEditing] = useState(false);
     const [confirmDelete, setConfirmDelete] = useState(false);
@@ -92,11 +93,10 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
         void (field === "liked" ? commitLike : commitSave)(on, post);
     };
 
-    const copy = (what: "code" | "link") => {
-        const text = what === "code" ? post.code ?? "" : new URL(permalink, window.location.origin).toString();
-        void navigator.clipboard?.writeText(text).catch(() => {});
-        setCopied(what);
-        setTimeout(() => setCopied(null), 2000);
+    const copyLink = () => {
+        void navigator.clipboard?.writeText(new URL(permalink, window.location.origin).toString()).catch(() => {});
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
     };
 
     const remove = async () => {
@@ -200,24 +200,8 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
             {post.api && <ApiAnnouncement api={post.api} />}
 
             {(post.kind === "code" || post.kind === "project") && post.code && (
-                <div className="mt-4 overflow-hidden rounded-lg bg-slate-950 text-slate-100">
-                    <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2 text-xs text-slate-400">
-                        <span className="inline-flex items-center gap-2 font-mono">
-                            <Terminal className="size-3.5 text-orange-400" aria-hidden="true" />
-                            {post.code_filename || "extrait"}
-                        </span>
-                        <div className="flex items-center gap-3">
-                            {post.code_language && <span className="font-mono text-slate-400">{post.code_language}</span>}
-                            <button type="button" onClick={() => copy("code")}
-                                className="inline-flex items-center gap-1 rounded bg-slate-800 px-2 py-0.5 text-[11px] text-slate-200 transition-colors hover:bg-slate-700">
-                                {copied === "code"
-                                    ? <><Check className="size-3 text-emerald-400" aria-hidden="true" /> Copié</>
-                                    : <><Copy className="size-3" aria-hidden="true" /> Copier</>}
-                            </button>
-                        </div>
-                    </div>
-                    <pre className="max-h-96 overflow-auto p-4 font-mono text-xs leading-relaxed text-slate-200"><code>{post.code}</code></pre>
-                </div>
+                <CodeSnippet code={post.code} language={post.code_language} filename={post.code_filename}
+                    className="mt-4" contentClassName="max-h-96" />
             )}
 
             <PostImages images={post.images} />
@@ -235,9 +219,9 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
                         <MessageSquare className="size-4" aria-hidden="true" />
                         <span>{post.comments_count} Commentaire{post.comments_count > 1 ? "s" : ""}</span>
                     </button>
-                    <button type="button" onClick={() => copy("link")} className="inline-flex items-center gap-1.5 transition-colors hover:text-slate-900">
-                        {copied === "link" ? <Check className="size-4 text-emerald-600" aria-hidden="true" /> : <Link2 className="size-4" aria-hidden="true" />}
-                        <span>{copied === "link" ? "Lien copié" : "Partager"}</span>
+                    <button type="button" onClick={copyLink} className="inline-flex items-center gap-1.5 transition-colors hover:text-slate-900">
+                        {copied ? <Check className="size-4 text-emerald-600" aria-hidden="true" /> : <Link2 className="size-4" aria-hidden="true" />}
+                        <span>{copied ? "Lien copié" : "Partager"}</span>
                     </button>
                 </div>
                 <button type="button" onClick={() => toggle("saved")} aria-pressed={post.saved} aria-label="Enregistrer la publication"

@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeft, Bug, CheckCircle2, Code2, Eye, MessageSquare, Pencil, Sparkles, Terminal, Trash2, Users } from "lucide-react";
+import { ArrowLeft, Bug, CheckCircle2, Code2, Eye, MessageSquare, Pencil, Sparkles, Trash2, Users } from "lucide-react";
 
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
 import { Modal } from "@/components/forms/Modal";
+import { CodeSnippet } from "@/components/shared/CodeSnippet";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
@@ -161,13 +162,7 @@ export function QuestionPage({ id }: { id: string }) {
                             <h1 className="mt-4 font-display text-xl font-bold text-slate-900 sm:text-2xl">{question.title}</h1>
                             <p className="mt-3 text-sm leading-relaxed whitespace-pre-line text-slate-700">{question.body}</p>
                             {question.code && (
-                                <div className="mt-4 overflow-hidden rounded-lg bg-slate-950 text-slate-100">
-                                    <div className="flex items-center justify-between border-b border-slate-800 px-3.5 py-2 font-mono text-[11px] text-slate-400">
-                                        <span className="inline-flex items-center gap-1.5"><Terminal className="size-3 text-orange-400" aria-hidden="true" /> {question.code_filename || "extrait"}</span>
-                                        <span>{question.code_language}</span>
-                                    </div>
-                                    <pre className="overflow-x-auto p-3.5 font-mono text-xs leading-relaxed text-slate-200"><code>{question.code}</code></pre>
-                                </div>
+                                <CodeSnippet code={question.code} language={question.code_language} filename={question.code_filename} className="mt-4" />
                             )}
                             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs text-slate-500">
                                 <div className="flex flex-wrap gap-x-3 gap-y-1">

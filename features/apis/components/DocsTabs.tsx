@@ -6,16 +6,14 @@ import { useState } from "react";
 
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
 import { ErrorBanner, FormActions, Input, Select, Textarea } from "@/components/forms/fields";
+import { CodeSnippet } from "@/components/shared/CodeSnippet";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
 import { curlExample, HTTP_METHODS, linesOf, METHOD_BADGE } from "../constants";
 import { addEndpoint, addPlan, addVersion, deleteEndpoint, deletePlan, deleteVersion } from "../services/apis-service";
 import type { Api, Endpoint, HttpMethod } from "../types";
-import { CodeBlock } from "./CodeBlock";
 import { PlaygroundStats } from "./PlaygroundStats";
 import { EmptyState } from "./shared";
-
-export { CodeBlock };
 
 const card = "surface";
 
@@ -118,8 +116,8 @@ function EndpointRow({ api, endpoint, open, onToggle, onChanged }: {
                         </div>
                     )}
                     <div className="grid gap-3 lg:grid-cols-2">
-                        <CodeBlock label="Requête cURL" code={curlExample(api.base_url, method, endpoint.path, endpoint.request_example ?? "")} />
-                        {endpoint.response_example && <CodeBlock label="Exemple de réponse" code={endpoint.response_example} />}
+                        <CodeSnippet title="Requête cURL" language="bash" code={curlExample(api.base_url, method, endpoint.path, endpoint.request_example ?? "")} />
+                        {endpoint.response_example && <CodeSnippet title="Exemple de réponse" language="json" code={endpoint.response_example} contentClassName="max-h-96" />}
                     </div>
                     {(endpoint.status_codes?.length ?? 0) > 0 && (
                         <ul className="flex flex-wrap gap-2 text-xs" aria-label="Codes de réponse">
