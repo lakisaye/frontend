@@ -10,6 +10,7 @@ import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Card, CardHeader, PageHeaderCard } from "@/components/shared/Card";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/shared/skeletons";
 import { getErrorMessage } from "@/lib/api/errors";
 
@@ -28,9 +29,6 @@ import { ApiMonogram, ApisShell, EmptyState } from "./shared";
 type ConfigTab = "params" | "headers" | "auth" | "body";
 
 const input = "rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-mono text-xs text-slate-800 focus:border-blue-600 focus:outline-none";
-const tabClass = (on: boolean) =>
-    `whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${on ? "bg-blue-50 font-semibold text-blue-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`;
-
 /** Playground (/explore/playground?api=slug&endpoint=id) : appels réels relayés par le serveur. */
 export function Playground() {
     const params = useSearchParams();
@@ -325,16 +323,18 @@ function Workbench({ api, endpointId }: { api: Api; endpointId: string }) {
                 )}
 
                 <div className="mt-4 border-t border-slate-100 pt-3">
-                    <div role="tablist" aria-label="Configuration de la requête" className="flex flex-wrap items-center gap-1 border-b border-slate-100 pb-2">
-                        {([
-                            ["params", `Params (${tokens.length + draft.query.filter((p) => p.enabled && p.key).length})`],
-                            ["headers", `Headers (${draft.headers.filter((h) => h.enabled && h.key).length})`],
-                            ["auth", auth.type !== "none" && auth.value ? "Authentification ✓" : "Authentification"],
-                            ["body", "Body"],
-                        ] as [ConfigTab, string][]).map(([id, label]) => (
-                            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={tabClass(tab === id)}>{label}</button>
-                        ))}
-                    </div>
+                    <Tabs value={tab} onValueChange={(v) => setTab(v as ConfigTab)}>
+                        <TabsList variant="soft" aria-label="Configuration de la requête" className="flex-wrap border-b border-slate-100 pb-2 text-xs">
+                            {([
+                                ["params", `Params (${tokens.length + draft.query.filter((p) => p.enabled && p.key).length})`],
+                                ["headers", `Headers (${draft.headers.filter((h) => h.enabled && h.key).length})`],
+                                ["auth", auth.type !== "none" && auth.value ? "Authentification ✓" : "Authentification"],
+                                ["body", "Body"],
+                            ] as [ConfigTab, string][]).map(([id, label]) => (
+                                <TabsTrigger key={id} value={id} className="rounded-md">{label}</TabsTrigger>
+                            ))}
+                        </TabsList>
+                    </Tabs>
                     <div className="pt-4">
                         {tab === "params" && (
                             <div className="space-y-5">
@@ -555,15 +555,19 @@ function ResponseCard({ result, pending, error, path }: { result: PlaygroundResu
             </div>
             {result && !pending && result.status_code && (
                 <div className="mt-3 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1">
-                        <button type="button" onClick={() => setTab("body")} className={tabClass(tab === "body")}>Corps</button>
-                        <button type="button" onClick={() => setTab("headers")} className={tabClass(tab === "headers")}>En-têtes ({result.headers.length})</button>
-                    </div>
+                    <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
+                        <TabsList variant="soft" aria-label="Réponse" className="text-xs">
+                            <TabsTrigger value="body" className="rounded-md">Corps</TabsTrigger>
+                            <TabsTrigger value="headers" className="rounded-md">En-têtes ({result.headers.length})</TabsTrigger>
+                        </TabsList>
+                    </Tabs>
                     {tab === "body" && json && (
-                        <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-0.5 text-[11px]">
-                            <button type="button" onClick={() => setRaw(false)} className={`rounded-md px-2.5 py-1 font-medium ${!raw ? "bg-white text-slate-900 shadow-xs" : "text-slate-500"}`}>JSON formaté</button>
-                            <button type="button" onClick={() => setRaw(true)} className={`rounded-md px-2.5 py-1 font-medium ${raw ? "bg-white text-slate-900 shadow-xs" : "text-slate-500"}`}>Brut</button>
-                        </div>
+                        <Tabs value={raw ? "raw" : "json"} onValueChange={(v) => setRaw(v === "raw")}>
+                            <TabsList variant="segmented" aria-label="Affichage du corps" className="gap-0.5 p-0.5 text-[11px]">
+                                <TabsTrigger value="json" className="px-2.5 py-1">JSON formaté</TabsTrigger>
+                                <TabsTrigger value="raw" className="px-2.5 py-1">Brut</TabsTrigger>
+                            </TabsList>
+                        </Tabs>
                     )}
                 </div>
             )}

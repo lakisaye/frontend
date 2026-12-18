@@ -11,6 +11,7 @@ import { QaBoard } from "@/features/qa";
 import { getErrorMessage } from "@/lib/api/errors";
 import { loadStatus } from "@/lib/api/query-status";
 import { DetailSkeleton } from "@/components/shared/skeletons";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { COVER_TONES, JOIN_MODES, plural } from "../constants";
 import { collectiveContributorsQuery, collectiveKeys, collectiveQuery } from "../queries";
@@ -112,14 +113,15 @@ export function CollectivePage({ slug }: { slug: string }) {
                             label={collective.faces.length ? `${collective.faces[0].display_name}${collective.members_count > 1 ? ` et ${plural(collective.members_count - 1, "autre")} en font partie` : " en fait partie"}` : undefined} />
                     </div>
 
-                    <div role="tablist" aria-label="Sections du collectif" className="mt-6 flex items-center gap-1 overflow-x-auto border-t border-slate-100 pt-4 text-xs font-medium">
-                        {tabs.map(({ id, label, icon: Icon }) => (
-                            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-                                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 whitespace-nowrap transition-colors ${tab === id ? "bg-blue-700 font-semibold text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
-                                <Icon className="size-3.5" aria-hidden="true" /> {label}
-                            </button>
-                        ))}
-                    </div>
+                    <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)} className="min-w-0">
+                        <TabsList variant="primary" aria-label="Sections du collectif" className="mt-6 overflow-x-auto border-t border-slate-100 pt-4 text-xs font-medium">
+                            {tabs.map(({ id, label, icon: Icon }) => (
+                                <TabsTrigger key={id} value={id}>
+                                    <Icon className="size-3.5" aria-hidden="true" /> {label}
+                                </TabsTrigger>
+                            ))}
+                        </TabsList>
+                    </Tabs>
                 </div>
             </section>
 

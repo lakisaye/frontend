@@ -7,6 +7,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { AlertCircle, Bookmark, FolderKanban, Plus, Rocket, RotateCcw, Search, SlidersHorizontal } from "lucide-react";
 
 import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeaderCard } from "@/components/shared/Card";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { DOMAINS, EXPERIENCE_LEVELS, WORK_MODES } from "@/features/opportunities/constants";
@@ -74,16 +75,15 @@ export function MissionsExplore() {
                         </Link>
                     }>
                     {authenticated && (
-                        <div className="flex flex-wrap gap-1" role="tablist" aria-label="Missions affichées">
-                            {tabs.map((tab) => (
-                                <button key={tab.id} type="button" role="tab" aria-selected={scope === tab.id}
-                                    onClick={() => setScope(tab.id)}
-                                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${scope === tab.id
-                                        ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
-                                    <tab.icon className="size-3.5" aria-hidden="true" /> {tab.label}
-                                </button>
-                            ))}
-                        </div>
+                        <Tabs value={scope} onValueChange={(v) => setScope(v as typeof scope)}>
+                            <TabsList variant="soft" aria-label="Missions affichées" className="flex-wrap text-xs">
+                                {tabs.map((tab) => (
+                                    <TabsTrigger key={tab.id} value={tab.id} className="font-semibold">
+                                        <tab.icon className="size-3.5" aria-hidden="true" /> {tab.label}
+                                    </TabsTrigger>
+                                ))}
+                            </TabsList>
+                        </Tabs>
                     )}
                 </PageHeaderCard>
 

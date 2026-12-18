@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { CATEGORY_META, dateGroup, type DateGroup, NOTIFICATION_FILTERS } from "../constants";
 import {
@@ -132,25 +133,23 @@ export function NotificationsCenter() {
                                 Tout marquer comme lu
                             </button>
                         </div>
-                        <div role="tablist" aria-label="Filtrer les notifications"
-                            className="flex gap-1 overflow-x-auto px-3 py-2.5 sm:px-4">
-                            {NOTIFICATION_FILTERS.map((item) => {
-                                const active = item.id === filter;
-                                const count = countFor(item.id);
-                                return (
-                                    <button key={item.id} type="button" role="tab" aria-selected={active}
-                                        onClick={() => { setError(null); setFilter(item.id); }}
-                                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${active ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
-                                        {item.label}
-                                        {count > 0 && (
-                                            <span className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none ${active ? "bg-white/20" : "bg-blue-100 text-blue-700"}`}>
-                                                {count}
-                                            </span>
-                                        )}
-                                    </button>
-                                );
-                            })}
-                        </div>
+                        <Tabs value={filter} onValueChange={(v) => { setError(null); setFilter(v as typeof filter); }} className="min-w-0">
+                            <TabsList variant="dark" aria-label="Filtrer les notifications" className="overflow-x-auto px-3 py-2.5 text-xs sm:px-4">
+                                {NOTIFICATION_FILTERS.map((item) => {
+                                    const count = countFor(item.id);
+                                    return (
+                                        <TabsTrigger key={item.id} value={item.id} className="rounded-full px-3.5 font-semibold">
+                                            {item.label}
+                                            {count > 0 && (
+                                                <span className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none ${item.id === filter ? "bg-white/20" : "bg-blue-100 text-blue-700"}`}>
+                                                    {count}
+                                                </span>
+                                            )}
+                                        </TabsTrigger>
+                                    );
+                                })}
+                            </TabsList>
+                        </Tabs>
                     </section>
 
                     {error && <p role="alert" className="mt-4 rounded-lg bg-rose-50 px-4 py-2.5 text-sm text-rose-700">{error}</p>}

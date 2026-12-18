@@ -18,6 +18,7 @@ import { CommunityPreview } from "./ApiOverview";
 import { CollectionButton, CollectionPicker } from "./CollectionPicker";
 import { FavoriteButton } from "./FavoriteButton";
 import { Skeleton } from "@/components/shared/skeletons";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ApiMonogram, ApisShell, EmptyState, useLoginGuard } from "./shared";
 import dynamic from "next/dynamic";
 
@@ -185,18 +186,19 @@ export function ApiPage({ slug }: { slug: string }) {
                             {copied === "url" ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
                         </button>
                     </div>
-                    <div role="tablist" aria-label="Sections de l'API" className="flex gap-1 overflow-x-auto text-sm">
-                        {tabs.map(({ id, label, count, Icon }) => (
-                            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => openTab(id)}
-                                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 transition-colors ${tab === id ? "bg-blue-700 font-semibold text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
-                                <Icon className="size-4" aria-hidden="true" />
-                                {label}
-                                {count !== undefined && count > 0 && (
-                                    <span className={`rounded-full px-1.5 text-[11px] tabular-nums ${tab === id ? "bg-white/20" : "bg-slate-100 text-slate-500"}`}>{count}</span>
-                                )}
-                            </button>
-                        ))}
-                    </div>
+                    <Tabs value={tab} onValueChange={(v) => openTab(v as Tab)} className="min-w-0">
+                        <TabsList variant="primary" aria-label="Sections de l'API" className="overflow-x-auto text-sm">
+                            {tabs.map(({ id, label, count, Icon }) => (
+                                <TabsTrigger key={id} value={id}>
+                                    <Icon className="size-4" aria-hidden="true" />
+                                    {label}
+                                    {count !== undefined && count > 0 && (
+                                        <span className={`rounded-full px-1.5 text-[11px] tabular-nums ${tab === id ? "bg-white/20" : "bg-slate-100 text-slate-500"}`}>{count}</span>
+                                    )}
+                                </TabsTrigger>
+                            ))}
+                        </TabsList>
+                    </Tabs>
                 </div>
             </section>
 

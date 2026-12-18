@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { Plus, Search } from "lucide-react";
 
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Modal } from "@/components/forms/Modal";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -95,16 +96,19 @@ export function ProjectsCatalog() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
-                    <div role="tablist" aria-label="Filtrer les projets" className="flex items-center gap-1 overflow-x-auto text-xs font-medium">
-                        {PROJECT_FILTERS.map((item) => (
-                            <button key={item.id} type="button" role="tab" aria-selected={filter === item.id}
-                                onClick={() => ((item.id === "mine" || item.id === "starred") && status !== "authenticated"
-                                    ? router.push(`${LOGIN_ROUTE}?next=${encodeURIComponent("/projects")}`) : setFilter(item.id))}
-                                className={`shrink-0 rounded-md px-3 py-1.5 whitespace-nowrap transition-colors ${filter === item.id ? "bg-slate-900 font-semibold text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
-                                {item.label}
-                            </button>
-                        ))}
-                    </div>
+                    <Tabs value={filter} className="min-w-0"
+                        onValueChange={(v) => {
+                            const next = v as typeof filter;
+                            if ((next === "mine" || next === "starred") && status !== "authenticated") {
+                                router.push(`${LOGIN_ROUTE}?next=${encodeURIComponent("/projects")}`);
+                            } else setFilter(next);
+                        }}>
+                        <TabsList variant="dark" aria-label="Filtrer les projets" className="overflow-x-auto text-xs font-medium">
+                            {PROJECT_FILTERS.map((item) => (
+                                <TabsTrigger key={item.id} value={item.id}>{item.label}</TabsTrigger>
+                            ))}
+                        </TabsList>
+                    </Tabs>
                     <span className="text-xs text-slate-500 tabular-nums">{plural(count, "réalisation")}</span>
                 </div>
 

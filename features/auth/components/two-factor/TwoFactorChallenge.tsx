@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, KeyRound, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getErrorMessage, isApiError } from '@/lib/api/errors';
 
 import { homeAfterLogin } from '../../lib/after-login';
@@ -69,9 +70,6 @@ export function TwoFactorChallenge() {
     }
   };
 
-  const tab = (on: boolean) =>
-    `flex-1 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${on ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`;
-
   return (
     <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_12px_36px_rgba(15,23,42,0.08)] sm:p-7">
       <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
@@ -85,14 +83,12 @@ export function TwoFactorChallenge() {
           : "Saisissez l'un de vos codes de secours. Chacun ne sert qu'une fois."}
       </p>
 
-      <div className="mt-5 flex items-center gap-1 rounded-lg bg-slate-100 p-1" role="tablist" aria-label="Type de code">
-        <button type="button" role="tab" aria-selected={mode === 'totp'} onClick={() => switchMode('totp')} className={tab(mode === 'totp')}>
-          Application d&apos;authentification
-        </button>
-        <button type="button" role="tab" aria-selected={mode === 'backup'} onClick={() => switchMode('backup')} className={tab(mode === 'backup')}>
-          Code de secours
-        </button>
-      </div>
+      <Tabs value={mode} onValueChange={(v) => switchMode(v as Mode)} className="mt-5">
+        <TabsList variant="segmented" aria-label="Type de code" className="text-xs">
+          <TabsTrigger value="totp" className="flex-1">Application d&apos;authentification</TabsTrigger>
+          <TabsTrigger value="backup" className="flex-1">Code de secours</TabsTrigger>
+        </TabsList>
+      </Tabs>
 
       {error && (
         <div role="alert" className="mt-4 flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">

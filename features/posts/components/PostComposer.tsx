@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, Code2, HelpCircle, Image as ImageIcon, Send, X } from "lucide-react";
 
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
@@ -100,24 +101,24 @@ export function PostComposer({ me, onPublished, extraKinds = [] }: {
     return (
         <section id="composer" aria-label="Créer une publication" className="surface p-5">
             {/* Type de publication */}
-                <div role="tablist" aria-label="Type de publication"
-                    className="mb-4 flex items-center gap-1 overflow-x-auto border-b border-slate-100 pb-3 text-xs font-medium">
-                    {POST_KINDS.map((item) => {
-                        const active = !extraKind && kind === item.id;
-                        return (
-                            <button key={item.id} type="button" role="tab" aria-selected={active} onClick={() => { setExtra(null); setKind(item.id); }}
-                                className={`shrink-0 rounded-md px-3 py-1.5 whitespace-nowrap transition-colors ${active ? "bg-blue-50 font-semibold text-blue-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
+                <Tabs value={extraKind ? `extra:${extraKind.id}` : kind} className="mb-4 min-w-0"
+                    onValueChange={(v: string) => {
+                        if (v.startsWith("extra:")) { setExtra(v.slice(6)); return; }
+                        setExtra(null);
+                        setKind(v as PostKind);
+                    }}>
+                    <TabsList variant="soft" aria-label="Type de publication" className="overflow-x-auto border-b border-slate-100 pb-3 text-xs">
+                        {POST_KINDS.map((item) => (
+                            <TabsTrigger key={item.id} value={item.id} className="rounded-md">{item.label}</TabsTrigger>
+                        ))}
+                        {extraKinds.map((item) => (
+                            <TabsTrigger key={item.id} value={`extra:${item.id}`}
+                                className="rounded-md data-active:bg-violet-50 data-active:text-violet-700">
                                 {item.label}
-                            </button>
-                        );
-                    })}
-                    {extraKinds.map((item) => (
-                        <button key={item.id} type="button" role="tab" aria-selected={extra === item.id} onClick={() => setExtra(item.id)}
-                            className={`shrink-0 rounded-md px-3 py-1.5 whitespace-nowrap transition-colors ${extra === item.id ? "bg-violet-50 font-semibold text-violet-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
-                            {item.label}
-                        </button>
-                    ))}
-                </div>
+                            </TabsTrigger>
+                        ))}
+                    </TabsList>
+                </Tabs>
 
             {extraKind ? extraKind.render((post) => { setExtra(null); onPublished(post); }) : (
             <form onSubmit={(e) => void submit(e)}>

@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Heart, HelpCircle, Layers, Mail, MessageSquare, Plus, Search, Users } from "lucide-react";
 
 import { Modal } from "@/components/forms/Modal";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
@@ -121,14 +122,13 @@ function CollectivesSpace() {
                             placeholder="Rechercher Django, Flutter, data, freelance…" aria-label="Rechercher un collectif"
                             className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none" />
                     </div>
-                    <div role="tablist" aria-label="Filtrer les collectifs" className="flex items-center gap-1 overflow-x-auto rounded-lg bg-slate-100 p-1 text-xs font-medium">
-                        {SCOPES.filter((s) => !s.auth || authed).map((s) => (
-                            <button key={s.id} type="button" role="tab" aria-selected={scope === s.id} onClick={() => setScope(s.id)}
-                                className={`shrink-0 rounded-md px-3 py-1.5 whitespace-nowrap transition-colors ${scope === s.id ? "bg-white font-semibold text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"}`}>
-                                {s.label}
-                            </button>
-                        ))}
-                    </div>
+                    <Tabs value={scope} onValueChange={(v) => setScope(v as typeof scope)} className="min-w-0">
+                        <TabsList variant="segmented" aria-label="Filtrer les collectifs" className="overflow-x-auto text-xs">
+                            {SCOPES.filter((s) => !s.auth || authed).map((s) => (
+                                <TabsTrigger key={s.id} value={s.id}>{s.label}</TabsTrigger>
+                            ))}
+                        </TabsList>
+                    </Tabs>
                 </div>
             </div>
 

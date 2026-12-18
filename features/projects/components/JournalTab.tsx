@@ -7,6 +7,7 @@ import { CheckCircle2 } from "lucide-react";
 import { PostCard, type Post } from "@/features/posts";
 import { getErrorMessage } from "@/lib/api/errors";
 import { editPages } from "@/lib/api/query-pages";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/shared/skeletons";
 
 import { ENTRY_KIND_IDS, ENTRY_KINDS } from "../constants";
@@ -62,18 +63,16 @@ export function JournalTab({ project, onChanged }: { project: Project; onChanged
                 }} />
             )}
 
-            <div role="tablist" aria-label="Filtrer le journal" className="flex items-center gap-1 overflow-x-auto surface p-1.5 text-xs font-medium">
-                <button type="button" role="tab" aria-selected={filter === ""} onClick={() => setFilter("")}
-                    className={`shrink-0 rounded-lg px-3 py-1.5 whitespace-nowrap ${filter === "" ? "bg-slate-900 font-semibold text-white" : "text-slate-600 hover:bg-slate-100"}`}>
-                    Toutes ({total})
-                </button>
-                {ENTRY_KIND_IDS.map((id) => (
-                    <button key={id} type="button" role="tab" aria-selected={filter === id} onClick={() => setFilter(id)}
-                        className={`shrink-0 rounded-lg px-3 py-1.5 whitespace-nowrap tabular-nums ${filter === id ? "bg-slate-900 font-semibold text-white" : "text-slate-600 hover:bg-slate-100"}`}>
-                        {ENTRY_KINDS[id].label} ({counts[id] ?? 0})
-                    </button>
-                ))}
-            </div>
+            <Tabs value={filter} onValueChange={(v) => setFilter(v as typeof filter)} className="min-w-0">
+                <TabsList variant="dark" aria-label="Filtrer le journal" className="surface overflow-x-auto p-1.5 text-xs font-medium">
+                    <TabsTrigger value="" className="rounded-lg">Toutes ({total})</TabsTrigger>
+                    {ENTRY_KIND_IDS.map((id) => (
+                        <TabsTrigger key={id} value={id} className="rounded-lg tabular-nums">
+                            {ENTRY_KINDS[id].label} ({counts[id] ?? 0})
+                        </TabsTrigger>
+                    ))}
+                </TabsList>
+            </Tabs>
 
             {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 

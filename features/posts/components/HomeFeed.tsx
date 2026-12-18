@@ -13,6 +13,7 @@ import type { FeedFilters, PostKind } from "../types";
 import { MyProfileCard, TrendingHashtags } from "./HomeSidebars";
 import { PostCard } from "./PostCard";
 import { PostComposer, type ComposerExtraKind } from "./PostComposer";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import { SkeletonPost } from "@/components/shared/skeletons";
 import { useTwoWaySticky } from "@/lib/hooks/use-two-way-sticky";
@@ -76,14 +77,13 @@ export function HomeFeed({ composerExtraKinds }: { composerExtraKinds?: Composer
                         placeholder="Rechercher dans les publications et le code…" aria-label="Rechercher dans les publications"
                         className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pr-8 pl-9 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none" />
                 </div>
-                <div role="tablist" aria-label="Filtrer le fil" className="flex items-center gap-1 overflow-x-auto rounded-lg bg-slate-100 p-1 text-xs font-medium">
-                    {TABS.map((item) => (
-                        <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)}
-                            className={`shrink-0 rounded-md px-3 py-1.5 whitespace-nowrap transition-colors ${tab === item.id ? "bg-white font-semibold text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"}`}>
-                            {item.label}
-                        </button>
-                    ))}
-                </div>
+                <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)} className="min-w-0">
+                    <TabsList variant="segmented" aria-label="Filtrer le fil" className="overflow-x-auto text-xs">
+                        {TABS.map((item) => (
+                            <TabsTrigger key={item.id} value={item.id}>{item.label}</TabsTrigger>
+                        ))}
+                    </TabsList>
+                </Tabs>
             </div>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, Bug, CheckCircle2, Code2, Eye, MessageSquare, Pencil, Sparkles, Trash2, Users } from "lucide-react";
 
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
 import { Modal } from "@/components/forms/Modal";
 import { CodeSnippet } from "@/components/shared/CodeSnippet";
@@ -174,19 +175,19 @@ export function QuestionPage({ id }: { id: string }) {
                     </article>
 
                     {/* Écosystème */}
-                    <div role="tablist" aria-label="Écosystème de la question" className="flex items-center gap-1 overflow-x-auto surface p-1.5 text-xs font-medium">
-                        {([
-                            ["answers", `Réponses & solutions (${answers.length})`, MessageSquare],
-                            ["collaborators", `Collaborateurs (${activeCollaborators})`, Users],
-                            ["ecosystem", `Améliorations & bugs (${ecosystem.length})`, Sparkles],
-                        ] as const).map(([value, label, Icon]) => (
-                            <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)}
-                                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 whitespace-nowrap transition-colors ${
-                                    tab === value ? "bg-blue-700 font-semibold text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
-                                <Icon className="size-3.5" aria-hidden="true" /> {label}
-                            </button>
-                        ))}
-                    </div>
+                    <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)} className="min-w-0">
+                        <TabsList variant="primary" aria-label="Écosystème de la question" className="surface overflow-x-auto p-1.5 text-xs font-medium">
+                            {([
+                                ["answers", `Réponses & solutions (${answers.length})`, MessageSquare],
+                                ["collaborators", `Collaborateurs (${activeCollaborators})`, Users],
+                                ["ecosystem", `Améliorations & bugs (${ecosystem.length})`, Sparkles],
+                            ] as const).map(([value, label, Icon]) => (
+                                <TabsTrigger key={value} value={value}>
+                                    <Icon className="size-3.5" aria-hidden="true" /> {label}
+                                </TabsTrigger>
+                            ))}
+                        </TabsList>
+                    </Tabs>
 
                     {tab === "answers" ? (
                         <div className="space-y-4">

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Code2, ExternalLink, FlaskConical, FolderGit2, Image as ImageIcon, Layers, Lock, Pencil, Users } from "lucide-react";
 
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Modal } from "@/components/forms/Modal";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { timeAgo } from "@/features/posts";
@@ -184,14 +185,15 @@ export function ProjectPage({ slug }: { slug: string }) {
                     <p className="mt-4 max-w-3xl text-sm leading-relaxed whitespace-pre-line text-slate-700">{project.description}</p>
                     {error && <p role="alert" className="mt-3 text-xs text-red-600">{error}</p>}
 
-                    <div role="tablist" aria-label="Sections du projet" className="mt-6 flex items-center gap-1 overflow-x-auto border-t border-slate-100 pt-4 text-xs font-medium">
-                        {tabs.map(({ id, label, count, Icon }) => (
-                            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => openTab(id)}
-                                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 whitespace-nowrap transition-colors ${tab === id ? "bg-blue-700 font-semibold text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
-                                <Icon className="size-3.5" aria-hidden="true" /> {label}{count !== undefined && ` (${count})`}
-                            </button>
-                        ))}
-                    </div>
+                    <Tabs value={tab} onValueChange={(v) => openTab(v as Tab)} className="min-w-0">
+                        <TabsList variant="primary" aria-label="Sections du projet" className="mt-6 overflow-x-auto border-t border-slate-100 pt-4 text-xs font-medium">
+                            {tabs.map(({ id, label, count, Icon }) => (
+                                <TabsTrigger key={id} value={id}>
+                                    <Icon className="size-3.5" aria-hidden="true" /> {label}{count !== undefined && ` (${count})`}
+                                </TabsTrigger>
+                            ))}
+                        </TabsList>
+                    </Tabs>
                 </div>
             </section>
 

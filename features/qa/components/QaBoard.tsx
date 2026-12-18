@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Globe, HelpCircle, Lock, Plus, Search } from "lucide-react";
 
 import { useSession } from "@/features/auth/components/SessionProvider";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Modal } from "@/components/forms/Modal";
 import { getErrorMessage } from "@/lib/api/errors";
 import { editPages, flattenPages, type NumberedPage } from "@/lib/api/query-pages";
@@ -109,15 +110,13 @@ export function QaBoard({ collective, kind = "", onKind, technology = "", onTech
                         className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none" />
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-                    <div role="tablist" aria-label="Filtrer les questions" className="flex items-center gap-1 overflow-x-auto text-xs font-medium">
-                        {QA_TABS.filter((t) => !t.authOnly || authed).map((t) => (
-                            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => changeTab(t.id)}
-                                className={`shrink-0 rounded-md px-3 py-1.5 whitespace-nowrap transition-colors ${
-                                    tab === t.id ? "bg-slate-900 font-semibold text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
-                                {t.label}
-                            </button>
-                        ))}
-                    </div>
+                    <Tabs value={tab} onValueChange={(v) => changeTab(v as QaTab)} className="min-w-0">
+                        <TabsList variant="dark" aria-label="Filtrer les questions" className="overflow-x-auto text-xs font-medium">
+                            {QA_TABS.filter((t) => !t.authOnly || authed).map((t) => (
+                                <TabsTrigger key={t.id} value={t.id}>{t.label}</TabsTrigger>
+                            ))}
+                        </TabsList>
+                    </Tabs>
                     <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-blue-700">
                         {kind && onKind && <button type="button" onClick={() => onKind("")} className="hover:underline">{QUESTION_KINDS[kind].short} ×</button>}
                         {technology && onTechnology && <button type="button" onClick={() => onTechnology("")} className="hover:underline">Filtre #{technology} ×</button>}

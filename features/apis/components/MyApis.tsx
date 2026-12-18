@@ -15,6 +15,7 @@ import type { ApiStatus, ApiSummary } from "../types";
 import { ApiCard } from "./ApiCard";
 import { ApisShell, EmptyState } from "./shared";
 import { PageHeaderCard } from "@/components/shared/Card";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type View = "mine" | "favorites";
 
@@ -62,14 +63,13 @@ export function MyApis() {
             </dl>
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 surface px-4 py-3">
-                <div role="tablist" className="flex items-center gap-1 rounded-lg bg-slate-100 p-1 text-xs font-medium">
-                    {(["mine", "favorites"] as const).map((v) => (
-                        <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}
-                            className={`rounded-md px-3 py-1.5 ${view === v ? "bg-white font-semibold text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"}`}>
-                            {v === "mine" ? "Publiées par moi" : "Mes favoris"}
-                        </button>
-                    ))}
-                </div>
+                <Tabs value={view} onValueChange={(v) => setView(v as typeof view)}>
+                    <TabsList variant="segmented" aria-label="APIs affichées" className="text-xs">
+                        {(["mine", "favorites"] as const).map((v) => (
+                            <TabsTrigger key={v} value={v}>{v === "mine" ? "Publiées par moi" : "Mes favoris"}</TabsTrigger>
+                        ))}
+                    </TabsList>
+                </Tabs>
                 {view === "mine" && (
                     <div className="flex gap-1.5 text-xs">
                         {[{ id: "" as const, label: "Toutes" }, ...API_STATUSES].map((s) => (

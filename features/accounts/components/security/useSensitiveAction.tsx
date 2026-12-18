@@ -6,6 +6,7 @@ import { Lock } from "lucide-react";
 import {
     confirmReauthEmailCode, reauthFlows, reauthenticate, reauthenticateWithCode, requestReauthEmailCode,
 } from "@/features/auth/services/security-service";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 
 import { FormMessage, SubmitButton, TextField } from "../form-ui";
@@ -108,14 +109,13 @@ function ReauthPrompt({ methods, onDone, onCancel }: { methods: Method[]; onDone
             <p className="text-xs text-slate-600">Demandé pour les actions sensibles, valable 5 minutes.</p>
 
             {methods.length > 1 && (
-                <div className="flex flex-wrap gap-1 rounded-lg bg-white/70 p-1" role="tablist">
-                    {methods.map((m) => (
-                        <button key={m} type="button" role="tab" aria-selected={method === m} onClick={() => pick(m)}
-                            className={`flex-1 rounded-md px-3 py-1.5 text-xs font-medium ${method === m ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"}`}>
-                            {labels[m]}
-                        </button>
-                    ))}
-                </div>
+                <Tabs value={method} onValueChange={(v) => pick(v as typeof method)}>
+                    <TabsList variant="segmented" className="flex-wrap bg-white/70 text-xs">
+                        {methods.map((m) => (
+                            <TabsTrigger key={m} value={m} className="flex-1">{labels[m]}</TabsTrigger>
+                        ))}
+                    </TabsList>
+                </Tabs>
             )}
 
             {error && <FormMessage type="error">{error}</FormMessage>}

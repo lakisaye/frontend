@@ -9,6 +9,7 @@ import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage } from "@/lib/api/errors";
 import { editPages, flattenPages } from "@/lib/api/query-pages";
 import { Skeleton } from "@/components/shared/skeletons";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { canModerate, POST_KINDS } from "../constants";
 import { collectivePostsQuery } from "../queries";
@@ -41,14 +42,13 @@ export function DiscussionsTab({ collective, onActivity }: { collective: Collect
                 }} />
             )}
 
-            <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Types de discussion">
-                {([["", "Toutes"], ...Object.entries(POST_KINDS).map(([k, v]) => [k, v.label])] as [CollectivePostKind | "", string][]).map(([value, label]) => (
-                    <button key={value || "all"} type="button" role="tab" aria-selected={kind === value} onClick={() => setKind(value)}
-                        className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${kind === value ? "border-blue-700 bg-blue-700 text-white" : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900"}`}>
-                        {label}
-                    </button>
-                ))}
-            </div>
+            <Tabs value={kind} onValueChange={(v) => setKind(v as typeof kind)}>
+                <TabsList variant="chip" aria-label="Types de discussion" className="text-xs">
+                    {([["", "Toutes"], ...Object.entries(POST_KINDS).map(([k, v]) => [k, v.label])] as [CollectivePostKind | "", string][]).map(([value, label]) => (
+                        <TabsTrigger key={value || "all"} value={value}>{label}</TabsTrigger>
+                    ))}
+                </TabsList>
+            </Tabs>
 
             {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 
