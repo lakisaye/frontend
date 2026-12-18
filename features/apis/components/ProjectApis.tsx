@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
+import { OptionSelect } from "@/components/shared/OptionSelect";
 import { getErrorMessage } from "@/lib/api/errors";
 
 import { apiHref, RELATIONS } from "../constants";
@@ -120,10 +121,10 @@ function ApiLinker({ exclude, onLink, onCancel }: {
                         placeholder="Rechercher une API du catalogue…"
                         className="h-9 w-full rounded-lg border border-slate-200 pl-9 pr-3 text-sm outline-none focus:border-blue-500" />
                 </div>
-                <select value={relation} onChange={(e) => setRelation(e.target.value as ApiRelation)} aria-label="Relation"
+                <OptionSelect value={relation} onValueChange={(v) => setRelation(v as ApiRelation)} aria-label="Relation"
                     className="h-9 rounded-lg border border-slate-200 px-2 text-sm">
                     {RELATIONS.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
-                </select>
+                </OptionSelect>
                 <button type="button" onClick={onCancel} className="h-9 rounded-lg px-3 text-sm text-slate-600 hover:bg-slate-100">Fermer</button>
             </div>
             {error && <p role="alert" className="text-xs text-red-600">{error}</p>}

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Globe, Lock } from "lucide-react";
 
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
+import { OptionSelect } from "@/components/shared/OptionSelect";
 import { TechnologyPicker, type SelectedTechnology } from "@/features/technologies";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
@@ -79,15 +80,15 @@ export function ProjectForm({ project, onDone, onCancel, onDeleted }: {
                 <div className="grid grid-cols-2 gap-2">
                     <div>
                         <label htmlFor="proj-cat" className={label}>Catégorie</label>
-                        <select id="proj-cat" value={category} onChange={(e) => setCategory(e.target.value as ProjectCategory)} className={`${field} text-xs`}>
+                        <OptionSelect id="proj-cat" value={category} onValueChange={(v) => setCategory(v as ProjectCategory)} className={`${field} text-xs`}>
                             {PROJECT_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
-                        </select>
+                        </OptionSelect>
                     </div>
                     <div>
                         <label htmlFor="proj-status" className={label}>Statut</label>
-                        <select id="proj-status" value={status} onChange={(e) => setStatus(e.target.value as ProjectStatus)} className={`${field} text-xs`}>
+                        <OptionSelect id="proj-status" value={status} onValueChange={(v) => setStatus(v as ProjectStatus)} className={`${field} text-xs`}>
                             {PROJECT_STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-                        </select>
+                        </OptionSelect>
                     </div>
                 </div>
             </div>

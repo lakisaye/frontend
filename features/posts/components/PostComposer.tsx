@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, Code2, HelpCircle, Image as ImageIcon, Send, X } from "lucide-react";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { OptionSelect } from "@/components/shared/OptionSelect";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
@@ -143,10 +144,10 @@ export function PostComposer({ me, onPublished, extraKinds = [] }: {
                             <input type="text" value={filename} onChange={(e) => setFilename(e.target.value)} maxLength={80}
                                 placeholder="Nom du fichier (ex : auth_guard.py)" aria-label="Nom du fichier"
                                 className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-800 focus:border-blue-600 focus:outline-none" />
-                            <select value={language} onChange={(e) => setLanguage(e.target.value)} aria-label="Langage"
+                            <OptionSelect value={language} onValueChange={(v) => setLanguage(v)} aria-label="Langage"
                                 className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-blue-600 focus:outline-none">
                                 {CODE_LANGUAGES.map((l) => <option key={l}>{l}</option>)}
-                            </select>
+                            </OptionSelect>
                         </div>
                         <textarea rows={5} value={code} onChange={(e) => setCode(e.target.value)} maxLength={10000}
                             placeholder="Collez votre extrait de code ici…" aria-label="Code" spellCheck={false}

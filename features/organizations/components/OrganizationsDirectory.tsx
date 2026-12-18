@@ -15,6 +15,7 @@ import type { OrganizationKind } from "../types";
 import { MyOrganizationsPanel } from "./MyOrganizationsPanel";
 import { OrganizationCard } from "./OrganizationCard";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
+import { OptionSelect } from "@/components/shared/OptionSelect";
 import { SkeletonCard } from "@/components/shared/skeletons";
 import { PageHeaderCard } from "@/components/shared/Card";
 
@@ -62,13 +63,13 @@ export function OrganizationsDirectory() {
                 </label>
                 <label>
                     <span className="sr-only">Type d&apos;organisation</span>
-                    <select value={kind} onChange={(e) => setKind(e.target.value as OrganizationKind | "")}
+                    <OptionSelect value={kind} onValueChange={(v) => setKind(v as OrganizationKind | "")}
                         className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-blue-500">
                         <option value="">Tous les types</option>
                         {(Object.entries(ORGANIZATION_KINDS) as [OrganizationKind, { label: string }][]).map(([value, { label }]) => (
                             <option key={value} value={value}>{label}</option>
                         ))}
-                    </select>
+                    </OptionSelect>
                 </label>
             </div>
 

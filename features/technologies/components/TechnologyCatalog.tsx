@@ -7,6 +7,7 @@ import { useTechnologyCategories } from "../hooks/use-technology-categories";
 import { useTechnologySearch } from "../hooks/use-technology-search";
 import { TECHNOLOGY_KIND_LABELS, type Technology, type TechnologyKind } from "../types";
 import { PageHeaderCard } from "@/components/shared/Card";
+import { OptionSelect } from "@/components/shared/OptionSelect";
 
 const KIND_OPTIONS = Object.entries(TECHNOLOGY_KIND_LABELS) as [TechnologyKind, string][];
 
@@ -56,16 +57,16 @@ export function TechnologyCatalog() {
                     </label>
                     <label className="sm:w-56">
                         <span className="sr-only">Type de technologie</span>
-                        <select
+                        <OptionSelect aria-label="Type de technologie"
                             value={kind}
-                            onChange={(event) => setKind(event.target.value as TechnologyKind | "")}
+                            onValueChange={(v) => setKind(v as TechnologyKind | "")}
                             className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                         >
                             <option value="">Tous les types</option>
                             {KIND_OPTIONS.map(([value, label]) => (
                                 <option key={value} value={value}>{label}</option>
                             ))}
-                        </select>
+                        </OptionSelect>
                     </label>
                     {hasFilters && (
                         <button

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ArrowLeft, CheckCircle2, Eye, FileText, Paperclip, Send, Trash2, Upload } from "lucide-react";
 
+import { OptionSelect } from "@/components/shared/OptionSelect";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 
 import { MAX_ATTACHMENTS, formatSize, pdfProblem } from "../constants";
@@ -150,11 +151,11 @@ export function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void })
                             </div>
                         )}
                         {cvMode === "saved" && selectedCv ? (
-                            <select aria-label="CV enregistré" value={selectedCv.id} onChange={(e) => setCvId(e.target.value)} className={`${input} bg-slate-50`}>
+                            <OptionSelect aria-label="CV enregistré" value={selectedCv.id} onValueChange={(v) => setCvId(v)} className={`${input} bg-slate-50`}>
                                 {savedCvs.map((cv) => (
                                     <option key={cv.id} value={cv.id}>{cv.name} ({formatSize(cv.size)}){cv.is_default ? " · principal" : ""}</option>
                                 ))}
-                            </select>
+                            </OptionSelect>
                         ) : (
                             <div className="mt-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3">
                                 <input type="file" accept="application/pdf,.pdf" aria-label="Fichier CV (PDF)"

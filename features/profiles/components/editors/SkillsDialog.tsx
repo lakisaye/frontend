@@ -10,6 +10,7 @@ import { SKILL_LEVELS } from "../../constants";
 import { replaceSkills } from "../../services/profiles-service";
 import type { ProfileSkill, SkillLevel } from "../../types";
 import { ErrorBanner, FormActions } from "@/components/forms/fields";
+import { OptionSelect } from "@/components/shared/OptionSelect";
 import { Modal } from "@/components/forms/Modal";
 import { SortableList } from "./SortableList";
 
@@ -87,11 +88,11 @@ function SkillsForm({ skills, onClose, onSaved }: {
                         <div className="flex items-center gap-2 px-2 py-2">
                             {handle}
                             <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-800">{skill.technology.name}</span>
-                            <select aria-label={`Niveau en ${skill.technology.name}`} value={skill.level}
-                                onChange={(e) => setDraft((d) => d.map((x) => x.id === skill.id ? { ...x, level: e.target.value as SkillLevel } : x))}
+                            <OptionSelect aria-label={`Niveau en ${skill.technology.name}`} value={skill.level}
+                                onValueChange={(v) => setDraft((d) => d.map((x) => x.id === skill.id ? { ...x, level: v as SkillLevel } : x))}
                                 className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs">
                                 {SKILL_LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
-                            </select>
+                            </OptionSelect>
                             <button type="button" aria-label={`Retirer ${skill.technology.name}`}
                                 onClick={() => setDraft((d) => d.filter((x) => x.id !== skill.id))}
                                 className="rounded-md p-1 text-slate-400 hover:bg-red-50 hover:text-red-600">

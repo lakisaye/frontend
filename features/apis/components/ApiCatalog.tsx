@@ -17,6 +17,7 @@ import { ApiCard } from "./ApiCard";
 import { CollectionPicker } from "./CollectionPicker";
 import { ApisShell, EmptyState, useLoginGuard } from "./shared";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
+import { OptionSelect } from "@/components/shared/OptionSelect";
 import { PageHeaderCard } from "@/components/shared/Card";
 
 const EMPTY: ApiFilters = { search: "", category: "", protocol: "", pricing: "", auth_method: "", sort: "recent" };
@@ -87,10 +88,10 @@ export function ApiCatalog() {
                 </div>
                 <div className="flex items-center gap-2.5">
                     <label htmlFor="explore-sort" className="text-xs font-medium text-slate-500">Trier par :</label>
-                    <select id="explore-sort" value={filters.sort} onChange={(e) => update({ sort: e.target.value as ApiFilters["sort"] })}
+                    <OptionSelect id="explore-sort" value={filters.sort} onValueChange={(v) => update({ sort: v as ApiFilters["sort"] })}
                         className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800 focus:border-blue-600 focus:outline-none">
                         {SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-                    </select>
+                    </OptionSelect>
                 </div>
             </div>
             </PageHeaderCard>

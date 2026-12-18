@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Lock, Trophy } from "lucide-react";
 
 import { useConfirm } from "@/components/shared/ConfirmDialog";
+import { OptionSelect } from "@/components/shared/OptionSelect";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDate } from "@/features/opportunities/constants";
 import { ProfileAvatar } from "@/features/profiles/components/ProfileAvatar";
@@ -209,11 +210,11 @@ function Evaluation({ submission, rank, winners, onRank, onChanged }: {
                     className="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm focus:border-blue-600 focus:outline-none" />
             </label>
             <label className="text-[11px] font-semibold text-slate-700">Rang
-                <select value={rank} onChange={(e) => onRank(e.target.value)}
+                <OptionSelect value={rank} onValueChange={(v) => onRank(v)}
                     className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm focus:border-blue-600 focus:outline-none">
                     <option value="">Non classé</option>
                     {Array.from({ length: winners }, (_, i) => <option key={i} value={i + 1}>{i + 1}{i ? "e" : "er"}</option>)}
-                </select>
+                </OptionSelect>
             </label>
             <button type="button" disabled={busy} onClick={save}
                 className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60">

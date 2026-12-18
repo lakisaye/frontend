@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Eye, Plus, Save, Trash2 } from "lucide-react";
 
 import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
+import { OptionSelect } from "@/components/shared/OptionSelect";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { CURRENCIES, DOMAINS, EXPERIENCE_LEVELS, WORK_MODES, formatDate } from "@/features/opportunities/constants";
 import { publishableOrganizationsQuery } from "@/features/opportunities/queries";
@@ -328,27 +329,27 @@ function MissionWizard({ mission, organizations }: { mission?: Mission; organiza
                             <h2 className="font-display text-base font-bold text-slate-900 sm:col-span-2">1. Informations générales</h2>
                             <Field label="Publiée par" wide error={errors.organization}
                                 hint={editing ? "Le publieur d’une mission ne change pas." : "En votre nom, ou au nom d’une organisation que vous gérez."}>
-                                <select value={draft.organization} disabled={editing} onChange={(e) => set("organization", e.target.value)} className={`${input} bg-white disabled:bg-slate-50`}>
+                                <OptionSelect value={draft.organization} disabled={editing} onValueChange={(v) => set("organization", v)} className={`${input} bg-white disabled:bg-slate-50`}>
                                     <option value="">Moi-même ({(user?.display || user?.username) ?? "mon profil"})</option>
                                     {(editing && mission?.publisher.kind === "organization"
                                         ? [{ name: mission.publisher.name, slug: mission.publisher.handle }] : organizations).map((o) => (
                                         <option key={o.slug} value={o.slug}>{o.name}</option>
                                     ))}
-                                </select>
+                                </OptionSelect>
                             </Field>
                             <Field label="Titre de la mission *" error={errors.title} wide>
                                 <input value={draft.title} onChange={(e) => set("title", e.target.value)} maxLength={120}
                                     placeholder="Ex : Intégrer le paiement Mobile Money à notre boutique" aria-invalid={Boolean(errors.title)} className={input} />
                             </Field>
                             <Field label="Catégorie *" error={errors.category}>
-                                <select value={draft.category} onChange={(e) => set("category", e.target.value as Draft["category"])} className={`${input} bg-white`}>
+                                <OptionSelect value={draft.category} onValueChange={(v) => set("category", v as Draft["category"])} className={`${input} bg-white`}>
                                     {CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-                                </select>
+                                </OptionSelect>
                             </Field>
                             <Field label="Domaine *" error={errors.domain}>
-                                <select value={draft.domain} onChange={(e) => set("domain", e.target.value as Draft["domain"])} className={`${input} bg-white`}>
+                                <OptionSelect value={draft.domain} onValueChange={(v) => set("domain", v as Draft["domain"])} className={`${input} bg-white`}>
                                     {DOMAINS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
-                                </select>
+                                </OptionSelect>
                             </Field>
                             <Field label="Résumé *" error={errors.summary} wide hint="Une phrase, affichée sur la carte de la mission (200 caractères).">
                                 <input value={draft.summary} onChange={(e) => set("summary", e.target.value)} maxLength={200} aria-invalid={Boolean(errors.summary)} className={input} />
@@ -362,9 +363,9 @@ function MissionWizard({ mission, organizations }: { mission?: Mission; organiza
                                     placeholder="Ex : Goma / Télétravail" aria-invalid={Boolean(errors.location)} className={input} />
                             </Field>
                             <Field label="Mode de travail" error={errors.work_mode}>
-                                <select value={draft.work_mode} onChange={(e) => set("work_mode", e.target.value as Draft["work_mode"])} className={`${input} bg-white`}>
+                                <OptionSelect value={draft.work_mode} onValueChange={(v) => set("work_mode", v as Draft["work_mode"])} className={`${input} bg-white`}>
                                     {WORK_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-                                </select>
+                                </OptionSelect>
                             </Field>
                         </div>
                     )}
@@ -391,9 +392,9 @@ function MissionWizard({ mission, organizations }: { mission?: Mission; organiza
                             {draft.mode === "competition" && (
                                 <>
                                     <Field label="Format" error={errors.participation_format}>
-                                        <select value={draft.participation_format} onChange={(e) => set("participation_format", e.target.value as Draft["participation_format"])} className={`${input} bg-white`}>
+                                        <OptionSelect value={draft.participation_format} onValueChange={(v) => set("participation_format", v as Draft["participation_format"])} className={`${input} bg-white`}>
                                             {FORMATS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
-                                        </select>
+                                        </OptionSelect>
                                     </Field>
                                     {draft.participation_format !== "individual" ? (
                                         <Field label="Taille maximale d’une équipe *" error={errors.max_team_size} hint="De 2 à 10 membres, chef compris.">
@@ -411,9 +412,9 @@ function MissionWizard({ mission, organizations }: { mission?: Mission; organiza
                                 </Field>
                             )}
                             <Field label="Niveau d’expérience" error={errors.experience_level}>
-                                <select value={draft.experience_level} onChange={(e) => set("experience_level", e.target.value as Draft["experience_level"])} className={`${input} bg-white`}>
+                                <OptionSelect value={draft.experience_level} onValueChange={(v) => set("experience_level", v as Draft["experience_level"])} className={`${input} bg-white`}>
                                     {EXPERIENCE_LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
-                                </select>
+                                </OptionSelect>
                             </Field>
                             <Field label="Compétences recherchées" error={errors.skills} hint="Séparées par des virgules (12 au maximum).">
                                 <input value={draft.skills} onChange={(e) => set("skills", e.target.value)} placeholder="Ex : API REST, Paiement mobile" className={input} />
@@ -470,9 +471,9 @@ function MissionWizard({ mission, organizations }: { mission?: Mission; organiza
                                         <input inputMode="numeric" value={draft.amount} onChange={(e) => set("amount", e.target.value)} aria-invalid={Boolean(errors.amount)} className={input} />
                                     </Field>
                                     <Field label="Devise" error={errors.currency}>
-                                        <select value={draft.currency} onChange={(e) => set("currency", e.target.value as Draft["currency"])} className={`${input} bg-white`}>
+                                        <OptionSelect value={draft.currency} onValueChange={(v) => set("currency", v as Draft["currency"])} className={`${input} bg-white`}>
                                             {CURRENCIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-                                        </select>
+                                        </OptionSelect>
                                     </Field>
                                 </>
                             )}

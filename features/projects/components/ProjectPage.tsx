@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Code2, ExternalLink, FlaskConical, FolderGit2, Image as ImageIcon, Layers, Lock, Pencil, Users } from "lucide-react";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { OptionSelect } from "@/components/shared/OptionSelect";
 import { Modal } from "@/components/forms/Modal";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { timeAgo } from "@/features/posts";
@@ -157,10 +158,10 @@ export function ProjectPage({ slug }: { slug: string }) {
                         <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold">
                             {project.can_edit && (
                                 <>
-                                    <select aria-label="Statut du projet" value={project.status} onChange={(e) => void changeStatus(e.target.value as ProjectStatus)}
+                                    <OptionSelect aria-label="Statut du projet" value={project.status} onValueChange={(v) => void changeStatus(v as ProjectStatus)}
                                         className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800">
                                         {PROJECT_STATUSES.map((s) => <option key={s.id} value={s.id}>Statut : {s.label}</option>)}
-                                    </select>
+                                    </OptionSelect>
                                     <button type="button" onClick={() => setEditing(true)}
                                         className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3.5 py-2 text-slate-700 hover:bg-slate-50">
                                         <Pencil className="size-3.5" aria-hidden="true" /> Modifier

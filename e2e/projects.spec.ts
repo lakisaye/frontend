@@ -2,6 +2,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 
 import { signupAndVerify } from "./helpers/auth";
 import { deleteUsers } from "./helpers/backend";
+import { chooseOption } from "./helpers/select";
 
 /** Projets : présentation, équipe, journal publié dans le fil, projet privé, profil. */
 
@@ -123,7 +124,7 @@ test("projet privé : journal réservé à l'équipe, publication depuis le fil,
     // ada publie depuis le compositeur du fil, type « Projet »
     await ada.goto("/home");
     await ada.getByRole("tab", { name: "Projet", exact: true }).click();
-    await ada.getByLabel("Projet concerné").selectOption({ label: `${PRIVATE} (privé)` });
+    await chooseOption(ada, ada.getByLabel("Projet concerné"), `${PRIVATE} (privé)`);
     const composer = ada.getByRole("form", { name: "Publier une mise à jour du projet" });
     await composer.getByRole("radio", { name: "Décision technique" }).click();
     await composer.getByLabel("Titre de l'entrée").fill(SECRET);

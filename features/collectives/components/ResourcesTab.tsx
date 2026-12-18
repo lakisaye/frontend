@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookOpen, ExternalLink, Plus, Trash2 } from "lucide-react";
 
+import { OptionSelect } from "@/components/shared/OptionSelect";
 import { timeAgo } from "@/features/posts";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
@@ -112,9 +113,9 @@ function ResourceForm({ slug, onAdded, onCancel }: { slug: string; onAdded: (r: 
             }
         }}>
             <div className="grid gap-2 sm:grid-cols-3">
-                <select value={data.kind} onChange={(e) => setData({ ...data, kind: e.target.value as ResourceKind })} aria-label="Type de ressource" className={field}>
+                <OptionSelect value={data.kind} onValueChange={(v) => setData({ ...data, kind: v as ResourceKind })} aria-label="Type de ressource" className={field}>
                     {Object.entries(RESOURCE_KINDS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                </select>
+                </OptionSelect>
                 <input value={data.title} onChange={(e) => setData({ ...data, title: e.target.value })} placeholder="Titre" aria-label="Titre de la ressource" required maxLength={120} className={`${field} sm:col-span-2`} />
             </div>
             <input value={data.url} onChange={(e) => setData({ ...data, url: e.target.value })} placeholder="https://…" aria-label="Lien" required type="url" className={field} />

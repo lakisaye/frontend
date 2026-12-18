@@ -237,7 +237,7 @@ function DiscussionForm({ api, onDone }: { api: Api; onDone: () => void }) {
         <form onSubmit={(e) => void submit(e)} className={`${card} space-y-3 p-5`} aria-label="Nouvelle discussion">
             {errors.detail && <ErrorBanner>{errors.detail}</ErrorBanner>}
             <div className="grid gap-3 sm:grid-cols-[12rem_1fr]">
-                <Select id="disc-topic" label="Sujet" value={topic} onChange={(e) => setTopic(e.target.value as ApiTopic)}>
+                <Select id="disc-topic" label="Sujet" value={topic} onValueChange={(v) => setTopic(v as ApiTopic)}>
                     {TOPICS.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
                 </Select>
                 <Input id="disc-title" label="Titre" value={title} onChange={(e) => setTitle(e.target.value)} error={errors.title} required maxLength={160} />

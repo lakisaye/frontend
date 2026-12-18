@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ArrowLeft, ArrowRight, Building2, CheckCircle2, Eye, Plus, Save, Trash2 } from "lucide-react";
 
 import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
+import { OptionSelect } from "@/components/shared/OptionSelect";
 import { TechnologyPicker, type SelectedTechnology } from "@/features/technologies";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 
@@ -282,13 +283,13 @@ function JobWizard({ job, organizations }: { job?: Job; organizations: { name: s
                             <h2 className="font-display text-base font-bold text-slate-900 sm:col-span-2">1. Informations générales</h2>
                             <Field label="Organisation qui recrute *" error={errors.organization} wide
                                 hint={editing ? "L’organisation d’une offre ne change pas." : "Organisations dont vous êtes propriétaire ou administrateur."}>
-                                <select value={draft.organization} disabled={editing} onChange={(e) => set("organization", e.target.value)}
+                                <OptionSelect value={draft.organization} disabled={editing} onValueChange={(v) => set("organization", v)}
                                     aria-invalid={Boolean(errors.organization)} className={`${input} bg-white disabled:bg-slate-50`}>
                                     {!draft.organization && <option value="">Choisir…</option>}
                                     {(editing && job ? [{ name: job.organization.name, slug: job.organization.slug }] : organizations).map((o) => (
                                         <option key={o.slug} value={o.slug}>{o.name}</option>
                                     ))}
-                                </select>
+                                </OptionSelect>
                             </Field>
                             <Field label="Intitulé du poste *" error={errors.title} wide>
                                 <input value={draft.title} onChange={(e) => set("title", e.target.value)} maxLength={120}
@@ -299,9 +300,9 @@ function JobWizard({ job, organizations }: { job?: Job; organizations: { name: s
                                     placeholder="Ex : Ingénierie & Produit" className={input} />
                             </Field>
                             <Field label="Domaine *" error={errors.domain}>
-                                <select value={draft.domain} onChange={(e) => set("domain", e.target.value as Draft["domain"])} className={`${input} bg-white`}>
+                                <OptionSelect value={draft.domain} onValueChange={(v) => set("domain", v as Draft["domain"])} className={`${input} bg-white`}>
                                     {DOMAINS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
-                                </select>
+                                </OptionSelect>
                             </Field>
                             <Field label="Lieu *" error={errors.location} hint="Ville et pays, ou « Télétravail ».">
                                 <input value={draft.location} onChange={(e) => set("location", e.target.value)} maxLength={100}
@@ -317,19 +318,19 @@ function JobWizard({ job, organizations }: { job?: Job; organizations: { name: s
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <h2 className="font-display text-base font-bold text-slate-900 sm:col-span-2">2. Conditions contractuelles</h2>
                             <Field label="Type de contrat *" error={errors.contract_type}>
-                                <select value={draft.contract_type} onChange={(e) => set("contract_type", e.target.value as Draft["contract_type"])} className={`${input} bg-white`}>
+                                <OptionSelect value={draft.contract_type} onValueChange={(v) => set("contract_type", v as Draft["contract_type"])} className={`${input} bg-white`}>
                                     {CONTRACT_TYPES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-                                </select>
+                                </OptionSelect>
                             </Field>
                             <Field label="Mode de travail *" error={errors.work_mode}>
-                                <select value={draft.work_mode} onChange={(e) => set("work_mode", e.target.value as Draft["work_mode"])} className={`${input} bg-white`}>
+                                <OptionSelect value={draft.work_mode} onValueChange={(v) => set("work_mode", v as Draft["work_mode"])} className={`${input} bg-white`}>
                                     {WORK_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-                                </select>
+                                </OptionSelect>
                             </Field>
                             <Field label="Temps de travail" error={errors.working_time}>
-                                <select value={draft.working_time} onChange={(e) => set("working_time", e.target.value as Draft["working_time"])} className={`${input} bg-white`}>
+                                <OptionSelect value={draft.working_time} onValueChange={(v) => set("working_time", v as Draft["working_time"])} className={`${input} bg-white`}>
                                     {WORKING_TIMES.map((w) => <option key={w.value} value={w.value}>{w.label}</option>)}
-                                </select>
+                                </OptionSelect>
                             </Field>
                             <Field label="Durée du contrat" error={errors.contract_duration} hint="Pour un CDD, un stage ou une mission.">
                                 <input value={draft.contract_duration} onChange={(e) => set("contract_duration", e.target.value)} maxLength={60} placeholder="Ex : 6 mois" className={input} />
@@ -350,14 +351,14 @@ function JobWizard({ job, organizations }: { job?: Job; organizations: { name: s
                                         placeholder="Facultatif" aria-invalid={Boolean(errors.salary_max)} className={input} />
                                 </Field>
                                 <Field label="Devise" error={errors.currency}>
-                                    <select value={draft.currency} onChange={(e) => set("currency", e.target.value as Draft["currency"])} className={`${input} bg-white`}>
+                                    <OptionSelect value={draft.currency} onValueChange={(v) => set("currency", v as Draft["currency"])} className={`${input} bg-white`}>
                                         {CURRENCIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-                                    </select>
+                                    </OptionSelect>
                                 </Field>
                                 <Field label="Période" error={errors.salary_period}>
-                                    <select value={draft.salary_period} onChange={(e) => set("salary_period", e.target.value as Draft["salary_period"])} className={`${input} bg-white`}>
+                                    <OptionSelect value={draft.salary_period} onValueChange={(v) => set("salary_period", v as Draft["salary_period"])} className={`${input} bg-white`}>
                                         {SALARY_PERIODS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
-                                    </select>
+                                    </OptionSelect>
                                 </Field>
                             </div>
                             <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-800 sm:col-span-2">
@@ -401,9 +402,9 @@ function JobWizard({ job, organizations }: { job?: Job; organizations: { name: s
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <h2 className="font-display text-base font-bold text-slate-900 sm:col-span-2">4. Profil recherché</h2>
                             <Field label="Expérience" error={errors.experience_level}>
-                                <select value={draft.experience_level} onChange={(e) => set("experience_level", e.target.value as Draft["experience_level"])} className={`${input} bg-white`}>
+                                <OptionSelect value={draft.experience_level} onValueChange={(v) => set("experience_level", v as Draft["experience_level"])} className={`${input} bg-white`}>
                                     {EXPERIENCE_LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
-                                </select>
+                                </OptionSelect>
                             </Field>
                             <Field label="Formation" error={errors.education}>
                                 <input value={draft.education} onChange={(e) => set("education", e.target.value)} maxLength={150} placeholder="Ex : Licence en informatique ou équivalent" className={input} />

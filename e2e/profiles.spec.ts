@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { signupAndVerify } from "./helpers/auth";
 import { deleteUsers } from "./helpers/backend";
 import { pngBuffer } from "./helpers/images";
+import { chooseOption } from "./helpers/select";
 
 /**
  * Module profiles, contre le vrai backend : édition de mon profil puis lecture
@@ -40,7 +41,7 @@ test("je complète mon profil", async ({ page }) => {
     await page.getByLabel("Fichier de la photo de profil").setInputFiles({
         name: "photo.png", mimeType: "image/png", buffer: pngBuffer(),
     });
-    await expect(page.getByAltText(`Photo de ${username}`)).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByAltText(`Photo de ${username}`).first()).toBeVisible({ timeout: 20_000 });
 
     // Compétences (catalogue technologies)
     await page.getByRole("button", { name: "Gérer les compétences" }).click();
@@ -51,7 +52,8 @@ test("je complète mon profil", async ({ page }) => {
     await page.getByRole("option", { name: /^Django/ }).first().click();
     await picker.fill("PostgreSQL");
     await page.getByRole("option", { name: /^PostgreSQL/ }).first().click();
-    await page.getByLabel("Niveau en Python").selectOption("expert");
+    await picker.press("Tab"); // quitte le champ : les suggestions, qui recouvrent la liste des niveaux, se referment
+    await chooseOption(page, page.getByLabel("Niveau en Python"), "Expert");
     await page.getByRole("button", { name: "Enregistrer" }).click();
     const skills = page.locator("#skills");
     await expect(skills.getByText("Python", { exact: true })).toBeVisible();
@@ -82,7 +84,7 @@ test("je complète mon profil", async ({ page }) => {
     // Lien : le type est deviné depuis l'adresse ; un lien GitHub hors github.com est refusé par le backend
     await page.locator("#links").getByRole("button", { name: "Ajouter un lien" }).click();
     await page.locator("#link-url").fill("https://github.com/" + username);
-    await expect(page.locator("#link-kind")).toHaveValue("github");
+    await expect(page.locator("#link-kind")).toHaveText("GitHub");
     await page.getByRole("button", { name: "Enregistrer" }).click();
     await expect(page.locator("#links").getByText(`github.com/${username}`)).toBeVisible();
 

@@ -196,7 +196,7 @@ function InviteForm({ organization, isOwner, onInvited }: { organization: Organi
                 <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px]">
                     <Input id="invite-username" label="Nom d'utilisateur" placeholder="ex. ada" autoComplete="off"
                         value={username} error={fieldError} onChange={(e) => setUsername(e.target.value)} />
-                    <Select id="invite-role" label="Rôle" value={role} onChange={(e) => setRole(e.target.value as "member" | "admin")}>
+                    <Select id="invite-role" label="Rôle" value={role} onValueChange={(v) => setRole(v as "member" | "admin")}>
                         <option value="member">Membre</option>
                         {isOwner && <option value="admin">Administrateur</option>}
                     </Select>

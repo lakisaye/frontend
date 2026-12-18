@@ -7,6 +7,7 @@ import { FolderGit2 } from "lucide-react";
 
 import type { Post } from "@/features/posts";
 import { Skeleton } from "@/components/shared/skeletons";
+import { OptionSelect } from "@/components/shared/OptionSelect";
 
 import { projectsQuery } from "../queries";
 import { EntryComposer } from "./EntryComposer";
@@ -37,10 +38,10 @@ export function FeedProjectComposer({ onPublished }: { onPublished: (post: Post)
             <label className="flex items-center gap-2 text-xs text-slate-600">
                 <FolderGit2 className="size-4 text-violet-600" aria-hidden="true" />
                 <span className="font-medium">Projet :</span>
-                <select value={selected} onChange={(e) => setSlug(e.target.value)} aria-label="Projet concerné"
+                <OptionSelect value={selected} onValueChange={(v) => setSlug(v)} aria-label="Projet concerné"
                     className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-800">
                     {projects.map((p) => <option key={p.slug} value={p.slug}>{p.name}{p.visibility === "private" ? " (privé)" : ""}</option>)}
-                </select>
+                </OptionSelect>
             </label>
             <EntryComposer key={selected} slug={selected} onPublished={onPublished} bare />
         </div>

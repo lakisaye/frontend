@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Check, Copy, ExternalLink, ImagePlus, Trash2, UserPlus, X } from "lucide-react";
 
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
+import { OptionSelect } from "@/components/shared/OptionSelect";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
@@ -108,9 +109,9 @@ export function TestLinksTab({ project, onChanged }: { project: Project; onChang
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <input type="text" required maxLength={120} value={labelValue} onChange={(e) => setLabel(e.target.value)}
                             placeholder="Libellé (ex : Build Preview PR #42)" aria-label="Libellé du lien" className={input} />
-                        <select value={environment} onChange={(e) => setEnvironment(e.target.value as TestEnvironment)} aria-label="Environnement" className={input}>
+                        <OptionSelect value={environment} onValueChange={(v) => setEnvironment(v as TestEnvironment)} aria-label="Environnement" className={input}>
                             {ENVIRONMENTS.map((env) => <option key={env.id} value={env.id}>{env.label}</option>)}
-                        </select>
+                        </OptionSelect>
                     </div>
                     <input type="url" required value={url} onChange={(e) => setUrl(e.target.value)}
                         placeholder="https://staging.mon-projet.dev" aria-label="Adresse du lien" className={`${input} w-full`} />
@@ -325,9 +326,9 @@ export function TestersTab({ project, onChanged, requireLogin }: {
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <input type="text" maxLength={120} value={focus} onChange={(e) => setFocus(e.target.value)}
                         placeholder="Ce que vous testez (ex : Parcours mobile, Charge API)…" aria-label="Ce que vous testez" className={input} />
-                    <select value={environment} onChange={(e) => setEnvironment(e.target.value as TestEnvironment)} aria-label="Environnement de test" className={input}>
+                    <OptionSelect value={environment} onValueChange={(v) => setEnvironment(v as TestEnvironment)} aria-label="Environnement de test" className={input}>
                         {ENVIRONMENTS.map((env) => <option key={env.id} value={env.id}>{env.label}</option>)}
-                    </select>
+                    </OptionSelect>
                 </div>
                 {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
                 <div className="flex justify-end">

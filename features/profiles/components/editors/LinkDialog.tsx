@@ -66,7 +66,7 @@ function LinkForm({ item, onClose, onSaved, onDeleted }: {
                     },
                 })} />
             <div className="grid gap-4 sm:grid-cols-2">
-                <Select id="link-kind" label="Type" error={errors.kind?.message} {...register("kind")}>
+                <Select id="link-kind" label="Type" error={errors.kind?.message} value={watch("kind") ?? ""} onValueChange={(v) => setValue("kind", v as Values["kind"], { shouldDirty: true, shouldValidate: true })}>
                     {LINK_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
                 </Select>
                 <Input id="link-label" label="Libellé (facultatif)" placeholder="Ex. Mon portfolio" error={errors.label?.message} {...register("label")} />

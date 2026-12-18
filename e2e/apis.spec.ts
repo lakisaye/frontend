@@ -2,6 +2,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 
 import { signupAndVerify } from "./helpers/auth";
 import { deleteUsers } from "./helpers/backend";
+import { chooseOption } from "./helpers/select";
 
 /**
  * Catalogue d'API, contre le vrai backend : publication en 5 étapes, annonce dans le fil,
@@ -40,14 +41,14 @@ test("publier une API en 5 étapes, annonce dans le fil", async ({ browser }) =>
     await ada.getByLabel("Nom de l'API").fill(API);
     await ada.getByLabel("Accroche").fill("Paiements Mobile Money unifiés pour la RDC");
     await ada.getByLabel("Description").fill("Une seule API pour Airtel Money, M-Pesa et Orange Money.");
-    await ada.getByLabel("Catégorie").selectOption("payment");
+    await chooseOption(ada, ada.getByLabel("Catégorie"), "Paiement & finance");
     await ada.getByRole("button", { name: "Suivant" }).click();
     await ada.getByLabel("URL de base").fill("https://api.kongopay.dev/v1");
     await ada.getByRole("button", { name: "Suivant" }).click();
     await ada.getByLabel("Fonctionnalités (une par ligne)").fill("Paiement en un appel\nWebhooks signés");
     await ada.getByLabel("Démarrage rapide").fill("Créez une clé dans votre espace, puis appelez /payments.");
     await ada.getByRole("button", { name: "Suivant" }).click();
-    await ada.getByLabel("Tarification").selectOption("free");
+    await chooseOption(ada, ada.getByLabel("Tarification"), "Gratuite");
     await ada.getByRole("button", { name: "Suivant" }).click();
     if (SHOTS) await ada.screenshot({ path: `${SHOTS}/api-publish.png`, fullPage: true });
     await ada.getByRole("button", { name: "Publier l'API" }).click();
@@ -60,7 +61,7 @@ test("publier une API en 5 étapes, annonce dans le fil", async ({ browser }) =>
     await tab(ada, /Documentation/).click();
     await ada.getByRole("button", { name: "Documenter un endpoint" }).click();
     const form = ada.getByRole("form", { name: "Nouvel endpoint" });
-    await form.getByLabel("Méthode").selectOption("POST");
+    await chooseOption(ada, form.getByLabel("Méthode"), "POST");
     await form.getByLabel("Chemin").fill("/payments");
     await form.getByLabel("Résumé").fill("Initier un paiement");
     await form.getByLabel("Paramètres (un par ligne)").fill("amount:body:number:requis — Montant en CDF");

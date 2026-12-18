@@ -1,4 +1,6 @@
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
+
+import { OptionSelect } from "@/components/shared/OptionSelect";
 
 /** Champs de formulaire partagés (profil, organisations…), même style que les paramètres du compte. */
 
@@ -42,12 +44,21 @@ export function Textarea({ id, label, error, hint, ...props }: Base & TextareaHT
     );
 }
 
-export function Select({ id, label, error, hint, children, ...props }: Base & SelectHTMLAttributes<HTMLSelectElement>) {
+/** Liste déroulante de formulaire (OptionSelect / shadcn), options en `<option>` comme un `<select>`. */
+export function Select({ id, label, error, hint, children, value, onValueChange, disabled, placeholder }: Base & {
+    value: string;
+    onValueChange: (value: string) => void;
+    children: ReactNode;
+    disabled?: boolean;
+    placeholder?: string;
+}) {
     return (
         <Wrapper id={id} label={label} error={error} hint={hint}>
-            <select id={id} aria-invalid={error ? true : undefined} className={`${control} h-10`} {...props}>
+            <OptionSelect id={id} value={value} onValueChange={onValueChange} disabled={disabled} placeholder={placeholder}
+                aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined}
+                className={`${control} h-10 w-full disabled:bg-slate-50`}>
                 {children}
-            </select>
+            </OptionSelect>
         </Wrapper>
     );
 }

@@ -5,6 +5,7 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import Link from "next/link";
 import { Check, UserPlus, X } from "lucide-react";
 
+import { OptionSelect } from "@/components/shared/OptionSelect";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
@@ -69,14 +70,14 @@ export function MembersTab({ collective, onChange }: { collective: Collective; o
                                 </Link>
                                 <span className="flex items-center gap-2">
                                     {roles.length > 0 ? (
-                                        <select value={member.role} aria-label={`Rôle de ${member.user.display_name}`}
-                                            onChange={(e) => void act(() => setMemberRole(collective.slug, member.id, e.target.value as CollectiveRole))}
+                                        <OptionSelect value={member.role} aria-label={`Rôle de ${member.user.display_name}`}
+                                            onValueChange={(v) => void act(() => setMemberRole(collective.slug, member.id, v as CollectiveRole))}
                                             className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs">
                                             <option value={member.role}>{role.label}</option>
                                             {roles.filter((r) => r !== member.role).map((r) => (
                                                 <option key={r} value={r}>{r === "creator" ? "Transmettre le rôle de créateur" : ROLES[r].label}</option>
                                             ))}
-                                        </select>
+                                        </OptionSelect>
                                     ) : (
                                         <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${role.badge}`}>{role.label}</span>
                                     )}

@@ -190,7 +190,7 @@ function EndpointForm({ api, onCancel, onDone }: { api: Api; onCancel: () => voi
         <form onSubmit={(e) => void submit(e)} className={`${card} space-y-4 p-5`} aria-label="Nouvel endpoint">
             {errors.detail && <ErrorBanner>{errors.detail}</ErrorBanner>}
             <div className="grid gap-4 sm:grid-cols-[8rem_1fr]">
-                <Select id="ep-method" label="Méthode" value={method} onChange={(e) => setMethod(e.target.value as HttpMethod)}>
+                <Select id="ep-method" label="Méthode" value={method} onValueChange={(v) => setMethod(v as HttpMethod)}>
                     {HTTP_METHODS.map((m) => <option key={m}>{m}</option>)}
                 </Select>
                 <Input id="ep-path" label="Chemin" value={path} onChange={(e) => setPath(e.target.value)} error={errors.path} required placeholder="/payments/{id}" />

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { chooseOption } from "./helpers/select";
 
 /**
  * Catalogue des technologies, contre le vrai backend (données initiales
@@ -31,7 +32,7 @@ test("filtre par catégorie puis par type", async ({ page }) => {
     await expect(page.getByRole("heading", { name: "Flutter" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Django", exact: true })).toHaveCount(0);
 
-    await page.getByRole("combobox", { name: "Type de technologie" }).selectOption("platform");
+    await chooseOption(page, page.getByRole("combobox", { name: "Type de technologie" }), "Plateforme");
     await expect(page.getByRole("heading", { name: "Android" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Flutter" })).toHaveCount(0);
 });

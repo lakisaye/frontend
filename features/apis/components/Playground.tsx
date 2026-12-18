@@ -10,6 +10,7 @@ import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Card, CardHeader, PageHeaderCard } from "@/components/shared/Card";
+import { OptionSelect } from "@/components/shared/OptionSelect";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/shared/skeletons";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -300,10 +301,10 @@ function Workbench({ api, endpointId }: { api: Api; endpointId: string }) {
                 <form onSubmit={(e) => { e.preventDefault(); if (!send.isPending) send.mutate(); }}
                     className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
                     <div className="flex min-w-0 flex-1 items-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 focus-within:border-blue-600">
-                        <select aria-label="Méthode HTTP" value={draft.method} onChange={(e) => set({ method: e.target.value as HttpMethod })}
+                        <OptionSelect aria-label="Méthode HTTP" value={draft.method} onValueChange={(v) => set({ method: v as HttpMethod })}
                             className="border-r border-slate-200 bg-white px-3 py-2.5 font-mono text-xs font-bold text-slate-800 focus:outline-none">
                             {METHODS.map((m) => <option key={m} value={m}>{m}</option>)}
-                        </select>
+                        </OptionSelect>
                         <span className="hidden max-w-[40%] shrink truncate pl-3 font-mono text-xs text-slate-400 md:inline" title={base}>{base.replace(/\/+$/, "")}</span>
                         <input type="text" value={draft.path} onChange={(e) => set({ path: e.target.value })} aria-label="Chemin de la requête" placeholder="/ressource"
                             spellCheck={false} className="min-w-0 flex-1 bg-transparent px-1.5 py-2.5 font-mono text-xs text-slate-900 focus:outline-none md:pl-0.5" />
@@ -420,12 +421,12 @@ function AuthEditor({ api, auth, onChange }: { api: Api; auth: PlaygroundAuth; o
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label className="block">
                     <span className="block text-xs font-semibold text-slate-800">Type</span>
-                    <select value={auth.type} onChange={(e) => onChange({ ...auth, type: e.target.value as PlaygroundAuth["type"], name: auth.name || "X-API-Key" })}
+                    <OptionSelect value={auth.type} onValueChange={(v) => onChange({ ...auth, type: v as PlaygroundAuth["type"], name: auth.name || "X-API-Key" })}
                         className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none">
                         <option value="none">Aucune</option>
                         <option value="bearer">Bearer (jeton)</option>
                         <option value="api_key">Clé d&apos;API</option>
-                    </select>
+                    </OptionSelect>
                 </label>
                 {auth.type === "api_key" && (
                     <div className="grid grid-cols-2 gap-2">
@@ -435,11 +436,11 @@ function AuthEditor({ api, auth, onChange }: { api: Api; auth: PlaygroundAuth; o
                         </label>
                         <label className="block">
                             <span className="block text-xs font-semibold text-slate-800">Envoyée en</span>
-                            <select value={auth.location} onChange={(e) => onChange({ ...auth, location: e.target.value as PlaygroundAuth["location"] })}
+                            <OptionSelect value={auth.location} onValueChange={(v) => onChange({ ...auth, location: v as PlaygroundAuth["location"] })}
                                 className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none">
                                 <option value="header">En-tête</option>
                                 <option value="query">Paramètre d&apos;URL</option>
-                            </select>
+                            </OptionSelect>
                         </label>
                     </div>
                 )}

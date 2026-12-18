@@ -3,6 +3,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { signupAndVerify } from "./helpers/auth";
 import { deleteUsers } from "./helpers/backend";
 import { pngBuffer } from "./helpers/images";
+import { chooseOption } from "./helpers/select";
 
 /**
  * Module organizations, contre le vrai backend : une propriétaire crée son organisation,
@@ -44,8 +45,8 @@ test("la propriétaire crée et complète son organisation", async ({ browser })
 
     await owner.locator("#org-name").fill(ORG_NAME);
     await expect(owner.locator("#org-slug")).toHaveValue(SLUG); // identifiant proposé à partir du nom
-    await owner.locator("#org-kind").selectOption("startup");
-    await owner.locator("#org-size").selectOption("11-50");
+    await chooseOption(owner, owner.locator("#org-kind"), "Startup");
+    await chooseOption(owner, owner.locator("#org-size"), "11 à 50 personnes");
     await owner.locator("#org-tagline").fill("Des API de paiement pour l'Afrique centrale");
     await owner.locator("#org-description").fill("Nous construisons des API fiables et documentées.");
     await owner.locator("#org-website").fill("https://kivulabs.example");
@@ -104,7 +105,7 @@ test("le membre part puis accepte une invitation", async () => {
     await owner.getByRole("button", { name: "Envoyer l'invitation" }).click();
     await expect(owner.getByText("Aucun membre actif avec ce nom d'utilisateur.")).toBeVisible();
     await owner.locator("#invite-username").fill(MEMBER);
-    await owner.locator("#invite-role").selectOption("admin");
+    await chooseOption(owner, owner.locator("#invite-role"), "Administrateur");
     await owner.getByRole("button", { name: "Envoyer l'invitation" }).click();
     await expect(owner.getByText(`Invitation envoyée à @${MEMBER}.`)).toBeVisible();
     await expect(owner.locator("#invitations-title")).toContainText("1");

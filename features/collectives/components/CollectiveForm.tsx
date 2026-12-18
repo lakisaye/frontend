@@ -71,7 +71,7 @@ export function CollectiveForm({ collective, onSubmit, onCancel, submitLabel }: 
                 error={errors.name?.message} {...register("name")} />
             <Input id="collective-tagline" label="Accroche" placeholder="En une phrase : qui rassemblez-vous, autour de quoi ?"
                 error={errors.tagline?.message} {...register("tagline")} />
-            <Select id="collective-category" label="Catégorie" error={errors.category?.message} {...register("category")}>
+            <Select id="collective-category" label="Catégorie" error={errors.category?.message} value={watch("category") ?? ""} onValueChange={(v) => setValue("category", v as Values["category"], { shouldDirty: true, shouldValidate: true })}>
                 {(Object.entries(CATEGORIES) as [CollectiveCategory, string][]).map(([value, label]) => (
                     <option key={value} value={value}>{label}</option>
                 ))}

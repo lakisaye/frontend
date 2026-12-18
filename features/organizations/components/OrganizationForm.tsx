@@ -109,12 +109,12 @@ export function OrganizationForm({ organization, onSubmit, onCancel, submitLabel
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-                <Select id="org-kind" label="Type" error={errors.kind?.message} {...register("kind")}>
+                <Select id="org-kind" label="Type" error={errors.kind?.message} value={watch("kind") ?? ""} onValueChange={(v) => setValue("kind", v as Values["kind"], { shouldDirty: true, shouldValidate: true })}>
                     {(Object.entries(ORGANIZATION_KINDS) as [OrganizationKind, { label: string }][]).map(([value, { label }]) => (
                         <option key={value} value={value}>{label}</option>
                     ))}
                 </Select>
-                <Select id="org-size" label="Taille" error={errors.size?.message} {...register("size")}>
+                <Select id="org-size" label="Taille" error={errors.size?.message} value={watch("size") ?? ""} onValueChange={(v) => setValue("size", v as Values["size"], { shouldDirty: true, shouldValidate: true })}>
                     <option value="">Non précisée</option>
                     {ORGANIZATION_SIZES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                 </Select>

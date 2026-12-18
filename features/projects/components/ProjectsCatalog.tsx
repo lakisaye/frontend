@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Plus, Search } from "lucide-react";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { OptionSelect } from "@/components/shared/OptionSelect";
 import { Modal } from "@/components/forms/Modal";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -86,12 +87,12 @@ export function ProjectsCatalog() {
                     </div>
                     <div className="flex items-center gap-2 text-xs">
                         <span className="text-slate-500">Trier :</span>
-                        <select aria-label="Trier les projets" value={sort} onChange={(e) => setSort(e.target.value as ProjectSort)}
+                        <OptionSelect aria-label="Trier les projets" value={sort} onValueChange={(v) => setSort(v as ProjectSort)}
                             className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-medium text-slate-800">
                             <option value="recent">Récents</option>
                             <option value="stars">Plus étoilés</option>
                             <option value="active">Plus de publications</option>
-                        </select>
+                        </OptionSelect>
                     </div>
                 </div>
 

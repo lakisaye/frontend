@@ -6,6 +6,7 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import { Check, Crown, Mail, Plus, Send, Trash2, UserPlus, Users, X } from "lucide-react";
 
 import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
+import { OptionSelect } from "@/components/shared/OptionSelect";
 import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { Modal } from "@/features/opportunities/components/Modal";
 import { formatDate } from "@/features/opportunities/constants";
@@ -337,9 +338,9 @@ function CreateTeamDialog({ onClose }: { onClose: () => void }) {
                     </p>
                 ) : (
                     <label className="block text-xs font-semibold text-slate-700">Compétition *
-                        <select value={chosen} onChange={(e) => setMissionId(e.target.value)} className={`${field} bg-white`}>
+                        <OptionSelect value={chosen} onValueChange={(v) => setMissionId(v)} className={`${field} bg-white`}>
                             {options.map((m) => <option key={m.id} value={m.id}>{m.title} · {m.max_team_size} max</option>)}
-                        </select>
+                        </OptionSelect>
                     </label>
                 )}
                 <label className="block text-xs font-semibold text-slate-700">Nom de l’équipe *

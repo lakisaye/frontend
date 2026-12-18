@@ -114,7 +114,7 @@ function MemberDialog({ organization, membership, isSelf, onClose, onChanged }: 
                     value={title} onChange={(e) => setTitle(e.target.value)} />
                 <Select id="member-role" label="Rôle" value={role} disabled={!isOwner}
                     hint={isOwner ? "Les administrateurs gèrent la page, les membres et les demandes." : "Seul un propriétaire peut changer les rôles."}
-                    onChange={(e) => setRole(e.target.value as MemberRole)}>
+                    onValueChange={(v) => setRole(v as MemberRole)}>
                     {(Object.keys(ROLE_LABELS) as MemberRole[]).map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
                 </Select>
                 <FormActions pending={pending} onCancel={onClose}

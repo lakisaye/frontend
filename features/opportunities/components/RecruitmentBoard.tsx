@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
+import { OptionSelect } from "@/components/shared/OptionSelect";
 import { PageHeaderCard } from "@/components/shared/Card";
 import { ProfileAvatar } from "@/features/profiles/components/ProfileAvatar";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
@@ -41,11 +42,11 @@ function StageSelect({ application, onMoved, className = "" }: {
 }) {
     const [busy, setBusy] = useState(false);
     return (
-        <select aria-label={`Étape de ${application.candidate.display_name}`} value={application.stage} disabled={busy}
-            onChange={async (e) => {
+        <OptionSelect aria-label={`Étape de ${application.candidate.display_name}`} value={application.stage} disabled={busy}
+            onValueChange={async (v) => {
                 setBusy(true);
                 try {
-                    onMoved(await moveApplication(application.id, e.target.value as ApplicationStage));
+                    onMoved(await moveApplication(application.id, v as ApplicationStage));
                 } catch (err) {
                     window.alert(getErrorMessage(err));
                 } finally {
@@ -54,7 +55,7 @@ function StageSelect({ application, onMoved, className = "" }: {
             }}
             className={`rounded-lg border px-2 py-1 text-[11px] font-semibold disabled:opacity-60 ${STAGE_BADGE[application.stage]} ${className}`}>
             {APPLICATION_STAGES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-        </select>
+        </OptionSelect>
     );
 }
 
@@ -127,13 +128,13 @@ export function RecruitmentBoard() {
 
                 <div className="surface flex flex-wrap items-center justify-between gap-3 p-4">
                     <div className="flex flex-1 flex-wrap items-center gap-2">
-                        <select aria-label="Filtrer par offre" value={jobId} onChange={(e) => setJobId(e.target.value)}
+                        <OptionSelect aria-label="Filtrer par offre" value={jobId} onValueChange={(v) => setJobId(v)}
                             className="max-w-xs rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 focus:border-blue-600 focus:outline-none">
                             <option value="">Toutes mes offres</option>
                             {managedJobs.map((j) => (
                                 <option key={j.id} value={j.id}>{j.title} ({j.applications_count ?? 0})</option>
                             ))}
-                        </select>
+                        </OptionSelect>
                         <div className="relative min-w-48 flex-1 sm:max-w-xs">
                             <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" aria-hidden="true" />
                             <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Rechercher un candidat…"
@@ -296,10 +297,10 @@ function CandidateSheet({ application, onClose, onChanged, onInterview }: {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <label className="flex items-center gap-2 text-slate-600">
                             Étape
-                            <select value={stage} onChange={(e) => setDraftStage(e.target.value as ApplicationStage)}
+                            <OptionSelect value={stage} onValueChange={(v) => setDraftStage(v as ApplicationStage)}
                                 className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-900">
                                 {APPLICATION_STAGES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-                            </select>
+                            </OptionSelect>
                         </label>
                         <button type="button" onClick={onInterview}
                             className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-3 py-1.5 font-semibold text-white hover:bg-blue-800">
@@ -454,9 +455,9 @@ function InterviewDialog({ application, onClose, onSaved }: {
                     </label>
                 </div>
                 <label className="block text-xs font-semibold text-slate-700">Type d’entretien
-                    <select value={kind} onChange={(e) => setKind(e.target.value as InterviewKind)} className={`${field} bg-white`}>
+                    <OptionSelect value={kind} onValueChange={(v) => setKind(v as InterviewKind)} className={`${field} bg-white`}>
                         {INTERVIEW_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
-                    </select>
+                    </OptionSelect>
                 </label>
                 <label className="block text-xs font-semibold text-slate-700">Lieu ou lien de connexion *
                     <input required value={location} onChange={(e) => setLocation(e.target.value)} maxLength={300}

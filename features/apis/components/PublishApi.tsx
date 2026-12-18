@@ -182,7 +182,7 @@ export function PublishApi() {
                             <Input id="api-name" label="Nom de l'API" value={form.name} onChange={(e) => set({ name: e.target.value })} error={errors.name} required maxLength={80} placeholder="Kongo Pay" />
                             <Input id="api-tagline" label="Accroche" value={form.tagline} onChange={(e) => set({ tagline: e.target.value })} error={errors.tagline} required maxLength={160} placeholder="Paiements Mobile Money unifiés pour la RDC" />
                             <Textarea id="api-description" label="Description" value={form.description} onChange={(e) => set({ description: e.target.value })} error={errors.description} required />
-                            <Select id="api-category" label="Catégorie" value={form.category} onChange={(e) => set({ category: e.target.value as Form["category"] })} error={errors.category}>
+                            <Select id="api-category" label="Catégorie" value={form.category} onValueChange={(v) => set({ category: v as Form["category"] })} error={errors.category}>
                                 {API_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
                             </Select>
                             <TechnologyPicker value={technologies} onChange={setTechnologies} max={MAX_TECHNOLOGIES} label="Technologies (SDK, langages, frameworks)" error={errors.technologies} />
@@ -201,13 +201,13 @@ export function PublishApi() {
                     {step === 2 && (
                         <>
                             <div className="grid gap-4 sm:grid-cols-3">
-                                <Select id="api-protocol" label="Protocole" value={form.protocol} onChange={(e) => set({ protocol: e.target.value as Form["protocol"] })}>
+                                <Select id="api-protocol" label="Protocole" value={form.protocol} onValueChange={(v) => set({ protocol: v as Form["protocol"] })}>
                                     {PROTOCOLS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
                                 </Select>
-                                <Select id="api-auth" label="Authentification" value={form.auth_method} onChange={(e) => set({ auth_method: e.target.value as Form["auth_method"] })}>
+                                <Select id="api-auth" label="Authentification" value={form.auth_method} onValueChange={(v) => set({ auth_method: v as Form["auth_method"] })}>
                                     {AUTH_METHODS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
                                 </Select>
-                                <Select id="api-format" label="Format" value={form.data_format} onChange={(e) => set({ data_format: e.target.value as Form["data_format"] })}>
+                                <Select id="api-format" label="Format" value={form.data_format} onValueChange={(v) => set({ data_format: v as Form["data_format"] })}>
                                     {DATA_FORMATS.map((d) => <option key={d.id} value={d.id}>{d.label}</option>)}
                                 </Select>
                             </div>
@@ -255,7 +255,7 @@ export function PublishApi() {
                                 </div>
                                 {errors.visibility && <p className="mt-1 text-xs text-red-600">{errors.visibility}</p>}
                             </fieldset>
-                            <Select id="api-pricing" label="Tarification" value={form.pricing} onChange={(e) => set({ pricing: e.target.value as Form["pricing"] })}>
+                            <Select id="api-pricing" label="Tarification" value={form.pricing} onValueChange={(v) => set({ pricing: v as Form["pricing"] })}>
                                 {PRICINGS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
                             </Select>
                             <Input id="api-website" label="Site du fournisseur (facultatif)" type="url" value={form.website} onChange={(e) => set({ website: e.target.value })} error={errors.website} />

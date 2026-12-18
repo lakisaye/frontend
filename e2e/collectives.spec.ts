@@ -2,6 +2,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 
 import { signupAndVerify } from "./helpers/auth";
 import { deleteUsers } from "./helpers/backend";
+import { chooseOption } from "./helpers/select";
 
 /**
  * Collectifs, contre le vrai backend : création, adhésion (ouvert, sur approbation, sur invitation),
@@ -122,8 +123,8 @@ test("collectif sur approbation : contenu verrouillé, demande puis acceptation"
     await expect(ada.getByRole("tab", { name: "Membres (2)" })).toBeVisible();
 
     // Ada nomme bob modérateur
-    await ada.getByLabel(`Rôle de ${BOB}`).selectOption("moderator");
-    await expect(ada.getByLabel(`Rôle de ${BOB}`)).toHaveValue("moderator");
+    await chooseOption(ada, ada.getByLabel(`Rôle de ${BOB}`), "Modérateur");
+    await expect(ada.getByLabel(`Rôle de ${BOB}`)).toHaveText("Modérateur");
 
     await bob.reload();
     await expect(bob.getByRole("button", { name: /Lancer une discussion/ })).toBeVisible();

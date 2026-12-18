@@ -55,7 +55,7 @@ export function EditPostDialog({ post, onClose, onSaved }: { post: Post; onClose
                     <>
                         <div className="grid gap-4 sm:grid-cols-2">
                             <Input id="edit-filename" label="Fichier" value={filename} maxLength={80} onChange={(e) => setFilename(e.target.value)} />
-                            <Select id="edit-language" label="Langage" value={language} onChange={(e) => setLanguage(e.target.value)}>
+                            <Select id="edit-language" label="Langage" value={language} onValueChange={(v) => setLanguage(v)}>
                                 {CODE_LANGUAGES.map((l) => <option key={l}>{l}</option>)}
                             </Select>
                         </div>
