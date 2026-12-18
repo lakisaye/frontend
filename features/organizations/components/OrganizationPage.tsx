@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Building, Calendar, ExternalLink, Globe, MapPin, Users } from "lucide-react";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Hint } from "@/components/shared/Hint";
 import { OrganizationApis } from "@/features/apis/components/OrganizationApis";
 import { ProfileAvatar } from "@/features/profiles";
 
@@ -153,9 +154,11 @@ function OrganizationContent({ organization, members, onSaved, reload }: {
                         <ul className="mt-3 flex flex-wrap gap-1.5">
                             {members.slice(0, 18).map((m) => (
                                 <li key={m.id}>
-                                    <Link href={`/profile/${m.user.username}`} title={m.user.display_name} aria-label={m.user.display_name}>
-                                        <ProfileAvatar name={m.user.display_name} src={m.user.avatar} size="md" className="ring-2 ring-white hover:ring-blue-200" />
-                                    </Link>
+                                    <Hint label={m.user.display_name}>
+                                        <Link href={`/profile/${m.user.username}`} aria-label={m.user.display_name}>
+                                            <ProfileAvatar name={m.user.display_name} src={m.user.avatar} size="md" className="ring-2 ring-white hover:ring-blue-200" />
+                                        </Link>
+                                    </Hint>
                                 </li>
                             ))}
                         </ul>

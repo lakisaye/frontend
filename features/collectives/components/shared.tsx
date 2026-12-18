@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Check, Clock, Lock, LogOut, UserPlus } from "lucide-react";
 
+import { Hint } from "@/components/shared/Hint";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -38,9 +39,11 @@ export function FacePile({ users, total, label, size = "sm" }: {
         <span className="inline-flex items-center gap-2">
             <span className="flex -space-x-2">
                 {users.map((user) => (
-                    <Link key={user.id} href={`/profile/${user.username}`} title={user.display_name} className="relative rounded-full ring-2 ring-white hover:z-10">
-                        <ProfileAvatar name={user.display_name} src={user.avatar} size={size} />
-                    </Link>
+                    <Hint key={user.id} label={user.display_name}>
+                        <Link href={`/profile/${user.username}`} aria-label={user.display_name} className="relative rounded-full ring-2 ring-white hover:z-10">
+                            <ProfileAvatar name={user.display_name} src={user.avatar} size={size} />
+                        </Link>
+                    </Hint>
                 ))}
                 {extra > 0 && (
                     <span className={`relative inline-flex items-center justify-center rounded-full bg-slate-100 font-semibold text-slate-600 ring-2 ring-white ${size === "md" ? "size-10 text-xs" : "size-8 text-[10px]"}`}>

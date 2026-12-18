@@ -124,7 +124,7 @@ test("l'auteur modifie son post, voit ses publications sur son profil et supprim
     await author.goto("/home");
     const post = card(author, `Premier post ${stamp}`);
     await post.getByRole("button", { name: "Options de la publication" }).click();
-    await post.getByRole("menuitem", { name: "Modifier" }).click();
+    await author.getByRole("menuitem", { name: "Modifier" }).click(); // menu affiché dans un portail
     await author.locator("#edit-content").fill(`Premier post ${stamp} : notre API de paiement est disponible !`);
     await author.getByRole("dialog").getByRole("button", { name: "Enregistrer", exact: true }).click();
     await expect(post.getByText("disponible !")).toBeVisible();
@@ -133,8 +133,8 @@ test("l'auteur modifie son post, voit ses publications sur son profil et supprim
 
     const question = card(author, `Question ${stamp}`);
     await question.getByRole("button", { name: "Options de la publication" }).click();
-    await question.getByRole("menuitem", { name: "Supprimer" }).click();
-    await question.getByRole("menuitem", { name: "Confirmer la suppression" }).click();
+    await author.getByRole("menuitem", { name: "Supprimer" }).click();
+    await author.getByRole("alertdialog").getByRole("button", { name: "Supprimer" }).click();
     await expect(card(author, `Question ${stamp}`)).toHaveCount(0);
 
     await author.goto("/profile");

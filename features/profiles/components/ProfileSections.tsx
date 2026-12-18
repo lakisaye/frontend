@@ -7,6 +7,7 @@ import { formatPeriod, formatYears, memberSince, SKILL_LEVELS } from "../constan
 import type { Education, Experience, Profile, ProfileLink, ProfileSkill } from "../types";
 import { SortableList } from "./editors/SortableList";
 import { LinkIcon, prettyUrl } from "./LinkIcon";
+import { Hint } from "@/components/shared/Hint";
 
 // --- Briques communes --------------------------------------------------------
 
@@ -62,10 +63,12 @@ export function TextAction({ label, onClick, children }: { label?: string; onCli
 export function IconButton({ label, onClick, icon = "edit" }: { label: string; onClick: () => void; icon?: "edit" | "add" }) {
     const Icon = icon === "add" ? Plus : Pencil;
     return (
-        <button type="button" onClick={onClick} aria-label={label} title={label}
-            className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900">
-            <Icon className="size-4" />
-        </button>
+        <Hint label={label}>
+            <button type="button" onClick={onClick} aria-label={label}
+                className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900">
+                <Icon className="size-4" />
+            </button>
+        </Hint>
     );
 }
 

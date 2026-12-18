@@ -16,6 +16,7 @@ import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage } from "@/lib/api/errors";
 import { loadStatus } from "@/lib/api/query-status";
 import { DetailSkeleton } from "@/components/shared/skeletons";
+import { Hint } from "@/components/shared/Hint";
 
 import { plural, QUESTION_KINDS } from "../constants";
 import {
@@ -229,7 +230,9 @@ export function QuestionPage({ id }: { id: string }) {
                         <ul className="mt-3 flex flex-wrap gap-2">
                             {participants.map((u) => (
                                 <li key={u.id}>
-                                    <Link href={`/profile/${u.username}`} title={u.display_name}><ProfileAvatar name={u.display_name} src={u.avatar} size="sm" /></Link>
+                                    <Hint label={u.display_name}>
+                                        <Link href={`/profile/${u.username}`} aria-label={u.display_name}><ProfileAvatar name={u.display_name} src={u.avatar} size="sm" /></Link>
+                                    </Hint>
                                 </li>
                             ))}
                         </ul>

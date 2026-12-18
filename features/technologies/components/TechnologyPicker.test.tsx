@@ -5,6 +5,8 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+
 import { TechnologyPicker, type SelectedTechnology } from "./TechnologyPicker";
 
 const CATALOG = [
@@ -121,5 +123,32 @@ describe("TechnologyPicker", () => {
             expect((screen.getByRole("combobox") as HTMLInputElement).disabled).toBe(true);
         });
         expect(screen.getByText("(1/1)")).toBeTruthy();
+    });
+
+    it("dans une fenêtre, Échap referme la liste sans fermer la fenêtre", async () => {
+        const user = userEvent.setup();
+        function InDialog() {
+            const [value, setValue] = useState<SelectedTechnology[]>([]);
+            const [open, setOpen] = useState(true);
+            const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
+            return (
+                <QueryClientProvider client={queryClient}>
+                    <Dialog open={open} onOpenChange={setOpen}>
+                        <DialogContent>
+                            <DialogTitle>Compétences</DialogTitle>
+                            <TechnologyPicker value={value} onChange={setValue} />
+                        </DialogContent>
+                    </Dialog>
+                </QueryClientProvider>
+            );
+        }
+        render(<InDialog />);
+
+        await user.type(screen.getByRole("combobox"), "flu");
+        await screen.findByRole("option", { name: /Flutter/ });
+        await user.keyboard("{Escape}");
+
+        await waitFor(() => expect(screen.queryByRole("option")).toBeNull());
+        expect(screen.getByRole("dialog", { name: "Compétences" })).toBeTruthy();
     });
 });

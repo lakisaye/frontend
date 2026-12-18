@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
+import { Hint } from "@/components/shared/Hint";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { memberOrganizationsQuery } from "../queries";
 import { OrganizationLogo } from "./OrganizationLogo";
@@ -24,10 +25,12 @@ export function ProfileOrganizations({ username }: { username?: string }) {
             <ul className="mt-3 flex flex-wrap gap-2">
                 {items.map((org) => (
                     <li key={org.id}>
-                        <Link href={`/organizations/${org.slug}`} title={org.name} aria-label={org.name}
-                            className="block rounded-lg ring-offset-2 hover:ring-2 hover:ring-blue-200">
-                            <OrganizationLogo name={org.name} src={org.logo} size="md" />
-                        </Link>
+                        <Hint label={org.name}>
+                            <Link href={`/organizations/${org.slug}`} aria-label={org.name}
+                                className="block rounded-lg ring-offset-2 hover:ring-2 hover:ring-blue-200">
+                                <OrganizationLogo name={org.name} src={org.logo} size="md" />
+                            </Link>
+                        </Hint>
                     </li>
                 ))}
             </ul>

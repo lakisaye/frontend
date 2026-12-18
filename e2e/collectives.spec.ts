@@ -104,7 +104,7 @@ test("bob rejoint depuis le catalogue, réagit et commente ; ada épingle", asyn
     await ada.reload();
     const adaPost = ada.locator("article").filter({ hasText: "select_related ou prefetch_related ?" });
     await adaPost.getByRole("button", { name: "Options de la discussion" }).click();
-    await adaPost.getByRole("menuitem", { name: "Épingler en tête" }).click();
+    await ada.getByRole("menuitem", { name: "Épingler en tête" }).click(); // menu affiché dans un portail
     await expect(adaPost.getByText("Épinglée")).toBeVisible();
     await expect(ada.getByRole("heading", { name: "Membres actifs" })).toBeVisible();
     if (SHOTS) await ada.screenshot({ path: `${SHOTS}/collective.png`, fullPage: true });

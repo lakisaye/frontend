@@ -1,7 +1,7 @@
 'use client';
 
 import Link from "next/link";
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import {
   Activity,
   Bell,
@@ -14,6 +14,7 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useNotificationCounts } from '@/features/notifications/store';
 
 export type OpportunitiesSection =
@@ -30,6 +31,11 @@ interface OpportunitiesShellProps {
   children: React.ReactNode;
 }
 
+const PUBLISH_ITEMS = [
+  { href: '/opportunites/missions/nouvelle', icon: Rocket, title: 'Publier une mission', hint: 'Défi, prestation, collaboration ou bénévolat' },
+  { href: '/opportunites/emplois/nouvelle', icon: Briefcase, title: 'Publier une offre d’emploi', hint: 'CDI, CDD, stage, freelance ou consultant' },
+];
+
 export function OpportunitiesShell({
   activeSection,
   children,
@@ -40,25 +46,6 @@ export function OpportunitiesShell({
   const unreadMissions = byCategory?.mission ?? 0;
   const unreadNotificationsCount = unreadJobs + unreadMissions;
   const notificationsCategory = unreadMissions > 0 && unreadJobs === 0 ? 'mission' : 'job';
-  const [publishOpen, setPublishOpen] = useState(false);
-  const publishRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleOutside = (e: MouseEvent) => {
-      if (publishRef.current && !publishRef.current.contains(e.target as Node)) {
-        setPublishOpen(false);
-      }
-    };
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setPublishOpen(false);
-    };
-    document.addEventListener('mousedown', handleOutside);
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('mousedown', handleOutside);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, []);
 
   const navItems: {
     id: OpportunitiesSection;
@@ -162,58 +149,26 @@ export function OpportunitiesShell({
               </span>
             </Link>
 
-            <div ref={publishRef} className="relative">
-              <button
-                type="button"
-                onClick={() => setPublishOpen((prev) => !prev)}
-                aria-expanded={publishOpen}
-                aria-haspopup="menu"
-                className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg bg-blue-700 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-blue-800"
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg bg-blue-700 px-3.5 py-1.5 text-xs font-semibold text-white outline-none transition-colors hover:bg-blue-800 focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-1 data-popup-open:bg-blue-800"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Publier</span>
                 <ChevronDown className="h-3 w-3 opacity-80" aria-hidden="true" />
-              </button>
-
-              {publishOpen && (
-                <div
-                  role="menu"
-                  aria-label="Publier une opportunité"
-                  className="absolute right-0 top-full z-40 mt-1.5 w-60 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg"
-                >
-                  <Link
-                    href="/opportunites/missions/nouvelle"
-                    onClick={() => setPublishOpen(false)}
-                    className="flex items-start gap-2.5 rounded-lg px-3 py-2 text-left transition-colors hover:bg-slate-50"
-                  >
-                    <Rocket className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" aria-hidden="true" />
-                    <div>
-                      <p className="text-xs font-semibold text-slate-900">
-                        Publier une mission
-                      </p>
-                      <p className="text-[11px] text-slate-500">
-                        Défi, prestation, collaboration ou bénévolat
-                      </p>
-                    </div>
-                  </Link>
-                  <Link
-                    href="/opportunites/emplois/nouvelle"
-                    onClick={() => setPublishOpen(false)}
-                    className="mt-0.5 flex items-start gap-2.5 rounded-lg px-3 py-2 text-left transition-colors hover:bg-slate-50"
-                  >
-                    <Briefcase className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" aria-hidden="true" />
-                    <div>
-                      <p className="text-xs font-semibold text-slate-900">
-                        Publier une offre d’emploi
-                      </p>
-                      <p className="text-[11px] text-slate-500">
-                        CDI, CDD, stage, freelance ou consultant
-                      </p>
-                    </div>
-                  </Link>
-                </div>
-              )}
-            </div>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" sideOffset={6} aria-label="Publier une opportunité" className="w-60 p-1.5">
+                {PUBLISH_ITEMS.map(({ href, icon: Icon, title, hint }) => (
+                  <DropdownMenuItem key={href} render={<Link href={href} />} className="items-start gap-2.5 px-3 py-2">
+                    <Icon className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" aria-hidden="true" />
+                    <span>
+                      <span className="block text-xs font-semibold text-slate-900">{title}</span>
+                      <span className="block text-[11px] text-slate-500">{hint}</span>
+                    </span>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </div>

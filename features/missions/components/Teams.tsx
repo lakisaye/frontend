@@ -2,12 +2,14 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
+import { Autocomplete } from "@base-ui/react/autocomplete";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Crown, Mail, Plus, Send, Trash2, UserPlus, Users, X } from "lucide-react";
 
 import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
 import { OptionSelect } from "@/components/shared/OptionSelect";
 import { useConfirm } from "@/components/shared/ConfirmDialog";
+import { ComboboxContent, ComboboxList } from "@/components/ui/combobox";
 import { Modal } from "@/features/opportunities/components/Modal";
 import { formatDate } from "@/features/opportunities/constants";
 import { refreshNotificationCounts } from "@/features/notifications";
@@ -174,9 +176,12 @@ function Invitations({ title, icon, items, received = false }: { title: string; 
     );
 }
 
-/** Champ « Inviter un membre » : suggestions de l'annuaire au fil de la frappe. */
-function MemberSearch({ value, onChange, exclude }: { value: string; onChange: (username: string) => void; exclude: string[] }) {
-    const [open, setOpen] = useState(false);
+/**
+ * Champ « Inviter un membre » : suggestions de l'annuaire au fil de la frappe
+ * (Autocomplete de Base UI, habillé comme le Combobox shadcn) ; ↑/↓ et Entrée
+ * pour choisir, la saisie libre d'un nom d'utilisateur reste possible.
+ */
+export function MemberSearch({ value, onChange, exclude }: { value: string; onChange: (username: string) => void; exclude: string[] }) {
     const search = useDebounced(value.trim().replace(/^@/, ""));
     const results = useQuery({
         queryKey: ["social", "members", "search", search],
@@ -184,32 +189,30 @@ function MemberSearch({ value, onChange, exclude }: { value: string; onChange: (
         enabled: search.length >= 2,
         staleTime: 30_000,
     }).data?.results.filter((m) => !exclude.includes(m.username)).slice(0, 6) ?? [];
-    const show = open && search.length >= 2 && results.length > 0;
+    const items = search.length >= 2 ? results : [];
 
     return (
-        <div className="relative flex-1">
-            <label className="block text-xs font-semibold text-slate-700">Inviter un membre
-                <input value={value} role="combobox" aria-expanded={show} aria-controls="team-member-suggestions" aria-autocomplete="list"
-                    onChange={(e) => { onChange(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
-                    onBlur={() => setTimeout(() => setOpen(false), 150)} placeholder="Nom ou nom d’utilisateur" className={field} />
-            </label>
-            {show && (
-                <ul id="team-member-suggestions" role="listbox"
-                    className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
-                    {results.map((m) => (
-                        <li key={m.id} role="option" aria-selected={false}>
-                            <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { onChange(m.username); setOpen(false); }}
-                                className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-slate-50">
+        <div className="flex-1">
+            <Autocomplete.Root items={items} filter={null} value={value} onValueChange={onChange}
+                itemToStringValue={(m: (typeof results)[number]) => m.username}>
+                <label className="block text-xs font-semibold text-slate-700">Inviter un membre
+                    <Autocomplete.Input placeholder="Nom ou nom d’utilisateur" className={field} />
+                </label>
+                <ComboboxContent className="data-empty:hidden">
+                    <ComboboxList>
+                        {(m: (typeof results)[number]) => (
+                            <Autocomplete.Item key={m.id} value={m}
+                                className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left outline-hidden select-none data-highlighted:bg-slate-100">
                                 <ProfileAvatar name={m.display_name} src={m.avatar} size="sm" />
                                 <span className="min-w-0">
                                     <span className="block truncate text-xs font-semibold text-slate-900">{m.display_name}</span>
                                     <span className="block truncate text-[11px] text-slate-500">@{m.username}{m.headline ? ` · ${m.headline}` : ""}</span>
                                 </span>
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-            )}
+                            </Autocomplete.Item>
+                        )}
+                    </ComboboxList>
+                </ComboboxContent>
+            </Autocomplete.Root>
         </div>
     );
 }

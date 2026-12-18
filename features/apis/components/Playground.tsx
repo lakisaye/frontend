@@ -13,6 +13,7 @@ import { Card, CardHeader, PageHeaderCard } from "@/components/shared/Card";
 import { OptionSelect } from "@/components/shared/OptionSelect";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/shared/skeletons";
+import { Hint } from "@/components/shared/Hint";
 import { getErrorMessage } from "@/lib/api/errors";
 
 import { METHOD_BADGE } from "../constants";
@@ -141,14 +142,16 @@ function EndpointList({ api, activeId, onSelect }: { api: Api; activeId: string;
                         const on = ep.id === activeId;
                         return (
                             <li key={ep.id}>
-                                <button type="button" onClick={() => onSelect(ep.id)} aria-current={on || undefined} title={ep.summary}
-                                    className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${on ? "bg-blue-50" : "hover:bg-slate-100"}`}>
-                                    <span className="flex min-w-0 items-center gap-2">
-                                        <span className={`w-14 shrink-0 rounded border px-1 py-0.5 text-center font-mono text-[10px] font-bold ${METHOD_BADGE[method]}`}>{method}</span>
-                                        <span className="truncate font-mono text-[11px] text-slate-700">{ep.path}</span>
-                                    </span>
-                                    <ChevronRight className="size-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-                                </button>
+                                <Hint label={ep.summary || ep.path} side="right">
+                                    <button type="button" onClick={() => onSelect(ep.id)} aria-current={on || undefined}
+                                        className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${on ? "bg-blue-50" : "hover:bg-slate-100"}`}>
+                                        <span className="flex min-w-0 items-center gap-2">
+                                            <span className={`w-14 shrink-0 rounded border px-1 py-0.5 text-center font-mono text-[10px] font-bold ${METHOD_BADGE[method]}`}>{method}</span>
+                                            <span className="truncate font-mono text-[11px] text-slate-700">{ep.path}</span>
+                                        </span>
+                                        <ChevronRight className="size-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                                    </button>
+                                </Hint>
                             </li>
                         );
                     })}

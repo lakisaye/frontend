@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
     ArrowUpRight, Bookmark, Check, Code2, ExternalLink, FolderGit2, Heart, Link2, Lock, MessageSquare, MoreHorizontal, Pencil, Trash2,
 } from "lucide-react";
 
 import { CodeSnippet } from "@/components/shared/CodeSnippet";
+import { useConfirm } from "@/components/shared/ConfirmDialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ApiMonogram } from "@/features/apis/components/shared";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { ProfileAvatar } from "@/features/profiles";
@@ -52,24 +54,13 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
     const { status } = useSession();
     const [commentsOpen, setCommentsOpen] = useState(defaultCommentsOpen);
     const [copied, setCopied] = useState(false);
-    const [menuOpen, setMenuOpen] = useState(false);
     const [editing, setEditing] = useState(false);
-    const [confirmDelete, setConfirmDelete] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const menuRef = useRef<HTMLDivElement>(null);
+    const confirm = useConfirm();
     const kind = POST_KINDS.find((k) => k.id === post.kind) ?? POST_KINDS[0];
     const badge = post.kind === "project" ? "Projet" : post.kind === "api" ? "API" : kind.badge;
     const entry = post.project;
     const permalink = `/posts/${post.id}`;
-
-    useEffect(() => {
-        if (!menuOpen) return;
-        const close = (event: MouseEvent) => {
-            if (!menuRef.current?.contains(event.target as Node)) { setMenuOpen(false); setConfirmDelete(false); }
-        };
-        document.addEventListener("mousedown", close);
-        return () => document.removeEventListener("mousedown", close);
-    }, [menuOpen]);
 
     const requireLogin = () => {
         if (status === "authenticated") return false;
@@ -100,6 +91,13 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
     };
 
     const remove = async () => {
+        const ok = await confirm({
+            title: "Supprimer cette publication ?",
+            description: "Elle disparaîtra du fil, avec ses commentaires. Cette action est définitive.",
+            confirmLabel: "Supprimer",
+            destructive: true,
+        });
+        if (!ok) return;
         try {
             await deletePost(post.id);
             onDelete(post.id);
@@ -148,25 +146,20 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
                 {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
 
                 {post.is_author && (
-                    <div ref={menuRef} className="relative shrink-0">
-                        <button type="button" onClick={() => setMenuOpen((o) => !o)} aria-label="Options de la publication"
-                            aria-expanded={menuOpen} className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                    <DropdownMenu>
+                        <DropdownMenuTrigger aria-label="Options de la publication"
+                            className="shrink-0 rounded-md p-1 text-slate-400 outline-none hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-blue-500/40 data-popup-open:bg-slate-100 data-popup-open:text-slate-700">
                             <MoreHorizontal className="size-4" />
-                        </button>
-                        {menuOpen && (
-                            <div role="menu" className="absolute right-0 z-20 mt-1 w-52 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
-                                <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setEditing(true); }}
-                                    className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-xs text-slate-700 hover:bg-slate-100">
-                                    <Pencil className="size-3.5" /> Modifier
-                                </button>
-                                <button type="button" role="menuitem"
-                                    onClick={() => (confirmDelete ? void remove() : setConfirmDelete(true))}
-                                    className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-xs ${confirmDelete ? "bg-red-600 font-semibold text-white" : "text-red-600 hover:bg-red-50"}`}>
-                                    <Trash2 className="size-3.5" /> {confirmDelete ? "Confirmer la suppression" : "Supprimer"}
-                                </button>
-                            </div>
-                        )}
-                    </div>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => setEditing(true)}>
+                                <Pencil /> Modifier
+                            </DropdownMenuItem>
+                            <DropdownMenuItem variant="destructive" onClick={() => void remove()}>
+                                <Trash2 /> Supprimer
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 )}
             </div>
 

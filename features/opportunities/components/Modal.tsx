@@ -1,11 +1,23 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
-import { X } from "lucide-react";
+import type { ReactNode } from "react";
+
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
+
+/** Largeurs utilisées par les écrans d'opportunités (classes écrites en entier pour Tailwind). */
+const WIDTHS: Record<string, string> = {
+    "max-w-lg": "sm:max-w-lg",
+    "max-w-xl": "sm:max-w-xl",
+    "max-w-2xl": "sm:max-w-2xl",
+    "max-w-3xl": "sm:max-w-3xl",
+};
 
 /**
- * Fenêtre modale sur `<dialog>` natif : focus gardé dans la fenêtre, Échap pour fermer,
- * fond assombri. `side` : panneau collé à droite (fiche candidat).
+ * Fenêtre modale des opportunités, sur le Dialog de shadcn (Base UI) : focus gardé,
+ * Échap et clic sur le fond pour fermer, défilement de la page bloqué. Les listes
+ * déroulantes (Select, Combobox) s'affichent au-dessus, ce que le `<dialog>` natif
+ * (couche « top layer ») empêchait. `side` : panneau collé à droite (fiche candidat).
  */
 export function Modal({ title, subtitle, onClose, children, side = false, width = "max-w-2xl" }: {
     title: ReactNode;
@@ -15,33 +27,23 @@ export function Modal({ title, subtitle, onClose, children, side = false, width 
     side?: boolean;
     width?: string;
 }) {
-    const ref = useRef<HTMLDialogElement>(null);
-
-    useEffect(() => {
-        const dialog = ref.current;
-        if (dialog && !dialog.open) dialog.showModal();
-        return () => dialog?.close();
-    }, []);
-
     return (
-        <dialog ref={ref} aria-labelledby="modal-title" onCancel={(e) => { e.preventDefault(); onClose(); }}
-            onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-            className={side
-                ? `fixed inset-y-0 right-0 left-auto m-0 h-full max-h-none w-full ${width} overflow-y-auto bg-white p-0 shadow-2xl backdrop:bg-slate-900/50`
-                : `m-auto max-h-[92vh] w-[calc(100%-2rem)] ${width} overflow-y-auto rounded-2xl bg-white p-0 shadow-xl backdrop:bg-slate-900/50`}>
-            <div className="p-6">
-                <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
-                    <div className="min-w-0">
-                        {subtitle && <div className="text-xs font-semibold text-blue-700">{subtitle}</div>}
-                        <h2 id="modal-title" className="font-display text-lg font-bold text-slate-900">{title}</h2>
-                    </div>
-                    <button type="button" onClick={onClose} aria-label="Fermer"
-                        className="shrink-0 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
-                        <X className="size-4" aria-hidden="true" />
-                    </button>
+        <Dialog open onOpenChange={(next) => { if (!next) onClose(); }}>
+            <DialogContent
+                className={cn(
+                    "block gap-0 overflow-y-auto bg-white p-6",
+                    WIDTHS[width] ?? "sm:max-w-2xl",
+                    side
+                        ? "top-0 right-0 left-auto h-full max-h-none max-w-full translate-x-0 translate-y-0 rounded-none data-open:slide-in-from-right-10 data-open:zoom-in-100 data-closed:zoom-out-100"
+                        : "max-h-[92vh]",
+                )}
+            >
+                <div className="border-b border-slate-100 pr-8 pb-4">
+                    {subtitle && <div className="text-xs font-semibold text-blue-700">{subtitle}</div>}
+                    <DialogTitle className="font-display text-lg font-bold text-slate-900">{title}</DialogTitle>
                 </div>
                 {children}
-            </div>
-        </dialog>
+            </DialogContent>
+        </Dialog>
     );
 }

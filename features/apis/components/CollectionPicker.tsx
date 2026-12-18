@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { Modal } from "@/components/forms/Modal";
+import { Hint } from "@/components/shared/Hint";
 import { getErrorMessage } from "@/lib/api/errors";
 import { isAbortError } from "@/lib/api/query";
 
@@ -123,10 +124,12 @@ export function CollectionPicker({ api, open, onClose, onChanged }: {
 
 export function CollectionButton({ onClick, name, wide = false }: { onClick: () => void; name: string; wide?: boolean }) {
     return (
-        <button type="button" onClick={onClick} aria-label={`Ajouter ${name} à une collection`} title="Ajouter à une collection"
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 ${wide ? "px-3 py-2" : "size-8"}`}>
-            <FolderPlus className="size-3.5" aria-hidden="true" />
-            {wide && <span>Ajouter à une collection</span>}
-        </button>
+        <Hint label="Ajouter à une collection">
+            <button type="button" onClick={onClick} aria-label={`Ajouter ${name} à une collection`}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 ${wide ? "px-3 py-2" : "size-8"}`}>
+                <FolderPlus className="size-3.5" aria-hidden="true" />
+                {wide && <span>Ajouter à une collection</span>}
+            </button>
+        </Hint>
     );
 }

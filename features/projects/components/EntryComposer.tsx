@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Code2, Send } from "lucide-react";
 
+import { Hint } from "@/components/shared/Hint";
 import type { Post } from "@/features/posts";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
@@ -71,10 +72,12 @@ export function EntryComposer({ slug, onPublished, initialKind = "evolution", ba
                 {ENTRY_KIND_IDS.map((id) => {
                     const meta = ENTRY_KINDS[id];
                     return (
-                        <button key={id} type="button" role="radio" aria-checked={kind === id} onClick={() => setKind(id)} title={meta.hint}
-                            className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 whitespace-nowrap transition-colors ${kind === id ? "bg-blue-50 font-semibold text-blue-700" : "text-slate-600 hover:bg-slate-100"}`}>
-                            <meta.Icon className={`size-3.5 ${meta.color}`} aria-hidden="true" /> {meta.label}
-                        </button>
+                        <Hint key={id} label={meta.hint}>
+                            <button type="button" role="radio" aria-checked={kind === id} onClick={() => setKind(id)}
+                                className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 whitespace-nowrap transition-colors ${kind === id ? "bg-blue-50 font-semibold text-blue-700" : "text-slate-600 hover:bg-slate-100"}`}>
+                                <meta.Icon className={`size-3.5 ${meta.color}`} aria-hidden="true" /> {meta.label}
+                            </button>
+                        </Hint>
                     );
                 })}
             </div>

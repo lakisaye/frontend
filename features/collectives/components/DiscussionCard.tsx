@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Heart, MessageSquare, MoreHorizontal, Pin, PinOff, Send, Trash2 } from "lucide-react";
+import { Heart, MessageSquare, MoreHorizontal, Pencil, Pin, PinOff, Send, Trash2 } from "lucide-react";
 
-import { ConfirmButton } from "@/components/forms/ConfirmButton";
 import { CodeSnippet } from "@/components/shared/CodeSnippet";
+import { useConfirm } from "@/components/shared/ConfirmDialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
@@ -30,7 +31,7 @@ export function DiscussionCard({ slug, post, isMember, onChange, onDelete }: {
     onDelete: (id: string) => void;
 }) {
     const { user } = useSession();
-    const [menuOpen, setMenuOpen] = useState(false);
+    const confirm = useConfirm();
     const [editing, setEditing] = useState(false);
     const [draft, setDraft] = useState({ title: post.title, content: post.content });
     const [allComments, setAllComments] = useState<CollectiveComment[] | null>(null);
@@ -97,35 +98,37 @@ export function DiscussionCard({ slug, post, isMember, onChange, onDelete }: {
                     </div>
                 </div>
                 {(post.is_author || post.can_moderate) && (
-                    <div className="relative">
-                        <button type="button" onClick={() => setMenuOpen((o) => !o)} aria-label="Options de la discussion" aria-expanded={menuOpen}
-                            className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                    <DropdownMenu>
+                        <DropdownMenuTrigger aria-label="Options de la discussion"
+                            className="rounded-md p-1 text-slate-400 outline-none hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-blue-500/40 data-popup-open:bg-slate-100 data-popup-open:text-slate-700">
                             <MoreHorizontal className="size-4" />
-                        </button>
-                        {menuOpen && (
-                            <div role="menu" className="absolute right-0 z-20 mt-1 w-48 rounded-lg border border-slate-200 bg-white p-1 text-xs shadow-lg">
-                                {post.can_moderate && (
-                                    <button type="button" role="menuitem" disabled={busy}
-                                        onClick={() => { setMenuOpen(false); void act(async () => onChange(await setPostPinned(slug, post.id, !post.is_pinned))); }}
-                                        className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-slate-700 hover:bg-slate-50">
-                                        {post.is_pinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
-                                        {post.is_pinned ? "Désépingler" : "Épingler en tête"}
-                                    </button>
-                                )}
-                                {post.is_author && (
-                                    <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setEditing(true); }}
-                                        className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-slate-700 hover:bg-slate-50">
-                                        Modifier
-                                    </button>
-                                )}
-                                <ConfirmButton pending={busy} confirmLabel="Confirmer la suppression"
-                                    onConfirm={() => void act(async () => { await deletePost(slug, post.id); onDelete(post.id); })}
-                                    className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-red-700 hover:bg-red-50">
-                                    <Trash2 className="size-3.5" /> Supprimer
-                                </ConfirmButton>
-                            </div>
-                        )}
-                    </div>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            {post.can_moderate && (
+                                <DropdownMenuItem disabled={busy}
+                                    onClick={() => void act(async () => onChange(await setPostPinned(slug, post.id, !post.is_pinned)))}>
+                                    {post.is_pinned ? <PinOff /> : <Pin />}
+                                    {post.is_pinned ? "Désépingler" : "Épingler en tête"}
+                                </DropdownMenuItem>
+                            )}
+                            {post.is_author && (
+                                <DropdownMenuItem onClick={() => setEditing(true)}>
+                                    <Pencil /> Modifier
+                                </DropdownMenuItem>
+                            )}
+                            <DropdownMenuItem variant="destructive" disabled={busy} onClick={() => void (async () => {
+                                const ok = await confirm({
+                                    title: "Supprimer cette discussion ?",
+                                    description: "Ses commentaires seront supprimés avec elle. Cette action est définitive.",
+                                    confirmLabel: "Supprimer",
+                                    destructive: true,
+                                });
+                                if (ok) await act(async () => { await deletePost(slug, post.id); onDelete(post.id); });
+                            })()}>
+                                <Trash2 /> Supprimer
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 )}
             </header>
 
