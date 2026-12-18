@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, Briefcase, Calendar, ExternalLink, FileText, Kanban, MapPin, Paperclip, Undo2 } from "lucide-react";
 
+import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { OrganizationLogo } from "@/features/organizations/components/OrganizationLogo";
 import { refreshNotificationCounts } from "@/features/notifications";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -57,6 +58,7 @@ export function InterviewNotice({ interview }: { interview: NonNullable<MyApplic
 }
 
 function ApplicationItem({ application }: { application: MyApplication }) {
+    const confirm = useConfirm();
     const queryClient = useQueryClient();
     const [open, setOpen] = useState(false);
     const [busy, setBusy] = useState(false);
@@ -64,7 +66,7 @@ function ApplicationItem({ application }: { application: MyApplication }) {
     const { job } = application;
 
     const withdraw = async () => {
-        if (!window.confirm(`Retirer votre candidature à « ${job.title} » ? Vos documents seront effacés.`)) return;
+        if (!(await confirm({ title: "Retirer votre candidature ?", description: `Candidature à « ${job.title} » : vos documents seront effacés.`, confirmLabel: "Retirer", destructive: true }))) return;
         setBusy(true);
         try {
             await withdrawApplication(application.id);

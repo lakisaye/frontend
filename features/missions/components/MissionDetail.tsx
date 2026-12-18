@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
+import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { useLoginGuard } from "@/features/apis/components/shared";
 import { formatDate } from "@/features/opportunities/constants";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
@@ -96,6 +97,7 @@ export function MissionDetail({ id }: { id: string }) {
 }
 
 function MissionView({ mission }: { mission: Mission }) {
+    const confirm = useConfirm();
     const router = useRouter();
     const queryClient = useQueryClient();
     const requireLogin = useLoginGuard();
@@ -120,8 +122,12 @@ function MissionView({ mission }: { mission: Mission }) {
 
     const participate = async (join: boolean) => {
         if (requireLogin()) return;
-        if (!join && !window.confirm(participation?.team
-            ? "Retirer votre inscription ? Vous quitterez aussi votre équipe." : "Retirer votre inscription à la compétition ?")) return;
+        if (!join && !(await confirm({
+            title: "Retirer votre inscription à la compétition ?",
+            description: participation?.team ? "Vous quitterez aussi votre équipe." : undefined,
+            confirmLabel: "Retirer",
+            destructive: true,
+        }))) return;
         setBusy(true);
         setError(null);
         try {
@@ -135,7 +141,7 @@ function MissionView({ mission }: { mission: Mission }) {
     };
 
     const remove = async () => {
-        if (!window.confirm(`Supprimer définitivement la mission « ${mission.title} » ?`)) return;
+        if (!(await confirm({ title: "Supprimer la mission ?", description: `« ${mission.title} » sera supprimée définitivement.`, confirmLabel: "Supprimer", destructive: true }))) return;
         setBusy(true);
         try {
             await deleteMission(mission.id);
@@ -148,7 +154,7 @@ function MissionView({ mission }: { mission: Mission }) {
     };
 
     const withdraw = async () => {
-        if (!mission.my_proposal || !window.confirm("Retirer votre proposition ? Vous pourrez en envoyer une nouvelle.")) return;
+        if (!mission.my_proposal || !(await confirm({ title: "Retirer votre proposition ?", description: "Vous pourrez en envoyer une nouvelle.", confirmLabel: "Retirer", destructive: true }))) return;
         setBusy(true);
         try {
             await withdrawProposal(mission.my_proposal.id);

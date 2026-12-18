@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
+import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { useLoginGuard } from "@/features/apis/components/shared";
 import { OrganizationLogo } from "@/features/organizations/components/OrganizationLogo";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
@@ -58,6 +59,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 
 /** Fiche d'une offre (/opportunites/emplois/[id]). */
 export function JobDetail({ id }: { id: string }) {
+    const confirm = useConfirm();
     const router = useRouter();
     const queryClient = useQueryClient();
     const query = useQuery(jobQuery(id));
@@ -119,7 +121,7 @@ export function JobDetail({ id }: { id: string }) {
     };
 
     const remove = async () => {
-        if (!window.confirm(`Supprimer définitivement l’offre « ${job.title} » ?`)) return;
+        if (!(await confirm({ title: "Supprimer l’offre ?", description: `« ${job.title} » sera supprimée définitivement.`, confirmLabel: "Supprimer", destructive: true }))) return;
         setBusy(true);
         try {
             await deleteJob(job.id);

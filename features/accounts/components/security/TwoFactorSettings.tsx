@@ -8,6 +8,7 @@ import {
     activateTotp, deactivateTotp, getRecoveryCodes, getTotpSetup, listAuthenticators, regenerateRecoveryCodes,
     type Authenticator, type RecoveryCodesAuthenticator, type TotpSetup,
 } from "@/features/auth/services/security-service";
+import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 
 import { FormMessage, SubmitButton, TextField } from "../form-ui";
@@ -22,6 +23,7 @@ const button = "inline-flex h-10 items-center justify-center gap-2 rounded-xl px
 
 /** Paramètres › Sécurité › Double authentification (application + codes de secours). */
 export function TwoFactorSettings() {
+    const confirm = useConfirm();
     const { run, prompt } = useSensitiveAction();
     const [authenticators, setAuthenticators] = useState<Authenticator[] | null>(null);
     const [view, setView] = useState<View>({ step: "idle" });
@@ -90,7 +92,7 @@ export function TwoFactorSettings() {
     });
 
     const regenerate = () => act(async () => {
-        if (!window.confirm("Générer de nouveaux codes ? Les anciens ne fonctionneront plus.")) return;
+        if (!(await confirm({ title: "Générer de nouveaux codes ?", description: "Les anciens codes de secours ne fonctionneront plus.", confirmLabel: "Générer" }))) return;
         const codes = await run(regenerateRecoveryCodes);
         if (!codes) return;
         setView({ step: "codes", codes: codes.unused_codes ?? [], fresh: true });
@@ -98,7 +100,7 @@ export function TwoFactorSettings() {
     });
 
     const disable = () => act(async () => {
-        if (!window.confirm("Désactiver la double authentification ? Votre mot de passe suffira de nouveau pour vous connecter.")) return;
+        if (!(await confirm({ title: "Désactiver la double authentification ?", description: "Votre mot de passe suffira de nouveau pour vous connecter.", confirmLabel: "Désactiver", destructive: true }))) return;
         const done = await run(async () => { await deactivateTotp(); return true; });
         if (!done) return;
         setView({ step: "idle" });

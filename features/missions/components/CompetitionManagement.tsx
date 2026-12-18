@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Lock, Trophy } from "lucide-react";
 
+import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { formatDate } from "@/features/opportunities/constants";
 import { ProfileAvatar } from "@/features/profiles/components/ProfileAvatar";
 
@@ -21,6 +22,7 @@ const MAX_WINNERS = 10;
 
 /** Gestion d'une compétition : soumissions (notes, classement), participants, équipes, historique. */
 export function CompetitionManagement({ mission, onChanged }: { mission: Mission; onChanged: () => Promise<void> }) {
+    const confirm = useConfirm();
     const highlighted = useSearchParams().get("soumission");
     const submissions = useQuery(submissionsQuery(mission.id)).data ?? [];
     const participants = useQuery(participantsQuery(mission.id)).data ?? [];
@@ -46,19 +48,23 @@ export function CompetitionManagement({ mission, onChanged }: { mission: Mission
         }
     };
 
-    const close = () => {
-        const message = submissions.length
-            ? `Clôturer la compétition ? Les ${submissions.length} soumission(s) passent en évaluation et plus personne ne peut soumettre.`
-            : "Aucune soumission n’a été déposée. Clôturer quand même ?";
-        if (window.confirm(message)) void run(() => closeCompetition(mission.id));
+    const close = async () => {
+        const ok = await confirm({
+            title: submissions.length ? "Clôturer la compétition ?" : "Clôturer sans soumission ?",
+            description: submissions.length
+                ? `Les ${submissions.length} soumission(s) passent en évaluation et plus personne ne peut soumettre.`
+                : "Aucune soumission n’a été déposée.",
+            confirmLabel: "Clôturer",
+        });
+        if (ok) void run(() => closeCompetition(mission.id));
     };
 
-    const publish = () => {
+    const publish = async () => {
         const ranking = Object.entries(ranks).filter(([, r]) => r).map(([submission, r]) => ({ submission, rank: Number(r) }))
             .sort((a, b) => a.rank - b.rank);
         if (!ranking.length) { setError("Classez au moins une soumission."); return; }
         if (ranking.some((entry, i) => entry.rank !== i + 1)) { setError("Les rangs doivent se suivre à partir de 1, sans doublon."); return; }
-        if (!window.confirm(`Publier le classement de ${ranking.length} gagnant(s) ? La compétition sera terminée et tous les participants prévenus.`)) return;
+        if (!(await confirm({ title: `Publier le classement de ${ranking.length} gagnant(s) ?`, description: "La compétition sera terminée et tous les participants prévenus.", confirmLabel: "Publier" }))) return;
         void run(() => publishResults(mission.id, ranking));
     };
 

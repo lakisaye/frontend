@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { MessageCircleQuestion, Trash2 } from "lucide-react";
 
+import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { useLoginGuard } from "@/features/apis/components/shared";
 import { formatDate } from "@/features/opportunities/constants";
 import { ProfileAvatar } from "@/features/profiles/components/ProfileAvatar";
@@ -80,6 +81,7 @@ function QuestionItem({ question, canAnswer, onChanged }: {
     canAnswer: boolean;
     onChanged: () => Promise<unknown>;
 }) {
+    const confirm = useConfirm();
     const [answer, setAnswer] = useState(question.answer ?? "");
     const [editing, setEditing] = useState(false);
     const [busy, setBusy] = useState(false);
@@ -110,7 +112,7 @@ function QuestionItem({ question, canAnswer, onChanged }: {
                         </p>
                         {question.can_delete && (
                             <button type="button" disabled={busy} aria-label="Supprimer la question"
-                                onClick={() => { if (window.confirm("Supprimer cette question ?")) void run(() => deleteQuestion(question.id)); }}
+                                onClick={async () => { if (await confirm({ title: "Supprimer cette question ?", confirmLabel: "Supprimer", destructive: true })) void run(() => deleteQuestion(question.id)); }}
                                 className="text-slate-400 hover:text-red-700"><Trash2 className="size-3.5" /></button>
                         )}
                     </div>

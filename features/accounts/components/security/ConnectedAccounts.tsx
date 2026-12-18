@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 
 import { GitHubLogo } from "@/components/githubLogo";
+import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { GoogleLogo } from "@/components/googleLogo";
 import {
     disconnectProvider, listProviderAccounts, listProviders, redirectToProvider,
@@ -22,6 +23,7 @@ const LOGOS: Record<string, ReactNode> = { google: <GoogleLogo size={20} />, git
  * de retirer le dernier moyen de connexion (pas de mot de passe, aucun autre compte lié).
  */
 export function ConnectedAccounts() {
+    const confirm = useConfirm();
     const { run, prompt } = useSensitiveAction();
     const [providers, setProviders] = useState<Provider[] | null>(null);
     const [accounts, setAccounts] = useState<ProviderAccount[]>([]);
@@ -65,7 +67,7 @@ export function ConnectedAccounts() {
     }
 
     async function disconnect(account: ProviderAccount) {
-        if (!window.confirm(`Retirer la connexion avec ${account.provider.name} (${account.display}) ?`)) return;
+        if (!(await confirm({ title: `Retirer la connexion ${account.provider.name} ?`, description: `Vous ne pourrez plus vous connecter avec ${account.display}.`, confirmLabel: "Retirer", destructive: true }))) return;
         setError(null);
         setBusy(account.uid);
         try {

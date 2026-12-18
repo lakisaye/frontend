@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
-import { X } from "lucide-react";
+import type { ReactNode } from "react";
+
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
 
 interface ModalProps {
     open: boolean;
@@ -13,51 +15,25 @@ interface ModalProps {
 }
 
 /**
- * Fenêtre modale basée sur <dialog> natif : focus piégé, Échap pour fermer,
- * arrière-plan inerte — sans dépendance supplémentaire.
+ * Fenêtre modale de la plateforme, sur le `dialog` de shadcn (Base UI) :
+ * focus piégé et restitué, Échap et clic sur le fond pour fermer, défilement
+ * de la page bloqué, animation d'ouverture. En-tête fixe, contenu défilant.
  */
 export function Modal({ open, title, description, onClose, children, size = "md" }: ModalProps) {
-    const ref = useRef<HTMLDialogElement>(null);
-
-    useEffect(() => {
-        const dialog = ref.current;
-        if (!dialog) return;
-        if (open && !dialog.open) dialog.showModal();
-        if (!open && dialog.open) dialog.close();
-    }, [open]);
-
     return (
-        <dialog
-            ref={ref}
-            aria-labelledby="modal-title"
-            onCancel={(event) => {
-                event.preventDefault();
-                onClose();
-            }}
-            onClick={(event) => {
-                if (event.target === ref.current) onClose(); // clic sur le fond
-            }}
-            className={`m-auto w-[calc(100%-2rem)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/40 backdrop:backdrop-blur-[2px] ${size === "lg" ? "max-w-2xl" : "max-w-lg"}`}
-        >
-            {open && (
-                <div className="flex max-h-[85vh] flex-col">
-                    <header className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
-                        <div>
-                            <h2 id="modal-title" className="font-display text-lg font-semibold">{title}</h2>
-                            {description && <p className="mt-0.5 text-sm text-slate-500">{description}</p>}
-                        </div>
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            aria-label="Fermer"
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                        >
-                            <X className="size-4" />
-                        </button>
-                    </header>
-                    <div className="overflow-y-auto px-5 py-4">{children}</div>
-                </div>
-            )}
-        </dialog>
+        <Dialog open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
+            <DialogContent
+                className={cn(
+                    "flex max-h-[85vh] flex-col gap-0 p-0 text-slate-900",
+                    size === "lg" ? "sm:max-w-2xl" : "sm:max-w-lg",
+                )}
+            >
+                <header className="border-b border-slate-100 py-4 pr-12 pl-5">
+                    <DialogTitle>{title}</DialogTitle>
+                    {description && <DialogDescription className="mt-0.5 text-slate-500">{description}</DialogDescription>}
+                </header>
+                <div className="overflow-y-auto px-5 py-4">{children}</div>
+            </DialogContent>
+        </Dialog>
     );
 }

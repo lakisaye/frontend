@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
+import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { profileCompletion } from "@/features/profiles/constants";
 import { ProfileAvatar } from "@/features/profiles/components/ProfileAvatar";
 import { profileKeys, profileQuery } from "@/features/profiles/queries";
@@ -214,6 +215,7 @@ function ProfessionalProfileView({ profile, cvs, cvsLoading }: { profile: Profil
 }
 
 function CvManager({ cvs, loading, onChanged }: { cvs: StoredCv[]; loading: boolean; onChanged: () => void }) {
+    const confirm = useConfirm();
     const input = useRef<HTMLInputElement>(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -264,7 +266,7 @@ function CvManager({ cvs, loading, onChanged }: { cvs: StoredCv[]; loading: bool
                                     </button>
                                 )}
                                 <button type="button" disabled={busy} aria-label={`Supprimer ${cv.name}`}
-                                    onClick={() => { if (window.confirm(`Supprimer « ${cv.name} » ? Les candidatures déjà envoyées gardent leur copie.`)) void run(() => deleteCv(cv.id)); }}
+                                    onClick={async () => { if (await confirm({ title: `Supprimer « ${cv.name} » ?`, description: "Les candidatures déjà envoyées gardent leur copie.", confirmLabel: "Supprimer", destructive: true })) void run(() => deleteCv(cv.id)); }}
                                     className="inline-flex items-center gap-1 text-slate-500 hover:text-red-700">
                                     <Trash2 className="size-3" aria-hidden="true" /> Supprimer
                                 </button>

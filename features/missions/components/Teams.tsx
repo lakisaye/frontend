@@ -6,6 +6,7 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import { Check, Crown, Mail, Plus, Send, Trash2, UserPlus, Users, X } from "lucide-react";
 
 import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
+import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { Modal } from "@/features/opportunities/components/Modal";
 import { formatDate } from "@/features/opportunities/constants";
 import { refreshNotificationCounts } from "@/features/notifications";
@@ -213,6 +214,7 @@ function MemberSearch({ value, onChange, exclude }: { value: string; onChange: (
 }
 
 function TeamDetail({ team }: { team: Team }) {
+    const confirm = useConfirm();
     const { busy, error, run } = useTeamActions();
     const [username, setUsername] = useState("");
     const [notice, setNotice] = useState<string | null>(null);
@@ -260,7 +262,7 @@ function TeamDetail({ team }: { team: Team }) {
                 </h3>
                 <TeamMembers team={team} action={(memberId) => team.is_leader && editable && !team.members.find((m) => m.id === memberId)?.is_leader && (
                     <button type="button" aria-label="Retirer ce membre" disabled={busy !== null}
-                        onClick={() => { if (window.confirm("Retirer ce membre de l’équipe ?")) void run(memberId, () => removeTeamMember(team.id, memberId)); }}
+                        onClick={async () => { if (await confirm({ title: "Retirer ce membre de l’équipe ?", confirmLabel: "Retirer", destructive: true })) void run(memberId, () => removeTeamMember(team.id, memberId)); }}
                         className="text-slate-400 hover:text-red-700"><X className="size-3" /></button>
                 )} />
             </div>
@@ -288,13 +290,13 @@ function TeamDetail({ team }: { team: Team }) {
             {editable && (
                 <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
                     <button type="button" disabled={busy !== null}
-                        onClick={() => { if (window.confirm(team.is_leader && team.members_count > 1 ? "Quitter l’équipe ? Le membre le plus ancien en deviendra le chef." : "Quitter l’équipe ?")) void run("leave", () => leaveTeam(team.id)); }}
+                        onClick={async () => { if (await confirm({ title: "Quitter l’équipe ?", description: team.is_leader && team.members_count > 1 ? "Le membre le plus ancien en deviendra le chef." : undefined, confirmLabel: "Quitter", destructive: true })) void run("leave", () => leaveTeam(team.id)); }}
                         className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
                         Quitter l’équipe
                     </button>
                     {team.is_leader && (
                         <button type="button" disabled={busy !== null}
-                            onClick={() => { if (window.confirm(`Dissoudre l’équipe ${team.name} ? Les membres restent inscrits à la compétition.`)) void run("disband", () => disbandTeam(team.id)); }}
+                            onClick={async () => { if (await confirm({ title: `Dissoudre l’équipe ${team.name} ?`, description: "Les membres restent inscrits à la compétition.", confirmLabel: "Dissoudre", destructive: true })) void run("disband", () => disbandTeam(team.id)); }}
                             className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-700">
                             <Trash2 className="size-3.5" aria-hidden="true" /> Dissoudre
                         </button>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Check, Copy, ExternalLink, ImagePlus, Trash2, UserPlus, X } from "lucide-react";
 
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
+import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
@@ -206,16 +207,18 @@ export function ScreenshotsTab({ project, onChanged }: { project: Project; onCha
                 </div>
             )}
 
-            {zoomed && (
-                <div role="dialog" aria-modal="true" aria-label={zoomed.title} onClick={() => setZoom(null)}
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-6">
-                    <button type="button" onClick={() => setZoom(null)} aria-label="Fermer" className="absolute top-4 right-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20">
-                        <X className="size-5" />
-                    </button>
+            <Dialog open={zoomed !== undefined} onOpenChange={(open) => { if (!open) setZoom(null); }}>
+                <DialogContent showCloseButton={false} overlayClassName="bg-slate-950/80"
+                    className="w-auto max-w-[calc(100%-3rem)] bg-transparent p-0 shadow-none ring-0 sm:max-w-[calc(100%-3rem)]">
+                    <DialogTitle className="sr-only">{zoomed?.title}</DialogTitle>
                     {/* eslint-disable-next-line @next/next/no-img-element -- image servie par l'API (media) */}
-                    <img src={zoomed.image ?? undefined} alt={zoomed.title} className="max-h-full max-w-full rounded-lg" />
-                </div>
-            )}
+                    <img src={zoomed?.image ?? undefined} alt={zoomed?.title ?? ""} className="max-h-[85vh] max-w-full rounded-lg" />
+                    <DialogClose aria-label="Fermer"
+                        className="absolute top-2 right-2 rounded-full bg-slate-950/60 p-2 text-white hover:bg-slate-950/80">
+                        <X className="size-5" aria-hidden="true" />
+                    </DialogClose>
+                </DialogContent>
+            </Dialog>
 
             {project.can_edit && (
                 <form onSubmit={(e) => void submit(e)} aria-label="Ajouter un aperçu" className={`${card} space-y-3`}>

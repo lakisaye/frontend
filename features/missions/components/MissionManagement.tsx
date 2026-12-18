@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ArrowLeft, Ban, CheckCircle2, Pencil, Rocket, XCircle } from "lucide-react";
 
 import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
+import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { Modal } from "@/features/opportunities/components/Modal";
 import { formatDate, formatDateTime } from "@/features/opportunities/constants";
 import { ProfileAvatar } from "@/features/profiles/components/ProfileAvatar";
@@ -49,6 +50,7 @@ export function MissionManagement({ id }: { id: string }) {
 }
 
 function Workspace({ mission }: { mission: Mission }) {
+    const confirm = useConfirm();
     const queryClient = useQueryClient();
     const highlighted = useSearchParams().get("proposition");
     const competition = mission.mode === "competition";
@@ -68,7 +70,7 @@ function Workspace({ mission }: { mission: Mission }) {
 
     const accepted = proposals.filter((p) => p.status === "accepted").length;
     const start = async () => {
-        if (!window.confirm(`Lancer la collaboration avec ${accepted} contributeur(s) ? Les propositions en attente seront déclinées.`)) return;
+        if (!(await confirm({ title: `Lancer la collaboration avec ${accepted} contributeur(s) ?`, description: "Les propositions en attente seront déclinées.", confirmLabel: "Lancer" }))) return;
         setStarting(true);
         setError(null);
         try {
@@ -308,13 +310,14 @@ function ProposalCard({ proposal, mission, highlighted, onChanged }: {
 }
 
 function ReviewForm({ delivery, onChanged }: { delivery: Delivery; onChanged: () => Promise<void> }) {
+    const confirm = useConfirm();
     const [comment, setComment] = useState("");
     const [busy, setBusy] = useState<DeliveryDecision | null>(null);
     const [error, setError] = useState<string | null>(null);
 
     const review = async (decision: DeliveryDecision) => {
         if (decision === "changes" && comment.trim().length < 10) { setError("Expliquez les corrections attendues."); return; }
-        if (decision === "accepted" && !window.confirm("Valider la livraison ? La mission sera marquée comme terminée.")) return;
+        if (decision === "accepted" && !(await confirm({ title: "Valider la livraison ?", description: "La mission sera marquée comme terminée.", confirmLabel: "Valider" }))) return;
         setBusy(decision);
         setError(null);
         try {

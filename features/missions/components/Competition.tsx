@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Crown, FileText, Medal, Paperclip, Trophy, UserPlus, Users, X } from "lucide-react";
 
+import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { useLoginGuard } from "@/features/apis/components/shared";
 import { MAX_ATTACHMENTS, formatDate, pdfProblem } from "@/features/opportunities/constants";
 import { ProfileAvatar } from "@/features/profiles/components/ProfileAvatar";
@@ -57,6 +58,7 @@ export function TeamMembers({ team, action }: { team: Team; action?: (memberId: 
 }
 
 function TeamsSection({ mission }: { mission: Mission }) {
+    const confirm = useConfirm();
     const requireLogin = useLoginGuard();
     const refresh = useRefresh(mission.id);
     const teams = useQuery(teamsQuery(mission.id)).data ?? [];
@@ -158,7 +160,7 @@ function TeamsSection({ mission }: { mission: Mission }) {
                                     {team.is_member ? (
                                         canChange && !team.has_submission && (
                                             <button type="button" disabled={busy === team.id}
-                                                onClick={() => { if (window.confirm(`Quitter l’équipe ${team.name} ?`)) void run(team.id, () => leaveTeam(team.id)); }}
+                                                onClick={async () => { if (await confirm({ title: `Quitter l’équipe ${team.name} ?`, confirmLabel: "Quitter", destructive: true })) void run(team.id, () => leaveTeam(team.id)); }}
                                                 className="shrink-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:text-red-700">
                                                 Quitter
                                             </button>
@@ -306,6 +308,7 @@ export function SubmissionCard({ submission, actions, showScore = true }: { subm
 }
 
 function MySubmission({ mission }: { mission: Mission }) {
+    const confirm = useConfirm();
     const refresh = useRefresh(mission.id);
     const list = useQuery(submissionsQuery(mission.id)).data ?? [];
     const [editing, setEditing] = useState(false);
@@ -317,7 +320,7 @@ function MySubmission({ mission }: { mission: Mission }) {
     const needsTeam = mission.participation_format === "team" && !participation?.team;
 
     const withdraw = async () => {
-        if (!mine || !window.confirm("Retirer la soumission ? Vous pourrez en déposer une nouvelle avant la date limite.")) return;
+        if (!mine || !(await confirm({ title: "Retirer la soumission ?", description: "Vous pourrez en déposer une nouvelle avant la date limite.", confirmLabel: "Retirer", destructive: true }))) return;
         setBusy(true);
         try {
             await withdrawSubmission(mine.id);

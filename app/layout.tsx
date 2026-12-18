@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/toast";
 import { NavigationProgress } from "@/components/shared/NavigationProgress";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { QueryProvider } from "@/components/shared/QueryProvider";
+import { ConfirmProvider } from "@/components/shared/ConfirmDialog";
 
 // Polices hébergées dans app/fonts : aucune requête vers Google au build, en dev ni chez l'utilisateur.
 // Chaque `variable` remplace la variable du même nom du thème Tailwind (globals.css) :
@@ -52,7 +53,9 @@ export default function RootLayout({
         <NavigationProgress>
           <MotionProvider>
             <QueryProvider>
-              <main className="min-h-[calc(100vh-14rem)]">{children}</main>
+              <ConfirmProvider>
+                <main className="min-h-[calc(100vh-14rem)]">{children}</main>
+              </ConfirmProvider>
               <Toaster />
             </QueryProvider>
           </MotionProvider>
