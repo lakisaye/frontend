@@ -37,7 +37,7 @@ export const PRIVACY: LegalDocumentData = {
                         items={[
                             <><strong>Compte</strong> : nom d&apos;utilisateur, adresse e-mail, mot de passe (stocké uniquement sous forme chiffrée irréversible), date et version des conditions acceptées.</>,
                             <><strong>Profil</strong> : prénom, nom, titre, présentation, localisation, photo, compétences et liens que vous choisissez d&apos;ajouter.</>,
-                            <><strong>Accueil (onboarding)</strong> : type de compte (développeur, entrepreneur), niveau d&apos;expérience, ce que vous recherchez, disponibilité.</>,
+                            <><strong>Accueil (onboarding)</strong> : type de compte (développeur, informaticien, entrepreneur), domaines informatiques, niveau d&apos;expérience, ce que vous recherchez, disponibilité.</>,
                             <><strong>Entreprise et besoins</strong> : nom, secteur, taille, site web et localisation de l&apos;entreprise ; besoins de projet (objectifs, mode de collaboration, délai).</>,
                             <><strong>Contenus et activité</strong> : publications, commentaires, réactions, abonnements, communautés, questions-réponses, projets, API publiées, avis, discussions et collections.</>,
                         ]}

@@ -3482,9 +3482,10 @@ export interface components {
          * @description * `developer` - Développeur
          *     * `entrepreneur` - Entrepreneur
          *     * `both` - Développeur et entrepreneur
+         *     * `it_professional` - Informaticien
          * @enum {string}
          */
-        AccountTypeEnum: "developer" | "entrepreneur" | "both";
+        AccountTypeEnum: "developer" | "entrepreneur" | "both" | "it_professional";
         Achievement: {
             /** Format: uuid */
             readonly id: string;
@@ -4830,6 +4831,20 @@ export interface components {
          * @enum {string}
          */
         InviteRoleEnum: "member" | "admin";
+        /**
+         * @description * `general` - Informatique générale
+         *     * `networks` - Réseaux & télécoms
+         *     * `systems` - Systèmes & administration
+         *     * `cybersecurity` - Cybersécurité
+         *     * `cloud_devops` - Cloud & DevOps
+         *     * `databases` - Bases de données
+         *     * `data` - Données & BI
+         *     * `support` - Support & assistance
+         *     * `hardware` - Maintenance & matériel
+         *     * `it_management` - Pilotage du SI
+         * @enum {string}
+         */
+        ItDomainsEnum: "general" | "networks" | "systems" | "cybersecurity" | "cloud_devops" | "databases" | "data" | "support" | "hardware" | "it_management";
         /** @description Fiche complète d'une offre. */
         Job: {
             /** Format: uuid */
@@ -5989,6 +6004,7 @@ export interface components {
             /** @default false */
             open_to_opportunities: boolean;
             looking_for?: components["schemas"]["LookingForEnum"][];
+            it_domains?: components["schemas"]["ItDomainsEnum"][];
             company?: components["schemas"]["OnboardingCompanyRequest"] | null;
             need?: components["schemas"]["OnboardingNeedRequest"] | null;
         };
@@ -7291,6 +7307,7 @@ export interface components {
              * @description Affiche un badge « Disponible » sur le profil.
              */
             open_to_opportunities?: boolean;
+            readonly it_domains: components["schemas"]["ItDomainsEnum"][];
             readonly key_skills: components["schemas"]["KeySkill"][];
             readonly skills: components["schemas"]["ProfileSkill"][];
             readonly general_skills: components["schemas"]["GeneralSkill"][];

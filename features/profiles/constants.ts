@@ -1,4 +1,5 @@
 import type {
+    ItDomain,
     AchievementKind,
     BannerTone,
     CertificationKind,
@@ -149,4 +150,22 @@ export function initials(name: string): string {
     const words = name.trim().split(/\s+/).filter(Boolean);
     const letters = words.length >= 2 ? words[0][0] + words[1][0] : (words[0] ?? "?").slice(0, 2);
     return letters.toUpperCase();
+}
+
+/** Domaines d'un informaticien (mêmes valeurs que `ItDomain`, backend). */
+export const IT_DOMAINS: { value: ItDomain; label: string; hint: string }[] = [
+    { value: "general", label: "Informatique générale", hint: "Polyvalent·e : postes, bureautique, réseau local, dépannage" },
+    { value: "networks", label: "Réseaux & télécoms", hint: "LAN/WAN, routage, Wi-Fi, VoIP" },
+    { value: "systems", label: "Systèmes & administration", hint: "Windows Server, Linux, virtualisation" },
+    { value: "cybersecurity", label: "Cybersécurité", hint: "Pare-feu, audits, gestion des accès" },
+    { value: "cloud_devops", label: "Cloud & DevOps", hint: "AWS, Azure, conteneurs, CI/CD" },
+    { value: "databases", label: "Bases de données", hint: "Administration, sauvegardes, performances" },
+    { value: "data", label: "Données & BI", hint: "Tableaux de bord, reporting, analyse" },
+    { value: "support", label: "Support & assistance", hint: "Helpdesk, assistance aux utilisateurs" },
+    { value: "hardware", label: "Maintenance & matériel", hint: "Postes, serveurs, imprimantes, câblage" },
+    { value: "it_management", label: "Pilotage du SI", hint: "Gestion de parc, projets IT, prestataires" },
+];
+
+export function itDomainLabel(value: string): string {
+    return IT_DOMAINS.find((domain) => domain.value === value)?.label ?? value;
 }

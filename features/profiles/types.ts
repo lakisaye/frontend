@@ -25,6 +25,7 @@ export type Certification = Schemas["Certification"];
 export type CertificationInput = Schemas["CertificationRequest"];
 export type CertificationKind = Schemas["CertificationKindEnum"];
 export type KeySkill = Schemas["KeySkill"];
+export type ItDomain = Schemas["ItDomainsEnum"];
 export type KeySkillInput = Schemas["KeySkillRequest"];
 
 /** Sections ordonnables du profil (glisser-déposer). */

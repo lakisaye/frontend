@@ -26,13 +26,22 @@ describe("sections du profil", () => {
     it("propose de remplir une section vide à son propriétaire", async () => {
         const onEdit = vi.fn();
         const profile = {
-            bio: "", is_owner: true, company: "", location: "",
+            bio: "", is_owner: true, company: "", location: "", it_domains: [],
             user: { id: "u", username: "ada", display_name: "ada", date_joined: "2026-01-15T10:00:00Z" },
         } as unknown as Profile;
         render(<AboutSection profile={profile} onEdit={onEdit} />);
         expect(screen.getByText("Membre depuis janvier 2026")).toBeTruthy();
         await userEvent.click(screen.getByRole("button", { name: /Présentez-vous/ }));
         expect(onEdit).toHaveBeenCalled();
+    });
+
+    it("affiche les domaines d'un informaticien dans la présentation", () => {
+        const profile = {
+            bio: "Admin réseaux.", is_owner: false, company: "", location: "", it_domains: ["networks", "cybersecurity"],
+            user: { id: "u", username: "ada", display_name: "ada", date_joined: "2026-01-15T10:00:00Z" },
+        } as unknown as Profile;
+        render(<AboutSection profile={profile} onEdit={() => {}} />);
+        expect(screen.getByText("Réseaux & télécoms · Cybersécurité")).toBeTruthy();
     });
 
     it("affiche le niveau des compétences de façon accessible", () => {

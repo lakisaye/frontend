@@ -1,22 +1,33 @@
 "use client";
 
 import {
+    BarChart3,
     Briefcase,
     Building2,
+    Cloud,
     Code2,
+    Database,
     Globe,
+    Headset,
     Layers,
     Lightbulb,
     Link2,
     MapPin,
+    Monitor,
+    Network,
     Plug,
+    Server,
+    ServerCog,
+    ShieldCheck,
     ShoppingBag,
     Smartphone,
     Workflow,
+    Wrench,
     X,
 } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
 
+import { IT_DOMAINS, itDomainLabel } from "@/features/profiles/constants";
 import { TechnologyPicker, type SelectedTechnology } from "@/features/technologies";
 import { cn } from "@/lib/utils";
 
@@ -51,32 +62,39 @@ const ROLE_CHOICES: {
     perks: string[];
     icon: ComponentType<{ className?: string }>;
 }[] = [
-    {
-        value: "developer",
-        title: "Je développe",
-        description: "Développeur·se, étudiant·e ou professionnel·le du numérique.",
-        perks: ["Portfolio technique", "Collectifs & entraide", "Opportunités ciblées"],
-        icon: Code2,
-    },
-    {
-        value: "entrepreneur",
-        title: "Je cherche des développeurs",
-        description: "Entrepreneur·e ou porteur·se de projet, sans connaissances techniques requises.",
-        perks: ["Page entreprise", "Décrire votre besoin", "Profils recommandés"],
-        icon: Briefcase,
-    },
-    {
-        value: "both",
-        title: "Les deux",
-        description: "Fondateur·rice technique, freelance qui monte son studio, CTO…",
-        perks: ["Profil développeur", "Page entreprise", "Recrutement"],
-        icon: Layers,
-    },
-];
+        {
+            value: "developer",
+            title: "Je développe",
+            description: "Développeur·se, étudiant·e ou professionnel·le du numérique.",
+            perks: ["Portfolio technique", "Collectifs & entraide", "Opportunités ciblées"],
+            icon: Code2,
+        },
+        {
+            value: "it_professional",
+            title: "Je suis informaticien·ne",
+            description: "Réseaux, systèmes, cybersécurité, cloud, support… sans forcément développer.",
+            perks: ["Domaines d'expertise", "Outils & technologies", "Missions et emplois IT"],
+            icon: Server,
+        },
+        {
+            value: "entrepreneur",
+            title: "Je suis recruteur·se",
+            description: "Entrepreneur·e ou porteur·se de projet, sans connaissances techniques requises.",
+            perks: ["Page entreprise", "Décrire votre besoin", "Profils recommandés"],
+            icon: Briefcase,
+        },
+        {
+            value: "both",
+            title: "Je fais tout",
+            description: "Fondateur·rice technique, freelance qui monte son studio, CTO…",
+            perks: ["Profil développeur", "Page entreprise", "Recrutement"],
+            icon: Layers,
+        },
+    ];
 
 export function RoleStep({ state, update }: StepProps) {
     return (
-        <div role="radiogroup" aria-label="Type de compte" className="grid gap-3 md:grid-cols-3">
+        <div role="radiogroup" aria-label="Type de compte" className="grid gap-3 md:grid-cols-2">
             {ROLE_CHOICES.map((choice) => {
                 const selected = state.accountType === choice.value;
                 const Icon = choice.icon;
@@ -135,6 +153,7 @@ export function RoleStep({ state, update }: StepProps) {
 
 export function IdentityStep({ state, update }: StepProps) {
     const isEntrepreneur = state.accountType === "entrepreneur";
+    const isItProfessional = state.accountType === "it_professional";
     return (
         <div className="space-y-5">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -145,7 +164,7 @@ export function IdentityStep({ state, update }: StepProps) {
                 label={isEntrepreneur ? "Votre fonction" : "Titre professionnel"}
                 value={state.headline}
                 onChange={(headline) => update({ headline })}
-                placeholder={isEntrepreneur ? "Fondatrice de Mbote Market" : "Développeuse backend Python & API"}
+                placeholder={isEntrepreneur ? "Fondatrice de Mbote Market" : isItProfessional ? "Administrateur systèmes & réseaux" : "Développeuse backend Python & API"}
                 maxLength={120}
             />
             <TextField
@@ -171,7 +190,42 @@ export function IdentityStep({ state, update }: StepProps) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Compétences (développeur)                                           */
+/* Domaines (informaticien)                                            */
+/* ------------------------------------------------------------------ */
+
+const DOMAIN_ICONS: Record<string, ComponentType<{ className?: string }>> = {
+    general: Monitor,
+    networks: Network,
+    systems: ServerCog,
+    cybersecurity: ShieldCheck,
+    cloud_devops: Cloud,
+    databases: Database,
+    data: BarChart3,
+    support: Headset,
+    hardware: Wrench,
+    it_management: Briefcase,
+};
+
+export function DomainsStep({ state, update }: StepProps) {
+    return (
+        <ChoiceGroup legend="Domaines d'intervention" hint="Au moins un, plusieurs choix possibles." className="grid gap-2.5 sm:grid-cols-2">
+            {IT_DOMAINS.map((domain) => (
+                <OptionCard
+                    key={domain.value}
+                    multiple
+                    icon={DOMAIN_ICONS[domain.value]}
+                    label={domain.label}
+                    hint={domain.hint}
+                    selected={state.itDomains.includes(domain.value)}
+                    onSelect={() => update({ itDomains: toggleValue(state.itDomains, domain.value) })}
+                />
+            ))}
+        </ChoiceGroup>
+    );
+}
+
+/* ------------------------------------------------------------------ */
+/* Compétences (développeur, informaticien)                            */
 /* ------------------------------------------------------------------ */
 
 export function SkillsStep({ state, update }: StepProps) {
@@ -192,7 +246,9 @@ export function SkillsStep({ state, update }: StepProps) {
                 value={state.skills.map((skill) => skill.technology)}
                 onChange={setTechnologies}
                 max={10}
-                placeholder="Python, React, Flutter, PostgreSQL…"
+                placeholder={state.accountType === "it_professional"
+                    ? "Linux, Windows Server, Cisco, AWS, PostgreSQL…"
+                    : "Python, React, Flutter, PostgreSQL…"}
             />
 
             {state.skills.length > 0 ? (
@@ -428,9 +484,9 @@ export function NeedStep({ state, update }: StepProps) {
 /* Récapitulatif                                                       */
 /* ------------------------------------------------------------------ */
 
-export function RecapStep({ state, goTo }: StepProps & { goTo: (step: "identity" | "skills" | "situation" | "company" | "need") => void }) {
+export function RecapStep({ state, goTo }: StepProps & { goTo: (step: "identity" | "domains" | "skills" | "situation" | "company" | "need") => void }) {
     const isDeveloper = state.accountType !== "entrepreneur";
-    const isEntrepreneur = state.accountType !== "developer";
+    const isEntrepreneur = state.accountType === "entrepreneur" || state.accountType === "both";
     const fullName = `${state.firstName} ${state.lastName}`.trim();
 
     return (
@@ -439,6 +495,11 @@ export function RecapStep({ state, goTo }: StepProps & { goTo: (step: "identity"
                 {fullName || <Empty />}
                 {state.headline && <span className="block text-slate-500">{state.headline}</span>}
             </RecapRow>
+            {state.accountType === "it_professional" && (
+                <RecapRow label="Domaines" onEdit={() => goTo("domains")}>
+                    {state.itDomains.length ? state.itDomains.map(itDomainLabel).join(", ") : <Empty />}
+                </RecapRow>
+            )}
             {isDeveloper && (
                 <>
                     <RecapRow label="Compétences" onEdit={() => goTo("skills")}>

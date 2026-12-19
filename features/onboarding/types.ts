@@ -7,7 +7,7 @@ import type { SelectedTechnology } from "@/features/technologies";
  * elles devront être reprises à l'identique par le backend quand l'onboarding sera enregistré.
  */
 
-export type AccountType = "developer" | "entrepreneur" | "both";
+export type AccountType = "developer" | "it_professional" | "entrepreneur" | "both";
 export type SkillLevel = "learning" | "intermediate" | "advanced" | "expert";
 export type ExperienceLevel = "student" | "junior" | "confirmed" | "senior";
 
@@ -29,6 +29,8 @@ export interface OnboardingState {
     experience: ExperienceLevel | null;
     openToOpportunities: boolean;
     lookingFor: string[];
+    // Informaticien
+    itDomains: string[];
     // Entrepreneur
     hasCompany: boolean;
     companyName: string;
@@ -51,6 +53,7 @@ export const INITIAL_STATE: OnboardingState = {
     experience: null,
     openToOpportunities: false,
     lookingFor: [],
+    itDomains: [],
     hasCompany: true,
     companyName: "",
     companySector: "",
@@ -61,7 +64,7 @@ export const INITIAL_STATE: OnboardingState = {
     needTimeline: "",
 };
 
-export type StepId = "role" | "identity" | "skills" | "situation" | "company" | "need" | "recap";
+export type StepId = "role" | "identity" | "domains" | "skills" | "situation" | "company" | "need" | "recap";
 
 export interface StepMeta {
     id: StepId;
@@ -82,6 +85,12 @@ export const STEP_META: Record<StepId, StepMeta> = {
         label: "Identité",
         title: "Présentez-vous",
         description: "Ces informations apparaissent sur votre profil public.",
+    },
+    domains: {
+        id: "domains",
+        label: "Domaines",
+        title: "Vos domaines en informatique",
+        description: "Choisissez les domaines dans lesquels vous intervenez : ils orientent les missions et les membres proposés.",
     },
     skills: {
         id: "skills",
@@ -122,6 +131,8 @@ export function stepsFor(accountType: AccountType | null): StepId[] {
             return ["role", "identity", "company", "need", "recap"];
         case "both":
             return ["role", "identity", "skills", "situation", "company", "recap"];
+        case "it_professional":
+            return ["role", "identity", "domains", "skills", "situation", "recap"];
         default:
             return ["role", "identity", "skills", "situation", "recap"];
     }

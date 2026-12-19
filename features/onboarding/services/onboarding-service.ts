@@ -28,7 +28,7 @@ export function skipOnboarding() {
 export function buildOnboardingPayload(state: OnboardingState): OnboardingRequest {
     if (!state.accountType) throw new Error("Type de compte manquant.");
     const isDeveloper = state.accountType !== "entrepreneur";
-    const isEntrepreneur = state.accountType !== "developer";
+    const isEntrepreneur = state.accountType === "entrepreneur" || state.accountType === "both";
 
     const payload: OnboardingRequest = {
         account_type: state.accountType,
@@ -44,6 +44,10 @@ export function buildOnboardingPayload(state: OnboardingState): OnboardingReques
         payload.skills = state.skills.map((skill) => ({ technology: skill.technology.id, level: skill.level }));
         payload.experience_level = (state.experience ?? "") as OnboardingRequest["experience_level"];
         payload.looking_for = state.lookingFor as OnboardingRequest["looking_for"];
+    }
+
+    if (state.accountType === "it_professional") {
+        payload.it_domains = state.itDomains as OnboardingRequest["it_domains"];
     }
 
     if (isEntrepreneur) {
@@ -83,6 +87,7 @@ const FIELD_INFO: Record<string, { label: string; step: StepId }> = {
     headline: { label: "Titre", step: "identity" },
     location: { label: "Localisation", step: "identity" },
     bio: { label: "Présentation", step: "identity" },
+    it_domains: { label: "Domaines", step: "domains" },
     skills: { label: "Compétences", step: "skills" },
     experience_level: { label: "Niveau d'expérience", step: "situation" },
     looking_for: { label: "Ce que vous recherchez", step: "situation" },

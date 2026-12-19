@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTwoWaySticky } from "@/lib/hooks/use-two-way-sticky";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, Check, Eye, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Eye, ShieldCheck } from "lucide-react";
 import { m } from "motion/react";
 
 import { useSession } from "@/features/auth/components/SessionProvider";
@@ -22,6 +22,7 @@ import { INITIAL_STATE, STEP_META, stepsFor, type OnboardingState, type StepId }
 import { ProfilePreview } from "./ProfilePreview";
 import {
     CompanyStep,
+    DomainsStep,
     IdentityStep,
     NeedStep,
     RecapStep,
@@ -34,6 +35,7 @@ import {
 function canContinue(step: StepId, state: OnboardingState): boolean {
     if (step === "role") return state.accountType !== null;
     if (step === "identity") return state.firstName.trim().length > 0 && state.lastName.trim().length > 0;
+    if (step === "domains") return state.itDomains.length > 0;
     if (step === "company") return !state.hasCompany || state.companyName.trim().length > 0;
     return true;
 }
@@ -43,8 +45,8 @@ function canContinue(step: StepId, state: OnboardingState): boolean {
  *
  * Mise en page dédiée, distincte des écrans d'authentification :
  * barre supérieure + progression, étapes à gauche, formulaire au centre,
- * aperçu du profil en direct à droite. Deux parcours (développeur / entrepreneur)
- * choisis à la première étape.
+ * aperçu du profil en direct à droite. Quatre parcours (développeur, informaticien,
+ * entrepreneur, les deux) choisis à la première étape.
  */
 export function OnboardingWizard() {
     const { user } = useSession();
@@ -237,7 +239,6 @@ export function OnboardingWizard() {
                         animate={{ opacity: 1, y: 0 }}
                         className="p-5 sm:p-8"
                     >
-                        <p className="text-xs font-semibold tracking-wide text-blue-700 uppercase">{meta.label}</p>
                         <h1
                             id="onboarding-title"
                             ref={headingRef}
@@ -259,6 +260,7 @@ export function OnboardingWizard() {
                         <div className="mt-7">
                             {currentStep === "role" && <RoleStep {...stepProps} />}
                             {currentStep === "identity" && <IdentityStep {...stepProps} />}
+                            {currentStep === "domains" && <DomainsStep {...stepProps} />}
                             {currentStep === "skills" && <SkillsStep {...stepProps} />}
                             {currentStep === "situation" && <SituationStep {...stepProps} />}
                             {currentStep === "company" && <CompanyStep {...stepProps} />}
@@ -294,7 +296,7 @@ export function OnboardingWizard() {
                                 {isLast ? (
                                     submitting
                                         ? <>Enregistrement…</>
-                                        : <><Sparkles className="size-4" /> Terminer et ouvrir Sangisa</>
+                                        : <>Terminer et ouvrir Sangisa</>
                                 ) : (
                                     <>Continuer <ArrowRight className="size-4" /></>
                                 )}

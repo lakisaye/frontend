@@ -13,8 +13,11 @@ export async function formReady(page: Page, field: string) {
     await expect(page.locator(field)).toHaveCount(1);
 }
 
-/** Inscription par l'interface + saisie du code e-mail (lu dans la session Django). */
-export async function signupAndVerify(page: Page, username: string, password = PASSWORD) {
+/**
+ * Inscription par l'interface + saisie du code e-mail (lu dans la session Django).
+ * Par défaut l'onboarding est passé ; `keepOnboarding` s'arrête sur sa première étape.
+ */
+export async function signupAndVerify(page: Page, username: string, password = PASSWORD, { keepOnboarding = false } = {}) {
     await page.goto("/register");
     await formReady(page, "#username");
     await page.locator("#username").fill(username);
@@ -29,6 +32,7 @@ export async function signupAndVerify(page: Page, username: string, password = P
     await page.locator("#otp-verification").fill(await pendingCode(page.context()));
     await page.getByRole("button", { name: "Valider et continuer" }).click();
     await page.waitForURL("**/onboarding");
+    if (keepOnboarding) return;
     // Compte prêt à l'emploi : on passe l'onboarding (sinon chaque connexion y ramène).
     await page.getByRole("button", { name: /^Passer/ }).click();
     await page.waitForURL("**/home");

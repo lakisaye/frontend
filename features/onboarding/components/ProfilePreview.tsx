@@ -4,6 +4,8 @@ import { Briefcase, Building2, MapPin, Sparkles } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
+import { itDomainLabel } from "@/features/profiles/constants";
+
 import { COMPANY_SECTORS, EXPERIENCE_LEVELS, NEED_GOALS, labelOf, type OnboardingState } from "../types";
 
 function initialsFrom(first: string, last: string, fallback: string): string {
@@ -51,6 +53,25 @@ export function ProfilePreview({ state, username }: { state: OnboardingState; us
                         )}
                         {experience && !isEntrepreneur && (
                             <span className="inline-flex items-center gap-1"><Briefcase className="size-3.5" />{experience}</span>
+                        )}
+                    </div>
+                )}
+
+                {state.accountType === "it_professional" && (
+                    <div className="mt-4 border-t border-slate-100 pt-3">
+                        <p className="text-[11px] font-semibold tracking-wide text-slate-400 uppercase">Domaines</p>
+                        {state.itDomains.length > 0 ? (
+                            <div className="mt-2 flex flex-wrap gap-1.5">
+                                {state.itDomains.map((domain) => (
+                                    <span key={domain} className="rounded-md bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-800">
+                                        {itDomainLabel(domain)}
+                                    </span>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="mt-2 flex gap-1.5">
+                                {[18, 12].map((width) => <span key={width} className="h-5 rounded-md bg-slate-100" style={{ width: `${width * 4}px` }} />)}
+                            </div>
                         )}
                     </div>
                 )}

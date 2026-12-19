@@ -7,8 +7,8 @@ import {
     BookOpen,
     Briefcase,
     Building2,
-    CircleCheck,
     CalendarDays,
+    CircleCheck,
     ExternalLink,
     GraduationCap,
     MapPin,
@@ -16,11 +16,12 @@ import {
     Pencil,
     Plus,
     Rocket,
+    Server,
     Sparkles,
     type LucideIcon,
 } from "lucide-react";
 
-import { formatPeriod, formatYears, memberSince, SKILL_LEVELS } from "../constants";
+import { formatPeriod, formatYears, itDomainLabel, memberSince, SKILL_LEVELS } from "../constants";
 import type {
     Achievement,
     AchievementKind,
@@ -142,6 +143,13 @@ export function AboutSection({ profile, onEdit }: { profile: Profile; onEdit: ()
                         <Building2 className="size-3.5 shrink-0 text-slate-400" aria-hidden="true" />
                         <dt className="sr-only">Entreprise</dt>
                         <dd className="font-medium text-slate-800">{profile.company}</dd>
+                    </div>
+                )}
+                {profile.it_domains.length > 0 && (
+                    <div className="flex items-start gap-2">
+                        <Server className="mt-0.5 size-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                        <dt className="sr-only">Domaines informatiques</dt>
+                        <dd>{profile.it_domains.map(itDomainLabel).join(" · ")}</dd>
                     </div>
                 )}
                 {profile.location && (

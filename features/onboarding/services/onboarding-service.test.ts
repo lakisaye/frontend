@@ -61,6 +61,31 @@ describe("buildOnboardingPayload", () => {
         expect(payload.company).toBeNull();
     });
 
+    it("informaticien : domaines, compétences et situation, ni entreprise ni besoin", () => {
+        const payload = buildOnboardingPayload(state({
+            accountType: "it_professional",
+            itDomains: ["networks", "cybersecurity"],
+            skills: [{ technology: tech, level: "advanced" }],
+            experience: "confirmed",
+            openToOpportunities: true,
+            companyName: "Ignorée",
+            needGoals: ["website"],
+        }));
+        expect(payload).toMatchObject({
+            account_type: "it_professional",
+            it_domains: ["networks", "cybersecurity"],
+            skills: [{ technology: "t-1", level: "advanced" }],
+            experience_level: "confirmed",
+            open_to_opportunities: true,
+        });
+        expect(payload).not.toHaveProperty("company");
+        expect(payload).not.toHaveProperty("need");
+    });
+
+    it("les domaines ne partent qu'avec le parcours informaticien", () => {
+        expect(buildOnboardingPayload(state({ accountType: "developer", itDomains: ["networks"] }))).not.toHaveProperty("it_domains");
+    });
+
     it("les deux : compétences et entreprise, pas de besoin", () => {
         const payload = buildOnboardingPayload(state({ accountType: "both", companyName: "Studio" }));
         expect(payload.skills).toEqual([]);
