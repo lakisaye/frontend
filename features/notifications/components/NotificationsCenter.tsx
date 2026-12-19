@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { CATEGORY_META, dateGroup, type DateGroup, NOTIFICATION_FILTERS } from "../constants";
 import {
@@ -157,14 +158,14 @@ export function NotificationsCenter() {
                     {/* Liste */}
                     <div className="mt-6 space-y-6" aria-busy={loading}>
                         {loading ? (
-                            <div className="space-y-3" aria-label="Chargement des notifications">
+                            <div role="status" className="space-y-3" aria-label="Chargement des notifications">
                                 {[0, 1, 2].map((i) => (
-                                    <div key={i} className="flex animate-pulse gap-3 surface p-5">
-                                        <span className="size-11 rounded-full bg-slate-200" />
-                                        <span className="flex-1 space-y-2">
-                                            <span className="block h-3 w-3/4 rounded bg-slate-200" />
-                                            <span className="block h-3 w-1/3 rounded bg-slate-100" />
-                                        </span>
+                                    <div key={i} className="flex gap-3 surface p-5">
+                                        <Skeleton className="size-11 rounded-full" />
+                                        <div className="flex-1 space-y-2">
+                                            <Skeleton className="h-3 w-3/4 rounded" />
+                                            <Skeleton className="h-3 w-1/3 rounded" />
+                                        </div>
                                     </div>
                                 ))}
                             </div>

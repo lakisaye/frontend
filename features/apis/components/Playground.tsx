@@ -14,6 +14,7 @@ import { OptionSelect } from "@/components/shared/OptionSelect";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/shared/skeletons";
 import { Hint } from "@/components/shared/Hint";
+import { Switch } from "@/components/ui/switch";
 import { getErrorMessage } from "@/lib/api/errors";
 
 import { METHOD_BADGE } from "../constants";
@@ -391,8 +392,8 @@ function PairsEditor({ items, onChange, addLabel }: { items: KeyValue[]; onChang
             {items.length === 0 && <p className="py-1 text-xs text-slate-500">Aucune entrée.</p>}
             {items.map((item) => (
                 <div key={item.id} className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
-                    <input type="checkbox" checked={item.enabled} onChange={(e) => update(item.id, { enabled: e.target.checked })}
-                        aria-label={`Envoyer ${item.key || "cette ligne"}`} className="size-4 rounded border-slate-300 text-blue-700" />
+                    <Switch checked={item.enabled} onCheckedChange={(checked) => update(item.id, { enabled: checked })}
+                        aria-label={`Envoyer ${item.key || "cette ligne"}`} />
                     <input type="text" value={item.key} onChange={(e) => update(item.id, { key: e.target.value })} placeholder="Clé" aria-label="Clé"
                         className={`${input} min-w-0 flex-1`} />
                     <input type="text" value={item.value} onChange={(e) => update(item.id, { value: e.target.value })} placeholder="Valeur" aria-label="Valeur"

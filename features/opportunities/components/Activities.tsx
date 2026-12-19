@@ -6,6 +6,7 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import { AlertCircle, Briefcase, Calendar, ExternalLink, FileText, Kanban, MapPin, Paperclip, Undo2 } from "lucide-react";
 
 import { useConfirm } from "@/components/shared/ConfirmDialog";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { OrganizationLogo } from "@/features/organizations/components/OrganizationLogo";
 import { refreshNotificationCounts } from "@/features/notifications";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -80,7 +81,7 @@ function ApplicationItem({ application }: { application: MyApplication }) {
     };
 
     return (
-        <article className="surface p-6">
+        <Collapsible open={open} onOpenChange={setOpen} render={<article className="surface p-6" />}>
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                 <div className="flex min-w-0 items-start gap-3">
                     <OrganizationLogo name={job.organization.name} src={job.organization.logo} size="md" />
@@ -108,7 +109,7 @@ function ApplicationItem({ application }: { application: MyApplication }) {
                 <ApplicationTimeline application={application} />
             </div>
 
-            {open && (
+            <CollapsibleContent>
                 <div className="mt-4 space-y-3 border-t border-slate-100 pt-3 text-xs">
                     <div className="flex flex-wrap gap-2">
                         {application.cv_url && (
@@ -143,15 +144,14 @@ function ApplicationItem({ application }: { application: MyApplication }) {
                         </div>
                     ))}
                 </div>
-            )}
+            </CollapsibleContent>
 
             {error && <p role="alert" className="mt-3 flex items-center gap-1.5 text-xs text-red-600"><AlertCircle className="size-3.5" /> {error}</p>}
 
             <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-slate-100 pt-3">
-                <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
-                    className="text-xs font-semibold text-blue-700 hover:underline">
+                <CollapsibleTrigger className="text-xs font-semibold text-blue-700 hover:underline">
                     {open ? "Masquer mon dossier" : "Voir mon dossier"}
-                </button>
+                </CollapsibleTrigger>
                 {application.can_withdraw && (
                     <button type="button" onClick={withdraw} disabled={busy}
                         className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-red-700 disabled:opacity-60">
@@ -159,7 +159,7 @@ function ApplicationItem({ application }: { application: MyApplication }) {
                     </button>
                 )}
             </div>
-        </article>
+        </Collapsible>
     );
 }
 

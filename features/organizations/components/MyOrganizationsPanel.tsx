@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { Check, Lock, Mail, X } from "lucide-react";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { getErrorMessage } from "@/lib/api/errors";
 
 import { ROLE_LABELS } from "../constants";
@@ -39,7 +40,7 @@ export function MyOrganizationsPanel() {
     };
 
     if (memberships === null && !error) {
-        return <div className="h-24 animate-pulse rounded-xl bg-slate-100" aria-label="Chargement de vos organisations" />;
+        return <div role="status" aria-label="Chargement de vos organisations"><Skeleton className="h-24 rounded-xl" /></div>;
     }
 
     return (

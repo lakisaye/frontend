@@ -65,7 +65,7 @@ function SortableRow<T extends { id: string }>({ item, renderItem }: { item: T; 
     );
     return (
         <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }}
-            className={isDragging ? "relative z-10 rounded-xl bg-white opacity-90 shadow-lg" : undefined}>
+            className={isDragging ? "relative z-10 rounded-lg bg-white opacity-90 shadow-lg" : undefined}>
             {renderItem(item, handle)}
         </li>
     );

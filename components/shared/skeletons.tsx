@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 /**
@@ -11,10 +12,8 @@ import { cn } from "@/lib/utils";
  * s'installe sans saut de mise en page.
  */
 
-/** Bloc gris avec reflet animé (voir `.skeleton` dans globals.css). */
-export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden="true" className={cn("skeleton rounded-lg", className)} />;
-}
+/** Bloc gris avec reflet animé : le Skeleton de shadcn, habillé du `.skeleton` de globals.css. */
+export { Skeleton };
 
 /** Conteneur commun : apparition douce, annonce aux lecteurs d'écran. */
 function SkeletonPage({ label, className, children }: { label: string; className?: string; children: ReactNode }) {

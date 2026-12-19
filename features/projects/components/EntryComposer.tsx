@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Code2, Send } from "lucide-react";
 
 import { Hint } from "@/components/shared/Hint";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import type { Post } from "@/features/posts";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
@@ -59,8 +60,9 @@ export function EntryComposer({ slug, onPublished, initialKind = "evolution", ba
     const firstError = errors.title ?? errors.content ?? errors.test_url ?? errors.version_tag ?? errors.code ?? errors.detail;
 
     return (
-        <form onSubmit={(e) => void submit(e)} aria-label="Publier une mise à jour du projet"
-            className={bare ? "space-y-3.5" : "space-y-3.5 surface p-5"}>
+        <Collapsible open={showCode} onOpenChange={setShowCode}
+            render={<form onSubmit={(e) => void submit(e)} aria-label="Publier une mise à jour du projet"
+                className={bare ? "space-y-3.5" : "space-y-3.5 surface p-5"} />}>
             {!bare && (
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="font-display text-sm font-semibold text-slate-900">Publier une mise à jour sur ce projet</h2>
@@ -100,7 +102,7 @@ export function EntryComposer({ slug, onPublished, initialKind = "evolution", ba
                 placeholder="Décrivez l'évolution, le problème rencontré, les identifiants de test ou mentionnez un développeur (@…)…"
                 aria-label="Description de l'entrée" className={`${input} w-full p-3 text-sm`} />
 
-            {showCode && (
+            <CollapsibleContent>
                 <div className="space-y-2">
                     <input type="text" maxLength={80} value={filename} onChange={(e) => setFilename(e.target.value)}
                         placeholder="Fichier ou source (ex : sync.log)" aria-label="Nom du fichier" className={`${input} w-full font-mono`} />
@@ -108,21 +110,20 @@ export function EntryComposer({ slug, onPublished, initialKind = "evolution", ba
                         placeholder="Collez une trace d'erreur, un patch ou un extrait de code…" aria-label="Code ou log"
                         className="w-full rounded-lg border border-slate-800 bg-slate-950 p-3 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none" />
                 </div>
-            )}
+            </CollapsibleContent>
 
             {firstError && <p role="alert" className="text-xs text-red-600">{firstError}</p>}
 
             <div className="flex items-center justify-between pt-1">
-                <button type="button" onClick={() => setShowCode((v) => !v)} aria-expanded={showCode}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900">
+                <CollapsibleTrigger className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900">
                     <Code2 className="size-4 text-blue-700" aria-hidden="true" />
                     {showCode ? "Retirer le code / log" : "Joindre un extrait de code ou log"}
-                </button>
+                </CollapsibleTrigger>
                 <button type="submit" disabled={pending || !title.trim() || !content.trim()}
                     className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500">
                     <Send className="size-3.5" aria-hidden="true" /> Publier sur le projet
                 </button>
             </div>
-        </form>
+        </Collapsible>
     );
 }

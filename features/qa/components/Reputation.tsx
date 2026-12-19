@@ -3,6 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Award, CheckCircle2, HelpCircle, MessageSquare } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
+import { Hint } from "@/components/shared/Hint";
 import { useSession } from "@/features/auth/components/SessionProvider";
 
 import { reputationLevel } from "../constants";
@@ -12,10 +14,12 @@ import { memberQaQuery } from "../queries";
 export function ReputationBadge({ reputation }: { reputation: number }) {
     const level = reputationLevel(reputation);
     return (
-        <span title={`Réputation Q&R : ${reputation} · ${level.label}`} aria-label={`Réputation ${reputation}`}
-            className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-px text-[10px] font-semibold tabular-nums ring-1 ${level.badge}`}>
-            <Award className="size-2.5" aria-hidden="true" /> {reputation}
-        </span>
+        <Hint label={`Réputation Q&R : ${reputation} · ${level.label}`}>
+            <Badge variant="soft" aria-label={`Réputation ${reputation}`}
+                className={`gap-0.5 px-1.5 py-px text-[10px] font-semibold tabular-nums [&>svg]:size-2.5 ${level.badge}`}>
+                <Award aria-hidden="true" /> {reputation}
+            </Badge>
+        </Hint>
     );
 }
 

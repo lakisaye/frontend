@@ -10,6 +10,8 @@ import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShel
 import { OptionSelect } from "@/components/shared/OptionSelect";
 import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { ComboboxContent, ComboboxList } from "@/components/ui/combobox";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 import { Modal } from "@/features/opportunities/components/Modal";
 import { formatDate } from "@/features/opportunities/constants";
 import { refreshNotificationCounts } from "@/features/notifications";
@@ -281,9 +283,8 @@ function TeamDetail({ team }: { team: Team }) {
                         </button>
                     </form>
                     <label className="flex items-center gap-2 text-xs text-slate-700">
-                        <input type="checkbox" checked={team.open_to_join} disabled={busy !== null}
-                            onChange={(e) => run("open", () => updateTeam(team.id, { open_to_join: e.target.checked }))}
-                            className="size-4 rounded border-slate-300 text-blue-700" />
+                        <Switch checked={team.open_to_join} disabled={busy !== null}
+                            onCheckedChange={(checked) => run("open", () => updateTeam(team.id, { open_to_join: checked }))} />
                         Ouverte : les participants de la compétition peuvent la rejoindre sans invitation
                     </label>
                 </div>
@@ -354,7 +355,7 @@ function CreateTeamDialog({ onClose }: { onClose: () => void }) {
                         placeholder="Compétences recherchées, organisation…" className={field} />
                 </label>
                 <label className="flex items-center gap-2 text-xs text-slate-700">
-                    <input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} className="size-4 rounded border-slate-300 text-blue-700" />
+                    <Checkbox checked={open} onCheckedChange={(checked) => setOpen(checked)} />
                     Ouverte : les participants peuvent la rejoindre sans invitation
                 </label>
                 <p className="text-[11px] text-slate-500">Vous serez inscrit à la compétition et deviendrez chef de l’équipe ; invitez ensuite vos coéquipiers.</p>

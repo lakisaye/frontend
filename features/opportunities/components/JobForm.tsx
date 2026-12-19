@@ -8,6 +8,7 @@ import { AlertCircle, ArrowLeft, ArrowRight, Building2, CheckCircle2, Eye, Plus,
 
 import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
 import { OptionSelect } from "@/components/shared/OptionSelect";
+import { Checkbox } from "@/components/ui/checkbox";
 import { TechnologyPicker, type SelectedTechnology } from "@/features/technologies";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 
@@ -362,8 +363,7 @@ function JobWizard({ job, organizations }: { job?: Job; organizations: { name: s
                                 </Field>
                             </div>
                             <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-800 sm:col-span-2">
-                                <input type="checkbox" checked={draft.salary_negotiable} onChange={(e) => set("salary_negotiable", e.target.checked)}
-                                    className="size-4 rounded border-slate-300 text-blue-700" />
+                                <Checkbox checked={draft.salary_negotiable} onCheckedChange={(checked) => set("salary_negotiable", checked)} />
                                 Rémunération à négocier
                             </label>
                             <Field label="Avantages" error={errors.benefits} hint="Un avantage par ligne (10 au maximum)." wide>
@@ -438,7 +438,7 @@ function JobWizard({ job, organizations }: { job?: Job; organizations: { name: s
                             <div className="flex flex-wrap gap-4">
                                 {([["require_cv", "CV"], ["require_cover_letter", "Lettre de motivation"], ["require_portfolio", "Portfolio"]] as const).map(([key, text]) => (
                                     <label key={key} className="inline-flex items-center gap-2 text-xs font-medium text-slate-800">
-                                        <input type="checkbox" checked={Boolean(draft[key])} onChange={(e) => set(key, e.target.checked)} className="size-4 rounded border-slate-300 text-blue-700" />
+                                        <Checkbox checked={Boolean(draft[key])} onCheckedChange={(checked) => set(key, checked)} />
                                         {text}
                                     </label>
                                 ))}

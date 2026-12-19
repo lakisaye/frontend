@@ -1,13 +1,15 @@
 "use client";
 
+import { BriefcaseBusiness } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
 import type { Experience } from "../../types";
 import { DeleteButton } from "./DeleteButton";
-import { ErrorBanner, FormActions, Input, Textarea } from "@/components/forms/fields";
-import { Modal } from "@/components/forms/Modal";
+import { DateField, ErrorBanner, FormActions, Input, Textarea } from "@/components/forms/fields";
+import { Drawer } from "@/components/forms/Drawer";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useSectionMutation } from "./useSectionMutation";
 
 const month = /^\d{4}-\d{2}$/;
@@ -23,6 +25,9 @@ const schema = z.object({
     .refine((v) => v.current || v.end >= v.start, { message: "La fin doit suivre le début", path: ["end"] });
 type Values = z.infer<typeof schema>;
 
+const now = new Date();
+const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+
 const FIELDS = ["title", "company", "location", "start_date", "end_date", "description"] as const;
 
 export function ExperienceDialog({ item, open, onClose, onSaved, onDeleted }: {
@@ -33,9 +38,9 @@ export function ExperienceDialog({ item, open, onClose, onSaved, onDeleted }: {
     onDeleted: (id: string) => void;
 }) {
     return (
-        <Modal open={open} onClose={onClose} title={item ? "Modifier l'expérience" : "Ajouter une expérience"} size="lg">
+        <Drawer open={open} onClose={onClose} description="Poste, entreprise et période : ce que vous y avez accompli." icon={BriefcaseBusiness} title={item ? "Modifier l'expérience" : "Ajouter une expérience"} size="lg">
             {open && <ExperienceForm item={item} onClose={onClose} onSaved={onSaved} onDeleted={onDeleted} />}
-        </Modal>
+        </Drawer>
     );
 }
 
@@ -46,7 +51,7 @@ function ExperienceForm({ item, onClose, onSaved, onDeleted }: {
     onDeleted: (id: string) => void;
 }) {
     const { save, remove, serverError, deleting } = useSectionMutation<Experience>("experiences", FIELDS);
-    const { register, handleSubmit, watch, setError, formState: { errors, isSubmitting } } = useForm<Values>({
+    const { register, handleSubmit, watch, setValue, setError, formState: { errors, isSubmitting, isSubmitted } } = useForm<Values>({
         resolver: zodResolver(schema),
         defaultValues: {
             title: item?.title ?? "",
@@ -84,11 +89,16 @@ function ExperienceForm({ item, onClose, onSaved, onDeleted }: {
             </div>
             <Input id="exp-location" label="Lieu (facultatif)" placeholder="Ex. Kinshasa · Télétravail" error={errors.location?.message} {...register("location")} />
             <div className="grid gap-4 sm:grid-cols-2">
-                <Input id="exp-start" type="month" label="Début" error={errors.start?.message} {...register("start")} />
-                <Input id="exp-end" type="month" label="Fin" disabled={current} error={errors.end?.message} {...register("end")} />
+                <DateField id="exp-start" mode="month" label="Début" placeholder="Mois de début" max={thisMonth}
+                    value={watch("start")} onChange={(v) => setValue("start", v, { shouldDirty: true, shouldValidate: isSubmitted })}
+                    error={errors.start?.message} />
+                <DateField id="exp-end" mode="month" label="Fin" placeholder={current ? "Poste actuel" : "Mois de fin"}
+                    disabled={current} min={watch("start") || undefined} max={thisMonth}
+                    value={current ? "" : watch("end")} onChange={(v) => setValue("end", v, { shouldDirty: true, shouldValidate: isSubmitted })}
+                    error={errors.end?.message} />
             </div>
             <label className="flex items-center gap-2 text-sm text-slate-700">
-                <input type="checkbox" className="size-4 accent-blue-700" {...register("current")} />
+                <Checkbox checked={Boolean(watch("current"))} onCheckedChange={(checked) => setValue("current", checked, { shouldDirty: true })} />
                 J&apos;occupe actuellement ce poste
             </label>
             <Textarea id="exp-description" label="Description (facultatif)" rows={4}

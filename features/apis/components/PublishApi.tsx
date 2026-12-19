@@ -22,6 +22,7 @@ import { createApi, deleteApi, updateApi } from "../services/apis-service";
 import type { Api, ApiInput, ApiStatus } from "../types";
 import { ApiMonogram, ApisShell, EmptyState } from "./shared";
 import { PageHeaderCard } from "@/components/shared/Card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const STEPS = [
     { id: 1, label: "Informations générales", fields: ["name", "tagline", "description", "category", "technologies"] },
@@ -131,7 +132,7 @@ export function PublishApi() {
     if (loadState !== "idle") {
         return (
             <ApisShell active="publish">
-                {loadState === "loading" ? <div className="h-48 animate-pulse rounded-xl bg-slate-200/60" /> : (
+                {loadState === "loading" ? <Skeleton className="h-48 rounded-xl" /> : (
                     <EmptyState icon={<Lock className="size-6" />} title={loadState === "forbidden" ? "Modification réservée aux gestionnaires" : "API introuvable"}>
                         <Link href="/explore/my-apis" className="font-semibold text-blue-700 hover:underline">Retour à mes API</Link>
                     </EmptyState>

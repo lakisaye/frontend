@@ -1,13 +1,14 @@
 "use client";
 
+import { GraduationCap } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
 import type { Education } from "../../types";
 import { DeleteButton } from "./DeleteButton";
-import { ErrorBanner, FormActions, Input, Textarea } from "@/components/forms/fields";
-import { Modal } from "@/components/forms/Modal";
+import { DateField, ErrorBanner, FormActions, Input, Textarea } from "@/components/forms/fields";
+import { Drawer } from "@/components/forms/Drawer";
 import { useSectionMutation } from "./useSectionMutation";
 
 const thisYear = new Date().getFullYear();
@@ -35,9 +36,9 @@ export function EducationDialog({ item, open, onClose, onSaved, onDeleted }: {
     onDeleted: (id: string) => void;
 }) {
     return (
-        <Modal open={open} onClose={onClose} title={item ? "Modifier la formation" : "Ajouter une formation"} size="lg">
+        <Drawer open={open} onClose={onClose} description="Vos diplômes et cursus, du plus récent au plus ancien." icon={GraduationCap} title={item ? "Modifier la formation" : "Ajouter une formation"} size="lg">
             {open && <EducationForm item={item} onClose={onClose} onSaved={onSaved} onDeleted={onDeleted} />}
-        </Modal>
+        </Drawer>
     );
 }
 
@@ -48,7 +49,7 @@ function EducationForm({ item, onClose, onSaved, onDeleted }: {
     onDeleted: (id: string) => void;
 }) {
     const { save, remove, serverError, deleting } = useSectionMutation<Education>("educations", FIELDS);
-    const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<Input_, unknown, Values>({
+    const { register, handleSubmit, watch, setValue, setError, formState: { errors, isSubmitting, isSubmitted } } = useForm<Input_, unknown, Values>({
         resolver: zodResolver(schema),
         defaultValues: {
             school: item?.school ?? "",
@@ -79,8 +80,13 @@ function EducationForm({ item, onClose, onSaved, onDeleted }: {
                 <Input id="edu-field" label="Domaine (facultatif)" placeholder="Ex. Génie logiciel" error={errors.field_of_study?.message} {...register("field_of_study")} />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-                <Input id="edu-start" label="Année de début" inputMode="numeric" placeholder={String(thisYear - 3)} error={errors.start_year?.message} {...register("start_year")} />
-                <Input id="edu-end" label="Année de fin" inputMode="numeric" placeholder="Vide = en cours" error={errors.end_year?.message} {...register("end_year")} />
+                <DateField id="edu-start" mode="year" label="Année de début" placeholder="Choisir l'année" min="1950" max={String(thisYear)}
+                    value={watch("start_year")} onChange={(v) => setValue("start_year", v, { shouldDirty: true, shouldValidate: isSubmitted })}
+                    error={errors.start_year?.message} />
+                <DateField id="edu-end" mode="year" label="Année de fin" placeholder="En cours" clearLabel="En cours"
+                    min={watch("start_year") || "1950"} max="2100"
+                    value={watch("end_year")} onChange={(v) => setValue("end_year", v, { shouldDirty: true, shouldValidate: isSubmitted })}
+                    error={errors.end_year?.message} />
             </div>
             <Textarea id="edu-description" label="Description (facultatif)" rows={3} error={errors.description?.message} {...register("description")} />
             <FormActions pending={isSubmitting} onCancel={onClose}

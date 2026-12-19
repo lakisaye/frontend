@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { X } from "lucide-react";
+import { Sparkles, X } from "lucide-react";
 
 import { TechnologyPicker, type SelectedTechnology } from "@/features/technologies/components/TechnologyPicker";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -11,7 +11,7 @@ import { replaceSkills } from "../../services/profiles-service";
 import type { ProfileSkill, SkillLevel } from "../../types";
 import { ErrorBanner, FormActions } from "@/components/forms/fields";
 import { OptionSelect } from "@/components/shared/OptionSelect";
-import { Modal } from "@/components/forms/Modal";
+import { Drawer } from "@/components/forms/Drawer";
 import { SortableList } from "./SortableList";
 
 const MAX_SKILLS = 30;
@@ -29,11 +29,11 @@ export function SkillsDialog({ skills, open, onClose, onSaved }: {
     onSaved: (skills: ProfileSkill[]) => void;
 }) {
     return (
-        <Modal open={open} onClose={onClose} title="Compétences"
+        <Drawer open={open} onClose={onClose} icon={Sparkles} title="Compétences"
             description="Choisissez dans le catalogue, indiquez votre niveau et glissez pour ordonner." size="lg">
             {/* Remonté à chaque ouverture : le brouillon repart des données enregistrées. */}
             {open && <SkillsForm skills={skills} onClose={onClose} onSaved={onSaved} />}
-        </Modal>
+        </Drawer>
     );
 }
 
@@ -79,11 +79,11 @@ function SkillsForm({ skills, onClose, onSaved }: {
                 onChange={handlePick} max={MAX_SKILLS} />
 
             {draft.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
+                <p className="rounded-lg border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
                     Aucune compétence pour l&apos;instant.
                 </p>
             ) : (
-                <SortableList items={draft} enabled onReorder={setDraft} className="divide-y divide-slate-100 rounded-xl border border-slate-200"
+                <SortableList items={draft} enabled onReorder={setDraft} className="divide-y divide-slate-100 rounded-lg border border-slate-200"
                     renderItem={(skill, handle) => (
                         <div className="flex items-center gap-2 px-2 py-2">
                             {handle}

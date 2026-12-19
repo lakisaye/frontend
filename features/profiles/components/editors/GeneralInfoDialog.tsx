@@ -1,5 +1,6 @@
 "use client";
 
+import { UserRound } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,8 +11,9 @@ import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 import { BANNER_TONES } from "../../constants";
 import { updateMyProfile } from "../../services/profiles-service";
 import type { BannerTone, Profile } from "../../types";
-import { Modal } from "@/components/forms/Modal";
+import { Drawer } from "@/components/forms/Drawer";
 import { applyServerErrors, ErrorBanner, FormActions, Input, Textarea } from "@/components/forms/fields";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const schema = z.object({
     headline: z.string().trim().max(120, "120 caractères maximum"),
@@ -56,7 +58,7 @@ export function GeneralInfoDialog({ profile, open, onClose, onSaved }: {
     };
 
     return (
-        <Modal open={open} onClose={onClose} title="Modifier le profil" description="Ces informations sont publiques." size="lg">
+        <Drawer open={open} onClose={onClose} icon={UserRound} title="Modifier le profil" description="Ces informations sont publiques." size="lg">
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
                 {serverError && <ErrorBanner>{serverError}</ErrorBanner>}
                 <Input id="headline" label="Titre" placeholder="Ex. Développeuse backend Python · API & data"
@@ -82,8 +84,9 @@ export function GeneralInfoDialog({ profile, open, onClose, onSaved }: {
                     </div>
                 </fieldset>
 
-                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3 hover:bg-slate-50">
-                    <input type="checkbox" className="mt-0.5 size-4 accent-emerald-600" {...register("open_to_opportunities")} />
+                <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 hover:bg-slate-50">
+                    <Checkbox checked={Boolean(watch("open_to_opportunities"))} onCheckedChange={(checked) => setValue("open_to_opportunities", checked, { shouldDirty: true })}
+                        className="data-checked:border-emerald-600 data-checked:bg-emerald-600" />
                     <span>
                         <span className="block text-sm font-medium text-slate-800">Ouvert aux opportunités</span>
                         <span className="block text-xs text-slate-500">Affiche un badge « Disponible » sur votre profil (missions, emploi, collaborations).</span>
@@ -92,6 +95,6 @@ export function GeneralInfoDialog({ profile, open, onClose, onSaved }: {
 
                 <FormActions pending={isSubmitting} onCancel={onClose} />
             </form>
-        </Modal>
+        </Drawer>
     );
 }

@@ -12,7 +12,7 @@ import { postKeys, trendingQuery } from "../queries";
 
 /** Colonne gauche : résumé de mon profil (données réelles), au style de la maquette. */
 export function MyProfileCard({ profile }: { profile: Profile | null }) {
-    if (!profile) return <div className="h-64 animate-pulse rounded-xl bg-slate-100" aria-label="Chargement du profil" />;
+    if (!profile) return <div role="status" aria-label="Chargement du profil"><Skeleton className="h-64 rounded-xl" /></div>;
     const name = profile.user.display_name;
     const { percent } = profileCompletion(profile);
     const meta = [profile.company, profile.location].filter(Boolean).join(" · ");

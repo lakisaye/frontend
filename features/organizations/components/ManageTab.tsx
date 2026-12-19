@@ -8,6 +8,7 @@ import { Check, Mail, UserPlus, X } from "lucide-react";
 
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
 import { ErrorBanner, Input, Select } from "@/components/forms/fields";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
@@ -63,7 +64,7 @@ export function ManageTab({ organization, onChanged }: { organization: Organizat
                     Demandes d&apos;adhésion <span className="font-mono text-xs font-normal text-slate-400">{requests.length}</span>
                 </h2>
                 {pending === null ? (
-                    <div className="mt-3 h-12 animate-pulse rounded-lg bg-slate-100" />
+                    <Skeleton className="mt-3 h-12" />
                 ) : requests.length === 0 ? (
                     <p className="mt-2 text-xs text-slate-500">
                         {organization.visibility === "private"

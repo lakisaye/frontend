@@ -7,6 +7,7 @@ import { Pencil } from "lucide-react";
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
 import { Modal } from "@/components/forms/Modal";
 import { ErrorBanner, FormActions, Input, Select } from "@/components/forms/fields";
+import { Badge } from "@/components/ui/badge";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -22,7 +23,7 @@ const ROLE_BADGE: Record<MemberRole, string> = {
 };
 
 export function RoleBadge({ role }: { role: MemberRole }) {
-    return <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ${ROLE_BADGE[role]}`}>{ROLE_LABELS[role]}</span>;
+    return <Badge variant="soft" className={ROLE_BADGE[role]}>{ROLE_LABELS[role]}</Badge>;
 }
 
 /** Liste des membres ; édition du rôle / de la fonction selon les droits du visiteur. */

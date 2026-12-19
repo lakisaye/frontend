@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { signupAndVerify } from "./helpers/auth";
 import { deleteUsers } from "./helpers/backend";
 import { pngBuffer } from "./helpers/images";
+import { pickMonth, pickYear } from "./helpers/date";
 import { chooseOption } from "./helpers/select";
 
 /**
@@ -66,7 +67,7 @@ test("je complète mon profil", async ({ page }) => {
     await expect(page.getByText("Indiquez le poste")).toBeVisible();
     await page.locator("#exp-title").fill("Développeuse API");
     await page.locator("#exp-company").fill("Acme");
-    await page.locator("#exp-start").fill("2022-03");
+    await pickMonth(page, page.locator("#exp-start"), 2022, "mars");
     await page.getByRole("button", { name: "Enregistrer" }).click();
     await expect(page.locator("#experiences").getByText("Développeuse API")).toBeVisible();
     await expect(page.locator("#experiences").getByText("Actuel")).toBeVisible();
@@ -76,8 +77,8 @@ test("je complète mon profil", async ({ page }) => {
     await page.locator("#educations").getByRole("button", { name: "Ajouter une formation" }).click();
     await page.locator("#edu-school").fill("Université de Kinshasa");
     await page.locator("#edu-degree").fill("Licence");
-    await page.locator("#edu-start").fill("2018");
-    await page.locator("#edu-end").fill("2021");
+    await pickYear(page, page.locator("#edu-start"), 2018);
+    await pickYear(page, page.locator("#edu-end"), 2021);
     await page.getByRole("button", { name: "Enregistrer" }).click();
     await expect(page.locator("#educations").getByText("2018 – 2021")).toBeVisible();
 

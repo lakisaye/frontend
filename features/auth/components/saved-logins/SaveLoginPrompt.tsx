@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Check, MousePointerClick, ShieldAlert } from 'lucide-react';
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -62,7 +63,7 @@ export function SaveLoginPrompt() {
                 {user ? (
                     <ProfileAvatar name={name} src={avatar} size="xl" className="ring-4 ring-blue-50" />
                 ) : (
-                    <span className="size-20 animate-pulse rounded-full bg-slate-100" aria-hidden="true" />
+                    <Skeleton className="size-20 rounded-full" />
                 )}
             </div>
             <h1 className="mt-5 font-display text-2xl font-bold text-slate-900">

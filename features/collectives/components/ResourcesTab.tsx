@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookOpen, ExternalLink, Plus, Trash2 } from "lucide-react";
 
 import { OptionSelect } from "@/components/shared/OptionSelect";
+import { Skeleton } from "@/components/ui/skeleton";
 import { timeAgo } from "@/features/posts";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
@@ -57,7 +58,7 @@ export function ResourcesTab({ collective }: { collective: Collective }) {
             )}
 
             {items === null ? (
-                <div className="h-32 animate-pulse rounded-xl bg-slate-100" />
+                <Skeleton className="h-32 rounded-xl" />
             ) : items.length === 0 ? (
                 <div className="surface p-8 text-center">
                     <BookOpen className="mx-auto size-8 text-slate-300" aria-hidden="true" />

@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ArrowLeft, CheckCircle2, Eye, FileText, Paperclip, Send, Trash2, Upload } from "lucide-react";
 
 import { OptionSelect } from "@/components/shared/OptionSelect";
+import { Checkbox } from "@/components/ui/checkbox";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 
 import { MAX_ATTACHMENTS, formatSize, pdfProblem } from "../constants";
@@ -163,7 +164,7 @@ export function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void })
                                     className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-slate-800" />
                                 <p className="mt-1.5 text-[11px] text-slate-500">PDF, 5 Mo au maximum.</p>
                                 <label className="mt-2 inline-flex items-center gap-2 text-xs text-slate-700">
-                                    <input type="checkbox" checked={saveCv} onChange={(e) => setSaveCv(e.target.checked)} className="size-4 rounded border-slate-300" />
+                                    <Checkbox checked={saveCv} onCheckedChange={(checked) => setSaveCv(checked)} />
                                     Garder ce CV dans mon profil professionnel
                                 </label>
                             </div>

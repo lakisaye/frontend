@@ -1,5 +1,6 @@
 "use client";
 
+import { Link2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -8,7 +9,7 @@ import { guessLinkKind, LINK_KINDS } from "../../constants";
 import type { LinkKind, ProfileLink } from "../../types";
 import { DeleteButton } from "./DeleteButton";
 import { ErrorBanner, FormActions, Input, Select } from "@/components/forms/fields";
-import { Modal } from "@/components/forms/Modal";
+import { Drawer } from "@/components/forms/Drawer";
 import { useSectionMutation } from "./useSectionMutation";
 
 const schema = z.object({
@@ -27,9 +28,9 @@ export function LinkDialog({ item, open, onClose, onSaved, onDeleted }: {
     onDeleted: (id: string) => void;
 }) {
     return (
-        <Modal open={open} onClose={onClose} title={item ? "Modifier le lien" : "Ajouter un lien"}>
+        <Drawer open={open} onClose={onClose} description="GitHub, portfolio, réseaux : où vous retrouver." icon={Link2} title={item ? "Modifier le lien" : "Ajouter un lien"}>
             {open && <LinkForm item={item} onClose={onClose} onSaved={onSaved} onDeleted={onDeleted} />}
-        </Modal>
+        </Drawer>
     );
 }
 

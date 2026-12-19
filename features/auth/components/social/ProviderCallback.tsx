@@ -5,6 +5,7 @@ import { AlertCircle, ArrowLeft, AtSign, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 
 import { Spinner } from '@/components/ui/spinner';
+import { Checkbox } from "@/components/ui/checkbox";
 import { api } from '@/lib/api/client';
 import { isApiError } from '@/lib/api/errors';
 
@@ -167,8 +168,8 @@ export function ProviderCallback() {
         </div>
 
         <label className="flex items-start gap-2 text-xs text-slate-700">
-          <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)}
-            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-600" />
+          <Checkbox checked={terms} onCheckedChange={(checked) => setTerms(checked)}
+            className="mt-0.5" />
           <span>
             J&apos;accepte les <Link href="/terms" target="_blank" className="font-semibold text-blue-700 hover:underline">conditions d&apos;utilisation</Link> et
             la <Link href="/privacy" target="_blank" className="font-semibold text-blue-700 hover:underline">politique de confidentialité</Link>.

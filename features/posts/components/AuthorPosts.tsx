@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { useSession } from "@/features/auth/components/SessionProvider";
 
 import { useFeed } from "../hooks/use-feed";
@@ -14,7 +15,7 @@ export function AuthorPosts({ username }: { username?: string }) {
     const feed = useFeed({ author });
     const mine = !username || username === user?.username;
 
-    if (!author || feed.loading) return <div className="h-40 animate-pulse rounded-xl bg-slate-100" aria-label="Chargement des publications" />;
+    if (!author || feed.loading) return <div role="status" aria-label="Chargement des publications"><Skeleton className="h-40 rounded-xl" /></div>;
     if (feed.posts.length === 0) {
         return (
             <div className="surface p-8 text-center">

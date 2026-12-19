@@ -14,6 +14,7 @@ import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import { membersQuery } from "../queries";
 import { MemberCard } from "./MemberCard";
 import { PageHeaderCard } from "@/components/shared/Card";
+import { Checkbox } from "@/components/ui/checkbox";
 
 /** Annuaire des développeurs (/members) : nom, compétence, lieu, disponibilité. */
 export function MembersDirectory() {
@@ -83,8 +84,7 @@ export function MembersDirectory() {
                     <input type="search" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Ville, pays…" className={field} />
                 </label>
                 <label className="flex items-center gap-2 text-sm text-slate-700 md:col-span-2">
-                    <input type="checkbox" checked={available} onChange={(e) => setAvailable(e.target.checked)}
-                        className="size-4 rounded border-slate-300 accent-blue-700" />
+                    <Checkbox checked={available} onCheckedChange={(checked) => setAvailable(checked)} />
                     Disponibles
                 </label>
             </div>

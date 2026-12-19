@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
 import { applyServerErrors, ErrorBanner, FormActions, Input, Select, Textarea } from "@/components/forms/fields";
+import { Checkbox } from "@/components/ui/checkbox";
 import { TechnologyPicker, type SelectedTechnology } from "@/features/technologies";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
@@ -157,7 +158,7 @@ export function OrganizationForm({ organization, onSubmit, onCancel, submitLabel
             </fieldset>
 
             {visibility === "public" && <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3 hover:bg-slate-50">
-                <input type="checkbox" className="mt-0.5 size-4 accent-blue-700" {...register("accepts_requests")} />
+                <Checkbox className="mt-0.5" checked={Boolean(watch("accepts_requests"))} onCheckedChange={(checked) => setValue("accepts_requests", checked, { shouldDirty: true })} />
                 <span>
                     <span className="block text-sm font-medium text-slate-800">Accepter les demandes d&apos;adhésion</span>
                     <span className="block text-xs text-slate-500">Les membres peuvent demander à rejoindre ; un administrateur valide. Sinon, sur invitation uniquement.</span>

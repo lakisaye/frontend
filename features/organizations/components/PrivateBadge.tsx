@@ -1,11 +1,15 @@
 import { Lock } from "lucide-react";
 
+import { Hint } from "@/components/shared/Hint";
+import { Badge } from "@/components/ui/badge";
+
 /** Pastille « Privée » (organisation visible seulement par ses membres et invités). */
 export function PrivateBadge() {
     return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-slate-300 px-2 py-0.5 text-[11px] font-medium text-slate-600"
-            title="Visible uniquement par les membres et les personnes invitées">
-            <Lock className="size-3" aria-hidden="true" /> Privée
-        </span>
+        <Hint label="Visible uniquement par les membres et les personnes invitées">
+            <Badge variant="outline">
+                <Lock aria-hidden="true" /> Privée
+            </Badge>
+        </Hint>
     );
 }

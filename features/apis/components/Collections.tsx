@@ -22,6 +22,7 @@ import type { ApiTone, Collection, CollectionDetail, CollectionInput } from "../
 import { ApiCard } from "./ApiCard";
 import { ApisShell, EmptyState } from "./shared";
 import { PageHeaderCard } from "@/components/shared/Card";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export const collectionHref = (id: string) => `/explore/collections/${id}`;
 
@@ -127,7 +128,7 @@ function CollectionForm({ initial, onSave, onCancel }: {
                     ))}
                 </div>
                 <label className="flex items-center gap-2 text-sm text-slate-700">
-                    <input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} className="size-4 rounded border-slate-300" />
+                    <Checkbox checked={shared} onCheckedChange={(checked) => setShared(checked)} />
                     Partager par lien
                 </label>
             </div>

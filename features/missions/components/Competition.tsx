@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Crown, FileText, Medal, Paperclip, Trophy, UserPlus, Users, X } from "lucide-react";
 
 import { useConfirm } from "@/components/shared/ConfirmDialog";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useLoginGuard } from "@/features/apis/components/shared";
 import { MAX_ATTACHMENTS, formatDate, pdfProblem } from "@/features/opportunities/constants";
 import { ProfileAvatar } from "@/features/profiles/components/ProfileAvatar";
@@ -124,7 +125,7 @@ function TeamsSection({ mission }: { mission: Mission }) {
                         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Ex : Équipe Horizon" className={`${field} bg-white`} />
                     </label>
                     <label className="flex items-center gap-2 self-end pb-2 text-xs font-semibold text-slate-700">
-                        <input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} className="size-4 rounded border-slate-300 text-blue-700" />
+                        <Checkbox checked={open} onCheckedChange={(checked) => setOpen(checked)} />
                         Ouverte : tout participant peut la rejoindre
                     </label>
                     <label className="block text-xs font-semibold text-slate-700 sm:col-span-2">Présentation

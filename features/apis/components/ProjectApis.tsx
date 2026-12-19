@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
 import { OptionSelect } from "@/components/shared/OptionSelect";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getErrorMessage } from "@/lib/api/errors";
 
 import { apiHref, RELATIONS } from "../constants";
@@ -26,7 +27,7 @@ export function ProjectApisTab({ project }: { project: { slug: string; name: str
     const reload = () => void queryClient.invalidateQueries({ queryKey: projectApisQuery(project.slug).queryKey });
     if (!data) {
         return error ? <p role="alert" className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>
-            : <div className="h-32 animate-pulse rounded-xl bg-slate-200/60" />;
+            : <Skeleton className="h-32 rounded-xl" />;
     }
 
     return (

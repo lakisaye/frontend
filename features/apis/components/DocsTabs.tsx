@@ -7,6 +7,8 @@ import { useState } from "react";
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
 import { ErrorBanner, FormActions, Input, Select, Textarea } from "@/components/forms/fields";
 import { CodeSnippet } from "@/components/shared/CodeSnippet";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
 import { curlExample, HTTP_METHODS, linesOf, METHOD_BADGE } from "../constants";
@@ -75,16 +77,15 @@ function EndpointRow({ api, endpoint, open, onToggle, onChanged }: {
         try { await deleteEndpoint(endpoint.id); onChanged(); } catch { setPending(false); }
     };
     return (
-        <li className={card}>
-            <button type="button" onClick={onToggle} aria-expanded={open}
-                className="flex w-full items-center gap-3 px-4 py-3 text-left">
+        <Collapsible open={open} onOpenChange={onToggle} render={<li className={card} />}>
+            <CollapsibleTrigger className="flex w-full items-center gap-3 px-4 py-3 text-left">
                 <span className={`w-16 shrink-0 rounded border px-1.5 py-0.5 text-center font-mono text-[11px] font-bold ${METHOD_BADGE[method]}`}>{method}</span>
                 <code className="truncate font-mono text-sm font-semibold text-slate-900">{endpoint.path}</code>
                 <span className="hidden truncate text-sm text-slate-500 sm:inline">{endpoint.summary}</span>
                 {endpoint.auth_required && <Lock className="ml-auto size-3.5 shrink-0 text-slate-400" aria-label="Authentification requise" />}
                 <ChevronDown className={`size-4 shrink-0 text-slate-400 transition-transform ${endpoint.auth_required ? "" : "ml-auto"} ${open ? "rotate-180" : ""}`} aria-hidden="true" />
-            </button>
-            {open && (
+            </CollapsibleTrigger>
+            <CollapsibleContent>
                 <div className="space-y-4 border-t border-slate-100 px-4 py-4">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                         <p className="text-sm text-slate-700">{endpoint.description || endpoint.summary}</p>
@@ -138,8 +139,8 @@ function EndpointRow({ api, endpoint, open, onToggle, onChanged }: {
                         </div>
                     )}
                 </div>
-            )}
-        </li>
+            </CollapsibleContent>
+        </Collapsible>
     );
 }
 
@@ -205,7 +206,7 @@ function EndpointForm({ api, onCancel, onDone }: { api: Api; onCancel: () => voi
                 <Textarea id="ep-response" label="Exemple de réponse (facultatif)" value={responseExample} onChange={(e) => setResponseExample(e.target.value)} />
             </div>
             <label className="flex items-center gap-2 text-sm text-slate-700">
-                <input type="checkbox" checked={auth} onChange={(e) => setAuth(e.target.checked)} className="size-4 rounded border-slate-300" />
+                <Checkbox checked={auth} onCheckedChange={(checked) => setAuth(checked)} />
                 Authentification requise
             </label>
             <FormActions pending={pending} onCancel={onCancel} submitLabel="Ajouter l'endpoint" />
@@ -294,7 +295,7 @@ function PlanForm({ api, onCancel, onDone }: { api: Api; onCancel: () => void; o
             </div>
             <Textarea id="plan-features" label="Inclus (un par ligne)" value={form.features} onChange={(e) => set({ features: e.target.value })} />
             <label className="flex items-center gap-2 text-sm text-slate-700">
-                <input type="checkbox" checked={form.highlighted} onChange={(e) => set({ highlighted: e.target.checked })} className="size-4 rounded border-slate-300" />
+                <Checkbox checked={form.highlighted} onCheckedChange={(checked) => set({ highlighted: checked })} />
                 Mettre ce plan en avant
             </label>
             <FormActions pending={pending} onCancel={onCancel} submitLabel="Ajouter le plan" />

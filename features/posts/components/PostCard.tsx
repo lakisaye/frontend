@@ -9,6 +9,7 @@ import {
 import { CodeSnippet } from "@/components/shared/CodeSnippet";
 import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ApiMonogram } from "@/features/apis/components/shared";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { ProfileAvatar } from "@/features/profiles";
@@ -108,8 +109,8 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
 
     const author = post.author;
     return (
-        <article aria-labelledby={`post-${post.id}-author`}
-            className="surface p-5">
+        <Collapsible open={commentsOpen} onOpenChange={setCommentsOpen}
+            render={<article aria-labelledby={`post-${post.id}-author`} className="surface p-5" />}>
             {/* En-tête auteur + métadonnées */}
             <div className="flex items-start justify-between gap-4">
                 <div className="flex min-w-0 items-start gap-3">
@@ -207,11 +208,11 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
                         <Heart className={`size-4 text-orange-600 ${post.liked ? "fill-orange-600" : ""}`} aria-hidden="true" />
                         <span>{post.likes_count} J&apos;aime</span>
                     </button>
-                    <button type="button" onClick={() => setCommentsOpen((o) => !o)} aria-expanded={commentsOpen}
+                    <CollapsibleTrigger
                         className={`inline-flex items-center gap-1.5 transition-colors ${commentsOpen ? "font-semibold text-blue-700" : "hover:text-blue-700"}`}>
                         <MessageSquare className="size-4" aria-hidden="true" />
                         <span>{post.comments_count} Commentaire{post.comments_count > 1 ? "s" : ""}</span>
-                    </button>
+                    </CollapsibleTrigger>
                     <button type="button" onClick={copyLink} className="inline-flex items-center gap-1.5 transition-colors hover:text-slate-900">
                         {copied ? <Check className="size-4 text-emerald-600" aria-hidden="true" /> : <Link2 className="size-4" aria-hidden="true" />}
                         <span>{copied ? "Lien copié" : "Partager"}</span>
@@ -226,13 +227,13 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
 
             {error && <p role="alert" className="mt-2 text-xs text-red-600">{error}</p>}
 
-            {commentsOpen && (
+            <CollapsibleContent>
                 <PostComments post={post}
                     onCountChange={(delta) => onChange({ ...post, comments_count: post.comments_count + delta })} />
-            )}
+            </CollapsibleContent>
 
             {editing && <EditPostDialog post={post} onClose={() => setEditing(false)} onSaved={onChange} />}
-        </article>
+        </Collapsible>
     );
 }
 
