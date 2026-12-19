@@ -24,6 +24,8 @@ export type AchievementKind = Schemas["AchievementKindEnum"];
 export type Certification = Schemas["Certification"];
 export type CertificationInput = Schemas["CertificationRequest"];
 export type CertificationKind = Schemas["CertificationKindEnum"];
+export type KeySkill = Schemas["KeySkill"];
+export type KeySkillInput = Schemas["KeySkillRequest"];
 
 /** Sections ordonnables du profil (glisser-déposer). */
-export type SectionKey = "experiences" | "educations" | "links" | "general_skills" | "achievements" | "certifications";
+export type SectionKey = "experiences" | "educations" | "links" | "general_skills" | "achievements" | "certifications" | "key_skills";

@@ -9,7 +9,7 @@ import { getErrorMessage } from "@/lib/api/errors";
 
 import { useProfile } from "../hooks/use-profile";
 import { reorderSection } from "../services/profiles-service";
-import type { Achievement, Certification, Education, Experience, GeneralSkill, Profile, ProfileLink, SectionKey } from "../types";
+import type { Achievement, Certification, Education, Experience, GeneralSkill, KeySkill, Profile, ProfileLink, SectionKey } from "../types";
 import { ProfileCompletion } from "./ProfileCompletion";
 import { ProfileHeader } from "./ProfileHeader";
 import {
@@ -20,6 +20,8 @@ import {
     ExperienceSection,
     GeneralSkillsSection,
     JourneyPreview,
+    KeySkillsOverview,
+    KeySkillsSection,
     LinksSection,
     MainCard,
     SkillsByLevel,
@@ -35,6 +37,7 @@ const GeneralInfoDialog = dynamic(() => import("./editors/GeneralInfoDialog").th
 const LinkDialog = dynamic(() => import("./editors/LinkDialog").then((m) => m.LinkDialog), { ssr: false });
 const SkillsDialog = dynamic(() => import("./editors/SkillsDialog").then((m) => m.SkillsDialog), { ssr: false });
 const GeneralSkillDialog = dynamic(() => import("./editors/GeneralSkillDialog").then((m) => m.GeneralSkillDialog), { ssr: false });
+const KeySkillDialog = dynamic(() => import("./editors/KeySkillDialog").then((m) => m.KeySkillDialog), { ssr: false });
 const CertificationDialog = dynamic(() => import("./editors/CertificationDialog").then((m) => m.CertificationDialog), { ssr: false });
 const AchievementDialog = dynamic(() => import("./editors/AchievementDialog").then((m) => m.AchievementDialog), { ssr: false });
 
@@ -56,6 +59,7 @@ type Dialog =
     | { kind: "general-skill"; item: GeneralSkill | null }
     | { kind: "achievement"; item: Achievement | null }
     | { kind: "certification"; item: Certification | null }
+    | { kind: "key-skill"; item: KeySkill | null }
     | null;
 
 /**
@@ -145,7 +149,7 @@ function ProfileContent({ profile, setProfile, aside, headerExtra, extraTabs }: 
     };
 
     const topSkills = profile.skills.slice(0, 8);
-    const overviewEmpty = !isOwner && topSkills.length === 0
+    const overviewEmpty = !isOwner && topSkills.length === 0 && profile.key_skills.length === 0
         && profile.experiences.length === 0 && profile.educations.length === 0;
 
     return (
@@ -171,7 +175,7 @@ function ProfileContent({ profile, setProfile, aside, headerExtra, extraTabs }: 
                     <Tabs value={tab} onValueChange={(value) => setTab(value as ProfileTab)} className="w-full space-y-4">
                         <TabsList className="surface w-full p-1.5 group-data-horizontal/tabs:h-12">
                             <TabsTrigger value="overview">Vue d&apos;ensemble</TabsTrigger>
-                            <TabsTrigger value="competences">Compétences <Count n={profile.skills.length + profile.general_skills.length} /></TabsTrigger>
+                            <TabsTrigger value="competences">Compétences <Count n={profile.key_skills.length + profile.skills.length + profile.general_skills.length} /></TabsTrigger>
                             <TabsTrigger value="experience">Expériences <Count n={profile.experiences.length + profile.achievements.length} /></TabsTrigger>
                             <TabsTrigger value="formations">Formations <Count n={profile.educations.length + profile.certifications.length} /></TabsTrigger>
                             {extraTabs.map((t) => <TabsTrigger key={t.value} value={t.value}>{t.label}</TabsTrigger>)}
@@ -179,6 +183,9 @@ function ProfileContent({ profile, setProfile, aside, headerExtra, extraTabs }: 
 
                         <TabsContent value="overview" className="space-y-5">
                             {isOwner && <ProfileCompletion profile={profile} onStep={goToStep} />}
+                            <KeySkillsOverview items={profile.key_skills} isOwner={isOwner}
+                                onAdd={() => setDialog({ kind: "key-skill", item: null })}
+                                onOpen={() => setTab("competences")} />
                             {topSkills.length > 0 && (
                                 <MainCard id="top-skills" title="Compétences principales">
                                     <ul className="flex flex-wrap gap-2">
@@ -200,6 +207,10 @@ function ProfileContent({ profile, setProfile, aside, headerExtra, extraTabs }: 
                         </TabsContent>
 
                         <TabsContent value="competences" className="space-y-5">
+                            <KeySkillsSection items={profile.key_skills} isOwner={isOwner}
+                                onAdd={() => setDialog({ kind: "key-skill", item: null })}
+                                onEdit={(item) => setDialog({ kind: "key-skill", item })}
+                                onReorder={(items) => void reorder("key_skills", items)} />
                             <SkillsByLevel skills={profile.skills} isOwner={isOwner} onEdit={() => setDialog({ kind: "skills" })} />
                             <GeneralSkillsSection items={profile.general_skills} isOwner={isOwner}
                                 onAdd={() => setDialog({ kind: "general-skill", item: null })}
@@ -254,6 +265,9 @@ function ProfileContent({ profile, setProfile, aside, headerExtra, extraTabs }: 
                     <AchievementDialog item={dialog?.kind === "achievement" ? dialog.item : null} open={dialog?.kind === "achievement"} onClose={close}
                         onSaved={(item) => update({ achievements: upsert(profile.achievements, item) })}
                         onDeleted={(id) => update({ achievements: profile.achievements.filter((x) => x.id !== id) })} />
+                    <KeySkillDialog item={dialog?.kind === "key-skill" ? dialog.item : null} open={dialog?.kind === "key-skill"} onClose={close}
+                        onSaved={(item) => update({ key_skills: upsert(profile.key_skills, item) })}
+                        onDeleted={(id) => update({ key_skills: profile.key_skills.filter((x) => x.id !== id) })} />
                     <CertificationDialog item={dialog?.kind === "certification" ? dialog.item : null} open={dialog?.kind === "certification"} onClose={close}
                         onSaved={(item) => update({ certifications: upsert(profile.certifications, item) })}
                         onDeleted={(id) => update({ certifications: profile.certifications.filter((x) => x.id !== id) })} />

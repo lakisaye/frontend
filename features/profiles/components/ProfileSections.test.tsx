@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import type { Achievement, Certification, Experience, GeneralSkill, Profile, ProfileSkill } from "../types";
-import { AboutSection, AchievementsSection, CertificationsSection, ExperienceSection, GeneralSkillsSection, SkillsSection } from "./ProfileSections";
+import type { Achievement, Certification, Experience, GeneralSkill, KeySkill, Profile, ProfileSkill } from "../types";
+import { AboutSection, AchievementsSection, CertificationsSection, ExperienceSection, GeneralSkillsSection, KeySkillsOverview, SkillsSection } from "./ProfileSections";
 
 afterEach(cleanup);
 
@@ -120,5 +120,30 @@ describe("certifications et formations complémentaires", () => {
         expect(screen.getByText(/Formation complémentaire/)).toBeTruthy();
         expect(screen.getByText(/Suivie en mai 2021/)).toBeTruthy();
         expect(screen.queryByText("Expirée")).toBeNull();
+    });
+});
+
+describe("compétences clés", () => {
+    const keySkill = (name: string, description = ""): KeySkill => ({ id: name, name, description });
+
+    it("résume les compétences clés dans la vue d'ensemble et mène au détail", async () => {
+        const onOpen = vi.fn();
+        render(<KeySkillsOverview isOwner={false} onAdd={() => {}} onOpen={onOpen}
+            items={[keySkill("Architecture d'API", "Conception REST et GraphQL."), keySkill("Pédagogie")]} />);
+        expect(screen.getByRole("heading", { name: "Compétences clés" })).toBeTruthy();
+        expect(screen.getByText("Architecture d'API")).toBeTruthy();
+        expect(screen.getByText("Conception REST et GraphQL.")).toBeTruthy();
+        await userEvent.click(screen.getByRole("button", { name: "Voir le détail" }));
+        expect(onOpen).toHaveBeenCalledOnce();
+    });
+
+    it("n'affiche rien à un visiteur sans compétence clé, invite le propriétaire", async () => {
+        const { container } = render(<KeySkillsOverview items={[]} isOwner={false} onAdd={() => {}} onOpen={() => {}} />);
+        expect(container.innerHTML).toBe("");
+        cleanup();
+        const onAdd = vi.fn();
+        render(<KeySkillsOverview items={[]} isOwner onAdd={onAdd} onOpen={() => {}} />);
+        await userEvent.click(screen.getByRole("button", { name: /Mettez en avant vos points forts/ }));
+        expect(onAdd).toHaveBeenCalledOnce();
     });
 });

@@ -11,6 +11,8 @@ import type {
     ExperienceInput,
     GeneralSkill,
     GeneralSkillInput,
+    KeySkill,
+    KeySkillInput,
     Profile,
     ProfileLink,
     ProfileLinkInput,
@@ -54,10 +56,12 @@ export function replaceSkills(skills: SkillInput[]) {
 type SectionItem = {
     experiences: Experience; educations: Education; links: ProfileLink;
     general_skills: GeneralSkill; achievements: Achievement; certifications: Certification;
+    key_skills: KeySkill;
 };
 type SectionInput = {
     experiences: ExperienceInput; educations: EducationInput; links: ProfileLinkInput;
     general_skills: GeneralSkillInput; achievements: AchievementInput; certifications: CertificationInput;
+    key_skills: KeySkillInput;
 };
 
 /** Chemin d'API de chaque section (les noms composés sont en kebab-case dans l'URL). */
@@ -68,6 +72,7 @@ const SECTION_PATH: Record<SectionKey, string> = {
     general_skills: "general-skills",
     achievements: "achievements",
     certifications: "certifications",
+    key_skills: "key-skills",
 };
 
 export function createSectionItem<K extends SectionKey>(section: K, data: SectionInput[K]) {

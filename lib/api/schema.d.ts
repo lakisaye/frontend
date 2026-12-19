@@ -2666,6 +2666,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/profiles/me/key-skills/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
+        get: operations["profiles_me_key_skills_list"];
+        put?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
+        post: operations["profiles_me_key_skills_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/me/key-skills/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
+        delete: operations["profiles_me_key_skills_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
+        patch: operations["profiles_me_key_skills_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/profiles/me/key-skills/reorder/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
+        post: operations["profiles_me_key_skills_reorder_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profiles/me/links/": {
         parameters: {
             query?: never;
@@ -5095,6 +5148,18 @@ export interface components {
             /** @default  */
             message: string;
         };
+        KeySkill: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Compétence clé */
+            name: string;
+            description?: string;
+        };
+        KeySkillRequest: {
+            /** Compétence clé */
+            name: string;
+            description?: string;
+        };
         LatestEntry: {
             kind: components["schemas"]["ProjectEntryKindEnum"];
             kind_label: string;
@@ -6664,6 +6729,11 @@ export interface components {
             /** Statut */
             status?: components["schemas"]["JobStatusEnum"];
         };
+        PatchedKeySkillRequest: {
+            /** Compétence clé */
+            name?: string;
+            description?: string;
+        };
         /**
          * @description Compte de l'utilisateur connecté.
          *
@@ -7221,6 +7291,7 @@ export interface components {
              * @description Affiche un badge « Disponible » sur le profil.
              */
             open_to_opportunities?: boolean;
+            readonly key_skills: components["schemas"]["KeySkill"][];
             readonly skills: components["schemas"]["ProfileSkill"][];
             readonly general_skills: components["schemas"]["GeneralSkill"][];
             readonly experiences: components["schemas"]["Experience"][];
@@ -13842,6 +13913,123 @@ export interface operations {
         };
     };
     profiles_me_general_skills_reorder_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReorderRequest"];
+                "multipart/form-data": components["schemas"]["ReorderRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    profiles_me_key_skills_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeySkill"][];
+                };
+            };
+        };
+    };
+    profiles_me_key_skills_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KeySkillRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["KeySkillRequest"];
+                "multipart/form-data": components["schemas"]["KeySkillRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeySkill"];
+                };
+            };
+        };
+    };
+    profiles_me_key_skills_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) Chaîne UUID identifiant ce(cette) compétence clé. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    profiles_me_key_skills_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) Chaîne UUID identifiant ce(cette) compétence clé. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedKeySkillRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedKeySkillRequest"];
+                "multipart/form-data": components["schemas"]["PatchedKeySkillRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeySkill"];
+                };
+            };
+        };
+    };
+    profiles_me_key_skills_reorder_create: {
         parameters: {
             query?: never;
             header?: never;

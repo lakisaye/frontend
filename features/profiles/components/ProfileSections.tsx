@@ -7,6 +7,7 @@ import {
     BookOpen,
     Briefcase,
     Building2,
+    CircleCheck,
     CalendarDays,
     ExternalLink,
     GraduationCap,
@@ -27,6 +28,7 @@ import type {
     Education,
     Experience,
     GeneralSkill,
+    KeySkill,
     Profile,
     ProfileLink,
     ProfileSkill,
@@ -325,6 +327,63 @@ export function EducationSection({ items, isOwner, onAdd, onEdit, onReorder }: L
                             {isOwner && <div className="opacity-60 group-hover:opacity-100"><IconButton label={`Modifier ${edu.school}`} onClick={() => onEdit(edu)} /></div>}
                         </div>
                     )} />
+            )}
+        </MainCard>
+    );
+}
+
+/** Onglet Compétences, premier bloc : compétences clés (saisie libre), résumées dans la vue d'ensemble. */
+export function KeySkillsSection({ items, isOwner, onAdd, onEdit, onReorder }: ListSectionProps<KeySkill>) {
+    if (items.length === 0 && !isOwner) return null;
+    return (
+        <MainCard id="key-skills" title="Compétences clés"
+            description={isOwner && items.length > 1 ? "Glissez pour changer l'ordre : il est repris dans la vue d'ensemble." : "Les points forts mis en avant."}
+            action={isOwner && items.length < 8 ? <AddButton label="Ajouter une compétence clé" onClick={onAdd} /> : undefined}>
+            {items.length === 0 ? (
+                <EmptyHint onClick={onAdd}>Vos points forts, avec vos propres mots : ils s&apos;afficheront en tête de votre profil.</EmptyHint>
+            ) : (
+                <SortableList items={items} enabled={isOwner && items.length > 1} onReorder={onReorder} className="divide-y divide-slate-100"
+                    renderItem={(skill, handle) => (
+                        <div className="group flex gap-3 py-3">
+                            {handle}
+                            <CircleCheck className="mt-0.5 size-4 shrink-0 text-blue-700" aria-hidden="true" />
+                            <div className="min-w-0 flex-1">
+                                <p className="text-sm font-semibold text-slate-900">{skill.name}</p>
+                                {skill.description && <p className="mt-1 text-xs leading-relaxed whitespace-pre-line text-slate-600">{skill.description}</p>}
+                            </div>
+                            {isOwner && <div className="opacity-60 group-hover:opacity-100"><IconButton label={`Modifier ${skill.name}`} onClick={() => onEdit(skill)} /></div>}
+                        </div>
+                    )} />
+            )}
+        </MainCard>
+    );
+}
+
+/** Vue d'ensemble : résumé des compétences clés (deux colonnes, descriptions abrégées). */
+export function KeySkillsOverview({ items, isOwner, onAdd, onOpen }: {
+    items: KeySkill[];
+    isOwner: boolean;
+    onAdd: () => void;
+    onOpen: () => void;
+}) {
+    if (items.length === 0 && !isOwner) return null;
+    return (
+        <MainCard id="key-skills-overview" title="Compétences clés"
+            action={items.length > 0 ? <TextAction onClick={onOpen}>{isOwner ? "Gérer" : "Voir le détail"}</TextAction> : undefined}>
+            {items.length === 0 ? (
+                <EmptyHint onClick={onAdd}>Mettez en avant vos points forts : ils seront la première chose que l&apos;on lira.</EmptyHint>
+            ) : (
+                <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                    {items.map((skill) => (
+                        <li key={skill.id} className="flex gap-2.5">
+                            <CircleCheck className="mt-0.5 size-4 shrink-0 text-blue-700" aria-hidden="true" />
+                            <div className="min-w-0">
+                                <p className="text-sm font-semibold text-slate-900">{skill.name}</p>
+                                {skill.description && <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-slate-600">{skill.description}</p>}
+                            </div>
+                        </li>
+                    ))}
+                </ul>
             )}
         </MainCard>
     );

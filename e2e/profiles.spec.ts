@@ -78,6 +78,15 @@ test("je complète mon profil", async ({ page }) => {
     // Pas de résumé dans la colonne de gauche
     await expect(page.locator("#skills").getByText("Gestion de projet")).toHaveCount(0);
 
+    // Compétence clé (saisie libre), résumée dans la vue d'ensemble
+    await page.getByRole("button", { name: "Ajouter une compétence clé" }).click();
+    await page.locator("#ks-name").fill("Architecture d'API");
+    await page.locator("#ks-description").fill("Conception d'API REST documentées et sécurisées.");
+    await page.getByRole("button", { name: "Enregistrer" }).click();
+    await expect(page.locator("#key-skills").getByText("Architecture d'API")).toBeVisible();
+    await page.getByRole("tab", { name: /Vue d'ensemble/ }).click();
+    await expect(page.locator("#key-skills-overview").getByText("Architecture d'API")).toBeVisible();
+
     // Expérience (validation côté client puis enregistrement), dans son onglet
     await page.getByRole("tab", { name: /Expériences/ }).click();
     await page.locator("#experiences").getByRole("button", { name: "Ajouter une expérience" }).click();
@@ -145,6 +154,7 @@ test("un visiteur non connecté voit le profil public, sans édition", async ({ 
     await expect(page.getByText("Développeuse backend Python")).toBeVisible();
     await expect(page.locator("#skills").getByText("Django", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: `github.com/${username}` })).toHaveAttribute("rel", /noopener/);
+    await expect(page.locator("#key-skills-overview").getByText("Architecture d'API")).toBeVisible();
     await page.getByRole("tab", { name: /Compétences/ }).click();
     await expect(page.locator("#general-skills").getByText("Gestion de projet")).toBeVisible();
     await page.getByRole("tab", { name: /Expériences/ }).click();
