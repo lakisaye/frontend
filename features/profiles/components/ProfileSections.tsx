@@ -1,10 +1,37 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Briefcase, Building2, CalendarDays, ExternalLink, GraduationCap, MapPin, Pencil, Plus } from "lucide-react";
+import {
+    Award,
+    BadgeCheck,
+    BookOpen,
+    Briefcase,
+    Building2,
+    CalendarDays,
+    ExternalLink,
+    GraduationCap,
+    MapPin,
+    Mic,
+    Pencil,
+    Plus,
+    Rocket,
+    Sparkles,
+    type LucideIcon,
+} from "lucide-react";
 
 import { formatPeriod, formatYears, memberSince, SKILL_LEVELS } from "../constants";
-import type { Education, Experience, Profile, ProfileLink, ProfileSkill } from "../types";
+import type {
+    Achievement,
+    AchievementKind,
+    Certification,
+    Education,
+    Experience,
+    GeneralSkill,
+    Profile,
+    ProfileLink,
+    ProfileSkill,
+} from "../types";
+import { LevelMeter } from "./editors/LevelMeter";
 import { SortableList } from "./editors/SortableList";
 import { LinkIcon, prettyUrl } from "./LinkIcon";
 import { Hint } from "@/components/shared/Hint";
@@ -209,7 +236,7 @@ interface ListSectionProps<T> {
 /** Onglet Compétences : compétences regroupées par niveau. */
 export function SkillsByLevel({ skills, isOwner, onEdit }: { skills: ProfileSkill[]; isOwner: boolean; onEdit: () => void }) {
     return (
-        <MainCard id="skills-detail" title="Compétences" description="Technologies du catalogue Lakisaye, par niveau déclaré."
+        <MainCard id="skills-detail" title="Compétences techniques" description="Technologies du catalogue Lakisaye, par niveau déclaré."
             action={isOwner ? <IconButton label="Gérer les compétences" onClick={onEdit} /> : undefined}>
             {skills.length === 0 ? (
                 isOwner ? <EmptyHint onClick={onEdit}>Ajoutez les technologies que vous maîtrisez.</EmptyHint>
@@ -298,6 +325,143 @@ export function EducationSection({ items, isOwner, onAdd, onEdit, onReorder }: L
                             {isOwner && <div className="opacity-60 group-hover:opacity-100"><IconButton label={`Modifier ${edu.school}`} onClick={() => onEdit(edu)} /></div>}
                         </div>
                     )} />
+            )}
+        </MainCard>
+    );
+}
+
+/** Onglet Compétences, second bloc : compétences générales (hors catalogue technique). */
+export function GeneralSkillsSection({ items, isOwner, onAdd, onEdit, onReorder }: ListSectionProps<GeneralSkill>) {
+    if (items.length === 0 && !isOwner) return null;
+    return (
+        <MainCard id="general-skills" title="Compétences générales"
+            description={isOwner && items.length > 1
+                ? "Glissez pour changer l'ordre d'affichage."
+                : "Savoir-faire transverses, auto-évalués sur cinq niveaux."}
+            action={isOwner && items.length < 20 ? <AddButton label="Ajouter une compétence générale" onClick={onAdd} /> : undefined}>
+            {items.length === 0 ? (
+                <EmptyHint onClick={onAdd}>Gestion de projet, communication, langues… valorisez vos savoir-faire transverses.</EmptyHint>
+            ) : (
+                <SortableList items={items} enabled={isOwner && items.length > 1} onReorder={onReorder} className="divide-y divide-slate-100"
+                    renderItem={(skill, handle) => (
+                        <div className="group flex gap-3 py-3">
+                            {handle}
+                            <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                    <p className="text-sm font-semibold text-slate-900">{skill.name}</p>
+                                    <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">{skill.category_label}</span>
+                                </div>
+                                {skill.description && <p className="mt-1.5 text-xs leading-relaxed whitespace-pre-line text-slate-600">{skill.description}</p>}
+                            </div>
+                            <div className="flex shrink-0 flex-col items-end gap-1 pt-0.5">
+                                <LevelMeter level={skill.level ?? 3} />
+                                <span className="text-[11px] font-medium text-slate-500">{skill.level_label}</span>
+                            </div>
+                            {isOwner && <div className="opacity-60 group-hover:opacity-100"><IconButton label={`Modifier ${skill.name}`} onClick={() => onEdit(skill)} /></div>}
+                        </div>
+                    )} />
+            )}
+        </MainCard>
+    );
+}
+
+const ACHIEVEMENT_STYLE: Record<AchievementKind, { icon: LucideIcon; tile: string }> = {
+    achievement: { icon: Rocket, tile: "bg-blue-50 text-blue-700" },
+    award: { icon: Award, tile: "bg-amber-50 text-amber-600" },
+    publication: { icon: Mic, tile: "bg-violet-50 text-violet-700" },
+    other: { icon: Sparkles, tile: "bg-slate-100 text-slate-600" },
+};
+
+/** Onglet Expériences, second bloc : réalisations, distinctions, certifications… */
+export function AchievementsSection({ items, isOwner, onAdd, onEdit, onReorder }: ListSectionProps<Achievement>) {
+    if (items.length === 0 && !isOwner) return null;
+    return (
+        <MainCard id="achievements" title="Réalisations et distinctions"
+            description={isOwner && items.length > 1 ? "Glissez pour changer l'ordre d'affichage." : "Ce qui distingue ce parcours."}
+            action={isOwner && items.length < 20 ? <AddButton label="Ajouter une réalisation" onClick={onAdd} /> : undefined}>
+            {items.length === 0 ? (
+                <EmptyHint onClick={onAdd}>Un projet dont vous êtes fier, un prix, une conférence…</EmptyHint>
+            ) : (
+                <SortableList items={items} enabled={isOwner && items.length > 1} onReorder={onReorder} className="divide-y divide-slate-100"
+                    renderItem={(item, handle) => {
+                        const style = ACHIEVEMENT_STYLE[item.kind ?? "achievement"];
+                        const Icon = style.icon;
+                        return (
+                            <div className="group flex gap-3 py-3">
+                                {handle}
+                                <span className={`mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-lg ${style.tile}`}>
+                                    <Icon className="size-4" aria-hidden="true" />
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-sm font-semibold text-slate-900">{item.title}</p>
+                                    <p className="mt-0.5 text-xs text-slate-600">
+                                        <span className="font-medium">{item.kind_label}</span>
+                                        {item.issuer ? ` · ${item.issuer}` : ""}
+                                        <span className="ml-1.5 font-mono text-[11px] text-slate-400 tabular-nums">{item.year}</span>
+                                    </p>
+                                    {item.description && <p className="mt-2 text-xs leading-relaxed whitespace-pre-line text-slate-600">{item.description}</p>}
+                                    {item.url && (
+                                        <a href={item.url} target="_blank" rel="noopener noreferrer nofollow"
+                                            className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:underline">
+                                            Voir la preuve <ExternalLink className="size-3" aria-hidden="true" />
+                                        </a>
+                                    )}
+                                </div>
+                                {isOwner && <div className="opacity-60 group-hover:opacity-100"><IconButton label={`Modifier ${item.title}`} onClick={() => onEdit(item)} /></div>}
+                            </div>
+                        );
+                    }} />
+            )}
+        </MainCard>
+    );
+}
+
+const monthLabel = (iso: string) =>
+    new Intl.DateTimeFormat("fr-FR", { month: "short", year: "numeric" }).format(new Date(`${iso.slice(0, 10)}T00:00:00`));
+
+/** Onglet Formations, second bloc : certifications et formations complémentaires. */
+export function CertificationsSection({ items, isOwner, onAdd, onEdit, onReorder }: ListSectionProps<Certification>) {
+    if (items.length === 0 && !isOwner) return null;
+    return (
+        <MainCard id="certifications" title="Certifications et formations complémentaires"
+            description={isOwner && items.length > 1 ? "Glissez pour changer l'ordre d'affichage." : "En complément des diplômes."}
+            action={isOwner && items.length < 20 ? <AddButton label="Ajouter une certification ou formation" onClick={onAdd} /> : undefined}>
+            {items.length === 0 ? (
+                <EmptyHint onClick={onAdd}>Une certification professionnelle, un MOOC, un bootcamp… montrez que vous continuez d&apos;apprendre.</EmptyHint>
+            ) : (
+                <SortableList items={items} enabled={isOwner && items.length > 1} onReorder={onReorder} className="divide-y divide-slate-100"
+                    renderItem={(cert, handle) => {
+                        const isCertification = cert.kind === "certification";
+                        const Icon = isCertification ? BadgeCheck : BookOpen;
+                        return (
+                            <div className="group flex gap-3 py-3">
+                                {handle}
+                                <span className={`mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-lg ${isCertification ? "bg-emerald-50 text-emerald-700" : "bg-sky-50 text-sky-700"}`}>
+                                    <Icon className="size-4" aria-hidden="true" />
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                        <p className="text-sm font-semibold text-slate-900">{cert.name}</p>
+                                        {cert.is_expired && <span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-700">Expirée</span>}
+                                    </div>
+                                    <p className="mt-0.5 text-xs text-slate-600"><span className="font-medium">{cert.kind_label}</span> · {cert.issuer}</p>
+                                    <p className="mt-0.5 font-mono text-[11px] text-slate-400 tabular-nums">
+                                        {isCertification ? "Obtenue en " : "Suivie en "}{monthLabel(cert.issued_on)}
+                                        {cert.expires_on ? ` · ${cert.is_expired ? "a expiré en" : "expire en"} ${monthLabel(cert.expires_on)}` : ""}
+                                    </p>
+                                    {cert.credential_id && <p className="mt-1 text-[11px] text-slate-500">Identifiant : <span className="font-mono text-slate-700">{cert.credential_id}</span></p>}
+                                    {cert.description && <p className="mt-2 text-xs leading-relaxed whitespace-pre-line text-slate-600">{cert.description}</p>}
+                                    {cert.credential_url && (
+                                        <a href={cert.credential_url} target="_blank" rel="noopener noreferrer nofollow"
+                                            className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:underline">
+                                            {isCertification ? "Vérifier la certification" : "Voir le justificatif"} <ExternalLink className="size-3" aria-hidden="true" />
+                                        </a>
+                                    )}
+                                </div>
+                                {isOwner && <div className="opacity-60 group-hover:opacity-100"><IconButton label={`Modifier ${cert.name}`} onClick={() => onEdit(cert)} /></div>}
+                            </div>
+                        );
+                    }} />
             )}
         </MainCard>
     );

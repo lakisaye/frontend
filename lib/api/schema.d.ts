@@ -2383,6 +2383,59 @@ export interface paths {
         patch: operations["profiles_me_partial_update"];
         trace?: never;
     };
+    "/api/v1/profiles/me/achievements/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
+        get: operations["profiles_me_achievements_list"];
+        put?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
+        post: operations["profiles_me_achievements_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/me/achievements/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
+        delete: operations["profiles_me_achievements_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
+        patch: operations["profiles_me_achievements_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/profiles/me/achievements/reorder/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
+        post: operations["profiles_me_achievements_reorder_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profiles/me/avatar/": {
         parameters: {
             query?: never;
@@ -2401,6 +2454,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/profiles/me/certifications/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
+        get: operations["profiles_me_certifications_list"];
+        put?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
+        post: operations["profiles_me_certifications_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/me/certifications/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
+        delete: operations["profiles_me_certifications_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
+        patch: operations["profiles_me_certifications_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/profiles/me/certifications/reorder/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
+        post: operations["profiles_me_certifications_reorder_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profiles/me/educations/": {
         parameters: {
             query?: never;
@@ -2408,10 +2514,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
         get: operations["profiles_me_educations_list"];
         put?: never;
-        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
         post: operations["profiles_me_educations_create"];
         delete?: never;
         options?: never;
@@ -2429,11 +2535,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
         delete: operations["profiles_me_educations_destroy"];
         options?: never;
         head?: never;
-        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
         patch: operations["profiles_me_educations_partial_update"];
         trace?: never;
     };
@@ -2446,7 +2552,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
         post: operations["profiles_me_educations_reorder_create"];
         delete?: never;
         options?: never;
@@ -2461,10 +2567,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
         get: operations["profiles_me_experiences_list"];
         put?: never;
-        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
         post: operations["profiles_me_experiences_create"];
         delete?: never;
         options?: never;
@@ -2482,11 +2588,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
         delete: operations["profiles_me_experiences_destroy"];
         options?: never;
         head?: never;
-        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
         patch: operations["profiles_me_experiences_partial_update"];
         trace?: never;
     };
@@ -2499,8 +2605,61 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
         post: operations["profiles_me_experiences_reorder_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/me/general-skills/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
+        get: operations["profiles_me_general_skills_list"];
+        put?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
+        post: operations["profiles_me_general_skills_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/me/general-skills/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
+        delete: operations["profiles_me_general_skills_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
+        patch: operations["profiles_me_general_skills_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/profiles/me/general-skills/reorder/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
+        post: operations["profiles_me_general_skills_reorder_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2514,10 +2673,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
         get: operations["profiles_me_links_list"];
         put?: never;
-        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
         post: operations["profiles_me_links_create"];
         delete?: never;
         options?: never;
@@ -2535,11 +2694,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
         delete: operations["profiles_me_links_destroy"];
         options?: never;
         head?: never;
-        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
         patch: operations["profiles_me_links_partial_update"];
         trace?: never;
     };
@@ -2552,7 +2711,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens). */
+        /** @description Base des sections ordonnées de mon profil (expériences, formations, liens…). */
         post: operations["profiles_me_links_reorder_create"];
         delete?: never;
         options?: never;
@@ -3273,6 +3432,55 @@ export interface components {
          * @enum {string}
          */
         AccountTypeEnum: "developer" | "entrepreneur" | "both";
+        Achievement: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Type */
+            kind?: components["schemas"]["AchievementKindEnum"];
+            readonly kind_label: string;
+            /** Intitulé */
+            title: string;
+            /**
+             * Entreprise / association
+             * @description Organisme qui décerne la distinction ou cadre de la réalisation.
+             */
+            issuer?: string;
+            /** Année */
+            year: number;
+            /**
+             * Lien
+             * @description Preuve, article, certificat…
+             */
+            url?: string;
+            description?: string;
+        };
+        /**
+         * @description * `achievement` - Réalisation
+         *     * `award` - Distinction
+         *     * `publication` - Publication / intervention
+         *     * `other` - Autre accomplissement
+         * @enum {string}
+         */
+        AchievementKindEnum: "achievement" | "award" | "publication" | "other";
+        AchievementRequest: {
+            /** Type */
+            kind?: components["schemas"]["AchievementKindEnum"];
+            /** Intitulé */
+            title: string;
+            /**
+             * Entreprise / association
+             * @description Organisme qui décerne la distinction ou cadre de la réalisation.
+             */
+            issuer?: string;
+            /** Année */
+            year: number;
+            /**
+             * Lien
+             * @description Preuve, article, certificat…
+             */
+            url?: string;
+            description?: string;
+        };
         Answer: {
             /** Format: uuid */
             readonly id: string;
@@ -3705,6 +3913,66 @@ export interface components {
             readonly experience_label: string;
             readonly skills: string[];
             readonly profile_url: string;
+        };
+        Certification: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Type */
+            kind?: components["schemas"]["CertificationKindEnum"];
+            readonly kind_label: string;
+            /** Intitulé */
+            name: string;
+            /** Organisme */
+            issuer: string;
+            /**
+             * Obtenue le
+             * Format: date
+             * @description Mois d'obtention (jour fixé au 1er).
+             */
+            issued_on: string;
+            /**
+             * Expire le
+             * Format: date
+             * @description Vide = sans expiration. Certifications uniquement.
+             */
+            expires_on?: string | null;
+            readonly is_expired: boolean;
+            /** Identifiant */
+            credential_id?: string;
+            /** Lien de vérification */
+            credential_url?: string;
+            description?: string;
+        };
+        /**
+         * @description * `certification` - Certification
+         *     * `course` - Formation complémentaire
+         * @enum {string}
+         */
+        CertificationKindEnum: "certification" | "course";
+        CertificationRequest: {
+            /** Type */
+            kind?: components["schemas"]["CertificationKindEnum"];
+            /** Intitulé */
+            name: string;
+            /** Organisme */
+            issuer: string;
+            /**
+             * Obtenue le
+             * Format: date
+             * @description Mois d'obtention (jour fixé au 1er).
+             */
+            issued_on: string;
+            /**
+             * Expire le
+             * Format: date
+             * @description Vide = sans expiration. Certifications uniquement.
+             */
+            expires_on?: string | null;
+            /** Identifiant */
+            credential_id?: string;
+            /** Lien de vérification */
+            credential_url?: string;
+            description?: string;
         };
         /**
          * @description * `freelance` - Mission ponctuelle
@@ -4393,6 +4661,50 @@ export interface components {
         };
         FollowRequest: {
             following: boolean;
+        };
+        GeneralSkill: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Compétence */
+            name: string;
+            /** Catégorie */
+            category?: components["schemas"]["GeneralSkillCategoryEnum"];
+            readonly category_label: string;
+            /** Niveau */
+            level?: components["schemas"]["GeneralSkillLevelEnum"];
+            readonly level_label: string;
+            description?: string;
+        };
+        /**
+         * @description * `it` - Informatique
+         *     * `management` - Gestion & management
+         *     * `communication` - Communication
+         *     * `leadership` - Leadership
+         *     * `methodology` - Méthodes & organisation
+         *     * `business` - Business & stratégie
+         *     * `design` - Design & créativité
+         *     * `language` - Langues
+         *     * `other` - Autre
+         * @enum {string}
+         */
+        GeneralSkillCategoryEnum: "it" | "management" | "communication" | "leadership" | "methodology" | "business" | "design" | "language" | "other";
+        /**
+         * @description * `1` - Notions
+         *     * `2` - Intermédiaire
+         *     * `3` - Confirmé
+         *     * `4` - Avancé
+         *     * `5` - Expert
+         * @enum {integer}
+         */
+        GeneralSkillLevelEnum: 1 | 2 | 3 | 4 | 5;
+        GeneralSkillRequest: {
+            /** Compétence */
+            name: string;
+            /** Catégorie */
+            category?: components["schemas"]["GeneralSkillCategoryEnum"];
+            /** Niveau */
+            level?: components["schemas"]["GeneralSkillLevelEnum"];
+            description?: string;
         };
         /**
          * @description * `website` - Un site web
@@ -6061,6 +6373,25 @@ export interface components {
          * @enum {string}
          */
         ParticipationModeEnum: "attribution" | "collaboration" | "competition";
+        PatchedAchievementRequest: {
+            /** Type */
+            kind?: components["schemas"]["AchievementKindEnum"];
+            /** Intitulé */
+            title?: string;
+            /**
+             * Entreprise / association
+             * @description Organisme qui décerne la distinction ou cadre de la réalisation.
+             */
+            issuer?: string;
+            /** Année */
+            year?: number;
+            /**
+             * Lien
+             * @description Preuve, article, certificat…
+             */
+            url?: string;
+            description?: string;
+        };
         PatchedAnswerWriteRequest: {
             body?: string;
             /** Fichier */
@@ -6112,6 +6443,31 @@ export interface components {
             tone?: components["schemas"]["ApiToneEnum"];
             /** @description Publier au nom d'une organisation que vous gérez (création). */
             organization?: string;
+        };
+        PatchedCertificationRequest: {
+            /** Type */
+            kind?: components["schemas"]["CertificationKindEnum"];
+            /** Intitulé */
+            name?: string;
+            /** Organisme */
+            issuer?: string;
+            /**
+             * Obtenue le
+             * Format: date
+             * @description Mois d'obtention (jour fixé au 1er).
+             */
+            issued_on?: string;
+            /**
+             * Expire le
+             * Format: date
+             * @description Vide = sans expiration. Certifications uniquement.
+             */
+            expires_on?: string | null;
+            /** Identifiant */
+            credential_id?: string;
+            /** Lien de vérification */
+            credential_url?: string;
+            description?: string;
         };
         PatchedCollectionWriteRequest: {
             name?: string;
@@ -6223,6 +6579,15 @@ export interface components {
              * @description Vide = poste actuel.
              */
             end_date?: string | null;
+            description?: string;
+        };
+        PatchedGeneralSkillRequest: {
+            /** Compétence */
+            name?: string;
+            /** Catégorie */
+            category?: components["schemas"]["GeneralSkillCategoryEnum"];
+            /** Niveau */
+            level?: components["schemas"]["GeneralSkillLevelEnum"];
             description?: string;
         };
         PatchedJobWriteRequest: {
@@ -6857,8 +7222,11 @@ export interface components {
              */
             open_to_opportunities?: boolean;
             readonly skills: components["schemas"]["ProfileSkill"][];
+            readonly general_skills: components["schemas"]["GeneralSkill"][];
             readonly experiences: components["schemas"]["Experience"][];
+            readonly achievements: components["schemas"]["Achievement"][];
             readonly educations: components["schemas"]["Education"][];
+            readonly certifications: components["schemas"]["Certification"][];
             readonly links: components["schemas"]["ProfileLink"][];
             readonly is_owner: boolean;
             /** Format: date-time */
@@ -12871,6 +13239,123 @@ export interface operations {
             };
         };
     };
+    profiles_me_achievements_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Achievement"][];
+                };
+            };
+        };
+    };
+    profiles_me_achievements_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AchievementRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AchievementRequest"];
+                "multipart/form-data": components["schemas"]["AchievementRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Achievement"];
+                };
+            };
+        };
+    };
+    profiles_me_achievements_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) Chaîne UUID identifiant ce(cette) réalisation. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    profiles_me_achievements_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) Chaîne UUID identifiant ce(cette) réalisation. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAchievementRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAchievementRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAchievementRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Achievement"];
+                };
+            };
+        };
+    };
+    profiles_me_achievements_reorder_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReorderRequest"];
+                "multipart/form-data": components["schemas"]["ReorderRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     profiles_me_avatar_update: {
         parameters: {
             query?: never;
@@ -12902,6 +13387,123 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    profiles_me_certifications_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Certification"][];
+                };
+            };
+        };
+    };
+    profiles_me_certifications_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CertificationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CertificationRequest"];
+                "multipart/form-data": components["schemas"]["CertificationRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Certification"];
+                };
+            };
+        };
+    };
+    profiles_me_certifications_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) Chaîne UUID identifiant ce(cette) certification. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    profiles_me_certifications_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) Chaîne UUID identifiant ce(cette) certification. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCertificationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCertificationRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCertificationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Certification"];
+                };
+            };
+        };
+    };
+    profiles_me_certifications_reorder_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReorderRequest"];
+                "multipart/form-data": components["schemas"]["ReorderRequest"];
+            };
+        };
         responses: {
             /** @description No response body */
             204: {
@@ -13123,6 +13725,123 @@ export interface operations {
         };
     };
     profiles_me_experiences_reorder_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReorderRequest"];
+                "multipart/form-data": components["schemas"]["ReorderRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    profiles_me_general_skills_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneralSkill"][];
+                };
+            };
+        };
+    };
+    profiles_me_general_skills_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GeneralSkillRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GeneralSkillRequest"];
+                "multipart/form-data": components["schemas"]["GeneralSkillRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneralSkill"];
+                };
+            };
+        };
+    };
+    profiles_me_general_skills_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) Chaîne UUID identifiant ce(cette) compétence générale. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    profiles_me_general_skills_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) Chaîne UUID identifiant ce(cette) compétence générale. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedGeneralSkillRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedGeneralSkillRequest"];
+                "multipart/form-data": components["schemas"]["PatchedGeneralSkillRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneralSkill"];
+                };
+            };
+        };
+    };
+    profiles_me_general_skills_reorder_create: {
         parameters: {
             query?: never;
             header?: never;

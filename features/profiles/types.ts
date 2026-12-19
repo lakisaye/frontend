@@ -14,6 +14,16 @@ export type ProfileLink = Schemas["ProfileLink"];
 export type ProfileLinkInput = Schemas["ProfileLinkRequest"];
 export type LinkKind = Schemas["LinkKindEnum"];
 export type BannerTone = Schemas["BannerToneEnum"];
+export type GeneralSkill = Schemas["GeneralSkill"];
+export type GeneralSkillInput = Schemas["GeneralSkillRequest"];
+export type GeneralSkillCategory = Schemas["GeneralSkillCategoryEnum"];
+export type GeneralSkillLevel = Schemas["GeneralSkillLevelEnum"];
+export type Achievement = Schemas["Achievement"];
+export type AchievementInput = Schemas["AchievementRequest"];
+export type AchievementKind = Schemas["AchievementKindEnum"];
+export type Certification = Schemas["Certification"];
+export type CertificationInput = Schemas["CertificationRequest"];
+export type CertificationKind = Schemas["CertificationKindEnum"];
 
 /** Sections ordonnables du profil (glisser-déposer). */
-export type SectionKey = "experiences" | "educations" | "links";
+export type SectionKey = "experiences" | "educations" | "links" | "general_skills" | "achievements" | "certifications";

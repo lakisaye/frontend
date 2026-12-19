@@ -1,10 +1,16 @@
 import { api } from "@/lib/api/client";
 
 import type {
+    Achievement,
+    AchievementInput,
+    Certification,
+    CertificationInput,
     Education,
     EducationInput,
     Experience,
     ExperienceInput,
+    GeneralSkill,
+    GeneralSkillInput,
     Profile,
     ProfileLink,
     ProfileLinkInput,
@@ -45,21 +51,37 @@ export function replaceSkills(skills: SkillInput[]) {
 
 // --- Sections ordonnées ------------------------------------------------------
 
-type SectionItem = { experiences: Experience; educations: Education; links: ProfileLink };
-type SectionInput = { experiences: ExperienceInput; educations: EducationInput; links: ProfileLinkInput };
+type SectionItem = {
+    experiences: Experience; educations: Education; links: ProfileLink;
+    general_skills: GeneralSkill; achievements: Achievement; certifications: Certification;
+};
+type SectionInput = {
+    experiences: ExperienceInput; educations: EducationInput; links: ProfileLinkInput;
+    general_skills: GeneralSkillInput; achievements: AchievementInput; certifications: CertificationInput;
+};
+
+/** Chemin d'API de chaque section (les noms composés sont en kebab-case dans l'URL). */
+const SECTION_PATH: Record<SectionKey, string> = {
+    experiences: "experiences",
+    educations: "educations",
+    links: "links",
+    general_skills: "general-skills",
+    achievements: "achievements",
+    certifications: "certifications",
+};
 
 export function createSectionItem<K extends SectionKey>(section: K, data: SectionInput[K]) {
-    return api.post<SectionItem[K]>(`${ME}${section}/`, data);
+    return api.post<SectionItem[K]>(`${ME}${SECTION_PATH[section]}/`, data);
 }
 
 export function updateSectionItem<K extends SectionKey>(section: K, id: string, data: Partial<SectionInput[K]>) {
-    return api.patch<SectionItem[K]>(`${ME}${section}/${id}/`, data);
+    return api.patch<SectionItem[K]>(`${ME}${SECTION_PATH[section]}/${id}/`, data);
 }
 
 export function deleteSectionItem(section: SectionKey, id: string) {
-    return api.delete<null>(`${ME}${section}/${id}/`);
+    return api.delete<null>(`${ME}${SECTION_PATH[section]}/${id}/`);
 }
 
 export function reorderSection(section: SectionKey, ids: string[]) {
-    return api.post<null>(`${ME}${section}/reorder/`, { ids });
+    return api.post<null>(`${ME}${SECTION_PATH[section]}/reorder/`, { ids });
 }

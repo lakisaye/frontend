@@ -9,13 +9,16 @@ import { getErrorMessage } from "@/lib/api/errors";
 
 import { useProfile } from "../hooks/use-profile";
 import { reorderSection } from "../services/profiles-service";
-import type { Education, Experience, Profile, ProfileLink, SectionKey } from "../types";
+import type { Achievement, Certification, Education, Experience, GeneralSkill, Profile, ProfileLink, SectionKey } from "../types";
 import { ProfileCompletion } from "./ProfileCompletion";
 import { ProfileHeader } from "./ProfileHeader";
 import {
     AboutSection,
+    AchievementsSection,
+    CertificationsSection,
     EducationSection,
     ExperienceSection,
+    GeneralSkillsSection,
     JourneyPreview,
     LinksSection,
     MainCard,
@@ -31,6 +34,9 @@ const ExperienceDialog = dynamic(() => import("./editors/ExperienceDialog").then
 const GeneralInfoDialog = dynamic(() => import("./editors/GeneralInfoDialog").then((m) => m.GeneralInfoDialog), { ssr: false });
 const LinkDialog = dynamic(() => import("./editors/LinkDialog").then((m) => m.LinkDialog), { ssr: false });
 const SkillsDialog = dynamic(() => import("./editors/SkillsDialog").then((m) => m.SkillsDialog), { ssr: false });
+const GeneralSkillDialog = dynamic(() => import("./editors/GeneralSkillDialog").then((m) => m.GeneralSkillDialog), { ssr: false });
+const CertificationDialog = dynamic(() => import("./editors/CertificationDialog").then((m) => m.CertificationDialog), { ssr: false });
+const AchievementDialog = dynamic(() => import("./editors/AchievementDialog").then((m) => m.AchievementDialog), { ssr: false });
 
 type ProfileTab = string; // "overview" | "competences" | "experience" | "formations" | onglets fournis
 
@@ -47,6 +53,9 @@ type Dialog =
     | { kind: "experience"; item: Experience | null }
     | { kind: "education"; item: Education | null }
     | { kind: "link"; item: ProfileLink | null }
+    | { kind: "general-skill"; item: GeneralSkill | null }
+    | { kind: "achievement"; item: Achievement | null }
+    | { kind: "certification"; item: Certification | null }
     | null;
 
 /**
@@ -162,9 +171,9 @@ function ProfileContent({ profile, setProfile, aside, headerExtra, extraTabs }: 
                     <Tabs value={tab} onValueChange={(value) => setTab(value as ProfileTab)} className="w-full space-y-4">
                         <TabsList className="surface w-full p-1.5 group-data-horizontal/tabs:h-12">
                             <TabsTrigger value="overview">Vue d&apos;ensemble</TabsTrigger>
-                            <TabsTrigger value="competences">Compétences <Count n={profile.skills.length} /></TabsTrigger>
-                            <TabsTrigger value="experience">Expériences <Count n={profile.experiences.length} /></TabsTrigger>
-                            <TabsTrigger value="formations">Formations <Count n={profile.educations.length} /></TabsTrigger>
+                            <TabsTrigger value="competences">Compétences <Count n={profile.skills.length + profile.general_skills.length} /></TabsTrigger>
+                            <TabsTrigger value="experience">Expériences <Count n={profile.experiences.length + profile.achievements.length} /></TabsTrigger>
+                            <TabsTrigger value="formations">Formations <Count n={profile.educations.length + profile.certifications.length} /></TabsTrigger>
                             {extraTabs.map((t) => <TabsTrigger key={t.value} value={t.value}>{t.label}</TabsTrigger>)}
                         </TabsList>
 
@@ -190,22 +199,34 @@ function ProfileContent({ profile, setProfile, aside, headerExtra, extraTabs }: 
                             )}
                         </TabsContent>
 
-                        <TabsContent value="competences">
+                        <TabsContent value="competences" className="space-y-5">
                             <SkillsByLevel skills={profile.skills} isOwner={isOwner} onEdit={() => setDialog({ kind: "skills" })} />
+                            <GeneralSkillsSection items={profile.general_skills} isOwner={isOwner}
+                                onAdd={() => setDialog({ kind: "general-skill", item: null })}
+                                onEdit={(item) => setDialog({ kind: "general-skill", item })}
+                                onReorder={(items) => void reorder("general_skills", items)} />
                         </TabsContent>
 
-                        <TabsContent value="experience">
+                        <TabsContent value="experience" className="space-y-5">
                             <ExperienceSection items={profile.experiences} isOwner={isOwner}
                                 onAdd={() => setDialog({ kind: "experience", item: null })}
                                 onEdit={(item) => setDialog({ kind: "experience", item })}
                                 onReorder={(items) => void reorder("experiences", items)} />
+                            <AchievementsSection items={profile.achievements} isOwner={isOwner}
+                                onAdd={() => setDialog({ kind: "achievement", item: null })}
+                                onEdit={(item) => setDialog({ kind: "achievement", item })}
+                                onReorder={(items) => void reorder("achievements", items)} />
                         </TabsContent>
 
-                        <TabsContent value="formations">
+                        <TabsContent value="formations" className="space-y-5">
                             <EducationSection items={profile.educations} isOwner={isOwner}
                                 onAdd={() => setDialog({ kind: "education", item: null })}
                                 onEdit={(item) => setDialog({ kind: "education", item })}
                                 onReorder={(items) => void reorder("educations", items)} />
+                            <CertificationsSection items={profile.certifications} isOwner={isOwner}
+                                onAdd={() => setDialog({ kind: "certification", item: null })}
+                                onEdit={(item) => setDialog({ kind: "certification", item })}
+                                onReorder={(items) => void reorder("certifications", items)} />
                         </TabsContent>
 
                         {extraTabs.map((t) => <TabsContent key={t.value} value={t.value}>{t.content}</TabsContent>)}
@@ -227,6 +248,15 @@ function ProfileContent({ profile, setProfile, aside, headerExtra, extraTabs }: 
                     <LinkDialog item={dialog?.kind === "link" ? dialog.item : null} open={dialog?.kind === "link"} onClose={close}
                         onSaved={(item) => update({ links: upsert(profile.links, item) })}
                         onDeleted={(id) => update({ links: profile.links.filter((x) => x.id !== id) })} />
+                    <GeneralSkillDialog item={dialog?.kind === "general-skill" ? dialog.item : null} open={dialog?.kind === "general-skill"} onClose={close}
+                        onSaved={(item) => update({ general_skills: upsert(profile.general_skills, item) })}
+                        onDeleted={(id) => update({ general_skills: profile.general_skills.filter((x) => x.id !== id) })} />
+                    <AchievementDialog item={dialog?.kind === "achievement" ? dialog.item : null} open={dialog?.kind === "achievement"} onClose={close}
+                        onSaved={(item) => update({ achievements: upsert(profile.achievements, item) })}
+                        onDeleted={(id) => update({ achievements: profile.achievements.filter((x) => x.id !== id) })} />
+                    <CertificationDialog item={dialog?.kind === "certification" ? dialog.item : null} open={dialog?.kind === "certification"} onClose={close}
+                        onSaved={(item) => update({ certifications: upsert(profile.certifications, item) })}
+                        onDeleted={(id) => update({ certifications: profile.certifications.filter((x) => x.id !== id) })} />
                 </>
             )}
         </div>

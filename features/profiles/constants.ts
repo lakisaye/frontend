@@ -1,4 +1,13 @@
-import type { BannerTone, LinkKind, Profile, SkillLevel } from "./types";
+import type {
+    AchievementKind,
+    BannerTone,
+    CertificationKind,
+    GeneralSkillCategory,
+    GeneralSkillLevel,
+    LinkKind,
+    Profile,
+    SkillLevel,
+} from "./types";
 
 export const BANNER_TONES: Record<BannerTone, { label: string; banner: string; swatch: string }> = {
     blue: { label: "Bleu", banner: "from-blue-800 via-blue-600 to-sky-400", swatch: "bg-blue-600" },
@@ -13,6 +22,45 @@ export const SKILL_LEVELS: { value: SkillLevel; label: string; dots: number }[] 
     { value: "intermediate", label: "Intermédiaire", dots: 2 },
     { value: "advanced", label: "Avancé", dots: 3 },
     { value: "expert", label: "Expert", dots: 4 },
+];
+
+/** Compétences générales : cinq paliers d'auto-évaluation (curseur), avec un repère concret. */
+export const GENERAL_SKILL_LEVELS: { value: GeneralSkillLevel; label: string; hint: string }[] = [
+    { value: 1, label: "Notions", hint: "Bases acquises, je progresse encore." },
+    { value: 2, label: "Intermédiaire", hint: "Autonome sur les situations courantes." },
+    { value: 3, label: "Confirmé", hint: "Maîtrise solide, éprouvée sur le terrain." },
+    { value: 4, label: "Avancé", hint: "Référent, je gère les situations complexes." },
+    { value: 5, label: "Expert", hint: "J'encadre, je forme et je fais référence." },
+];
+
+export function generalSkillLevel(value: number) {
+    return GENERAL_SKILL_LEVELS.find((level) => level.value === value) ?? GENERAL_SKILL_LEVELS[2];
+}
+
+export const GENERAL_SKILL_CATEGORIES: { value: GeneralSkillCategory; label: string }[] = [
+    { value: "it", label: "Informatique" },
+    { value: "management", label: "Gestion & management" },
+    { value: "communication", label: "Communication" },
+    { value: "leadership", label: "Leadership" },
+    { value: "methodology", label: "Méthodes & organisation" },
+    { value: "business", label: "Business & stratégie" },
+    { value: "design", label: "Design & créativité" },
+    { value: "language", label: "Langues" },
+    { value: "other", label: "Autre" },
+];
+
+/** Réalisations et distinctions : type, avec la question qui aide à remplir l'intitulé. */
+export const ACHIEVEMENT_KINDS: { value: AchievementKind; label: string; placeholder: string }[] = [
+    { value: "achievement", label: "Réalisation", placeholder: "Ex. Migration de 2 M de transactions sans interruption" },
+    { value: "award", label: "Distinction", placeholder: "Ex. 1er prix du Hackathon de Kinshasa" },
+    { value: "publication", label: "Publication / intervention", placeholder: "Ex. Conférence « Django à grande échelle »" },
+    { value: "other", label: "Autre accomplissement", placeholder: "Ex. Mentor de 30 développeurs débutants" },
+];
+
+/** Certifications et formations complémentaires (onglet Formations). */
+export const CERTIFICATION_KINDS: { value: CertificationKind; label: string; placeholder: string; issuer: string }[] = [
+    { value: "certification", label: "Certification", placeholder: "Ex. AWS Certified Solutions Architect", issuer: "Ex. Amazon Web Services" },
+    { value: "course", label: "Formation complémentaire", placeholder: "Ex. Bootcamp développement mobile", issuer: "Ex. Kadea Academy, Coursera…" },
 ];
 
 export const LINK_KINDS: { value: LinkKind; label: string; placeholder: string }[] = [
