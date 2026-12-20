@@ -37,10 +37,10 @@ async function createCollective(page: Page, name: string, mode: "Ouvert" | "Sur 
     // Juste après l'inscription, une redirection client vers /home peut encore arriver, et le bouton
     // peut être cliqué avant l'hydratation : on réessaie jusqu'à l'ouverture de la fenêtre.
     await expect(async () => {
-        if (!page.url().endsWith("/community")) await page.goto("/community");
+        if (!page.url().endsWith("/community")) await page.goto("/community", { waitUntil: "networkidle" });
         await page.getByRole("button", { name: "Créer un collectif" }).click();
-        await expect(dialog).toBeVisible({ timeout: 2_000 });
-    }).toPass({ timeout: 30_000 });
+        await expect(dialog).toBeVisible({ timeout: 3_000 });
+    }).toPass({ timeout: 60_000 });
     await dialog.getByLabel("Nom du collectif").fill(name);
     await dialog.getByLabel("Accroche").fill(`Les développeurs ${name.split(" ")[0]} se retrouvent ici`);
     await dialog.locator("label").filter({ hasText: mode }).first().click();
@@ -85,10 +85,24 @@ test("bob rejoint depuis le catalogue, réagit et commente ; ada épingle", asyn
     const post = bob.locator("article").filter({ hasText: "select_related ou prefetch_related ?" });
     await post.getByRole("button", { name: /J'aime/ }).click();
     await expect(post.getByRole("button", { name: "1 J'aime" })).toHaveAttribute("aria-pressed", "true");
-    await post.getByLabel("Ajouter un commentaire").fill("Merci, ça m'a fait gagner 200 requêtes !");
-    await post.getByRole("button", { name: "Envoyer le commentaire" }).click();
-    await expect(post.getByText("Merci, ça m'a fait gagner 200 requêtes !")).toBeVisible();
-    await expect(post.getByText("1 commentaire")).toBeVisible();
+    await post.getByLabel("Réagir à la discussion").fill("Merci, ça m'a fait gagner 200 requêtes !");
+    await post.getByRole("button", { name: "Commenter", exact: true }).click();
+    const thread = post.getByRole("list", { name: "Commentaires" });
+    await expect(thread.getByText("Merci, ça m'a fait gagner 200 requêtes !")).toBeVisible();
+    await expect(post.getByText("1 commentaire", { exact: true })).toBeVisible();
+
+    // Comment Box : réaction puis réponse (un seul niveau)
+    await thread.getByRole("button", { name: "Ajouter une réaction" }).first().click();
+    const reacted = bob.waitForResponse((r) => r.url().endsWith("/reactions/"));
+    await bob.getByRole("button", { name: "Réagir avec 🚀" }).click();
+    expect((await reacted).status()).toBe(200);
+    await expect(thread.getByRole("button", { name: "🚀 1" })).toHaveAttribute("aria-pressed", "true");
+    await thread.getByRole("button", { name: "Répondre", exact: true }).first().click();
+    await post.getByLabel(/Répondre à/).fill("Et avec prefetch_related, encore mieux.");
+    const replied = bob.waitForResponse((r) => r.url().includes("/comments/") && r.request().method() === "POST");
+    await post.getByRole("button", { name: "Répondre", exact: true }).last().click();
+    expect((await replied).status()).toBe(201);
+    await expect(post.getByText("2 commentaires", { exact: true })).toBeVisible();
     await expect(post.getByText("participe")).toBeVisible(); // pile d'avatars des participants
     await expect(post.getByRole("button", { name: "Options de la discussion" })).toHaveCount(0);
 

@@ -97,8 +97,8 @@ test("un lecteur aime, commente et enregistre", async () => {
     await post.getByRole("button", { name: /Commentaire/ }).click();
     await expect(post.getByText("Soyez le premier à commenter")).toBeVisible();
     await post.getByLabel("Ajouter un commentaire").fill("Bravo, hâte de tester !");
-    await post.getByRole("button", { name: "Envoyer" }).click();
-    await expect(post.getByText("Bravo, hâte de tester !")).toBeVisible();
+    await post.getByRole("button", { name: "Commenter", exact: true }).click();
+    await expect(post.getByRole("list", { name: "Commentaires" }).getByText("Bravo, hâte de tester !")).toBeVisible();
     await expect(post.getByRole("button", { name: "1 Commentaire" })).toBeVisible();
 
     const savedResponse = reader.waitForResponse((r) => r.url().endsWith("/save/") && r.request().method() === "PUT");
@@ -142,6 +142,36 @@ test("l'auteur modifie son post, voit ses publications sur son profil et supprim
     await expect(card(author, `Premier post ${stamp}`)).toBeVisible();
     await expect(card(author, `Astuce ${stamp}`)).toBeVisible();
     await expect(card(author, `Question ${stamp}`)).toHaveCount(0);
+});
+
+test("l'auteur répond à un commentaire et y réagit (Comment Box)", async () => {
+    await author.goto("/home");
+    await author.getByLabel("Rechercher dans les publications").fill(`Premier post ${stamp}`);
+    const post = card(author, `Premier post ${stamp}`);
+    await post.getByRole("button", { name: /Commentaire/ }).click();
+    const thread = post.getByRole("list", { name: "Commentaires" });
+    await expect(thread.getByText("Bravo, hâte de tester !")).toBeVisible();
+
+    await thread.getByRole("button", { name: "Répondre", exact: true }).first().click();
+    await post.getByLabel(/Répondre à/).fill("Merci, la bêta arrive vite.");
+    const replied = author.waitForResponse((r) => r.url().includes("/comments/") && r.request().method() === "POST");
+    await post.getByRole("button", { name: "Répondre", exact: true }).last().click();
+    expect((await replied).status()).toBe(201);
+    await expect(post.getByRole("button", { name: "2 Commentaires" })).toBeVisible();
+
+    await thread.getByRole("button", { name: "Ajouter une réaction" }).first().click();
+    const reacted = author.waitForResponse((r) => r.url().endsWith("/reactions/"));
+    await author.getByRole("button", { name: "Réagir avec 🚀" }).click();
+    expect((await reacted).status()).toBe(200);
+    await expect(thread.getByRole("button", { name: "🚀 1" })).toHaveAttribute("aria-pressed", "true");
+    if (SHOTS) await author.screenshot({ path: `${SHOTS}/comment-box.png`, fullPage: true });
+
+    // Le lecteur voit la réponse (repliée sous son commentaire) et la réaction.
+    await reader.goto(permalink);
+    const readerPost = card(reader, `Premier post ${stamp}`);
+    await readerPost.getByRole("button", { name: "1 réponse" }).click();
+    await expect(readerPost.getByText("Merci, la bêta arrive vite.")).toBeVisible();
+    await expect(readerPost.getByRole("button", { name: "🚀 1" })).toHaveAttribute("aria-pressed", "false");
 });
 
 test("un visiteur anonyme lit une publication partagée", async ({ page }) => {

@@ -52,7 +52,12 @@ export const listDiscussions = (slug: string, page = 1, signal?: AbortSignal) =>
     http.get<Paginated<Discussion>>(withQuery(`${one(slug)}/discussions/`, { page }), { signal });
 export const startDiscussion = (slug: string, data: DiscussionInput) => http.post<Discussion>(`${one(slug)}/discussions/`, data);
 export const deleteDiscussion = (id: string) => http.delete(`${BASE}/discussions/${id}/`);
-export const replyToDiscussion = (id: string, content: string) => http.post<Reply>(`${BASE}/discussions/${id}/replies/`, { content });
+/** Réponse (contenu Tiptap de Comment Box), ou sous-réponse à `parent`. */
+export const replyToDiscussion = (id: string, content_json: unknown, parent?: string) =>
+    http.post<Reply>(`${BASE}/discussions/${id}/replies/`, { content_json, parent: parent ?? null });
+/** Ajoute ou retire la réaction du membre connecté ; renvoie le résumé à jour. */
+export const toggleReplyReaction = (id: string, emoji: string) =>
+    http.post<{ emoji: string; count: number; reacted: boolean }[]>(`${BASE}/replies/${id}/reactions/`, { emoji });
 export const deleteReply = (id: string) => http.delete(`${BASE}/replies/${id}/`);
 
 export const listProviders = (search = "", signal?: AbortSignal) =>

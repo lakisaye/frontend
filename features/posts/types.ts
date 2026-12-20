@@ -5,6 +5,8 @@ export type PostKind = Schemas["PostKindEnum"];
 export type PostAuthor = Schemas["Author"];
 export type PostImage = Schemas["PostImage"];
 export type PostComment = Schemas["Comment"];
+export type PostCommentReply = Schemas["CommentReply"];
+export type CommentReaction = Schemas["Reaction"];
 export type HashtagTrend = Schemas["HashtagTrend"];
 export type PostWrite = Schemas["PostWriteRequest"];
 

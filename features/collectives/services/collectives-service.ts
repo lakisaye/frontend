@@ -132,8 +132,16 @@ export function listComments(slug: string, postId: string, signal?: AbortSignal)
     return api.get<CollectiveComment[]>(`${one(slug)}/posts/${postId}/comments/`, { signal });
 }
 
-export function addComment(slug: string, postId: string, content: string) {
-    return api.post<CollectiveComment>(`${one(slug)}/posts/${postId}/comments/`, { content });
+/** Commentaire (contenu Tiptap de Comment Box) ou réponse à `parent`. */
+export function addComment(slug: string, postId: string, content_json: unknown, parent?: string) {
+    return api.post<CollectiveComment>(`${one(slug)}/posts/${postId}/comments/`, { content_json, parent: parent ?? null });
+}
+
+/** Ajoute ou retire la réaction du membre connecté ; renvoie le résumé à jour. */
+export function toggleCommentReaction(slug: string, commentId: string, emoji: string) {
+    return api.post<{ emoji: string; count: number; reacted: boolean }[]>(
+        `${one(slug)}/comments/${commentId}/reactions/`, { emoji },
+    );
 }
 
 export function deleteComment(slug: string, commentId: string) {

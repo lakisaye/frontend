@@ -394,6 +394,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Réponse, ou sous-réponse avec `parent` (une réponse à une sous-réponse rejoint le même fil). */
         post: operations["apis_discussions_replies_create"];
         delete?: never;
         options?: never;
@@ -571,6 +572,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/apis/replies/{id}/reactions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ajoute ou retire une réaction emoji du membre connecté ; renvoie le résumé à jour. */
+        post: operations["apis_replies_reactions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/apis/reviews/{id}/": {
         parameters: {
             query?: never;
@@ -647,6 +665,23 @@ export interface paths {
         post?: never;
         /** @description Charge le collectif visible et ma participation (pour les droits affichés). */
         delete: operations["collectives_comments_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collectives/{slug}/comments/{comment_id}/reactions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ajoute ou retire une réaction emoji (membres) ; renvoie le résumé à jour. */
+        post: operations["collectives_comments_reactions_create"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -783,7 +818,7 @@ export interface paths {
         /** @description Charge le collectif visible et ma participation (pour les droits affichés). */
         get: operations["collectives_posts_comments_list"];
         put?: never;
-        /** @description Charge le collectif visible et ma participation (pour les droits affichés). */
+        /** @description Commentaire, ou réponse avec `parent` (une réponse à une réponse rejoint le même fil). */
         post: operations["collectives_posts_comments_create"];
         delete?: never;
         options?: never;
@@ -2273,6 +2308,7 @@ export interface paths {
         };
         get: operations["posts_comments_list"];
         put?: never;
+        /** @description Commentaire, ou réponse avec `parent` (une réponse à une réponse rejoint le même fil). */
         post: operations["posts_comments_create"];
         delete?: never;
         options?: never;
@@ -2330,6 +2366,23 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["posts_comments_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/posts/comments/{comment_id}/reactions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ajoute ou retire une réaction emoji du membre connecté ; renvoie le résumé à jour. */
+        post: operations["posts_comments_reactions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/posts/hashtags/trending/": {
@@ -3931,12 +3984,6 @@ export interface components {
             readonly avatar: string | null;
             readonly headline: string;
         };
-        /** @description Auteur affiché sur une publication (photo et titre lus sur son profil s'il existe). */
-        AuthorRequest: {
-            /** Format: uuid */
-            id: string;
-            username: string;
-        };
         AvatarUploadRequest: {
             /** Format: binary */
             avatar: string;
@@ -4150,18 +4197,36 @@ export interface components {
          * @enum {string}
          */
         CollectiveCategoryEnum: "languages" | "frameworks" | "mobile" | "data" | "devops" | "ai" | "security" | "architecture" | "design" | "career" | "other";
+        /** @description Commentaire racine et ses réponses (un seul niveau). */
         CollectiveComment: {
             /** Format: uuid */
             readonly id: string;
             readonly author: components["schemas"]["CollectiveUser"];
+            /** Format: uuid */
+            readonly parent: string | null;
             /** Contenu */
-            content: string;
+            readonly content: string;
+            readonly content_json: unknown;
+            readonly reactions: components["schemas"]["Reaction"][];
             /** Format: date-time */
             readonly created_at: string;
             readonly can_delete: boolean;
+            readonly replies: components["schemas"]["CollectiveCommentReply"][];
         };
-        CollectiveCommentWriteRequest: {
-            content: string;
+        /** @description Une réponse (ou la partie commune d'un commentaire racine). */
+        CollectiveCommentReply: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly author: components["schemas"]["CollectiveUser"];
+            /** Format: uuid */
+            readonly parent: string | null;
+            /** Contenu */
+            readonly content: string;
+            readonly content_json: unknown;
+            readonly reactions: components["schemas"]["Reaction"][];
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly can_delete: boolean;
         };
         CollectiveContributor: {
             /** Format: uuid */
@@ -4222,7 +4287,7 @@ export interface components {
             readonly likes_count: number;
             readonly comments_count: number;
             readonly liked: boolean;
-            /** @description Deux derniers commentaires (aperçu dans le fil). */
+            /** @description Deux derniers commentaires et leurs réponses (aperçu dans le fil). */
             readonly latest_comments: components["schemas"]["CollectiveComment"][];
             /** @description Avatars des participants à la conversation. */
             readonly commenters: components["schemas"]["CollectiveUser"][];
@@ -4382,11 +4447,34 @@ export interface components {
              */
             is_archived?: boolean;
         };
+        /** @description Commentaire racine et ses réponses (un seul niveau). */
         Comment: {
             /** Format: uuid */
             readonly id: string;
             readonly author: components["schemas"]["Author"];
-            content: string;
+            /** Format: uuid */
+            readonly parent: string | null;
+            readonly content: string;
+            readonly content_json: unknown;
+            readonly reactions: components["schemas"]["Reaction"][];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly edited_at: string | null;
+            readonly is_author: boolean;
+            readonly can_delete: boolean;
+            readonly replies: components["schemas"]["CommentReply"][];
+        };
+        /** @description Une réponse (ou la partie commune d'un commentaire racine). */
+        CommentReply: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly author: components["schemas"]["Author"];
+            /** Format: uuid */
+            readonly parent: string | null;
+            readonly content: string;
+            readonly content_json: unknown;
+            readonly reactions: components["schemas"]["Reaction"][];
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -4394,8 +4482,15 @@ export interface components {
             readonly is_author: boolean;
             readonly can_delete: boolean;
         };
-        CommentRequest: {
-            content: string;
+        /**
+         * @description Contenu d'un commentaire : `content_json` (Tiptap, envoyé par Comment Box) ou, à défaut,
+         *     `content` en texte brut. Renvoie `document` et `text` dans `validated_data`.
+         */
+        CommentWriteRequest: {
+            content_json?: unknown;
+            content?: string;
+            /** Format: uuid */
+            parent?: string | null;
         };
         /**
          * @description * `fixed` - Prix fixe
@@ -4507,7 +4602,7 @@ export interface components {
             readonly content: string;
             /** Format: date-time */
             readonly created_at: string;
-            replies: components["schemas"]["Reply"][];
+            readonly replies: components["schemas"]["ReplyThread"][];
             readonly is_team: boolean;
             readonly can_delete: boolean;
         };
@@ -4600,6 +4695,16 @@ export interface components {
             end_year?: number | null;
             description?: string;
         };
+        /**
+         * @description * `👍` - 👍
+         *     * `❤️` - ❤️
+         *     * `🎉` - 🎉
+         *     * `😄` - 😄
+         *     * `👀` - 👀
+         *     * `🚀` - 🚀
+         * @enum {string}
+         */
+        EmojiEnum: "👍" | "❤️" | "🎉" | "😄" | "👀" | "🚀";
         Endpoint: {
             /** Format: uuid */
             readonly id: string;
@@ -5926,6 +6031,8 @@ export interface components {
          *     * `post_like` - J'aime sur une publication
          *     * `post_comment` - Commentaire d'une publication
          *     * `mention` - Mention
+         *     * `comment_reply` - Réponse à un commentaire
+         *     * `comment_reaction` - Réaction sur un commentaire
          *     * `collective_invitation` - Invitation à un collectif
          *     * `collective_request` - Demande d'adhésion à un collectif
          *     * `collective_accepted` - Adhésion à un collectif acceptée
@@ -5966,7 +6073,7 @@ export interface components {
          *     * `job_published` - Offre d'une organisation suivie
          * @enum {string}
          */
-        NotificationKindEnum: "follow" | "post_like" | "post_comment" | "mention" | "collective_invitation" | "collective_request" | "collective_accepted" | "collective_like" | "collective_comment" | "org_invitation" | "org_request" | "org_accepted" | "qa_answer" | "qa_accepted" | "qa_collaborator_invite" | "qa_collaborator_joined" | "qa_ecosystem" | "project_invitation" | "project_joined" | "project_entry" | "project_star" | "project_tester" | "api_review" | "api_discussion" | "api_reply" | "api_version" | "api_published" | "job_application" | "job_stage" | "job_interview" | "mission_proposal" | "mission_decision" | "mission_delivery" | "mission_review" | "mission_question" | "mission_answer" | "mission_team_invitation" | "mission_team" | "mission_submission" | "mission_results" | "mission_deadline" | "job_published";
+        NotificationKindEnum: "follow" | "post_like" | "post_comment" | "mention" | "comment_reply" | "comment_reaction" | "collective_invitation" | "collective_request" | "collective_accepted" | "collective_like" | "collective_comment" | "org_invitation" | "org_request" | "org_accepted" | "qa_answer" | "qa_accepted" | "qa_collaborator_invite" | "qa_collaborator_joined" | "qa_ecosystem" | "project_invitation" | "project_joined" | "project_entry" | "project_star" | "project_tester" | "api_review" | "api_discussion" | "api_reply" | "api_version" | "api_published" | "job_application" | "job_stage" | "job_interview" | "mission_proposal" | "mission_decision" | "mission_delivery" | "mission_review" | "mission_question" | "mission_answer" | "mission_team_invitation" | "mission_team" | "mission_submission" | "mission_results" | "mission_deadline" | "job_published";
         NotificationReadAllRequest: {
             category?: (components["schemas"]["NotificationCategoryEnum"] | components["schemas"]["NullEnum"]) | null;
         };
@@ -6588,8 +6695,15 @@ export interface components {
              */
             is_archived?: boolean;
         };
-        PatchedCommentRequest: {
+        /**
+         * @description Contenu d'un commentaire : `content_json` (Tiptap, envoyé par Comment Box) ou, à défaut,
+         *     `content` en texte brut. Renvoie `document` et `text` dans `validated_data`.
+         */
+        PatchedCommentWriteRequest: {
+            content_json?: unknown;
             content?: string;
+            /** Format: uuid */
+            parent?: string | null;
         };
         PatchedCvUpdateRequest: {
             name?: string;
@@ -7781,6 +7895,14 @@ export interface components {
             submission: string;
             rank: number;
         };
+        Reaction: {
+            emoji: string;
+            count: number;
+            reacted: boolean;
+        };
+        ReactionWriteRequest: {
+            emoji: components["schemas"]["EmojiEnum"];
+        };
         /** @description Candidature vue par les recruteurs : candidat et notes privées en plus. */
         ReceivedApplication: {
             /** Format: uuid */
@@ -7814,19 +7936,45 @@ export interface components {
         ReorderRequest: {
             ids: string[];
         };
+        /** @description Une réponse (ou la partie commune d'une réponse racine). */
         Reply: {
             /** Format: uuid */
             readonly id: string;
             author: components["schemas"]["CollectiveUser"];
+            /** Format: uuid */
+            readonly parent: string | null;
             /** Réponse */
             readonly content: string;
+            readonly content_json: unknown;
+            readonly reactions: components["schemas"]["Reaction"][];
             /** Format: date-time */
             readonly created_at: string;
             readonly is_team: boolean;
             readonly can_delete: boolean;
         };
+        /** @description Réponse racine et ses sous-réponses (un seul niveau). */
+        ReplyThread: {
+            /** Format: uuid */
+            readonly id: string;
+            author: components["schemas"]["CollectiveUser"];
+            /** Format: uuid */
+            readonly parent: string | null;
+            /** Réponse */
+            readonly content: string;
+            readonly content_json: unknown;
+            readonly reactions: components["schemas"]["Reaction"][];
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly is_team: boolean;
+            readonly can_delete: boolean;
+            replies: components["schemas"]["Reply"][];
+        };
+        /** @description Réponse : `content_json` (Comment Box) ou `content` en texte brut, et `parent` éventuel. */
         ReplyWriteRequest: {
-            content: string;
+            content_json?: unknown;
+            content?: string;
+            /** Format: uuid */
+            parent?: string | null;
         };
         /**
          * @description * `invitation` - Invitation
@@ -9215,7 +9363,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": components["schemas"]["ReplyWriteRequest"];
                 "application/x-www-form-urlencoded": components["schemas"]["ReplyWriteRequest"];
@@ -9228,7 +9376,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Reply"];
+                    "application/json": components["schemas"]["ReplyThread"];
                 };
             };
         };
@@ -9530,6 +9678,33 @@ export interface operations {
             };
         };
     };
+    apis_replies_reactions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReactionWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReactionWriteRequest"];
+                "multipart/form-data": components["schemas"]["ReactionWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reaction"][];
+                };
+            };
+        };
+    };
     apis_reviews_destroy: {
         parameters: {
             query?: never;
@@ -9727,6 +9902,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    collectives_comments_reactions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReactionWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReactionWriteRequest"];
+                "multipart/form-data": components["schemas"]["ReactionWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reaction"][];
+                };
             };
         };
     };
@@ -10038,11 +10241,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
-                "application/json": components["schemas"]["CollectiveCommentWriteRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["CollectiveCommentWriteRequest"];
-                "multipart/form-data": components["schemas"]["CollectiveCommentWriteRequest"];
+                "application/json": components["schemas"]["CommentWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CommentWriteRequest"];
+                "multipart/form-data": components["schemas"]["CommentWriteRequest"];
             };
         };
         responses: {
@@ -13096,11 +13299,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
-                "application/json": components["schemas"]["CommentRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["CommentRequest"];
-                "multipart/form-data": components["schemas"]["CommentRequest"];
+                "application/json": components["schemas"]["CommentWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CommentWriteRequest"];
+                "multipart/form-data": components["schemas"]["CommentWriteRequest"];
             };
         };
         responses: {
@@ -13227,9 +13430,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedCommentRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedCommentRequest"];
-                "multipart/form-data": components["schemas"]["PatchedCommentRequest"];
+                "application/json": components["schemas"]["PatchedCommentWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCommentWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCommentWriteRequest"];
             };
         };
         responses: {
@@ -13239,6 +13442,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Comment"];
+                };
+            };
+        };
+    };
+    posts_comments_reactions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReactionWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReactionWriteRequest"];
+                "multipart/form-data": components["schemas"]["ReactionWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reaction"][];
                 };
             };
         };

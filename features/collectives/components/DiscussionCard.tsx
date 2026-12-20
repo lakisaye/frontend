@@ -1,20 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Heart, MessageSquare, MoreHorizontal, Pencil, Pin, PinOff, Send, Trash2 } from "lucide-react";
+import { Heart, MessageSquare, MoreHorizontal, Pencil, Pin, PinOff, Trash2 } from "lucide-react";
 
 import { CodeSnippet } from "@/components/shared/CodeSnippet";
 import { useConfirm } from "@/components/shared/ConfirmDialog";
+import { CommentBox } from "@/components/templates/comment-box";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { useSession } from "@/features/auth/components/SessionProvider";
+import { countThread, toCommentAuthor, toCommentItem, useCommentAuthor, useThreadCount } from "@/features/comments";
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
-import { getErrorMessage } from "@/lib/api/errors";
+import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
 import { POST_KINDS } from "../constants";
 import {
-    addComment, deleteComment, deletePost, listComments, setPostLike, setPostPinned, updatePost,
+    addComment, deleteComment, deletePost, listComments, setPostLike, setPostPinned, toggleCommentReaction, updatePost,
 } from "../services/collectives-service";
 import type { CollectiveComment, CollectivePost } from "../types";
 import { FacePile } from "./shared";
@@ -30,17 +31,28 @@ export function DiscussionCard({ slug, post, isMember, onChange, onDelete }: {
     onChange: (post: CollectivePost) => void;
     onDelete: (id: string) => void;
 }) {
-    const { user } = useSession();
+    const me = useCommentAuthor();
     const confirm = useConfirm();
     const [editing, setEditing] = useState(false);
     const [draft, setDraft] = useState({ title: post.title, content: post.content });
     const [allComments, setAllComments] = useState<CollectiveComment[] | null>(null);
-    const [comment, setComment] = useState("");
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const kind = POST_KINDS[post.kind ?? "debate"];
-    const comments = allComments ?? post.latest_comments;
-    const hidden = post.comments_count - comments.length;
+    // Aperçu (derniers commentaires et leurs réponses) jusqu'au clic sur « Voir les N commentaires ».
+    const [preview] = useState(post.latest_comments);
+    const comments = allComments ?? preview;
+    // Messages ajoutés ou retirés dans Comment Box depuis le dernier chargement du fil.
+    const [local, setLocal] = useState(0);
+    const hidden = post.comments_count - countThread(comments) - local;
+    const counter = useThreadCount(comments);
+    const initial = useMemo(() => comments.map((c) => toCommentItem(c)), [comments]);
+    const people = useMemo(() => {
+        const byId = new Map([[post.author.username, toCommentAuthor(post.author)]]);
+        for (const u of post.commenters) byId.set(u.username, toCommentAuthor(u));
+        for (const c of initial) for (const m of [c, ...(c.replies ?? [])]) byId.set(m.author.id, m.author);
+        return [...byId.values()];
+    }, [initial, post.author, post.commenters]);
 
     const act = async (fn: () => Promise<void>) => {
         setBusy(true);
@@ -55,25 +67,38 @@ export function DiscussionCard({ slug, post, isMember, onChange, onDelete }: {
         void setPostLike(slug, post.id, next).then(onChange).catch((err: unknown) => { onChange(previous); setError(getErrorMessage(err)); });
     };
 
-    const send = () => act(async () => {
-        const created = await addComment(slug, post.id, comment.trim());
-        setComment("");
-        const list = allComments ?? post.latest_comments;
-        setAllComments([...list, created]);
-        const joins = created.author.id !== post.author.id && !post.commenters.some((u) => u.id === created.author.id);
-        onChange({
-            ...post,
-            comments_count: post.comments_count + 1,
-            latest_comments: [...post.latest_comments, created].slice(-2),
-            commenters: joins ? [created.author, ...post.commenters].slice(0, 4) : post.commenters,
-        });
-    });
+    const fail = (err: unknown) => {
+        const fields = getFieldErrors(err);
+        setError(fields.content_json ?? fields.parent ?? getErrorMessage(err));
+    };
 
-    const removeComment = (id: string) => act(async () => {
-        await deleteComment(slug, id);
-        setAllComments((list) => (list ?? post.latest_comments).filter((c) => c.id !== id));
-        onChange({ ...post, comments_count: post.comments_count - 1, latest_comments: post.latest_comments.filter((c) => c.id !== id) });
-    });
+    const post_ = async (content: unknown, parentId?: string) => {
+        setError(null);
+        try {
+            const created = await addComment(slug, post.id, content, parentId);
+            counter.added(created);
+            setLocal((n) => n + 1);
+            const joins = created.author.id !== post.author.id && !post.commenters.some((u) => u.id === created.author.id);
+            onChange({
+                ...post,
+                comments_count: post.comments_count + 1,
+                commenters: joins ? [created.author, ...post.commenters].slice(0, 4) : post.commenters,
+            });
+            return created.id;
+        } catch (err) {
+            fail(err);
+            throw err;
+        }
+    };
+
+    const removeComment = (id: string) => {
+        setError(null);
+        deleteComment(slug, id).then(() => {
+            const removed = counter.removed(id);
+            setLocal((n) => n - removed);
+            onChange({ ...post, comments_count: post.comments_count - removed });
+        }, fail);
+    };
 
     return (
         <article id={`post-${post.id}`} className={`scroll-mt-24 rounded-xl border bg-white shadow-card p-5 ${post.is_pinned ? "border-orange-200 ring-1 ring-orange-100" : "border-slate-200"}`}>
@@ -178,51 +203,35 @@ export function DiscussionCard({ slug, post, isMember, onChange, onDelete }: {
 
             {error && <p role="alert" className="mt-2 text-xs text-red-600">{error}</p>}
 
-            {/* Commentaires visibles sans clic */}
+            {/* Commentaires visibles sans clic (Comment Box : réponses, réactions, mentions) */}
             {(comments.length > 0 || isMember) && (
-                <div className="mt-3 space-y-2.5">
+                <div className="mt-3 space-y-2">
                     {hidden > 0 && allComments === null && (
-                        <button type="button" onClick={() => void act(async () => setAllComments(await listComments(slug, post.id)))}
+                        <button type="button" onClick={() => void act(async () => {
+                            setAllComments(await listComments(slug, post.id));
+                            setLocal(0);
+                        })}
                             className="text-xs font-semibold text-slate-600 hover:text-blue-700">
                             Voir les {post.comments_count} commentaires
                         </button>
                     )}
-                    {comments.map((c) => (
-                        <div key={c.id} className="group flex items-start gap-2.5">
-                            <Link href={`/profile/${c.author.username}`} className="shrink-0">
-                                <ProfileAvatar name={c.author.display_name} src={c.author.avatar} size="sm" />
-                            </Link>
-                            <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm bg-slate-50 px-3 py-2">
-                                <p className="flex items-center justify-between gap-2 text-xs">
-                                    <span>
-                                        <Link href={`/profile/${c.author.username}`} className="font-semibold text-slate-900 hover:text-blue-700">{c.author.display_name}</Link>
-                                        <span className="text-slate-400"> · {timeAgo(c.created_at)}</span>
-                                    </span>
-                                    {c.can_delete && (
-                                        <button type="button" onClick={() => void removeComment(c.id)} aria-label="Supprimer le commentaire"
-                                            className="text-slate-400 opacity-0 transition group-hover:opacity-100 hover:text-red-600 focus:opacity-100">
-                                            <Trash2 className="size-3.5" />
-                                        </button>
-                                    )}
-                                </p>
-                                <p className="mt-0.5 text-sm whitespace-pre-line text-slate-700">{c.content}</p>
-                            </div>
-                        </div>
-                    ))}
-                    {isMember && (
-                        <form className="flex items-center gap-2.5 pt-1" onSubmit={(e) => { e.preventDefault(); if (comment.trim()) void send(); }}>
-                            <ProfileAvatar name={user?.display || user?.username || "?"} size="sm" />
-                            <div className="relative flex-1">
-                                <input value={comment} onChange={(e) => setComment(e.target.value)} maxLength={2000}
-                                    placeholder="Réagir à la discussion…" aria-label="Ajouter un commentaire"
-                                    className="w-full rounded-full border border-slate-200 bg-slate-50 py-2 pr-10 pl-4 text-sm focus:border-blue-600 focus:bg-white focus:outline-none" />
-                                <button type="submit" disabled={busy || !comment.trim()} aria-label="Envoyer le commentaire"
-                                    className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded-full p-1.5 text-blue-700 hover:bg-blue-50 disabled:text-slate-300">
-                                    <Send className="size-4" />
-                                </button>
-                            </div>
-                        </form>
-                    )}
+                    <CommentBox
+                        key={allComments ? "all" : "preview"}
+                        className="max-h-[36rem] rounded-xl border-slate-200 shadow-none"
+                        currentUser={me ?? { id: "", name: "Visiteur" }}
+                        readOnly={!isMember || !me}
+                        footer={<p className="text-xs text-slate-500">Rejoignez le collectif pour commenter, répondre et réagir.</p>}
+                        initialComments={initial}
+                        users={people}
+                        placeholder="Réagir à la discussion…"
+                        emptyText="Aucun commentaire pour l'instant. Lancez l'échange."
+                        onPost={(content, parentId) => post_(content, parentId)}
+                        onReact={(id, emoji) => {
+                            setError(null);
+                            toggleCommentReaction(slug, id, emoji).catch(fail);
+                        }}
+                        onDelete={removeComment}
+                    />
                 </div>
             )}
         </article>

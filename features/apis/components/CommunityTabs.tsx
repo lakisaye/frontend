@@ -2,19 +2,24 @@
 
 import { BadgeCheck, MessageSquare, Star, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
+import { CommentBox } from "@/components/templates/comment-box";
 import { ErrorBanner, Input, Select, Textarea } from "@/components/forms/fields";
 import type { Paginated } from "@/features/collectives/types";
+import { toCommentAuthor, toCommentItem, useCommentAuthor, type BadgeOf } from "@/features/comments";
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
+import { LOGIN_ROUTE } from "@/lib/auth/redirect";
 
 import { formatRating, plural, TOPICS } from "../constants";
 import {
     deleteDiscussion, deleteReply, deleteReview, listDiscussions, listReviews, replyToDiscussion, saveReview, startDiscussion,
+    toggleReplyReaction,
 } from "../services/apis-service";
 import type { Api, ApiTopic, Discussion, Review } from "../types";
 import { EmptyState, Stars, useLoginGuard } from "./shared";
@@ -194,7 +199,7 @@ export function DiscussionsTab({ api, onChanged }: { api: Api; onChanged: () => 
                 </EmptyState>
             ) : (
                 <ul className="space-y-3" aria-label="Discussions">
-                    {items.map((d) => <DiscussionItem key={d.id} discussion={d} onChanged={refresh} />)}
+                    {items.map((d) => <DiscussionItem key={d.id} discussion={d} isTeam={api.can_manage} onChanged={refresh} />)}
                 </ul>
             )}
             {next && <button type="button" onClick={more} className="w-full rounded-lg border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Plus de discussions</button>}
@@ -251,68 +256,80 @@ function DiscussionForm({ api, onDone }: { api: Api; onDone: () => void }) {
     );
 }
 
-function DiscussionItem({ discussion, onChanged }: { discussion: Discussion; onChanged: () => void }) {
-    const requireLogin = useLoginGuard();
-    const [reply, setReply] = useState("");
-    const [pending, setPending] = useState(false);
+function DiscussionItem({ discussion, isTeam, onChanged }: { discussion: Discussion; isTeam: boolean; onChanged: () => void }) {
+    const author = useCommentAuthor();
+    // Mes nouvelles réponses portent tout de suite le badge « Équipe » si je gère l'API.
+    const me = author && isTeam ? { ...author, badge: "Équipe" } : author;
+    const pathname = usePathname();
     const [error, setError] = useState<string | null>(null);
+    // Comment Box garde son propre état : on fige le fil chargé, la liste se met à jour en arrière-plan.
+    const [replies] = useState(discussion.replies);
+    const team: BadgeOf = (r) => ("is_team" in r && r.is_team ? "Équipe" : undefined);
+    const initial = useMemo(() => replies.map((r) => toCommentItem(r, team)), [replies]);
+    const people = useMemo(() => {
+        const byId = new Map([[discussion.author.username, toCommentAuthor(discussion.author)]]);
+        for (const c of initial) for (const m of [c, ...(c.replies ?? [])]) byId.set(m.author.id, m.author);
+        return [...byId.values()];
+    }, [initial, discussion.author]);
 
-    const send = async (event: React.FormEvent) => {
-        event.preventDefault();
-        if (requireLogin() || !reply.trim()) return;
-        setPending(true);
-        setError(null);
-        try {
-            await replyToDiscussion(discussion.id, reply.trim());
-            setReply("");
-            onChanged();
-        } catch (err) {
-            setError(getErrorMessage(err));
-        } finally {
-            setPending(false);
-        }
+    const fail = (err: unknown) => {
+        const fields = getFieldErrors(err);
+        setError(fields.content_json ?? fields.parent ?? getErrorMessage(err));
     };
 
     return (
         <li className={`${card} p-5`}>
             <div className="flex items-start justify-between gap-3">
                 <Author user={discussion.author} team={discussion.is_team} date={discussion.created_at} />
-                <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">{discussion.topic_label}</span>
+                <div className="flex shrink-0 items-center gap-1">
+                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">{discussion.topic_label}</span>
+                    {discussion.can_delete && (
+                        <ConfirmButton onConfirm={() => void deleteDiscussion(discussion.id).then(onChanged)} confirmLabel="Supprimer ?"
+                            className="rounded-lg px-2 py-1 text-xs text-rose-700 hover:bg-rose-50">
+                            <Trash2 className="size-3.5" aria-label="Supprimer la discussion" />
+                        </ConfirmButton>
+                    )}
+                </div>
             </div>
             <h3 className="mt-3 text-sm font-semibold text-slate-900">{discussion.title}</h3>
             <p className="mt-1 whitespace-pre-line text-sm text-slate-700">{discussion.content}</p>
 
-            {discussion.replies.length > 0 && (
-                <ul className="mt-4 space-y-3 border-l-2 border-slate-100 pl-4" aria-label="Réponses">
-                    {discussion.replies.map((r) => (
-                        <li key={r.id} className={`rounded-lg p-3 ${r.is_team ? "bg-blue-50/60" : "bg-slate-50"}`}>
-                            <div className="flex items-start justify-between gap-2">
-                                <Author user={r.author} team={r.is_team} date={r.created_at} />
-                                {r.can_delete && (
-                                    <ConfirmButton onConfirm={() => void deleteReply(r.id).then(onChanged)} confirmLabel="Confirmer"
-                                        className="rounded px-1.5 py-0.5 text-xs text-rose-700 hover:bg-rose-50">
-                                        <Trash2 className="size-3.5" aria-label="Supprimer la réponse" />
-                                    </ConfirmButton>
-                                )}
-                            </div>
-                            <p className="mt-2 whitespace-pre-line text-sm text-slate-700">{r.content}</p>
-                        </li>
-                    ))}
-                </ul>
-            )}
-
-            <form onSubmit={(e) => void send(e)} className="mt-4 flex gap-2">
-                <label htmlFor={`reply-${discussion.id}`} className="sr-only">Répondre à « {discussion.title} »</label>
-                <input id={`reply-${discussion.id}`} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Répondre…" maxLength={3000}
-                    className="h-9 flex-1 rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-500" />
-                <button type="submit" disabled={pending || !reply.trim()} className="rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white disabled:opacity-40">Répondre</button>
-                {discussion.can_delete && (
-                    <ConfirmButton onConfirm={() => void deleteDiscussion(discussion.id).then(onChanged)} confirmLabel="Supprimer ?"
-                        className="rounded-lg px-2 text-xs text-rose-700 hover:bg-rose-50">
-                        <Trash2 className="size-3.5" aria-label="Supprimer la discussion" />
-                    </ConfirmButton>
-                )}
-            </form>
+            <CommentBox
+                className="mt-4 max-h-[36rem] rounded-xl border-slate-200 shadow-none"
+                title="Réponses"
+                currentUser={me ?? { id: "", name: "Visiteur" }}
+                readOnly={!me}
+                footer={
+                    <p className="text-xs text-slate-500">
+                        <Link href={`${LOGIN_ROUTE}?next=${encodeURIComponent(pathname)}`} className="font-semibold text-blue-700 hover:underline">Connectez-vous</Link>
+                        {" "}pour répondre et réagir.
+                    </p>
+                }
+                initialComments={initial}
+                users={people}
+                placeholder={`Répondre à « ${discussion.title} »…`}
+                emptyText="Pas encore de réponse. Partagez votre expérience."
+                submitLabel="Répondre"
+                onPost={async (content, parentId) => {
+                    setError(null);
+                    try {
+                        const created = await replyToDiscussion(discussion.id, content, parentId);
+                        onChanged();
+                        return created.id;
+                    } catch (err) {
+                        fail(err);
+                        throw err;
+                    }
+                }}
+                onReact={(id, emoji) => {
+                    setError(null);
+                    toggleReplyReaction(id, emoji).catch(fail);
+                }}
+                onDelete={(id) => {
+                    setError(null);
+                    deleteReply(id).then(onChanged, fail);
+                }}
+            />
             {error && <p role="alert" className="mt-2 text-xs text-red-600">{error}</p>}
         </li>
     );

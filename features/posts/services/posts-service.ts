@@ -1,7 +1,7 @@
 import { api } from "@/lib/api/client";
 import { withQuery } from "@/lib/api/query";
 
-import type { CursorPage, FeedFilters, HashtagTrend, NewPost, Post, PostComment, PostWrite } from "../types";
+import type { CommentReaction, CursorPage, FeedFilters, HashtagTrend, NewPost, Post, PostComment, PostWrite } from "../types";
 
 const BASE = "/api/v1/posts";
 
@@ -56,8 +56,14 @@ export function listComments(postId: string, signal?: AbortSignal) {
     return api.get<PostComment[]>(`${BASE}/${postId}/comments/`, { signal });
 }
 
-export function addComment(postId: string, content: string) {
-    return api.post<PostComment>(`${BASE}/${postId}/comments/`, { content });
+/** Commentaire (contenu Tiptap de Comment Box) ou réponse à `parent`. */
+export function addComment(postId: string, content_json: unknown, parent?: string) {
+    return api.post<PostComment>(`${BASE}/${postId}/comments/`, { content_json, parent: parent ?? null });
+}
+
+/** Ajoute ou retire la réaction du membre connecté ; renvoie le résumé à jour. */
+export function toggleCommentReaction(commentId: string, emoji: string) {
+    return api.post<CommentReaction[]>(`${BASE}/comments/${commentId}/reactions/`, { emoji });
 }
 
 export function deleteComment(commentId: string) {

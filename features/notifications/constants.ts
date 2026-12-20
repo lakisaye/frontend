@@ -1,6 +1,6 @@
 import {
     AtSign, BadgeCheck, Briefcase, Bug, Building2, CalendarClock, Code2, GitBranch, FlaskConical, FolderGit2, Handshake, Heart, type LucideIcon,
-    MessageCircle, MessageSquareReply, Rocket, Star, Trophy, UserCheck, UserPlus, Users,
+    MessageCircle, MessageSquareReply, Rocket, SmilePlus, Star, Trophy, UserCheck, UserPlus, Users,
     MessageCircleQuestion, PackageCheck,
 } from "lucide-react";
 
@@ -28,6 +28,8 @@ export const KIND_META: Record<NotificationKind, { Icon: LucideIcon; color: stri
     post_like: { Icon: Heart, color: "bg-rose-500" },
     post_comment: { Icon: MessageCircle, color: "bg-blue-600" },
     mention: { Icon: AtSign, color: "bg-indigo-600" },
+    comment_reply: { Icon: MessageSquareReply, color: "bg-blue-600" },
+    comment_reaction: { Icon: SmilePlus, color: "bg-amber-500" },
     collective_invitation: { Icon: Users, color: "bg-amber-500" },
     collective_request: { Icon: Users, color: "bg-amber-500" },
     collective_accepted: { Icon: UserCheck, color: "bg-emerald-500" },

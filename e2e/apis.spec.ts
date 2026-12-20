@@ -122,7 +122,24 @@ test("favori, nouvelle version notifiée, avis et discussion", async () => {
     await ada.getByLabel(/Répondre à « Jeton expiré trop vite »/).fill("Corrigé dans la v2.0.0.");
     await ada.getByRole("button", { name: "Répondre", exact: true }).click();
     await expect(ada.getByRole("list", { name: "Réponses" })).toContainText("Équipe");
-    if (SHOTS) await ada.screenshot({ path: `${SHOTS}/api-discussions.png`, fullPage: true });
+
+    // Comment Box : bob réagit à la réponse de l'équipe puis y répond (un seul niveau).
+    await bob.reload();
+    await tab(bob, /Discussions/).click();
+    const replies = bob.getByRole("list", { name: "Réponses" });
+    await expect(replies).toContainText("Corrigé dans la v2.0.0.");
+    await replies.getByRole("button", { name: "Ajouter une réaction" }).first().click();
+    const reacted = bob.waitForResponse((r) => r.url().endsWith("/reactions/"));
+    await bob.getByRole("button", { name: "Réagir avec 👍" }).click();
+    expect((await reacted).status()).toBe(200);
+    await expect(replies.getByRole("button", { name: "👍 1" })).toHaveAttribute("aria-pressed", "true");
+    await replies.getByRole("button", { name: "Répondre", exact: true }).first().click();
+    await replies.getByLabel(/^Répondre à [^«]/).fill("Confirmé, merci !");
+    const replied = bob.waitForResponse((r) => r.url().includes("/replies/") && r.request().method() === "POST");
+    await replies.getByRole("button", { name: "Répondre", exact: true }).last().click();
+    expect((await replied).status()).toBe(201);
+    await expect(replies).toContainText("Confirmé, merci !");
+    if (SHOTS) await bob.screenshot({ path: `${SHOTS}/api-discussions.png`, fullPage: true });
 });
 
 test("collection et projet associé", async () => {

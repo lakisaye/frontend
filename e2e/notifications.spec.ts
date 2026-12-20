@@ -53,8 +53,8 @@ test("j'aime regroupés, commentaire, mention et badge", async ({ browser }) => 
     await expect(bobPost.getByRole("button", { name: "1 J'aime" })).toHaveAttribute("aria-pressed", "true");
     await bobPost.getByRole("button", { name: /Commentaire/ }).click();
     await bobPost.getByLabel("Ajouter un commentaire").fill(`Bravo ! @${EVE} tu peux tester ?`);
-    await bobPost.getByRole("button", { name: "Envoyer" }).click();
-    await expect(bobPost.getByText("tu peux tester ?")).toBeVisible();
+    await bobPost.getByRole("button", { name: "Commenter", exact: true }).click();
+    await expect(bobPost.getByRole("list", { name: "Commentaires" }).getByText("tu peux tester ?")).toBeVisible();
 
     const evePost = await findPost(eve);
     await evePost.getByRole("button", { name: /J'aime/ }).click();
