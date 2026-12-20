@@ -1,6 +1,7 @@
 import { api } from "@/lib/api/client";
 import { withQuery } from "@/lib/api/query";
 
+import type { LinkPreview } from "../components/LinkCard";
 import type { CommentReaction, CursorPage, FeedFilters, HashtagTrend, NewPost, Post, PostComment, PostWrite } from "../types";
 
 const BASE = "/api/v1/posts";
@@ -23,11 +24,14 @@ export function getPost(id: string, signal?: AbortSignal) {
 export function createPost(data: NewPost) {
     const body = new FormData();
     body.append("kind", data.kind ?? "classic");
-    body.append("content", data.content);
+    // Document de l'éditeur editorcn (le serveur en dérive le texte), sinon texte brut.
+    if (data.content_json) body.append("content_json", JSON.stringify(data.content_json));
+    else if (data.content) body.append("content", data.content);
     for (const field of ["code", "code_filename", "code_language"] as const) {
         const value = data[field];
         if (value) body.append(field, value);
     }
+    if (data.link_url) body.append("link_url", data.link_url);
     for (const tag of data.hashtags ?? []) body.append("hashtags", tag);
     (data.images ?? []).forEach((file, i) => {
         body.append("images", file);
@@ -68,6 +72,17 @@ export function toggleCommentReaction(commentId: string, emoji: string) {
 
 export function deleteComment(commentId: string) {
     return api.delete<null>(`${BASE}/comments/${commentId}/`);
+}
+
+/** Aperçu d'un lien externe (titre, description, image), lu par le serveur. */
+export function previewLink(url: string) {
+    return api.get<LinkPreview>(`${BASE}/link-preview/?url=${encodeURIComponent(url)}`);
+}
+
+/** Hashtags existants commençant par `search` (suggestions du champ hashtags). */
+export function searchHashtags(search: string, signal?: AbortSignal) {
+    const query = search ? `?search=${encodeURIComponent(search)}` : "";
+    return api.get<HashtagTrend[]>(`${BASE}/hashtags/${query}`, { signal });
 }
 
 export function trendingHashtags(signal?: AbortSignal) {

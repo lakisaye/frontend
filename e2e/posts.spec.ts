@@ -42,6 +42,9 @@ test("l'auteur publie un post avec hashtags et image, un extrait de code et une 
 
     await author.locator("#composer-input").fill(`Premier post ${stamp} : notre API de paiement est en bêta !`);
     await composer.getByLabel("Hashtags de la publication").fill(`#${TAG} #Django`);
+    await composer.getByLabel("Hashtags de la publication").press("Enter"); // valide le dernier hashtag (combobox)
+    await expect(composer.getByRole("button", { name: `Retirer #${TAG}` })).toBeVisible();
+    await expect(composer.getByRole("button", { name: "Retirer #django" })).toBeVisible();
     await composer.getByLabel("Ajouter des images").setInputFiles({ name: "capture.png", mimeType: "image/png", buffer: pngBuffer() });
     await expect(composer.getByRole("img", { name: "Image 1" })).toBeVisible();
     await composer.getByRole("button", { name: "Publier" }).click();
@@ -66,7 +69,7 @@ test("l'auteur publie un post avec hashtags et image, un extrait de code et une 
     await expect(snippet.getByText("Extrait technique")).toBeVisible();
 
     // Question
-    await composer.getByRole("button", { name: "Question" }).click();
+    await composer.getByRole("tab", { name: "Question" }).click();
     await author.locator("#composer-input").fill(`Question ${stamp} : quel ORM pour du multi-tenant ?`);
     await composer.getByRole("button", { name: "Publier" }).click();
     await expect(card(author, `Question ${stamp}`).getByText("Question technique")).toBeVisible();

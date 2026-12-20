@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, Code2, HelpCircle, Image as ImageIcon, Link, Send, X } from "lucide-react";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -8,9 +8,13 @@ import { OptionSelect } from "@/components/shared/OptionSelect";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
-import { CODE_LANGUAGES, MAX_HASHTAGS, MAX_IMAGE_BYTES, MAX_IMAGES, POST_KINDS, parseHashtags } from "../constants";
+import { CODE_LANGUAGES, MAX_IMAGE_BYTES, MAX_IMAGES, POST_KINDS } from "../constants";
 import { createPost } from "../services/posts-service";
 import type { Post, PostKind } from "../types";
+import { HashtagPicker } from "./HashtagPicker";
+import type { LinkPreview } from "./LinkCard";
+import { LinkField } from "./LinkField";
+import { PostEditor, type PostEditorChange } from "./PostEditor";
 
 const ACCEPT = ["image/jpeg", "image/png", "image/webp"];
 
@@ -32,8 +36,14 @@ export function PostComposer({ me, onPublished, extraKinds = [] }: {
     const [kind, setKind] = useState<PostKind>("classic");
     const [extra, setExtra] = useState<string | null>(null);
     const extraKind = extraKinds.find((k) => k.id === extra);
-    const [content, setContent] = useState("");
-    const [hashtags, setHashtags] = useState("");
+    const [draft, setDraft] = useState<PostEditorChange | null>(null);
+    const [resetKey, setResetKey] = useState(0);
+    const formRef = useRef<HTMLFormElement>(null);
+    const onDraft = useCallback((change: PostEditorChange) => setDraft(change), []);
+    const empty = !draft || draft.empty;
+    const [hashtags, setHashtags] = useState<string[]>([]);
+    const [link, setLink] = useState<LinkPreview | null>(null);
+    const [linkOpen, setLinkOpen] = useState(false);
     const [code, setCode] = useState("");
     const [filename, setFilename] = useState("");
     const [language, setLanguage] = useState("Python");
@@ -69,19 +79,19 @@ export function PostComposer({ me, onPublished, extraKinds = [] }: {
 
     const reset = () => {
         images.forEach((d) => URL.revokeObjectURL(d.preview));
-        setContent(""); setHashtags(""); setCode(""); setFilename(""); setImages([]); setKind("classic");
+        setDraft(null); setResetKey((k) => k + 1); setHashtags([]); setLink(null); setLinkOpen(false); setCode(""); setFilename(""); setImages([]); setKind("classic");
     };
 
     const submit = async (event: React.FormEvent) => {
         event.preventDefault();
-        const tags = parseHashtags(hashtags);
-        if (tags.length > MAX_HASHTAGS) return setError(`${MAX_HASHTAGS} hashtags au maximum.`);
+        if (!draft || draft.empty) return setError("Écrivez quelque chose avant de publier.");
+        if (draft.length > 5000) return setError("Le texte dépasse 5 000 caractères.");
         if (kind === "code" && !code.trim()) return setError("Ajoutez l'extrait de code.");
         setPending(true);
         setError(null);
         try {
             const post = await createPost({
-                kind, content, hashtags: tags, images: images.map((d) => d.file),
+                kind, content_json: draft.json, hashtags, link_url: link?.url, images: images.map((d) => d.file),
                 ...(kind === "code" ? { code, code_filename: filename, code_language: language } : {}),
             });
             onPublished(post);
@@ -90,7 +100,7 @@ export function PostComposer({ me, onPublished, extraKinds = [] }: {
             setTimeout(() => setPublished(false), 2500);
         } catch (err) {
             const fields = getFieldErrors(err);
-            setError(fields.content ?? fields.code ?? fields.hashtags ?? fields.images ?? getErrorMessage(err));
+            setError(fields.content_json ?? fields.content ?? fields.code ?? fields.hashtags ?? fields.link_url ?? fields.images ?? getErrorMessage(err));
         } finally {
             setPending(false);
         }
@@ -122,17 +132,13 @@ export function PostComposer({ me, onPublished, extraKinds = [] }: {
             </Tabs>
 
             {extraKind ? extraKind.render((post) => { setExtra(null); onPublished(post); }) : (
-                <form onSubmit={(e) => void submit(e)}>
+                <form ref={formRef} onSubmit={(e) => void submit(e)}>
 
                     <div className="flex items-start gap-3.5">
                         <div className="flex-1 space-y-2.5">
-                            <label htmlFor="composer-input" className="sr-only">Que construisez-vous aujourd&apos;hui ?</label>
-                            <textarea id="composer-input" rows={3} maxLength={5000} value={content} onChange={(e) => setContent(e.target.value)}
-                                placeholder={config.placeholder}
-                                className="w-full resize-y rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none" />
-                            <input type="text" value={hashtags} onChange={(e) => setHashtags(e.target.value)}
-                                placeholder="Hashtags (ex : #django #openapi #buildinpublic)" aria-label="Hashtags de la publication"
-                                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none" />
+                            <PostEditor id="composer-input" label="Que construisez-vous aujourd'hui ?" placeholder={config.placeholder}
+                                resetKey={resetKey} onChange={onDraft} onSubmit={() => formRef.current?.requestSubmit()} />
+                            <HashtagPicker value={hashtags} onChange={setHashtags} />
                         </div>
                     </div>
 
@@ -173,11 +179,19 @@ export function PostComposer({ me, onPublished, extraKinds = [] }: {
                         </ul>
                     )}
 
+                    {(linkOpen || link) && (
+                        <div className="mt-4">
+                            <LinkField value={link} onChange={setLink} autoFocus onCancel={() => setLinkOpen(false)} />
+                        </div>
+                    )}
+
                     {error && <p role="alert" className="mt-3 text-xs text-red-600">{error}</p>}
 
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-1">
                         <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600 sm:gap-4">
-                            <button type="button" className={attachmentButton(kind === "question", "bg-indigo-50 text-indigo-700")}>
+                            <button type="button" aria-pressed={linkOpen || !!link}
+                                onClick={() => { if (link) return; setLinkOpen((v) => !v); }}
+                                className={attachmentButton(linkOpen || !!link, "bg-indigo-50 text-indigo-700")}>
                                 <Link className="size-4 text-indigo-600" aria-hidden="true" /> Lien
                             </button>
                             <button type="button" disabled={images.length >= MAX_IMAGES} onClick={() => fileRef.current?.click()}
@@ -193,7 +207,7 @@ export function PostComposer({ me, onPublished, extraKinds = [] }: {
                                     <Check className="size-3.5" aria-hidden="true" /> Publié
                                 </span>
                             )}
-                            <button type="submit" disabled={!content.trim() || pending}
+                            <button type="submit" disabled={empty || pending}
                                 className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500">
                                 {pending ? <span className="size-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Send className="size-3.5" aria-hidden="true" />}
                                 Publier

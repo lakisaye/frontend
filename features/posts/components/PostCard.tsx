@@ -21,6 +21,8 @@ import { useRouter } from "next/navigation";
 import { POST_KINDS, PROJECT_ENTRY_STYLES, timeAgo } from "../constants";
 import { deletePost, setLike, setSaved } from "../services/posts-service";
 import type { Post } from "../types";
+import { PostBody } from "./PostBody";
+import { LinkCard, postLink } from "./LinkCard";
 import { PostComments } from "./PostComments";
 import { PostImages } from "./PostImages";
 import dynamic from "next/dynamic";
@@ -167,7 +169,10 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
             {entry && <ProjectEntryHeading entry={entry} inProject={inProject} />}
 
             {/* Corps */}
-            <p className={`${entry ? "mt-1.5" : "mt-4"} text-[15px] leading-relaxed break-words whitespace-pre-line text-slate-800`}>{post.content}</p>
+            <PostBody content={post.content} contentJson={post.content_json}
+                className={`${entry ? "mt-1.5" : "mt-4"} text-[15px] leading-relaxed break-words text-slate-800`} />
+
+            {(() => { const link = postLink(post); return link ? <LinkCard link={link} className="mt-3" /> : null; })()}
 
             {post.hashtags.length > 0 && (
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-slate-500">

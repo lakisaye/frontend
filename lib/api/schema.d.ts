@@ -2385,6 +2385,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/posts/hashtags/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Suggestions pour le champ hashtags : `?search=` filtre par début de nom. */
+        get: operations["posts_hashtags_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/posts/hashtags/trending/": {
         parameters: {
             query?: never;
@@ -2393,6 +2410,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["posts_hashtags_trending_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/posts/link-preview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Aperçu d'un lien externe pour le composer (`?url=`) : titre, description, image, site. */
+        get: operations["posts_link_preview_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5300,6 +5334,13 @@ export interface components {
          * @enum {string}
          */
         LinkKindEnum: "github" | "gitlab" | "linkedin" | "stackoverflow" | "x" | "website" | "blog" | "other";
+        LinkPreview: {
+            url: string;
+            title: string;
+            description: string;
+            image: string;
+            site: string;
+        };
         LinkedApi: {
             /** Identifiant */
             readonly slug: string;
@@ -7009,16 +7050,18 @@ export interface components {
              */
             accepts_requests?: boolean;
         };
+        /** @description Texte : `content_json` (éditeur editorcn, le texte en est dérivé) ou `content` en texte brut. */
         PatchedPostWriteRequest: {
             /** Type */
             kind?: components["schemas"]["PostKindEnum"];
-            /** Texte */
             content?: string;
+            content_json?: unknown;
             /** Fichier */
             code_filename?: string;
             /** Langage */
             code_language?: string;
             code?: string;
+            link_url?: string;
             hashtags?: string[];
         };
         PatchedProfileLinkRequest: {
@@ -7281,11 +7324,23 @@ export interface components {
             readonly kind_label: string;
             /** Texte */
             content: string;
+            /** Contenu riche */
+            content_json?: unknown;
             /** Fichier */
             code_filename?: string;
             /** Langage */
             code_language?: string;
             code?: string;
+            /** Lien */
+            link_url?: string;
+            /** Titre du lien */
+            link_title?: string;
+            /** Description du lien */
+            link_description?: string;
+            /** Image du lien */
+            link_image?: string;
+            /** Site du lien */
+            link_site?: string;
             readonly images: components["schemas"]["PostImage"][];
             readonly hashtags: string[];
             /** @default 0 */
@@ -7326,13 +7381,14 @@ export interface components {
         PostCreateRequest: {
             /** Type */
             kind?: components["schemas"]["PostKindEnum"];
-            /** Texte */
-            content: string;
+            content?: string;
+            content_json?: unknown;
             /** Fichier */
             code_filename?: string;
             /** Langage */
             code_language?: string;
             code?: string;
+            link_url?: string;
             hashtags?: string[];
             images?: string[];
             alts?: string[];
@@ -7376,16 +7432,18 @@ export interface components {
             test_url: string;
             resolved: boolean;
         };
+        /** @description Texte : `content_json` (éditeur editorcn, le texte en est dérivé) ou `content` en texte brut. */
         PostWriteRequest: {
             /** Type */
             kind?: components["schemas"]["PostKindEnum"];
-            /** Texte */
-            content: string;
+            content?: string;
+            content_json?: unknown;
             /** Fichier */
             code_filename?: string;
             /** Langage */
             code_language?: string;
             code?: string;
+            link_url?: string;
             hashtags?: string[];
         };
         Prize: {
@@ -13184,7 +13242,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "multipart/form-data": components["schemas"]["PostCreateRequest"];
                 "application/json": components["schemas"]["PostWriteRequest"];
@@ -13473,6 +13531,27 @@ export interface operations {
             };
         };
     };
+    posts_hashtags_list: {
+        parameters: {
+            query?: {
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HashtagTrend"][];
+                };
+            };
+        };
+    };
     posts_hashtags_trending_list: {
         parameters: {
             query?: never;
@@ -13488,6 +13567,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HashtagTrend"][];
+                };
+            };
+        };
+    };
+    posts_link_preview_retrieve: {
+        parameters: {
+            query: {
+                url: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkPreview"];
                 };
             };
         };
