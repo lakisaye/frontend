@@ -5,7 +5,7 @@ import { deleteUsers } from "./helpers/backend";
 
 /**
  * Module social, contre le vrai backend : annuaire, suivre / ne plus suivre,
- * fil « Abonnements », compteurs et listes d'abonnés sur le profil.
+ * publication retrouvée par la recherche du fil, compteurs et listes d'abonnés sur le profil.
  */
 
 const PREFIX = "e2esoc_";
@@ -27,7 +27,7 @@ async function newUser(browser: Browser, username: string) {
     return page;
 }
 
-test("ada trouve bob dans l'annuaire, le suit et voit ses publications dans Abonnements", async ({ browser }) => {
+test("ada trouve bob dans l'annuaire, le suit et retrouve sa publication dans le fil", async ({ browser }) => {
     ada = await newUser(browser, ADA);
     bob = await newUser(browser, BOB);
 
@@ -37,8 +37,6 @@ test("ada trouve bob dans l'annuaire, le suit et voit ses publications dans Abon
     await expect(bob.locator("article").filter({ hasText: `Bonjour de bob ${stamp}` })).toBeVisible();
 
     await ada.goto("/home");
-    await ada.getByRole("tab", { name: "Abonnements" }).click();
-    await expect(ada.getByText("Aucune publication de vos abonnements")).toBeVisible();
     await expect(ada.getByRole("heading", { name: "Développeurs à suivre" })).toBeVisible();
 
     await ada.goto("/members");
@@ -53,8 +51,9 @@ test("ada trouve bob dans l'annuaire, le suit et voit ses publications dans Abon
     await expect(followed).toHaveAttribute("aria-pressed", "true");
     if (SHOTS) await ada.screenshot({ path: `${SHOTS}/members.png`, fullPage: true });
 
+    // Plus d'onglet « Abonnements » : la publication de bob se trouve par la recherche du fil.
     await ada.goto("/home");
-    await ada.getByRole("tab", { name: "Abonnements" }).click();
+    await ada.getByLabel("Rechercher dans les publications").fill(`Bonjour de bob ${stamp}`);
     await expect(ada.locator("article").filter({ hasText: `Bonjour de bob ${stamp}` })).toBeVisible();
     await expect(ada.locator("article")).toHaveCount(1);
     if (SHOTS) await ada.screenshot({ path: `${SHOTS}/home-following.png`, fullPage: true });
@@ -80,16 +79,12 @@ test("bob voit « Vous suit » sur le profil d'ada, la suit en retour et consult
     await expect(dialog.getByText("vous suit")).toBeVisible();
 });
 
-test("ada ne suit plus bob : son fil Abonnements se vide", async () => {
+test("ada ne suit plus bob : compteurs mis à jour", async () => {
     await ada.goto(`/profile/${BOB}`);
     const bar = ada.getByRole("region", { name: "Abonnements" });
     await bar.getByRole("button", { name: `Ne plus suivre ${BOB}` }).click();
     await expect(bar.getByRole("button", { name: `Suivre ${BOB}` })).toBeVisible();
     await expect(bar.getByRole("button", { name: /^0 abonné$/ })).toBeVisible();
-
-    await ada.goto("/home");
-    await ada.getByRole("tab", { name: "Abonnements" }).click();
-    await expect(ada.getByText("Aucune publication de vos abonnements")).toBeVisible();
 });
 
 test("un visiteur anonyme parcourt l'annuaire et doit se connecter pour suivre", async ({ page }) => {

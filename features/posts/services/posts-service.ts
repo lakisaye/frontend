@@ -85,6 +85,3 @@ export function searchHashtags(search: string, signal?: AbortSignal) {
     return api.get<HashtagTrend[]>(`${BASE}/hashtags/${query}`, { signal });
 }
 
-export function trendingHashtags(signal?: AbortSignal) {
-    return api.get<HashtagTrend[]>(`${BASE}/hashtags/trending/`, { signal });
-}

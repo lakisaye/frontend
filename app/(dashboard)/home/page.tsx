@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Fil d'actualité · Lakisaye" };
 
 /** Page d'accueil (/home) — fil d'actualité des développeurs. */
 export default function HomePage() {
-  // ?tag=… est lu côté client : Suspense requis pour useSearchParams.
+  // ?q=… (recherche préremplie) est lu côté client : Suspense requis pour useSearchParams.
   return (
     <Suspense fallback={<FeedSkeleton />}>
       <HomeWithProjects />

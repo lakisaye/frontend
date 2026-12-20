@@ -74,17 +74,19 @@ test("l'auteur publie un post avec hashtags et image, un extrait de code et une 
     await composer.getByRole("button", { name: "Publier" }).click();
     await expect(card(author, `Question ${stamp}`).getByText("Question technique")).toBeVisible();
 
-    // Filtres : onglet Questions, puis hashtag
-    await author.getByRole("tab", { name: "Questions" }).click();
-    await expect(card(author, `Question ${stamp}`)).toBeVisible();
-    await expect(card(author, `Astuce ${stamp}`)).toHaveCount(0);
-    await author.getByRole("tab", { name: "Pour vous" }).click();
+    // Recherche : seul filtre du fil (pas d'onglets) ; un #hashtag cliqué la remplit.
+    await expect(author.getByRole("tablist", { name: "Filtrer le fil" })).toHaveCount(0);
+    const searchBox = author.getByLabel("Rechercher dans les publications");
     await first.getByRole("button", { name: `#${TAG}` }).click();
-    await expect(author).toHaveURL(new RegExp(`tag=${TAG}`));
+    await expect(searchBox).toHaveValue(`#${TAG}`);
     await expect(card(author, `Astuce ${stamp}`)).toHaveCount(0);
     await expect(card(author, `Premier post ${stamp}`)).toBeVisible();
+    await expect(author.getByRole("region", { name: "À découvrir" })).toBeVisible();
     if (SHOTS) await author.screenshot({ path: `${SHOTS}/home-feed.png`, fullPage: true });
-    await author.getByRole("button", { name: "Tout afficher" }).click();
+    await searchBox.fill(`Question ${stamp}`);
+    await expect(card(author, `Question ${stamp}`)).toBeVisible();
+    await expect(card(author, `Astuce ${stamp}`)).toHaveCount(0);
+    await searchBox.fill("");
     await expect(card(author, `Astuce ${stamp}`)).toBeVisible();
 });
 
@@ -108,8 +110,8 @@ test("un lecteur aime, commente et enregistre", async () => {
     await post.getByRole("button", { name: "Enregistrer la publication" }).click();
     expect((await savedResponse).status()).toBe(200); // mise à jour optimiste : attendre le serveur avant de filtrer
     await expect(post.getByRole("button", { name: "Enregistrer la publication" })).toHaveAttribute("aria-pressed", "true");
-    await reader.getByLabel("Rechercher dans les publications").fill("");
-    await reader.getByRole("tab", { name: "Enregistrés" }).click();
+    // Les publications enregistrées se retrouvent dans « Mes activités ».
+    await reader.goto("/activites");
     const saved = card(reader, `Premier post ${stamp}`);
     await expect(saved).toBeVisible();
     await expect(reader.locator("article")).toHaveCount(1);

@@ -100,9 +100,9 @@ test("présenter un projet, inviter un co-équipier, journal dans le fil", async
         await eve.screenshot({ path: `${SHOTS}/project-page.png`, fullPage: true });
     }
 
-    // Le journal apparaît dans le fil de eve (onglet « Abonnements » : projet suivi)
+    // Le journal apparaît dans le fil de eve (retrouvé par la recherche)
     await eve.goto("/home");
-    await eve.getByRole("tab", { name: "Abonnements" }).click();
+    await eve.getByLabel("Rechercher dans les publications").fill(PROBLEM);
     const feedEntry = eve.getByRole("article").filter({ hasText: PROBLEM });
     await expect(feedEntry).toBeVisible({ timeout: 20_000 });
     await expect(feedEntry.getByRole("link", { name: PUBLIC })).toBeVisible();

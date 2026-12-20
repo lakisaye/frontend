@@ -181,7 +181,7 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
                             #{tag}
                         </button>
                     ) : (
-                        <Link key={tag} href={`/home?tag=${encodeURIComponent(tag)}`} className="transition-colors hover:text-blue-700">#{tag}</Link>
+                        <Link key={tag} href={`/home?q=${encodeURIComponent(`#${tag}`)}`} className="transition-colors hover:text-blue-700">#{tag}</Link>
                     ))}
                 </div>
             )}

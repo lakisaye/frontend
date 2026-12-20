@@ -157,7 +157,7 @@ export function AppMenu({ active }: { active: boolean }) {
                                 <div className='rounded-lg bg-white p-3 shadow-sm ring-1 ring-slate-200/70'>
                                     <ul>
                                         <li>
-                                            <Link href={"#"} onClick={close}
+                                            <Link href="/activites" onClick={close}
                                                 className="flex items-center gap-3 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-900 transition-[background-color,transform] hover:bg-slate-100 active:scale-[0.98] focus-visible:bg-slate-100 focus-visible:outline-none">
                                                 <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-900">
                                                     <Airplay className="size-[18px]" aria-hidden="true" />

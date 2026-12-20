@@ -1,14 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { Hash } from "lucide-react";
 
-import { QuerySuspense } from "@/components/shared/QuerySuspense";
 import { Skeleton } from "@/components/shared/skeletons";
 import { BANNER_TONES, ProfileAvatar, profileCompletion, type Profile } from "@/features/profiles";
-import { postKeys, trendingQuery } from "../queries";
 
 /** Colonne gauche : résumé de mon profil (données réelles), au style de la maquette. */
 export function MyProfileCard({ profile }: { profile: Profile | null }) {
@@ -47,70 +42,3 @@ export function MyProfileCard({ profile }: { profile: Profile | null }) {
     );
 }
 
-/** Colonne droite : hashtags tendance (7 derniers jours), cliquables pour filtrer le fil. */
-export function TrendingHashtags({ active, onSelect, refreshKey }: {
-    active: string;
-    onSelect: (tag: string) => void;
-    refreshKey?: number;
-}) {
-    const queryClient = useQueryClient();
-
-    // Une publication avec hashtags vient de paraître : les tendances ont pu changer.
-    useEffect(() => {
-        if (refreshKey) void queryClient.invalidateQueries({ queryKey: postKeys.trending() });
-    }, [refreshKey, queryClient]);
-
-    return (
-        <section aria-labelledby="trending-title" className="surface p-5">
-            <div className="flex items-center justify-between gap-2">
-                <h2 id="trending-title" className="font-display text-sm font-semibold text-slate-900">Tendances</h2>
-                {active && (
-                    <button type="button" onClick={() => onSelect("")} className="text-[11px] font-medium text-slate-500 hover:text-slate-900">
-                        Effacer
-                    </button>
-                )}
-            </div>
-            <p className="mt-1 text-xs text-slate-500">Cliquez sur un sujet pour filtrer le fil d&apos;actualité</p>
-            <QuerySuspense fallback={<Skeleton className="mt-4 h-24" />} errorFallback={<NoHashtags />}>
-                <TrendingList active={active} onSelect={onSelect} />
-            </QuerySuspense>
-        </section>
-    );
-}
-
-function NoHashtags() {
-    return (
-        <p className="mt-4 flex items-center gap-2 text-xs text-slate-400">
-            <Hash className="size-3.5" aria-hidden="true" /> Aucun hashtag pour le moment.
-        </p>
-    );
-}
-
-/** Liste des tendances : suspendue (squelette local) le temps du chargement. */
-function TrendingList({ active, onSelect }: { active: string; onSelect: (tag: string) => void }) {
-    const { data: items } = useSuspenseQuery(trendingQuery());
-    return (
-        <>
-            {items.length === 0 ? (
-                <NoHashtags />
-            ) : (
-                <ul className="mt-4 divide-y divide-slate-100">
-                    {items.map((item) => {
-                        const selected = active === item.name;
-                        return (
-                            <li key={item.name} className="py-2.5 first:pt-0 last:pb-0">
-                                <button type="button" onClick={() => onSelect(selected ? "" : item.name)} aria-pressed={selected}
-                                    className={`group flex w-full items-center justify-between gap-2 rounded-md px-1.5 py-0.5 text-left transition-colors ${selected ? "bg-blue-50" : "hover:bg-slate-50"}`}>
-                                    <span className={`text-sm font-semibold ${selected ? "text-blue-800 underline" : "text-blue-700 group-hover:underline"}`}>#{item.name}</span>
-                                    <span className="text-xs text-slate-500 tabular-nums">
-                                        {item.posts_count} publication{item.posts_count > 1 ? "s" : ""}
-                                    </span>
-                                </button>
-                            </li>
-                        );
-                    })}
-                </ul>
-            )}
-        </>
-    );
-}
