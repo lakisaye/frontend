@@ -44,7 +44,7 @@ async function createCollective(page: Page, name: string, mode: "Ouvert" | "Sur 
     await dialog.getByLabel("Nom du collectif").fill(name);
     await dialog.getByLabel("Accroche").fill(`Les développeurs ${name.split(" ")[0]} se retrouvent ici`);
     await dialog.locator("label").filter({ hasText: mode }).first().click();
-    if (rules) await dialog.getByLabel("Règles").fill(rules);
+    if (rules) await dialog.getByLabel("Règles", { exact: true }).fill(rules);
     await dialog.getByRole("button", { name: "Créer le collectif" }).click();
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible({ timeout: 60_000 }); // 1re compilation en dev : ~20 s
     return page.url();
@@ -57,6 +57,7 @@ test("ada crée un collectif ouvert et lance une discussion", async ({ browser }
     openUrl = await createCollective(ada, OPEN, "Ouvert", "Soyez bienveillants\nPartagez vos sources");
     await expect(ada.getByText("Créateur", { exact: true })).toBeVisible();
     await expect(ada.getByRole("heading", { name: "Règles du collectif" })).toBeVisible();
+    await expect(ada.getByRole("complementary", { name: "À propos du collectif" })).toContainText("Partagez vos sources");
 
     await ada.getByRole("button", { name: /Lancer une discussion/ }).click();
     const composer = ada.getByRole("region", { name: "Nouvelle discussion" });

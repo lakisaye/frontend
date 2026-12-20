@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Heart, HelpCircle, Layers, Mail, MessageSquare, Plus, Search, Users } from "lucide-react";
 
-import { Modal } from "@/components/forms/Modal";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { timeAgo } from "@/features/posts";
@@ -30,7 +29,7 @@ import { CollectiveBadge } from "./shared";
 import dynamic from "next/dynamic";
 
 // Chargés à la demande : ni le code ni ses bibliothèques ne pèsent sur l'affichage de la page.
-const CollectiveForm = dynamic(() => import("./CollectiveForm").then((m) => m.CollectiveForm), { ssr: false });
+const CollectiveDrawer = dynamic(() => import("./CollectiveForm").then((m) => m.CollectiveDrawer), { ssr: false });
 
 const SCOPES: { id: CollectiveScope; label: string; auth?: boolean }[] = [
     { id: "all", label: "Tous" },
@@ -196,18 +195,12 @@ function CollectivesSpace() {
                 </div>
             </div>
 
-            <Modal open={creating} title="Créer un collectif" description="Vous en serez le créateur et pourrez inviter d'autres membres." onClose={() => setCreating(false)} size="lg">
-                {creating && (
-                    <CollectiveForm submitLabel="Créer le collectif" onCancel={() => setCreating(false)}
-                        onSubmit={async (data) => {
-                            const created = await createCollective(data);
-                            // Fermer la fenêtre modale avant de naviguer : sinon elle reste dans la « top layer »
-                            // du navigateur et bloque les clics sur la page suivante.
-                            setCreating(false);
-                            router.push(`/community/${created.slug}`);
-                        }} />
-                )}
-            </Modal>
+            <CollectiveDrawer open={creating} onClose={() => setCreating(false)}
+                onSubmit={async (data) => {
+                    const created = await createCollective(data);
+                    setCreating(false); // fermer le tiroir avant de naviguer
+                    router.push(`/community/${created.slug}`);
+                }} />
         </div>
     );
 }

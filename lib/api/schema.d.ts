@@ -4211,7 +4211,12 @@ export interface components {
             readonly faces: components["schemas"]["CollectiveUser"][];
             readonly viewer: components["schemas"]["CollectiveViewer"];
             description?: string;
-            readonly rules: string[];
+            /** Présentation (document) */
+            description_json?: unknown;
+            /** Règles */
+            rules?: string;
+            /** Règles (document) */
+            rules_json?: unknown;
             readonly created_by: components["schemas"]["CollectiveUser"] | null;
             /** Format: date-time */
             readonly created_at: string;
@@ -4466,7 +4471,7 @@ export interface components {
             name: string;
             /** Accroche */
             tagline?: string;
-            description?: string;
+            description_json?: unknown;
             /** Catégorie */
             category?: components["schemas"]["CollectiveCategoryEnum"];
             technologies?: string[];
@@ -4474,7 +4479,7 @@ export interface components {
             join_mode?: components["schemas"]["JoinModeEnum"];
             /** Couleur */
             cover_tone?: components["schemas"]["BannerToneEnum"];
-            rules?: string[];
+            rules_json?: unknown;
             /**
              * Archivé
              * @description Lecture seule : plus de publication.
@@ -6721,7 +6726,7 @@ export interface components {
             name?: string;
             /** Accroche */
             tagline?: string;
-            description?: string;
+            description_json?: unknown;
             /** Catégorie */
             category?: components["schemas"]["CollectiveCategoryEnum"];
             technologies?: string[];
@@ -6729,7 +6734,7 @@ export interface components {
             join_mode?: components["schemas"]["JoinModeEnum"];
             /** Couleur */
             cover_tone?: components["schemas"]["BannerToneEnum"];
-            rules?: string[];
+            rules_json?: unknown;
             /**
              * Archivé
              * @description Lecture seule : plus de publication.

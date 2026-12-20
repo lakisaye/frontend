@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { Archive, ArchiveRestore, Pencil, Trash2 } from "lucide-react";
 
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
-import { Modal } from "@/components/forms/Modal";
 import { getErrorMessage } from "@/lib/api/errors";
+import { PostBody } from "@/features/posts/components/PostBody";
 
 import { canAdmin, CATEGORIES, JOIN_MODES } from "../constants";
 import { deleteCollective, updateCollective } from "../services/collectives-service";
@@ -14,7 +14,7 @@ import type { Collective } from "../types";
 import dynamic from "next/dynamic";
 
 // Chargés à la demande : ni le code ni ses bibliothèques ne pèsent sur l'affichage de la page.
-const CollectiveForm = dynamic(() => import("./CollectiveForm").then((m) => m.CollectiveForm), { ssr: false });
+const CollectiveDrawer = dynamic(() => import("./CollectiveForm").then((m) => m.CollectiveDrawer), { ssr: false });
 
 /** Onglet « Présentation & administration ». */
 export function AboutTab({ collective, onChange }: { collective: Collective; onChange: (c: Collective) => void }) {
@@ -43,9 +43,9 @@ export function AboutTab({ collective, onChange }: { collective: Collective; onC
                         </button>
                     )}
                 </div>
-                <p className="mt-3 text-sm leading-relaxed whitespace-pre-line text-slate-700">
-                    {collective.description || <span className="text-slate-400">Pas encore de présentation.</span>}
-                </p>
+                {collective.description
+                    ? <PostBody content={collective.description} contentJson={collective.description_json} className="mt-3 text-sm leading-relaxed text-slate-700" />
+                    : <p className="mt-3 text-sm text-slate-400">Pas encore de présentation.</p>}
                 <dl className="mt-5 grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 text-xs sm:grid-cols-3">
                     <div><dt className="text-slate-500">Catégorie</dt><dd className="mt-0.5 font-medium text-slate-900">{CATEGORIES[collective.category ?? "other"]}</dd></div>
                     <div><dt className="text-slate-500">Adhésion</dt><dd className={`mt-0.5 font-medium ${mode.tone}`}>{mode.label} · {mode.visibility}</dd></div>
@@ -86,12 +86,8 @@ export function AboutTab({ collective, onChange }: { collective: Collective; onC
                 </section>
             )}
 
-            <Modal open={editing} title="Modifier le collectif" onClose={() => setEditing(false)} size="lg">
-                {editing && (
-                    <CollectiveForm collective={collective} submitLabel="Enregistrer" onCancel={() => setEditing(false)}
-                        onSubmit={async (data) => { onChange(await updateCollective(collective.slug, data)); setEditing(false); }} />
-                )}
-            </Modal>
+            <CollectiveDrawer open={editing} collective={collective} onClose={() => setEditing(false)}
+                onSubmit={async (data) => { onChange(await updateCollective(collective.slug, data)); setEditing(false); }} />
         </div>
     );
 }

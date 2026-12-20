@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Archive, BookOpen, Globe, HelpCircle, Lock, MessageSquare, Settings, Users } from "lucide-react";
 
+import { PostBody } from "@/features/posts/components/PostBody";
 import { ProfileAvatar } from "@/features/profiles";
 import { QaBoard } from "@/features/qa";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -147,17 +148,11 @@ export function CollectivePage({ slug }: { slug: string }) {
 
                 <aside className="space-y-5 lg:col-span-4" aria-label="À propos du collectif">
                     <ActiveMembers slug={collective.slug} hidden={locked} />
-                    {collective.rules.length > 0 && (
+                    {collective.rules && (
                         <section className="surface p-5">
                             <h2 className="font-display text-sm font-semibold text-slate-900">Règles du collectif</h2>
-                            <ol className="mt-3 space-y-2 text-xs text-slate-600">
-                                {collective.rules.map((rule, i) => (
-                                    <li key={i} className="flex gap-2">
-                                        <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[10px] font-bold text-blue-700">{i + 1}</span>
-                                        <span className="pt-0.5">{rule}</span>
-                                    </li>
-                                ))}
-                            </ol>
+                            <PostBody content={collective.rules} contentJson={collective.rules_json}
+                                className="mt-3 text-xs leading-relaxed text-slate-600" />
                         </section>
                     )}
                     {collective.technologies.length > 0 && (
