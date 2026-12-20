@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, Code2, HelpCircle, Image as ImageIcon, Send, X } from "lucide-react";
+import { Check, Code2, HelpCircle, Image as ImageIcon, Link, Send, X } from "lucide-react";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { OptionSelect } from "@/components/shared/OptionSelect";
@@ -102,109 +102,105 @@ export function PostComposer({ me, onPublished, extraKinds = [] }: {
     return (
         <section id="composer" aria-label="Créer une publication" className="surface p-5">
             {/* Type de publication */}
-                <Tabs value={extraKind ? `extra:${extraKind.id}` : kind} className="mb-4 min-w-0"
-                    onValueChange={(v: string) => {
-                        if (v.startsWith("extra:")) { setExtra(v.slice(6)); return; }
-                        setExtra(null);
-                        setKind(v as PostKind);
-                    }}>
-                    <TabsList variant="soft" aria-label="Type de publication" className="overflow-x-auto border-b border-slate-100 pb-3 text-xs">
-                        {POST_KINDS.map((item) => (
-                            <TabsTrigger key={item.id} value={item.id} className="rounded-md">{item.label}</TabsTrigger>
-                        ))}
-                        {extraKinds.map((item) => (
-                            <TabsTrigger key={item.id} value={`extra:${item.id}`}
-                                className="rounded-md data-active:bg-violet-50 data-active:text-violet-700">
-                                {item.label}
-                            </TabsTrigger>
-                        ))}
-                    </TabsList>
-                </Tabs>
+            <Tabs value={extraKind ? `extra:${extraKind.id}` : kind} className="mb-4 min-w-0"
+                onValueChange={(v: string) => {
+                    if (v.startsWith("extra:")) { setExtra(v.slice(6)); return; }
+                    setExtra(null);
+                    setKind(v as PostKind);
+                }}>
+                <TabsList variant="soft" aria-label="Type de publication" className="overflow-x-auto border-b border-slate-100 pb-3 text-xs">
+                    {POST_KINDS.map((item) => (
+                        <TabsTrigger key={item.id} value={item.id} className="rounded-md">{item.label}</TabsTrigger>
+                    ))}
+                    {extraKinds.map((item) => (
+                        <TabsTrigger key={item.id} value={`extra:${item.id}`}
+                            className="rounded-md data-active:bg-violet-50 data-active:text-violet-700">
+                            {item.label}
+                        </TabsTrigger>
+                    ))}
+                </TabsList>
+            </Tabs>
 
             {extraKind ? extraKind.render((post) => { setExtra(null); onPublished(post); }) : (
-            <form onSubmit={(e) => void submit(e)}>
+                <form onSubmit={(e) => void submit(e)}>
 
-                <div className="flex items-start gap-3.5">
-                    <ProfileAvatar name={me.name} src={me.avatar} size="md" />
-                    <div className="flex-1 space-y-2.5">
-                        <label htmlFor="composer-input" className="sr-only">Que construisez-vous aujourd&apos;hui ?</label>
-                        <textarea id="composer-input" rows={3} maxLength={5000} value={content} onChange={(e) => setContent(e.target.value)}
-                            placeholder={config.placeholder}
-                            className="w-full resize-y rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none" />
-                        <input type="text" value={hashtags} onChange={(e) => setHashtags(e.target.value)}
-                            placeholder="Hashtags (ex : #django #openapi #buildinpublic)" aria-label="Hashtags de la publication"
-                            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none" />
-                    </div>
-                </div>
-
-                {kind === "code" && (
-                    <div className="mt-4 space-y-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-                        <span className="text-xs font-semibold text-slate-800">Extrait de code</span>
-                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                            <input type="text" value={filename} onChange={(e) => setFilename(e.target.value)} maxLength={80}
-                                placeholder="Nom du fichier (ex : auth_guard.py)" aria-label="Nom du fichier"
-                                className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-800 focus:border-blue-600 focus:outline-none" />
-                            <OptionSelect value={language} onValueChange={(v) => setLanguage(v)} aria-label="Langage"
-                                className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-blue-600 focus:outline-none">
-                                {CODE_LANGUAGES.map((l) => <option key={l}>{l}</option>)}
-                            </OptionSelect>
+                    <div className="flex items-start gap-3.5">
+                        <div className="flex-1 space-y-2.5">
+                            <label htmlFor="composer-input" className="sr-only">Que construisez-vous aujourd&apos;hui ?</label>
+                            <textarea id="composer-input" rows={3} maxLength={5000} value={content} onChange={(e) => setContent(e.target.value)}
+                                placeholder={config.placeholder}
+                                className="w-full resize-y rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none" />
+                            <input type="text" value={hashtags} onChange={(e) => setHashtags(e.target.value)}
+                                placeholder="Hashtags (ex : #django #openapi #buildinpublic)" aria-label="Hashtags de la publication"
+                                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none" />
                         </div>
-                        <textarea rows={5} value={code} onChange={(e) => setCode(e.target.value)} maxLength={10000}
-                            placeholder="Collez votre extrait de code ici…" aria-label="Code" spellCheck={false}
-                            className="w-full rounded-md border border-slate-200 bg-slate-950 p-3 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-blue-600 focus:outline-none" />
                     </div>
-                )}
 
-                {images.length > 0 && (
-                    <ul className="mt-4 grid grid-cols-4 gap-2" aria-label="Images jointes">
-                        {images.map((draft, i) => (
-                            <li key={draft.preview} className="relative">
-                                {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob) */}
-                                <img src={draft.preview} alt={`Image ${i + 1}`} className="aspect-square w-full rounded-lg border border-slate-200 object-cover" />
-                                <button type="button" aria-label={`Retirer l'image ${i + 1}`}
-                                    onClick={() => {
-                                        URL.revokeObjectURL(draft.preview);
-                                        setImages((previous) => previous.filter((_, j) => j !== i));
-                                    }}
-                                    className="absolute top-1 right-1 rounded-full bg-slate-900/70 p-1 text-white hover:bg-slate-900">
-                                    <X className="size-3" />
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                )}
+                    {kind === "code" && (
+                        <div className="mt-4 space-y-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+                            <span className="text-xs font-semibold text-slate-800">Extrait de code</span>
+                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                <input type="text" value={filename} onChange={(e) => setFilename(e.target.value)} maxLength={80}
+                                    placeholder="Nom du fichier (ex : auth_guard.py)" aria-label="Nom du fichier"
+                                    className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-800 focus:border-blue-600 focus:outline-none" />
+                                <OptionSelect value={language} onValueChange={(v) => setLanguage(v)} aria-label="Langage"
+                                    className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-blue-600 focus:outline-none">
+                                    {CODE_LANGUAGES.map((l) => <option key={l}>{l}</option>)}
+                                </OptionSelect>
+                            </div>
+                            <textarea rows={5} value={code} onChange={(e) => setCode(e.target.value)} maxLength={10000}
+                                placeholder="Collez votre extrait de code ici…" aria-label="Code" spellCheck={false}
+                                className="w-full rounded-md border border-slate-200 bg-slate-950 p-3 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-blue-600 focus:outline-none" />
+                        </div>
+                    )}
 
-                {error && <p role="alert" className="mt-3 text-xs text-red-600">{error}</p>}
+                    {images.length > 0 && (
+                        <ul className="mt-4 grid grid-cols-4 gap-2" aria-label="Images jointes">
+                            {images.map((draft, i) => (
+                                <li key={draft.preview} className="relative">
+                                    {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob) */}
+                                    <img src={draft.preview} alt={`Image ${i + 1}`} className="aspect-square w-full rounded-lg border border-slate-200 object-cover" />
+                                    <button type="button" aria-label={`Retirer l'image ${i + 1}`}
+                                        onClick={() => {
+                                            URL.revokeObjectURL(draft.preview);
+                                            setImages((previous) => previous.filter((_, j) => j !== i));
+                                        }}
+                                        className="absolute top-1 right-1 rounded-full bg-slate-900/70 p-1 text-white hover:bg-slate-900">
+                                        <X className="size-3" />
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600 sm:gap-4">
-                        <button type="button" onClick={() => setKind(kind === "code" ? "classic" : "code")} className={attachmentButton(kind === "code", "bg-blue-50 text-blue-700")}>
-                            <Code2 className="size-4 text-blue-700" aria-hidden="true" /> Code
-                        </button>
-                        <button type="button" disabled={images.length >= MAX_IMAGES} onClick={() => fileRef.current?.click()}
-                            className={`${attachmentButton(images.length > 0, "bg-slate-200 text-slate-900")} disabled:opacity-50`}>
-                            <ImageIcon className="size-4 text-slate-500" aria-hidden="true" /> Image{images.length > 0 ? ` (${images.length}/${MAX_IMAGES})` : ""}
-                        </button>
-                        <button type="button" onClick={() => setKind(kind === "question" ? "classic" : "question")} className={attachmentButton(kind === "question", "bg-indigo-50 text-indigo-700")}>
-                            <HelpCircle className="size-4 text-indigo-600" aria-hidden="true" /> Question
-                        </button>
-                        <input ref={fileRef} type="file" accept={ACCEPT.join(",")} multiple className="sr-only" tabIndex={-1}
-                            aria-label="Ajouter des images" onChange={(e) => addFiles(e.target.files)} />
+                    {error && <p role="alert" className="mt-3 text-xs text-red-600">{error}</p>}
+
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-1">
+                        <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600 sm:gap-4">
+                            <button type="button" className={attachmentButton(kind === "question", "bg-indigo-50 text-indigo-700")}>
+                                <Link className="size-4 text-indigo-600" aria-hidden="true" /> Lien
+                            </button>
+                            <button type="button" disabled={images.length >= MAX_IMAGES} onClick={() => fileRef.current?.click()}
+                                className={`${attachmentButton(images.length > 0, "bg-slate-200 text-slate-900")} disabled:opacity-50`}>
+                                <ImageIcon className="size-4 text-slate-500" aria-hidden="true" /> Images{images.length > 0 ? ` (${images.length}/${MAX_IMAGES})` : ""}
+                            </button>
+                            <input ref={fileRef} type="file" accept={ACCEPT.join(",")} multiple className="sr-only" tabIndex={-1}
+                                aria-label="Ajouter des images" onChange={(e) => addFiles(e.target.files)} />
+                        </div>
+                        <div className="flex items-center gap-2">
+                            {published && (
+                                <span role="status" className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
+                                    <Check className="size-3.5" aria-hidden="true" /> Publié
+                                </span>
+                            )}
+                            <button type="submit" disabled={!content.trim() || pending}
+                                className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500">
+                                {pending ? <span className="size-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Send className="size-3.5" aria-hidden="true" />}
+                                Publier
+                            </button>
+                        </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                        {published && (
-                            <span role="status" className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
-                                <Check className="size-3.5" aria-hidden="true" /> Publié
-                            </span>
-                        )}
-                        <button type="submit" disabled={!content.trim() || pending}
-                            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500">
-                            {pending ? <span className="size-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Send className="size-3.5" aria-hidden="true" />}
-                            Publier
-                        </button>
-                    </div>
-                </div>
-            </form>
+                </form>
             )}
         </section>
     );

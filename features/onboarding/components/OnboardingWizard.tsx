@@ -308,13 +308,7 @@ export function OnboardingWizard() {
                 {/* Aperçu en direct */}
                 <aside className="hidden xl:block" aria-label="Aperçu de votre profil">
                     <div ref={previewRef} className="sticky top-26 space-y-3">
-                        <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                            <Eye className="size-3.5" /> Aperçu de votre profil
-                        </p>
                         <ProfilePreview state={state} username={user?.username ?? ""} />
-                        <p className="text-xs leading-relaxed text-slate-500">
-                            C&apos;est ce que les autres membres verront en découvrant votre profil.
-                        </p>
                     </div>
                 </aside>
             </main>

@@ -4,6 +4,7 @@ import { useMemo, useState, type ComponentType } from 'react';
 import Link, { useLinkStatus } from 'next/link';
 import { Popover } from '@base-ui/react/popover';
 import {
+    Airplay,
     Bookmark,
     Briefcase,
     Building2,
@@ -17,6 +18,7 @@ import {
     ListChecks,
     MessagesSquare,
     PenSquare,
+    Plane,
     Rocket,
     Search,
     Server,
@@ -107,9 +109,9 @@ export function AppMenu({ active }: { active: boolean }) {
                     <Popover.Popup
                         className="flex max-h-[min(640px,calc(var(--available-height)-0.5rem))] w-[620px] max-w-[calc(100vw-1rem)] origin-(--transform-origin) flex-col rounded-xl bg-slate-50 shadow-[0_12px_28px_rgba(15,23,42,0.18),0_2px_4px_rgba(15,23,42,0.08)] ring-1 ring-slate-200/80 outline-none duration-100 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
                     >
-                        <Popover.Title className="px-4 pt-3 pb-2 font-display text-2xl font-bold text-slate-900">Menu</Popover.Title>
+                        {/* <Popover.Title className="px-4 pt-3 pb-2 font-display text-2xl font-bold text-slate-900">Menu</Popover.Title> */}
 
-                        <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto px-3 pb-3 sm:grid-cols-[minmax(0,1fr)_200px] sm:grid-rows-[minmax(0,1fr)] sm:overflow-hidden">
+                        <div className="grid min-h-0 mt-3 flex-1 grid-cols-1 gap-3 overflow-y-auto px-3 pb-3 sm:grid-cols-[minmax(0,1fr)_200px] sm:grid-rows-[minmax(0,1fr)] sm:overflow-hidden">
                             {/* Colonne gauche : recherche et sections */}
                             <div className="rounded-lg bg-white p-3 shadow-sm ring-1 ring-slate-200/70 sm:min-h-0 sm:overflow-y-auto">
                                 <label className="flex h-10 items-center gap-2 rounded-full bg-slate-100 px-3 text-slate-500 focus-within:ring-2 focus-within:ring-blue-700/40">
@@ -151,22 +153,38 @@ export function AppMenu({ active }: { active: boolean }) {
                             </div>
 
                             {/* Colonne droite : créer */}
-                            <div className="self-start rounded-lg bg-white p-3 shadow-sm ring-1 ring-slate-200/70">
-                                <h3 className="px-2 pb-1 font-display text-lg font-bold text-slate-900">Créer</h3>
-                                <ul>
-                                    {CREATE.map((item, index) => (
-                                        <li key={item.label} className={index === CREATE_SPLIT ? 'mt-1 border-t border-slate-200 pt-1' : undefined}>
-                                            <Link href={item.href} onClick={close}
+                            <div className="self-start flex flex-col gap-3">
+                                <div className='rounded-lg bg-white p-3 shadow-sm ring-1 ring-slate-200/70'>
+                                    <ul>
+                                        <li>
+                                            <Link href={"#"} onClick={close}
                                                 className="flex items-center gap-3 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-900 transition-[background-color,transform] hover:bg-slate-100 active:scale-[0.98] focus-visible:bg-slate-100 focus-visible:outline-none">
                                                 <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-900">
-                                                    <item.icon className="size-[18px]" aria-hidden="true" />
+                                                    <Airplay className="size-[18px]" aria-hidden="true" />
                                                 </span>
-                                                <span className="min-w-0 flex-1">{item.label}</span>
+                                                <span className="min-w-0 flex-1">Mes activités</span>
                                                 <PendingDot />
                                             </Link>
                                         </li>
-                                    ))}
-                                </ul>
+                                    </ul>
+                                </div>
+                                <div className='rounded-lg bg-white p-3 shadow-sm ring-1 ring-slate-200/70'>
+                                    <h3 className="px-2 pb-1 font-display text-lg font-bold text-slate-900">Créer</h3>
+                                    <ul>
+                                        {CREATE.map((item, index) => (
+                                            <li key={item.label} className={index === CREATE_SPLIT ? 'mt-1 border-t border-slate-200 pt-1' : undefined}>
+                                                <Link href={item.href} onClick={close}
+                                                    className="flex items-center gap-3 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-900 transition-[background-color,transform] hover:bg-slate-100 active:scale-[0.98] focus-visible:bg-slate-100 focus-visible:outline-none">
+                                                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-900">
+                                                        <item.icon className="size-[18px]" aria-hidden="true" />
+                                                    </span>
+                                                    <span className="min-w-0 flex-1">{item.label}</span>
+                                                    <PendingDot />
+                                                </Link>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
                             </div>
                         </div>
                     </Popover.Popup>

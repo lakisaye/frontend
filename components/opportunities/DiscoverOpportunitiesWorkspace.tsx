@@ -135,9 +135,9 @@ export function DiscoverOpportunitiesWorkspace() {
 
   const searchResults = jobSearch
     ? {
-        matchedMissions: searchedMissionsQuery.data?.pages[0]?.results ?? [],
-        matchedJobs: searchedJobsData?.pages[0]?.results ?? [],
-      }
+      matchedMissions: searchedMissionsQuery.data?.pages[0]?.results ?? [],
+      matchedJobs: searchedJobsData?.pages[0]?.results ?? [],
+    }
     : null;
 
   return (
@@ -147,9 +147,6 @@ export function DiscoverOpportunitiesWorkspace() {
         <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7">
-              <p className="text-xs font-semibold text-blue-700">
-                Missions & Emplois · Marchés professionnels Sangisa
-              </p>
               <h1 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
                 Découvrir des missions, emplois et collaborations
               </h1>
@@ -259,7 +256,7 @@ export function DiscoverOpportunitiesWorkspace() {
             </div>
 
             {searchResults.matchedMissions.length === 0 &&
-            searchResults.matchedJobs.length === 0 ? (
+              searchResults.matchedJobs.length === 0 ? (
               <p className="mt-4 text-sm text-slate-600">
                 Aucun résultat correspondant. Essayez un autre mot-clé ou parcourez les
                 catalogues complets.

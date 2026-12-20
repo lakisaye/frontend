@@ -131,12 +131,12 @@ export function HomeFeed({ composerExtraKinds }: { composerExtraKinds?: Composer
                             <p className="font-display text-base font-semibold text-slate-900">
                                 {tab === "following" && !tag && !search ? "Aucune publication de vos abonnements"
                                     : tab === "saved" && !tag && !search ? "Aucune publication enregistrée"
-                                    : filtered ? "Aucune publication ne correspond à ces critères" : "Le fil est encore vide"}
+                                        : filtered ? "Aucune publication ne correspond à ces critères" : "Le fil est encore vide"}
                             </p>
                             <p className="mt-1 text-sm text-slate-500">
                                 {tab === "following" && !tag && !search ? "Suivez des développeurs pour voir leurs publications ici."
                                     : tab === "saved" && !tag && !search ? "Utilisez « Enregistrer » sur une publication pour la retrouver ici."
-                                    : filtered ? "Essayez un autre mot-clé ou réinitialisez les filtres." : "Soyez le premier à partager quelque chose avec la communauté."}
+                                        : filtered ? "Essayez un autre mot-clé ou réinitialisez les filtres." : "Soyez le premier à partager quelque chose avec la communauté."}
                             </p>
                             {filtered && (
                                 <button type="button" onClick={resetFilters}
@@ -169,7 +169,9 @@ export function HomeFeed({ composerExtraKinds }: { composerExtraKinds?: Composer
                 </div>
 
                 <aside aria-label="Tendances" className="lg:col-span-3">
-                    <div className="sticky top-20"><TrendingHashtags active={tag} onSelect={selectTag} refreshKey={trendsVersion} /></div>
+                    <div className="sticky top-20">
+                        <TrendingHashtags active={tag} onSelect={selectTag} refreshKey={trendsVersion} />
+                    </div>
                 </aside>
             </div>
         </div>

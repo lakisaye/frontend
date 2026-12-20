@@ -87,14 +87,6 @@ export function ProfileMenu() {
                         <span className="flex-1">{loggingOut ? 'Déconnexion…' : 'Se déconnecter'}</span>
                     </DropdownMenuItem>
                 </div>
-
-                <p className="mt-3 px-2 text-xs leading-relaxed text-slate-500">
-                    <Link href="/privacy" onClick={() => setOpen(false)} className="hover:underline">Confidentialité</Link>
-                    {' · '}
-                    <Link href="/terms" onClick={() => setOpen(false)} className="hover:underline">Conditions d&apos;utilisation</Link>
-                    {' · '}
-                    Sangisa © {new Date().getFullYear()}
-                </p>
             </DropdownMenuContent>
         </DropdownMenu>
     );
