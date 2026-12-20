@@ -40,11 +40,13 @@ async function presentProject(page: Page, name: string, isPrivate = false) {
         await expect(dialog).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 40_000 });
     await dialog.getByLabel("Nom du projet").fill(name);
-    await dialog.getByLabel("Présentation & objectif du projet").fill("Paiement mobile hors ligne pour les marchés de Kinshasa.");
-    await dialog.getByLabel("Lien de démonstration / test").fill("https://demo.biloko.dev");
-    if (isPrivate) await dialog.getByRole("button", { name: "Privé (équipe)" }).click();
+    await dialog.getByLabel("Secteur d'activité").click();
+    await page.getByRole("option", { name: "Finance & assurance" }).click();
+    await dialog.getByLabel("Présentation & objectif").fill("Paiement mobile hors ligne pour les marchés de Kinshasa.");
+    await dialog.getByLabel("Lien de démonstration").fill("https://demo.biloko.dev");
+    if (isPrivate) await dialog.getByRole("switch", { name: "Projet privé" }).click();
     await dialog.getByRole("button", { name: "Publier le projet" }).click();
-    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible({ timeout: 40_000 });
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible({ timeout: 60_000 }); // 1re compilation en dev : ~40 s
     return page.url();
 }
 

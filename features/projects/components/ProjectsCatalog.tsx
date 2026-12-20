@@ -7,7 +7,6 @@ import { Plus, Search } from "lucide-react";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { OptionSelect } from "@/components/shared/OptionSelect";
-import { Modal } from "@/components/forms/Modal";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { getErrorMessage } from "@/lib/api/errors";
 import { LOGIN_ROUTE } from "@/lib/auth/redirect";
@@ -24,7 +23,7 @@ import { PageHeaderCard } from "@/components/shared/Card";
 import dynamic from "next/dynamic";
 
 // Chargés à la demande : ni le code ni ses bibliothèques ne pèsent sur l'affichage de la page.
-const ProjectForm = dynamic(() => import("./ProjectForm").then((m) => m.ProjectForm), { ssr: false });
+const ProjectDrawer = dynamic(() => import("./ProjectForm").then((m) => m.ProjectDrawer), { ssr: false });
 
 function filtersFor(filter: ProjectFilterId, sort: ProjectSort, technology: string, search: string): ProjectFilters {
     return {
@@ -166,13 +165,8 @@ export function ProjectsCatalog() {
                 </Stagger>
             )}
 
-            <Modal open={creating} onClose={() => setCreating(false)} size="lg" title="Présenter une réalisation technique"
-                description="Ajoutez votre projet, puis publiez ses évolutions, ses problèmes rencontrés et ses liens de test.">
-                {creating && (
-                    <ProjectForm onCancel={() => setCreating(false)}
-                        onDone={(project) => { setCreating(false); router.push(projectHref(project.slug)); }} />
-                )}
-            </Modal>
+            <ProjectDrawer open={creating} onClose={() => setCreating(false)}
+                onDone={(project) => { setCreating(false); router.push(projectHref(project.slug)); }} />
         </div>
     );
 }

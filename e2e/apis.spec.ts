@@ -164,7 +164,9 @@ test("collection et projet associé", async () => {
         await expect(dlg).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 40_000 });
     await dlg.getByLabel("Nom du projet").fill(PROJECT);
-    await dlg.getByLabel("Présentation & objectif du projet").fill("Paiement des étals en ligne.");
+    await dlg.getByLabel("Secteur d'activité").click();
+    await bob.getByRole("option", { name: "Commerce & distribution" }).click();
+    await dlg.getByLabel("Présentation & objectif").fill("Paiement des étals en ligne.");
     await dlg.getByRole("button", { name: "Publier le projet" }).click();
     await expect(bob.getByRole("heading", { level: 1, name: PROJECT })).toBeVisible({ timeout: 40_000 });
 

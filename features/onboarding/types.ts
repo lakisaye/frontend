@@ -1,4 +1,5 @@
 import type { SelectedTechnology } from "@/features/technologies";
+import { SECTORS } from "@/lib/sectors";
 
 /**
  * Onboarding : état et listes de choix.
@@ -166,18 +167,8 @@ export const LOOKING_FOR: Choice[] = [
     { value: "cofounder", label: "Rejoindre une startup" },
 ];
 
-export const COMPANY_SECTORS: Choice[] = [
-    { value: "commerce", label: "Commerce & distribution" },
-    { value: "finance", label: "Finance & assurance" },
-    { value: "health", label: "Santé" },
-    { value: "agriculture", label: "Agriculture & agroalimentaire" },
-    { value: "education", label: "Éducation & formation" },
-    { value: "logistics", label: "Transport & logistique" },
-    { value: "media", label: "Médias & communication" },
-    { value: "public", label: "Secteur public & ONG" },
-    { value: "tech", label: "Numérique & services" },
-    { value: "other", label: "Autre" },
-];
+/** Liste partagée des secteurs d'activité (lib/sectors.ts). */
+export const COMPANY_SECTORS: Choice[] = SECTORS;
 
 /** Mêmes valeurs que `OrganizationSize` (backend, apps/organizations). */
 export const COMPANY_SIZES: Choice[] = [

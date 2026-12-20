@@ -4,7 +4,6 @@ export type Project = Schemas["Project"];
 export type ProjectSummary = Schemas["ProjectSummary"];
 export type ProjectMember = Schemas["ProjectMember"];
 export type ProjectStatus = Schemas["ProjectStatusEnum"];
-export type ProjectCategory = Schemas["ProjectCategoryEnum"];
 export type ProjectVisibility = Schemas["ProjectVisibilityEnum"];
 export type CoverTone = Schemas["ProjectCoverToneEnum"];
 export type EntryKind = Schemas["ProjectEntryKindEnum"];

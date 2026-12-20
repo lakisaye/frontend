@@ -8,7 +8,6 @@ import { Code2, ExternalLink, FlaskConical, FolderGit2, Image as ImageIcon, Laye
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { OptionSelect } from "@/components/shared/OptionSelect";
-import { Modal } from "@/components/forms/Modal";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
@@ -27,7 +26,7 @@ import { InvitationBanner, TeamPanel } from "./TeamPanel";
 import dynamic from "next/dynamic";
 
 // Chargés à la demande : ni le code ni ses bibliothèques ne pèsent sur l'affichage de la page.
-const ProjectForm = dynamic(() => import("./ProjectForm").then((m) => m.ProjectForm), { ssr: false });
+const ProjectDrawer = dynamic(() => import("./ProjectForm").then((m) => m.ProjectDrawer), { ssr: false });
 const ScreenshotsTab = dynamic(() => import("./ProjectTabs").then((m) => m.ScreenshotsTab), { loading: () => <Skeleton className="h-64 rounded-xl" /> });
 const TestersTab = dynamic(() => import("./ProjectTabs").then((m) => m.TestersTab), { loading: () => <Skeleton className="h-64 rounded-xl" /> });
 const TestLinksTab = dynamic(() => import("./ProjectTabs").then((m) => m.TestLinksTab), { loading: () => <Skeleton className="h-64 rounded-xl" /> });
@@ -113,7 +112,7 @@ export function ProjectPage({ slug }: { slug: string }) {
                 <div className={`flex flex-col justify-between gap-4 bg-gradient-to-br ${theme.bg} p-6 text-white sm:flex-row sm:items-end`}>
                     <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2 text-xs">
-                            <span className="font-medium text-white/80">{project.category_label}</span>
+                            <span className="font-medium text-white/80">{project.sector_label}</span>
                             <span aria-hidden="true" className="text-white/40">·</span>
                             <span className="font-mono font-semibold text-white">{project.status_label}</span>
                             <span aria-hidden="true" className="text-white/40">·</span>
@@ -254,13 +253,9 @@ export function ProjectPage({ slug }: { slug: string }) {
                 </aside>
             </div>
 
-            <Modal open={editing} onClose={() => setEditing(false)} size="lg" title="Modifier le projet">
-                {editing && (
-                    <ProjectForm project={project} onCancel={() => setEditing(false)}
-                        onDone={(saved) => { setEditing(false); setProject(saved); }}
-                        onDeleted={() => { setEditing(false); router.push("/projects"); }} />
-                )}
-            </Modal>
+            <ProjectDrawer open={editing} project={project} onClose={() => setEditing(false)}
+                onDone={(saved) => { setEditing(false); setProject(saved); }}
+                onDeleted={() => { setEditing(false); router.push("/projects"); }} />
         </div>
     );
 }

@@ -31,7 +31,7 @@ export function ProjectCard({ project, onChange }: {
                 <div className={`relative flex h-36 flex-col justify-between bg-gradient-to-br ${theme.bg} p-5 text-white`}>
                     <div className="flex items-center justify-between text-xs">
                         <span className="inline-flex items-center gap-1.5 font-medium text-white/80">
-                            {project.category_label}
+                            {project.sector_label}
                             {project.visibility === "private" && (
                                 <span className="inline-flex items-center gap-1 rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white">
                                     <Lock className="size-3" aria-hidden="true" /> Privé

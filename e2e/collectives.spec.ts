@@ -46,7 +46,7 @@ async function createCollective(page: Page, name: string, mode: "Ouvert" | "Sur 
     await dialog.locator("label").filter({ hasText: mode }).first().click();
     if (rules) await dialog.getByLabel("Règles").fill(rules);
     await dialog.getByRole("button", { name: "Créer le collectif" }).click();
-    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible({ timeout: 60_000 }); // 1re compilation en dev : ~20 s
     return page.url();
 }
 

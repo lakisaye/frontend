@@ -2,18 +2,7 @@ import type { LucideIcon } from "lucide-react";
 
 import { PROJECT_ENTRY_STYLES as S } from "@/features/posts/constants";
 
-import type { CoverTone, EntryKind, ProjectCategory, ProjectStatus, TestEnvironment } from "./types";
-
-export const PROJECT_CATEGORIES: { id: ProjectCategory; label: string }[] = [
-    { id: "education", label: "Éducation" },
-    { id: "payment", label: "Paiement" },
-    { id: "mobility", label: "Mobilité & Cartographie" },
-    { id: "devtools", label: "Sécurité & DevTools" },
-    { id: "health", label: "Santé" },
-    { id: "commerce", label: "Commerce" },
-    { id: "ai", label: "Intelligence artificielle" },
-    { id: "other", label: "Autre" },
-];
+import type { CoverTone, EntryKind, ProjectStatus, TestEnvironment } from "./types";
 
 export const PROJECT_STATUSES: { id: ProjectStatus; label: string }[] = [
     { id: "in_progress", label: "En cours" },

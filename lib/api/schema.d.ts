@@ -7098,8 +7098,8 @@ export interface components {
         PatchedProjectWriteRequest: {
             name?: string;
             description?: string;
-            /** Catégorie */
-            category?: components["schemas"]["ProjectCategoryEnum"];
+            /** Secteur d'activité */
+            sector?: components["schemas"]["SectorEnum"];
             /** Statut */
             status?: components["schemas"]["ProjectStatusEnum"];
             /** Visibilité */
@@ -7543,9 +7543,9 @@ export interface components {
             name: string;
             /** Présentation */
             description: string;
-            /** Catégorie */
-            category?: components["schemas"]["ProjectCategoryEnum"];
-            readonly category_label: string;
+            /** Secteur d'activité */
+            sector: components["schemas"]["SectorEnum"];
+            readonly sector_label: string;
             /** Statut */
             status?: components["schemas"]["ProjectStatusEnum"];
             readonly status_label: string;
@@ -7607,18 +7607,6 @@ export interface components {
             relation: components["schemas"]["ApiRelationEnum"];
         };
         /**
-         * @description * `education` - Éducation
-         *     * `payment` - Paiement
-         *     * `mobility` - Mobilité & Cartographie
-         *     * `devtools` - Sécurité & DevTools
-         *     * `health` - Santé
-         *     * `commerce` - Commerce
-         *     * `ai` - Intelligence artificielle
-         *     * `other` - Autre
-         * @enum {string}
-         */
-        ProjectCategoryEnum: "education" | "payment" | "mobility" | "devtools" | "health" | "commerce" | "ai" | "other";
-        /**
          * @description * `blue` - Bleu
          *     * `orange` - Orange
          *     * `emerald` - Émeraude
@@ -7676,9 +7664,9 @@ export interface components {
             name: string;
             /** Présentation */
             description: string;
-            /** Catégorie */
-            category?: components["schemas"]["ProjectCategoryEnum"];
-            readonly category_label: string;
+            /** Secteur d'activité */
+            sector: components["schemas"]["SectorEnum"];
+            readonly sector_label: string;
             /** Statut */
             status?: components["schemas"]["ProjectStatusEnum"];
             readonly status_label: string;
@@ -7728,8 +7716,8 @@ export interface components {
         ProjectWriteRequest: {
             name: string;
             description: string;
-            /** Catégorie */
-            category?: components["schemas"]["ProjectCategoryEnum"];
+            /** Secteur d'activité */
+            sector: components["schemas"]["SectorEnum"];
             /** Statut */
             status?: components["schemas"]["ProjectStatusEnum"];
             /** Visibilité */
@@ -8159,19 +8147,31 @@ export interface components {
             caption: string;
         };
         /**
-         * @description * `commerce` - Commerce & distribution
-         *     * `finance` - Finance & assurance
-         *     * `health` - Santé
-         *     * `agriculture` - Agriculture & agroalimentaire
+         * @description * `agriculture` - Agriculture & agroalimentaire
+         *     * `construction` - BTP & immobilier
+         *     * `commerce` - Commerce & distribution
+         *     * `legal` - Conseil & services juridiques
+         *     * `culture` - Culture, sport & loisirs
          *     * `education` - Éducation & formation
-         *     * `logistics` - Transport & logistique
+         *     * `energy` - Énergie
+         *     * `environment` - Environnement & eau
+         *     * `finance` - Finance & assurance
+         *     * `industry` - Industrie & fabrication
          *     * `media` - Médias & communication
-         *     * `public` - Secteur public & ONG
+         *     * `mining` - Mines & industries extractives
          *     * `tech` - Numérique & services
+         *     * `research` - Recherche & innovation
+         *     * `hr` - Ressources humaines & emploi
+         *     * `health` - Santé
+         *     * `public` - Secteur public & ONG
+         *     * `security` - Sécurité & défense
+         *     * `telecom` - Télécommunications
+         *     * `tourism` - Tourisme & hôtellerie
+         *     * `logistics` - Transport & logistique
          *     * `other` - Autre
          * @enum {string}
          */
-        SectorEnum: "commerce" | "finance" | "health" | "agriculture" | "education" | "logistics" | "media" | "public" | "tech" | "other";
+        SectorEnum: "agriculture" | "construction" | "commerce" | "legal" | "culture" | "education" | "energy" | "environment" | "finance" | "industry" | "media" | "mining" | "tech" | "research" | "hr" | "health" | "public" | "security" | "telecom" | "tourism" | "logistics" | "other";
         SkillInputRequest: {
             /** Format: uuid */
             technology: string;
