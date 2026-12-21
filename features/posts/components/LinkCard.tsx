@@ -23,15 +23,31 @@ function displayUrl(url: string): { host: string; path: string } {
  * Carte d'un lien externe (`Item` de shadcn). Sous une publication, toute la carte ouvre le lien
  * dans un nouvel onglet ; l'adresse et « Ouvrir » restent visibles même sans aperçu (titre, image).
  * `preview` : aperçu du composer, non cliquable.
+ * `inline` : la publication a déjà ses propres images ; celle du lien devient une miniature à gauche
+ * au lieu d'une grande image au-dessus, pour ne pas leur faire concurrence.
  */
-export function LinkCard({ link, preview = false, className = "" }: { link: LinkPreview; preview?: boolean; className?: string }) {
+export function LinkCard({ link, preview = false, inline = false, className = "" }: {
+    link: LinkPreview;
+    preview?: boolean;
+    inline?: boolean;
+    className?: string;
+}) {
     const [imageFailed, setImageFailed] = useState(false);
     const { host, path } = displayUrl(link.url);
     const showImage = !!link.image && !imageFailed;
+    const image = (cls: string) => (
+        // eslint-disable-next-line @next/next/no-img-element -- image d'un site tiers, dimensions inconnues
+        <img src={link.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setImageFailed(true)} className={cls} />
+    );
     const site = link.site || host;
 
     const row = (
         <Item size="sm" className="rounded-none border-0 bg-transparent">
+            {showImage && inline && (
+                <ItemMedia variant="image" className="size-20! self-start rounded-lg border border-slate-200 bg-slate-100 sm:size-28!">
+                    {image("size-full object-cover")}
+                </ItemMedia>
+            )}
             {!showImage && (
                 <ItemMedia variant="icon" className="size-10 rounded-lg border border-slate-200 bg-slate-50 text-slate-500">
                     <Globe aria-hidden="true" />
@@ -57,14 +73,10 @@ export function LinkCard({ link, preview = false, className = "" }: { link: Link
         </Item>
     );
 
-    // L'image (si elle existe) occupe toute la largeur au-dessus de la ligne `Item`.
+    // L'image (si elle existe) occupe toute la largeur au-dessus de la ligne `Item` (sauf en `inline`).
     const content = (
         <>
-            {showImage && (
-                // eslint-disable-next-line @next/next/no-img-element -- image d'un site tiers, dimensions inconnues
-                <img src={link.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setImageFailed(true)}
-                    className="block aspect-[1.91/1] max-h-72 w-full border-b border-slate-200 bg-slate-100 object-cover" />
-            )}
+            {showImage && !inline && image("block aspect-[1.91/1] max-h-72 w-full border-b border-slate-200 bg-slate-100 object-cover")}
             {row}
         </>
     );

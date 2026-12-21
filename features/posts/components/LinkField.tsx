@@ -38,8 +38,10 @@ function minimalCard(raw: string): LinkPreview {
  * saisie, une fois la frappe arrêtée (`use-debounce`). Le lien saisi reste joint même sans aperçu :
  * le serveur publie alors une carte avec le domaine.
  */
-export function LinkField({ value, onChange, autoFocus = false, onCancel }: {
+export function LinkField({ value, onChange, autoFocus = false, onCancel, inline = false }: {
     value: LinkPreview | null;
+    /** La publication a ses propres images : aperçu avec miniature (voir `LinkCard`). */
+    inline?: boolean;
     onChange: (link: LinkPreview | null) => void;
     autoFocus?: boolean;
     onCancel?: () => void;
@@ -105,7 +107,7 @@ export function LinkField({ value, onChange, autoFocus = false, onCancel }: {
                     <div className="flex-1 space-y-2 py-1"><Skeleton className="h-3 w-24" /><Skeleton className="h-4 w-3/4" /><Skeleton className="h-3 w-1/2" /></div>
                 </div>
             )}
-            {link && !loading && <LinkCard link={link} preview />}
+            {link && !loading && <LinkCard link={link} preview inline={inline} />}
             {unreadable && <p className="text-xs text-slate-500">Aperçu indisponible pour cette page : le lien sera publié avec son adresse.</p>}
         </div>
     );

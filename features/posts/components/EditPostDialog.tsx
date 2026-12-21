@@ -64,7 +64,7 @@ export function EditPostDialog({ post, onClose, onSaved }: { post: Post; onClose
                 </div>
                 <div className="space-y-1.5">
                     <span className="block text-sm font-medium text-slate-800">Lien externe</span>
-                    <LinkField value={link} onChange={setLink} />
+                    <LinkField value={link} onChange={setLink} inline={post.images.length > 0} />
                     {errors.link && <p role="alert" className="text-xs text-red-600">{errors.link}</p>}
                 </div>
                 <div className="space-y-1.5">

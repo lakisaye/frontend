@@ -181,7 +181,7 @@ export function PostComposer({ me, onPublished, extraKinds = [] }: {
 
                     {(linkOpen || link) && (
                         <div className="mt-4">
-                            <LinkField value={link} onChange={setLink} autoFocus onCancel={() => setLinkOpen(false)} />
+                            <LinkField value={link} onChange={setLink} autoFocus onCancel={() => setLinkOpen(false)} inline={images.length > 0} />
                         </div>
                     )}
 

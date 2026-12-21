@@ -172,7 +172,7 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
             <PostBody content={post.content} contentJson={post.content_json}
                 className={`${entry ? "mt-1.5" : "mt-4"} text-[15px] leading-relaxed break-words text-slate-800`} />
 
-            {(() => { const link = postLink(post); return link ? <LinkCard link={link} className="mt-3" /> : null; })()}
+            {(() => { const link = postLink(post); return link ? <LinkCard link={link} inline={post.images.length > 0} className="mt-3" /> : null; })()}
 
             {post.hashtags.length > 0 && (
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-slate-500">
