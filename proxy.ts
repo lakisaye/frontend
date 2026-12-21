@@ -22,5 +22,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
     // Tout sauf les fichiers internes de Next, les images et les fichiers statiques (avec extension).
-    matcher: ["/((?!_next/|api/|.*\\.[\\w]+$).*)"],
+    // Ni les routes relayées vers Django (voir next.config.ts).
+    matcher: ["/((?!_next/|api/|_allauth/|accounts/|csrf/|media/|.*\\.[\\w]+$).*)"],
 };
