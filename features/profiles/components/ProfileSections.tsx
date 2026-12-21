@@ -381,7 +381,7 @@ export function KeySkillsOverview({ items, isOwner, onAdd, onOpen }: {
             {items.length === 0 ? (
                 <EmptyHint onClick={onAdd}>Mettez en avant vos points forts : ils seront la première chose que l&apos;on lira.</EmptyHint>
             ) : (
-                <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                <ul className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
                     {items.map((skill) => (
                         <li key={skill.id} className="flex gap-2.5">
                             <CircleCheck className="mt-0.5 size-4 shrink-0 text-blue-700" aria-hidden="true" />

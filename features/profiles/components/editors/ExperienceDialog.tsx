@@ -83,12 +83,12 @@ function ExperienceForm({ item, onClose, onSaved, onDeleted }: {
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
             {serverError && <ErrorBanner>{serverError}</ErrorBanner>}
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input id="exp-title" label="Poste" placeholder="Ex. Développeur full-stack" error={errors.title?.message} {...register("title")} />
                 <Input id="exp-company" label="Entreprise" placeholder="Ex. Acme" error={errors.company?.message} {...register("company")} />
             </div>
             <Input id="exp-location" label="Lieu (facultatif)" placeholder="Ex. Kinshasa · Télétravail" error={errors.location?.message} {...register("location")} />
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <DateField id="exp-start" mode="month" label="Début" placeholder="Mois de début" max={thisMonth}
                     value={watch("start")} onChange={(v) => setValue("start", v, { shouldDirty: true, shouldValidate: isSubmitted })}
                     error={errors.start?.message} />

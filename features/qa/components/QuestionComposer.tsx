@@ -87,7 +87,7 @@ export function QuestionComposer({ collective, question, onDone, onCancel }: {
                 </button>
                 {showCode && (
                     <div className="mt-2 space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-2">
-                        <div className="grid gap-2 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                             <input value={filename} onChange={(e) => setFilename(e.target.value)} placeholder="Fichier (ex. serializers.py)" aria-label="Nom du fichier"
                                 className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-xs focus:outline-none" />
                             <input value={language} onChange={(e) => setLanguage(e.target.value)} placeholder="Langage (ex. Python)" aria-label="Langage" maxLength={30}

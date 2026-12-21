@@ -174,7 +174,7 @@ export function CollectiveForm({ collective, onSubmit, onCancel, submitLabel }: 
                 {/* 3. Adhésion */}
                 <FieldSet>
                     <FieldLegend>Adhésion</FieldLegend>
-                    <div className="grid gap-2 sm:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                         {(Object.entries(JOIN_MODES) as [JoinMode, (typeof JOIN_MODES)[JoinMode]][]).map(([value, mode]) => {
                             const Icon = JOIN_ICONS[value];
                             const selected = joinMode === value;

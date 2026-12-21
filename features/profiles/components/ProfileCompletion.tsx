@@ -18,7 +18,7 @@ export function ProfileCompletion({ profile, onStep }: { profile: Profile; onSte
                 <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${percent}%` }} />
             </div>
             <p className="mt-2 text-xs text-slate-600">Un profil complet inspire confiance aux recruteurs et aux autres développeurs.</p>
-            <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
+            <ul className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                 {steps.map((step) => (
                     <li key={step.key}>
                         {step.done ? (

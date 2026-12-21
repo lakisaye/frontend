@@ -75,11 +75,11 @@ function EducationForm({ item, onClose, onSaved, onDeleted }: {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
             {serverError && <ErrorBanner>{serverError}</ErrorBanner>}
             <Input id="edu-school" label="Établissement" placeholder="Ex. Université de Kinshasa" error={errors.school?.message} {...register("school")} />
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input id="edu-degree" label="Diplôme" placeholder="Ex. Licence, Master, Bootcamp…" error={errors.degree?.message} {...register("degree")} />
                 <Input id="edu-field" label="Domaine (facultatif)" placeholder="Ex. Génie logiciel" error={errors.field_of_study?.message} {...register("field_of_study")} />
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <DateField id="edu-start" mode="year" label="Année de début" placeholder="Choisir l'année" min="1950" max={String(thisYear)}
                     value={watch("start_year")} onChange={(v) => setValue("start_year", v, { shouldDirty: true, shouldValidate: isSubmitted })}
                     error={errors.start_year?.message} />

@@ -182,7 +182,7 @@ export function ApiPage({ slug }: { slug: string }) {
                         <span className="shrink-0 font-semibold text-slate-500">URL de base</span>
                         <code className="truncate font-mono text-slate-900">{api.base_url}</code>
                         <button type="button" onClick={() => copy(api.base_url, "url")} aria-label="Copier l'URL de base"
-                            className="ml-auto shrink-0 rounded p-1 text-slate-500 hover:bg-slate-200 hover:text-slate-900">
+                            className="touch-target ml-auto shrink-0 rounded p-1 text-slate-500 hover:bg-slate-200 hover:text-slate-900">
                             {copied === "url" ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
                         </button>
                     </div>

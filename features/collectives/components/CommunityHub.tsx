@@ -45,19 +45,19 @@ export function CommunityHub() {
     const router = useRouter();
     const params = useSearchParams();
     const space: Space = params.get("space") === "questions" ? "questions" : "collectives";
-    const spaces: { id: Space; label: string; icon: typeof Layers }[] = [
-        { id: "collectives", label: "Collectifs", icon: Layers },
-        { id: "questions", label: "Questions & Réponses publiques", icon: HelpCircle },
+    const spaces: { id: Space; label: string; short: string; icon: typeof Layers }[] = [
+        { id: "collectives", label: "Collectifs", short: "Collectifs", icon: Layers },
+        { id: "questions", label: "Questions & Réponses publiques", short: "Questions & Réponses", icon: HelpCircle },
     ];
     return (
         <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
             <nav aria-label="Espaces du module Communauté"
                 className="mt-6 flex items-center gap-1.5 overflow-x-auto surface p-1.5 text-xs font-medium">
-                {spaces.map(({ id, label, icon: Icon }) => (
+                {spaces.map(({ id, label, short, icon: Icon }) => (
                     <button key={id} type="button" aria-pressed={space === id}
                         onClick={() => router.replace(id === "questions" ? "/community?space=questions" : "/community", { scroll: false })}
-                        className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 whitespace-nowrap transition-colors ${space === id ? "bg-blue-700 font-semibold text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
-                        <Icon className="size-4" aria-hidden="true" /> {label}
+                        className={`inline-flex min-h-10 flex-1 shrink-0 items-center justify-center gap-2 rounded-lg px-3 py-2 whitespace-nowrap transition-colors sm:min-h-0 sm:flex-none sm:justify-start sm:px-4 ${space === id ? "bg-blue-700 font-semibold text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
+                        <Icon className="size-4" aria-hidden="true" /> <span className="sm:hidden">{short}</span><span className="hidden sm:inline">{label}</span>
                     </button>
                 ))}
             </nav>
@@ -136,13 +136,14 @@ function CollectivesSpace() {
             <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <aside className="space-y-5 lg:col-span-3">
                     {authed && <MyInvitations />}
-                    <div className="surface p-4">
+                    <div className="surface p-3 lg:p-4">
                         <h3 className="px-2 font-display text-xs font-semibold text-slate-900">Catégories</h3>
-                        <ul className="mt-3 space-y-1 text-xs">
+                        {/* Mobile/tablette : rangée de puces défilante ; grand écran : liste verticale. */}
+                        <ul className="no-scrollbar -mx-1 mt-2 flex gap-1.5 overflow-x-auto px-1 pb-0.5 text-xs lg:mx-0 lg:mt-3 lg:block lg:space-y-1 lg:overflow-visible lg:px-0 lg:pb-0">
                             {([["", "Toutes les catégories"], ...Object.entries(CATEGORIES)] as [CollectiveCategory | "", string][]).map(([value, label]) => (
-                                <li key={value || "all"}>
+                                <li key={value || "all"} className="shrink-0">
                                     <button type="button" onClick={() => setCategory(value)} aria-pressed={category === value}
-                                        className={`flex w-full items-center rounded-lg px-2.5 py-1.5 text-left ${category === value ? "bg-blue-50 font-semibold text-blue-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`}>
+                                        className={`flex min-h-9 shrink-0 items-center rounded-full px-3 py-1.5 text-left whitespace-nowrap ring-1 lg:min-h-0 lg:w-full lg:rounded-lg lg:px-2.5 lg:whitespace-normal lg:ring-0 ${category === value ? "bg-blue-50 font-semibold text-blue-700 ring-blue-200" : "text-slate-600 ring-slate-200 hover:bg-slate-50 hover:text-slate-900"}`}>
                                         {label}
                                     </button>
                                 </li>

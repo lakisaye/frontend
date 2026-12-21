@@ -68,7 +68,7 @@ export function ChangePasswordForm() {
                     vous connecter avec votre e-mail.
                 </p>
             )}
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <TextField id="new_password" type="password" label="Nouveau mot de passe"
                     autoComplete="new-password" error={errors.new_password?.message}
                     hint="8 caractères minimum, avec majuscule, chiffre et symbole."

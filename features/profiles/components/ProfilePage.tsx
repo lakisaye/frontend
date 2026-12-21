@@ -173,7 +173,7 @@ function ProfileContent({ profile, setProfile, aside, headerExtra, extraTabs }: 
 
                 <div className="lg:col-span-8">
                     <Tabs value={tab} onValueChange={(value) => setTab(value as ProfileTab)} className="w-full space-y-4">
-                        <TabsList className="surface w-full p-1.5 group-data-horizontal/tabs:h-12">
+                        <TabsList className="surface w-full p-1.5 group-data-horizontal/tabs:h-12 no-scrollbar max-lg:justify-start max-lg:overflow-x-auto max-lg:*:flex-none max-lg:*:px-3">
                             <TabsTrigger value="overview">Vue d&apos;ensemble</TabsTrigger>
                             <TabsTrigger value="competences">Compétences <Count n={profile.key_skills.length + profile.skills.length + profile.general_skills.length} /></TabsTrigger>
                             <TabsTrigger value="experience">Expériences <Count n={profile.experiences.length + profile.achievements.length} /></TabsTrigger>

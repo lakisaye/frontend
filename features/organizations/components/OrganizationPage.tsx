@@ -106,7 +106,7 @@ function OrganizationContent({ organization, members, onSaved, reload }: {
             <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <div className="lg:col-span-8">
                     <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="w-full space-y-4">
-                        <TabsList className="surface w-full p-1.5 group-data-horizontal/tabs:h-12">
+                        <TabsList className="surface w-full p-1.5 group-data-horizontal/tabs:h-12 no-scrollbar max-lg:justify-start max-lg:overflow-x-auto max-lg:*:flex-none max-lg:*:px-3">
                             <TabsTrigger value="overview">Vue d&apos;ensemble</TabsTrigger>
                             <TabsTrigger value="members">
                                 Membres <span className="font-mono text-[11px] text-slate-400 tabular-nums">{members.length}</span>

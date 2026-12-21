@@ -80,7 +80,7 @@ export function SettingsHome() {
                 <>
                     <section className="surface px-5 py-6 sm:px-14">
                         <h2 className="font-display text-lg font-bold text-slate-900">Paramètres les plus consultés</h2>
-                        <ul className="mt-4 grid gap-4 sm:grid-cols-3">
+                        <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
                             {mostUsed.map((item) => (
                                 <li key={item.id}>
                                     <Link href={item.href}

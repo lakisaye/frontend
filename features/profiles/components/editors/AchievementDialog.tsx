@@ -80,7 +80,7 @@ function AchievementForm({ item, onClose, onSaved, onDeleted }: {
             </Select>
             <Input id="ach-title" label="Réalisation / accomplissement / distinction" placeholder={kind.placeholder}
                 error={errors.title?.message} {...register("title")} />
-            <div className="grid gap-4 sm:grid-cols-[1fr_11rem]">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_11rem]">
                 <Input id="ach-issuer" label="Entreprise / association (facultatif)" placeholder="Ex. Orange Digital Center"
                     error={errors.issuer?.message} {...register("issuer")} />
                 <DateField id="ach-year" mode="year" label="Année" placeholder="Choisir" min="1950" max={String(thisYear)}

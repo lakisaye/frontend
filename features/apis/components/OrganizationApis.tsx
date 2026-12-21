@@ -35,7 +35,7 @@ export function OrganizationApis({ organization, canManage }: { organization: { 
                     <Plus className="size-3.5" aria-hidden="true" /> Publiez une API au nom de {organization.name}
                 </Link>
             ) : (
-                <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+                <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {apis.map((api) => (
                         <li key={api.id}>
                             <Link href={apiHref(api.slug)} className="flex items-start gap-3 rounded-lg border border-slate-100 p-3 transition-colors hover:border-slate-300 hover:bg-slate-50">

@@ -53,7 +53,7 @@ export function AccountInfoForm({ me, onSaved }: { me: Me; onSaved: (me: Me) => 
             {serverError && <FormMessage type="error">{serverError}</FormMessage>}
             {saved && !isDirty && <FormMessage type="success">Informations enregistrées.</FormMessage>}
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <TextField id="username" label="Nom d'utilisateur" value={`@${me.username}`} readOnly
                     hint="Identifiant public, non modifiable." />
                 <TextField id="email" label="Adresse e-mail" value={me.email} readOnly

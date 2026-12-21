@@ -368,7 +368,7 @@ export function ChatArea({
             }}
             title="Rechercher dans les messages"
             aria-label="Rechercher dans les messages"
-            className={`rounded-lg p-1.5 transition-colors ${
+            className={`touch-target rounded-lg p-1.5 transition-colors ${
               searchOpen ? t.activeRow : `${t.textSecondary} ${t.hoverRow}`
             }`}
           >
@@ -381,7 +381,7 @@ export function ChatArea({
               onClick={onToggleMemberList}
               title={showMemberList ? 'Masquer les membres' : 'Afficher les membres'}
               aria-label={showMemberList ? 'Masquer les membres' : 'Afficher les membres'}
-              className={`rounded-lg p-1.5 transition-colors ${
+              className={`touch-target rounded-lg p-1.5 transition-colors ${
                 showMemberList ? t.activeRow : `${t.textSecondary} ${t.hoverRow}`
               }`}
             >
@@ -395,7 +395,7 @@ export function ChatArea({
               onClick={() => setOptionsMenuOpen((v) => !v)}
               title="Options du salon"
               aria-label="Options du salon"
-              className={`rounded-lg p-1.5 transition-colors ${t.textSecondary} ${t.hoverRow}`}
+              className={`touch-target rounded-lg p-1.5 transition-colors ${t.textSecondary} ${t.hoverRow}`}
             >
               <MoreVertical className="h-4 w-4" aria-hidden="true" />
             </button>

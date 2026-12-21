@@ -204,8 +204,8 @@ export function RecruitmentBoard() {
                     </div>
                 ) : (
                     <div className="surface overflow-x-auto">
-                        <table className="w-full text-left text-xs">
-                            <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
+                        <table className="w-full text-left text-xs max-md:block">
+                            <thead className="border-b border-slate-200 bg-slate-50 text-slate-500 max-md:hidden">
                                 <tr>
                                     <th className="px-4 py-3 font-semibold">Candidat</th>
                                     <th className="px-4 py-3 font-semibold">Poste</th>
@@ -214,13 +214,13 @@ export function RecruitmentBoard() {
                                     <th className="px-4 py-3 text-right font-semibold">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100">
+                            <tbody className="divide-y divide-slate-100 max-md:block">
                                 {applications.length === 0 && (
-                                    <tr><td colSpan={5} className="px-4 py-8 text-center text-slate-500">Aucune candidature pour le moment.</td></tr>
+                                    <tr className="max-md:block"><td colSpan={5} className="px-4 py-8 text-center text-slate-500 max-md:block">Aucune candidature pour le moment.</td></tr>
                                 )}
                                 {applications.map((a) => (
-                                    <tr key={a.id} className="hover:bg-slate-50">
-                                        <td className="px-4 py-3">
+                                    <tr key={a.id} className="hover:bg-slate-50 max-md:grid max-md:grid-cols-2 max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:px-4 max-md:py-3">
+                                        <td className="px-4 py-3 max-md:col-span-2 max-md:p-0">
                                             <div className="flex items-center gap-2.5">
                                                 <ProfileAvatar name={a.candidate.display_name} src={a.candidate.avatar} size="sm" />
                                                 <div>
@@ -229,13 +229,13 @@ export function RecruitmentBoard() {
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className="px-4 py-3 font-medium text-slate-700">{a.job.title}</td>
-                                        <td className="px-4 py-3 font-mono text-slate-500 tabular-nums">{formatDate(a.created_at)}</td>
-                                        <td className="px-4 py-3"><StageSelect application={a} onMoved={replace} /></td>
-                                        <td className="px-4 py-3 text-right">
-                                            <div className="inline-flex gap-2">
-                                                <button type="button" onClick={() => setOpenId(a.id)} className="rounded-lg border border-slate-200 px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-100">Dossier</button>
-                                                <button type="button" onClick={() => setInterviewFor(a)} className="rounded-lg bg-blue-700 px-2.5 py-1 font-semibold text-white hover:bg-blue-800">Entretien</button>
+                                        <td className="px-4 py-3 font-medium text-slate-700 max-md:col-span-2 max-md:p-0"><span className="text-slate-500 md:hidden">Poste : </span>{a.job.title}</td>
+                                        <td className="px-4 py-3 font-mono text-slate-500 tabular-nums max-md:p-0"><span className="font-sans md:hidden">Reçue le </span>{formatDate(a.created_at)}</td>
+                                        <td className="px-4 py-3 max-md:p-0 max-md:justify-self-end"><StageSelect application={a} onMoved={replace} /></td>
+                                        <td className="px-4 py-3 text-right max-md:col-span-2 max-md:p-0">
+                                            <div className="inline-flex gap-2 max-md:grid max-md:w-full max-md:grid-cols-2">
+                                                <button type="button" onClick={() => setOpenId(a.id)} className="rounded-lg border border-slate-200 px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-100 max-md:min-h-10">Dossier</button>
+                                                <button type="button" onClick={() => setInterviewFor(a)} className="rounded-lg bg-blue-700 px-2.5 py-1 font-semibold text-white hover:bg-blue-800 max-md:min-h-10">Entretien</button>
                                             </div>
                                         </td>
                                     </tr>

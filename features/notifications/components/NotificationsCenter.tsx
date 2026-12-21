@@ -120,7 +120,7 @@ export function NotificationsCenter() {
 
     return (
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-            <div className="grid gap-6 lg:grid-cols-12">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <main className="lg:col-span-8">
                     {/* En-tête */}
                     <section className="overflow-hidden surface">

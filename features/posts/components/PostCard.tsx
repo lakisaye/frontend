@@ -224,7 +224,7 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
                     </button>
                 </div>
                 <button type="button" onClick={() => toggle("saved")} aria-pressed={post.saved} aria-label="Enregistrer la publication"
-                    className={`inline-flex items-center gap-1 transition-colors ${post.saved ? "font-semibold text-blue-700" : "hover:text-slate-900"}`}>
+                    className={`touch-target inline-flex items-center gap-1 transition-colors ${post.saved ? "font-semibold text-blue-700" : "hover:text-slate-900"}`}>
                     <Bookmark className={`size-4 ${post.saved ? "fill-blue-700 text-blue-700" : ""}`} aria-hidden="true" />
                     <span className="hidden sm:inline">{post.saved ? "Enregistré" : "Enregistrer"}</span>
                 </button>

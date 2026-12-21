@@ -305,7 +305,7 @@ function MissionWizard({ mission, organizations }: { mission?: Mission; organiza
                     <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
                         <div className="h-full rounded-full bg-blue-700 transition-all duration-200" style={{ width: `${progress}%` }} />
                     </div>
-                    <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-6">
+                    <div className="no-scrollbar mt-3 grid grid-cols-2 gap-2 sm:grid-cols-6 max-sm:flex max-sm:overflow-x-auto max-sm:*:min-h-9 max-sm:*:shrink-0">
                         {STEPS.map((s, idx) => (
                             <button key={s.label} type="button" disabled={idx > step} onClick={() => setStep(idx)}
                                 aria-current={idx === step ? "step" : undefined}

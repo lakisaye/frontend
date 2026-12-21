@@ -77,7 +77,7 @@ export function JobDetail({ id }: { id: string }) {
             <OpportunitiesShell activeSection="jobs">
                 <div className="space-y-5" aria-busy="true">
                     <div className="h-40 skeleton rounded-xl" />
-                    <div className="grid gap-5 lg:grid-cols-12">
+                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
                         <div className="h-96 skeleton rounded-xl lg:col-span-8" />
                         <div className="h-72 skeleton rounded-xl lg:col-span-4" />
                     </div>

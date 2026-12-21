@@ -66,7 +66,7 @@ function LinkForm({ item, onClose, onSaved, onDeleted }: {
                         if (guessed) setValue("kind", guessed as LinkKind);
                     },
                 })} />
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Select id="link-kind" label="Type" error={errors.kind?.message} value={watch("kind") ?? ""} onValueChange={(v) => setValue("kind", v as Values["kind"], { shouldDirty: true, shouldValidate: true })}>
                     {LINK_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
                 </Select>

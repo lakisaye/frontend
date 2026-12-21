@@ -185,7 +185,7 @@ export function OnboardingWizard() {
                 </div>
             </header>
 
-            <main className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:px-8 lg:py-10 xl:grid-cols-[220px_minmax(0,1fr)_300px]">
+            <main className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:px-8 lg:py-10 xl:grid-cols-[220px_minmax(0,1fr)_300px]">
                 {/* Étapes */}
                 <aside className="hidden lg:block">
                     <nav aria-label="Étapes de configuration" className="sticky top-26">

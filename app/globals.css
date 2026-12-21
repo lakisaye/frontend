@@ -284,3 +284,48 @@
     inherits: false;
     initial-value: 0px;
 }
+/* ── Responsive (mobile / tablette) ─────────────────────────────────────
+   Rangées défilant horizontalement (puces, onglets) sans barre visible. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Barre d'onglets du bas (Navbar, < md) : sa hauteur, zone de sécurité comprise,
+   est réservée sous la page. Vaut 0 sur tablette/desktop et sur les pages sans barre. */
+:root {
+  --mobile-nav-h: 0px;
+}
+@media (max-width: 47.99rem) {
+  :root:has([data-mobile-tabbar]) {
+    --mobile-nav-h: calc(3.5rem + env(safe-area-inset-bottom));
+  }
+  body {
+    padding-bottom: var(--mobile-nav-h);
+  }
+  /* Pas de zoom automatique d'iOS au focus des champs (texte < 16 px). */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* Zone tactile d'au moins 44 × 44 px autour d'un petit bouton-icône, sans changer
+   son apparence : n'agit que sur écran tactile (pointer: coarse), jamais à la souris. */
+@utility touch-target {
+  @media (pointer: coarse) {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+  }
+}

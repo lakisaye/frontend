@@ -58,7 +58,7 @@ export function ProjectApisTab({ project }: { project: { slug: string; name: str
                     </p>
                 </div>
             ) : (
-                <ul className="grid gap-3 sm:grid-cols-2">
+                <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {data.links.map((link) => (
                         <li key={link.id} className="flex items-start gap-3 surface p-4">
                             <ApiMonogram name={link.api.name} tone={link.api.tone} size="sm" />

@@ -1,4 +1,5 @@
 import React from "react";
+import type { Viewport } from "next";
 import "./globals.css";
 import localFont from "next/font/local";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,14 @@ const jetbrains = localFont({
   display: "swap",
   fallback: ["ui-monospace", "SFMono-Regular", "monospace"],
 });
+
+/** viewport-fit=cover : les barres fixes peuvent respecter les zones de sécurité (encoche, barre d'accueil iOS). */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#ffffff",
+};
 
 export const metadata = {
   title: "Sangisa — Réseau social des développeurs & Catalogue d'API",

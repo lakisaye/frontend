@@ -194,7 +194,7 @@ function InviteForm({ organization, isOwner, onInvited }: { organization: Organi
             <form onSubmit={(e) => void submit(e)} className="mt-4 space-y-3" noValidate>
                 {error && <ErrorBanner>{error}</ErrorBanner>}
                 {sent && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Invitation envoyée à @{sent}.</p>}
-                <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px]">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_180px]">
                     <Input id="invite-username" label="Nom d'utilisateur" placeholder="ex. ada" autoComplete="off"
                         value={username} error={fieldError} onChange={(e) => setUsername(e.target.value)} />
                     <Select id="invite-role" label="Rôle" value={role} onValueChange={(v) => setRole(v as "member" | "admin")}>

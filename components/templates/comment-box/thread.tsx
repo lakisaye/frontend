@@ -93,7 +93,7 @@ const CommentMenu = ({
       className={cn(
         buttonVariants({
           className:
-            "text-muted-foreground size-7 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 [@media(hover:none)]:opacity-100",
+            "touch-target text-muted-foreground size-7 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 [@media(hover:none)]:opacity-100",
           size: "icon-sm",
           variant: "ghost",
         })

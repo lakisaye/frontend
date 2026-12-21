@@ -73,7 +73,7 @@ export function ReviewsTab({ api, onChanged }: { api: Api; onChanged: () => void
     const refresh = () => { setVersion((v) => v + 1); onChanged(); };
 
     return (
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <aside className="space-y-4 lg:col-span-4">
                 <div className={`${card} p-5`}>
                     <p className="font-display text-4xl font-bold text-slate-900">{formatRating(api.rating)}</p>
@@ -241,7 +241,7 @@ function DiscussionForm({ api, onDone }: { api: Api; onDone: () => void }) {
     return (
         <form onSubmit={(e) => void submit(e)} className={`${card} space-y-3 p-5`} aria-label="Nouvelle discussion">
             {errors.detail && <ErrorBanner>{errors.detail}</ErrorBanner>}
-            <div className="grid gap-3 sm:grid-cols-[12rem_1fr]">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[12rem_1fr]">
                 <Select id="disc-topic" label="Sujet" value={topic} onValueChange={(v) => setTopic(v as ApiTopic)}>
                     {TOPICS.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
                 </Select>

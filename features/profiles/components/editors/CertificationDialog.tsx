@@ -98,7 +98,7 @@ function CertificationForm({ item, onClose, onSaved, onDeleted }: {
             </Select>
             <Input id="cert-name" label="Intitulé" placeholder={kind.placeholder} error={errors.name?.message} {...register("name")} />
             <Input id="cert-issuer" label="Organisme" placeholder={kind.issuer} error={errors.issuer?.message} {...register("issuer")} />
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <DateField id="cert-issued" mode="month" label={isCertification ? "Obtenue en" : "Suivie en"} placeholder="Mois"
                     max={thisMonth} value={watch("issued")} onChange={(v) => setDate("issued", v)} error={errors.issued?.message} />
                 {isCertification && (
@@ -108,7 +108,7 @@ function CertificationForm({ item, onClose, onSaved, onDeleted }: {
                 )}
             </div>
             {isCertification && (
-                <div className="grid gap-4 sm:grid-cols-[14rem_1fr]">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-[14rem_1fr]">
                     <Input id="cert-credential-id" label="Identifiant (facultatif)" placeholder="Ex. AWS-ASA-0042"
                         className="font-mono" error={errors.credential_id?.message} {...register("credential_id")} />
                     <Input id="cert-url" type="url" label="Lien de vérification (facultatif)" placeholder="https://…"

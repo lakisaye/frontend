@@ -834,7 +834,7 @@ export function EchangesWorkspace() {
 
   return (
     <div
-      className={`relative flex h-[calc(100vh-4rem)] w-full overflow-hidden ${
+      className={`relative flex h-[calc(100vh-4rem)] w-full overflow-hidden max-md:h-[calc(100dvh-4rem-var(--mobile-nav-h))] ${
         theme === 'dark' ? 'bg-[#111318] text-slate-100' : 'bg-white text-slate-900'
       }`}
     >
@@ -1026,7 +1026,7 @@ export function EchangesWorkspace() {
         <div
           role="status"
           aria-live="polite"
-          className={`fixed right-5 bottom-5 z-50 flex items-center gap-2.5 rounded-xl border px-4 py-2.5 text-xs font-medium shadow-xl ${
+          className={`fixed right-5 bottom-[calc(1.25rem+var(--mobile-nav-h,0px))] z-50 flex items-center gap-2.5 rounded-xl border px-4 py-2.5 text-xs font-medium shadow-xl ${
             theme === 'dark'
               ? 'border-[#373c4a] bg-[#22252e] text-slate-100'
               : 'border-slate-200 bg-white text-slate-900'

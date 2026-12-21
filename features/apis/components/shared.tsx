@@ -26,23 +26,23 @@ export function ApisShell({ active, children }: { active: ApisSection; children:
     return (
         <div className="min-h-[calc(100vh-4rem)] bg-slate-50 text-slate-900">
             <div className="border-b border-slate-200 bg-white/95 backdrop-blur-xs">
-                <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
-                    <nav aria-label="Navigation du catalogue d'API" className="flex items-center gap-1 overflow-x-auto">
+                <div className="mx-auto flex max-w-7xl flex-nowrap items-center justify-between gap-2 px-4 py-2 sm:flex-wrap sm:gap-3 sm:px-6 sm:py-2.5 lg:px-8">
+                    <nav aria-label="Navigation du catalogue d'API" className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto sm:flex-initial">
                         {NAV.map(({ id, label, href, Icon }) => {
                             const on = active === id || (active === "details" && id === "explore");
                             return (
                                 <Link key={id} href={href} aria-current={on ? "page" : undefined}
-                                    className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${on ? "bg-blue-50 font-semibold text-blue-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
+                                    className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors sm:min-h-0 ${on ? "bg-blue-50 font-semibold text-blue-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
                                     <Icon className="size-3.5" aria-hidden="true" />
                                     {label}
                                 </Link>
                             );
                         })}
                     </nav>
-                    <Link href="/explore/publish"
-                        className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold text-white transition-colors ${active === "publish" ? "bg-blue-800" : "bg-blue-700 hover:bg-blue-800"}`}>
-                        <Plus className="size-3.5" aria-hidden="true" />
-                        Publier une API
+                    <Link href="/explore/publish" aria-label="Publier une API"
+                        className={`inline-flex size-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-semibold text-white transition-colors sm:size-auto sm:px-3.5 sm:py-1.5 ${active === "publish" ? "bg-blue-800" : "bg-blue-700 hover:bg-blue-800"}`}>
+                        <Plus className="size-4 sm:size-3.5" aria-hidden="true" />
+                        <span className="hidden sm:inline">Publier une API</span>
                     </Link>
                 </div>
             </div>

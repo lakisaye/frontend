@@ -113,7 +113,7 @@ function ResourceForm({ slug, onAdded, onCancel }: { slug: string; onAdded: (r: 
                 setPending(false);
             }
         }}>
-            <div className="grid gap-2 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <OptionSelect value={data.kind} onValueChange={(v) => setData({ ...data, kind: v as ResourceKind })} aria-label="Type de ressource" className={field}>
                     {Object.entries(RESOURCE_KINDS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </OptionSelect>

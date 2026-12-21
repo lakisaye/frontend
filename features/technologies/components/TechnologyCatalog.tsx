@@ -79,7 +79,7 @@ export function TechnologyCatalog() {
                     )}
                 </div>
 
-                <div role="group" aria-label="Catégories" className="flex flex-wrap gap-2">
+                <div role="group" aria-label="Catégories" className="no-scrollbar flex flex-wrap gap-2 max-sm:-mx-1 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-1 max-sm:pb-0.5 max-sm:*:shrink-0">
                     <CategoryChip
                         label="Toutes"
                         count={categories.isLoading ? undefined : totalActive}
@@ -120,7 +120,7 @@ export function TechnologyCatalog() {
                         </button>
                     </div>
                 ) : technologies.isLoading ? (
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {Array.from({ length: 8 }).map((_, index) => (
                             <div key={index} className="h-28 skeleton rounded-xl" />
                         ))}
@@ -134,7 +134,7 @@ export function TechnologyCatalog() {
                         <p className="mb-3 text-sm text-slate-500">
                             {technologies.count} technologie{technologies.count > 1 ? "s" : ""}
                         </p>
-                        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                             {technologies.items.map((technology) => (
                                 <li key={technology.id}>
                                     <TechnologyCard technology={technology} />

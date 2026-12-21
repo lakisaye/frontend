@@ -63,7 +63,7 @@ export function GeneralInfoDialog({ profile, open, onClose, onSaved }: {
                 {serverError && <ErrorBanner>{serverError}</ErrorBanner>}
                 <Input id="headline" label="Titre" placeholder="Ex. Développeuse backend Python · API & data"
                     error={errors.headline?.message} {...register("headline")} />
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <Input id="company" label="Entreprise actuelle" placeholder="Ex. Freelance, Acme…"
                         error={errors.company?.message} {...register("company")} />
                     <Input id="location" label="Localisation" placeholder="Ex. Kinshasa, RDC"

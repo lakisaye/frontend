@@ -298,7 +298,7 @@ export function WizardSkeleton({ label }: { label: string }) {
       <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-5">
         {repeat(5, (i) => <Skeleton key={i} className="h-12 rounded-lg" />)}
       </div>
-      <div className="mt-6 grid gap-6 lg:grid-cols-12">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="space-y-5 surface p-6 lg:col-span-8">
           {repeat(4, (i) => (
             <div key={i} className="space-y-2">
@@ -316,7 +316,7 @@ export function WizardSkeleton({ label }: { label: string }) {
 /** Messagerie plein écran (/echanges) : serveurs, salons, conversation. */
 export function ChatSkeleton() {
   return (
-    <div role="status" aria-busy="true" aria-label="Chargement des échanges" className="skeleton-enter flex h-[calc(100vh-4rem)] w-full overflow-hidden">
+    <div role="status" aria-busy="true" aria-label="Chargement des échanges" className="skeleton-enter flex h-[calc(100vh-4rem)] w-full overflow-hidden max-md:h-[calc(100dvh-4rem-var(--mobile-nav-h))]">
       <span className="sr-only">Chargement des échanges</span>
       <div className="hidden w-[72px] flex-col items-center gap-3 border-r border-slate-200 bg-slate-100 py-3 lg:flex">
         {repeat(6, (i) => <Skeleton key={i} className="size-11 rounded-2xl" />)}

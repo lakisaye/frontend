@@ -156,25 +156,29 @@ export function PublishApi() {
                         Annuler la modification
                     </Link>
                 )}>
-            <nav aria-label="Étapes de publication" className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+            <nav aria-label="Étapes de publication" className="grid grid-cols-5 gap-1.5 sm:gap-2">
                 {STEPS.map((item) => {
                     const current = step === item.id;
                     const done = step > item.id;
                     const invalid = item.fields.some((f) => errors[f]);
                     return (
                         <button key={item.id} type="button" onClick={() => setStep(item.id)} aria-current={current ? "step" : undefined}
-                            className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-colors ${invalid ? "border-rose-300 bg-rose-50 text-rose-800" : current ? "border-blue-600 bg-blue-50 text-blue-800" : done ? "border-emerald-200 bg-emerald-50/70 text-emerald-800" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}>
+                            className={`flex min-h-11 items-center justify-center gap-2.5 rounded-xl border px-2 py-2.5 text-left transition-colors sm:min-h-0 sm:justify-start sm:px-3.5 ${invalid ? "border-rose-300 bg-rose-50 text-rose-800" : current ? "border-blue-600 bg-blue-50 text-blue-800" : done ? "border-emerald-200 bg-emerald-50/70 text-emerald-800" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}>
                             <span className={`flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold ${current ? "bg-blue-700 text-white" : done ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-600"}`}>
                                 {done ? <Check className="size-3.5" aria-hidden="true" /> : item.id}
                             </span>
-                            <span className="truncate text-xs font-semibold">{item.label}</span>
+                            <span className="truncate text-xs font-semibold max-sm:sr-only">{item.label}</span>
                         </button>
                     );
                 })}
             </nav>
+            {/* Mobile : les pastilles n'affichent que le numéro, l'intitulé de l'étape courante est rappelé ici. */}
+            <p className="mt-2 text-xs font-semibold text-slate-700 sm:hidden" aria-hidden="true">
+                Étape {step} sur {STEPS.length} · {STEPS.find((item) => item.id === step)?.label}
+            </p>
             </PageHeaderCard>
 
-            <div className="mt-6 grid gap-6 lg:grid-cols-12">
+            <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <div className="space-y-5 surface p-6 lg:col-span-8">
                     {errors.detail && <ErrorBanner>{errors.detail}</ErrorBanner>}
 
@@ -201,7 +205,7 @@ export function PublishApi() {
 
                     {step === 2 && (
                         <>
-                            <div className="grid gap-4 sm:grid-cols-3">
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                                 <Select id="api-protocol" label="Protocole" value={form.protocol} onValueChange={(v) => set({ protocol: v as Form["protocol"] })}>
                                     {PROTOCOLS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
                                 </Select>
@@ -215,7 +219,7 @@ export function PublishApi() {
                             <Input id="api-base-url" label="URL de base" type="url" value={form.base_url} onChange={(e) => set({ base_url: e.target.value })} error={errors.base_url} required placeholder="https://api.exemple.cd/v1" />
                             <Input id="api-sandbox-url" label="URL du bac à sable (facultatif)" type="url" value={form.sandbox_url} onChange={(e) => set({ sandbox_url: e.target.value })} error={errors.sandbox_url} placeholder="https://sandbox.exemple.cd/v1"
                                 hint="Données de test : le Playground l'appelle par défaut. Il n'appelle que des adresses HTTPS." />
-                            <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <Input id="api-version" label="Version courante" value={form.version} onChange={(e) => set({ version: e.target.value })} error={errors.version} placeholder="v1.0.0" />
                                 <Input id="api-openapi" label="Spécification OpenAPI (facultatif)" type="url" value={form.openapi_url} onChange={(e) => set({ openapi_url: e.target.value })} error={errors.openapi_url} placeholder="https://…/openapi.json" />
                             </div>
@@ -235,7 +239,7 @@ export function PublishApi() {
                         <>
                             <fieldset disabled={Boolean(existing)}>
                                 <legend className="mb-2 text-sm font-medium text-slate-800">Publier au nom de</legend>
-                                <div className="grid gap-2 sm:grid-cols-2">
+                                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                     <PublisherChoice on={!form.organization} onClick={() => set({ organization: "" })} icon={<User className="size-4" />}
                                         title={user?.username ? `@${user.username}` : "Moi"} hint="En mon nom" />
                                     {orgs.map((o) => (
@@ -248,7 +252,7 @@ export function PublishApi() {
                             </fieldset>
                             <fieldset>
                                 <legend className="mb-2 text-sm font-medium text-slate-800">Visibilité</legend>
-                                <div className="grid gap-2 sm:grid-cols-2">
+                                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                     <PublisherChoice on={form.visibility === "public"} onClick={() => set({ visibility: "public" })} icon={<Globe className="size-4" />}
                                         title="Publique" hint="Visible de tous, annoncée dans le fil" />
                                     <PublisherChoice on={form.visibility === "private"} onClick={() => set({ visibility: "private" })} icon={<Lock className="size-4" />}

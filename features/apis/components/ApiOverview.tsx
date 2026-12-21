@@ -12,13 +12,13 @@ const card = "surface p-5";
 /** Onglet « Aperçu » : description, fonctionnalités, démarrage rapide, projets qui l'utilisent. */
 export function CommunityPreview({ api, openTab }: { api: Api; openTab: (tab: "docs" | "reviews" | "discussions") => void }) {
     return (
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-8">
                 <section className={card} aria-labelledby="about-heading">
                     <h2 id="about-heading" className="font-display text-base font-bold text-slate-900">À propos</h2>
                     <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-700">{api.description}</p>
                     {api.features.length > 0 && (
-                        <ul className="mt-4 grid gap-2 sm:grid-cols-2" aria-label="Fonctionnalités">
+                        <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2" aria-label="Fonctionnalités">
                             {api.features.map((f) => (
                                 <li key={f} className="flex gap-2 text-sm text-slate-700">
                                     <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden="true" />{f}

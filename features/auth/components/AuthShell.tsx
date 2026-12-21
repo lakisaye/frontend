@@ -29,26 +29,27 @@ export function AuthShell({
     <div className="flex min-h-screen flex-col justify-between bg-[#f0f2f5] text-slate-900">
 
       {/* Contenu principal centré en deux colonnes */}
-      <main className="mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-8 sm:px-8 lg:py-10">
-        <div className="grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-8 max-sm:py-5 sm:px-8 lg:py-10">
+        <div className="grid w-full grid-cols-1 items-center gap-10 max-sm:gap-6 lg:grid-cols-12 lg:gap-12">
           {/* Colonne gauche : Identité humaine, visages & présence communautaire */}
           <section className="space-y-7 lg:col-span-6">
             <div>
-              <h1 className="mt-5 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-[34px] sm:leading-[1.18]">
+              <h1 className="mt-5 font-display text-3xl font-bold tracking-tight text-slate-900 max-sm:mt-0 max-sm:text-2xl sm:text-[34px] sm:leading-[1.18]">
                 {asideTitle}
               </h1>
 
               {/* Connexions récentes : au-dessus du texte d'accroche */}
               {recentConnexion}
 
-              <p className="mt-3 max-w-lg text-base leading-relaxed text-slate-600">
+              {/* Mobile : accroche et preuve sociale masquées pour amener le formulaire à l'écran. */}
+              <p className="mt-3 max-w-lg text-base leading-relaxed text-slate-600 max-sm:hidden">
                 {asideSubtitle}
               </p>
             </div>
 
             {showCommunity && <>
             {/* Preuve sociale chaleureuse */}
-            <div className="flex flex-wrap items-center gap-4 pt-1">
+            <div className="flex flex-wrap items-center gap-4 pt-1 max-sm:hidden">
               <div className="flex -space-x-2.5">
                 <div className="rounded-full ring-2 ring-[#f0f2f5]">
                   <Avatar initials="JK" name="Jonas Kabasele" tone="blue" size="sm" />

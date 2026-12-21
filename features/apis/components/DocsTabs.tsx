@@ -116,7 +116,7 @@ function EndpointRow({ api, endpoint, open, onToggle, onChanged }: {
                             </table>
                         </div>
                     )}
-                    <div className="grid gap-3 lg:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                         <CodeSnippet title="Requête cURL" language="bash" code={curlExample(api.base_url, method, endpoint.path, endpoint.request_example ?? "")} />
                         {endpoint.response_example && <CodeSnippet title="Exemple de réponse" language="json" code={endpoint.response_example} contentClassName="max-h-96" />}
                     </div>
@@ -190,7 +190,7 @@ function EndpointForm({ api, onCancel, onDone }: { api: Api; onCancel: () => voi
     return (
         <form onSubmit={(e) => void submit(e)} className={`${card} space-y-4 p-5`} aria-label="Nouvel endpoint">
             {errors.detail && <ErrorBanner>{errors.detail}</ErrorBanner>}
-            <div className="grid gap-4 sm:grid-cols-[8rem_1fr]">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[8rem_1fr]">
                 <Select id="ep-method" label="Méthode" value={method} onValueChange={(v) => setMethod(v as HttpMethod)}>
                     {HTTP_METHODS.map((m) => <option key={m}>{m}</option>)}
                 </Select>
@@ -201,7 +201,7 @@ function EndpointForm({ api, onCancel, onDone }: { api: Api; onCancel: () => voi
             <Textarea id="ep-params" label="Paramètres (un par ligne)" value={parameters} onChange={(e) => setParameters(e.target.value)}
                 error={errors.parameters} placeholder={"amount:body:number:requis — Montant en CDF\nphone:body:string:requis — Numéro du payeur"}
                 hint="Format : nom:emplacement:type:requis — description (emplacement : path, query, header ou body)." />
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <Textarea id="ep-request" label="Corps de requête (JSON, facultatif)" value={requestExample} onChange={(e) => setRequestExample(e.target.value)} />
                 <Textarea id="ep-response" label="Exemple de réponse (facultatif)" value={responseExample} onChange={(e) => setResponseExample(e.target.value)} />
             </div>
@@ -229,7 +229,7 @@ export function PricingTab({ api, onChanged }: { api: Api; onChanged: () => void
                     {api.can_manage ? "Présentez vos offres (gratuite, pro…) pour guider les développeurs." : `Tarification : ${api.pricing_label}.`}
                 </EmptyState>
             ) : (
-                <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-4" aria-label="Plans">
+                <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4" aria-label="Plans">
                     {api.plans.map((plan) => (
                         <li key={plan.id} className={`${card} flex flex-col p-5 ${plan.highlighted ? "border-blue-600 ring-1 ring-blue-600" : ""}`}>
                             {plan.highlighted && <span className="mb-2 self-start rounded-full bg-blue-700 px-2 py-0.5 text-[11px] font-semibold text-white">Recommandé</span>}
@@ -287,7 +287,7 @@ function PlanForm({ api, onCancel, onDone }: { api: Api; onCancel: () => void; o
     return (
         <form onSubmit={(e) => void submit(e)} className={`${card} space-y-4 p-5`} aria-label="Nouveau plan">
             {errors.detail && <ErrorBanner>{errors.detail}</ErrorBanner>}
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input id="plan-name" label="Nom du plan" value={form.name} onChange={(e) => set({ name: e.target.value })} error={errors.name} required placeholder="Pro" />
                 <Input id="plan-price" label="Prix" value={form.price} onChange={(e) => set({ price: e.target.value })} error={errors.price} required placeholder="25 $ / mois" />
                 <Input id="plan-quota" label="Quota (facultatif)" value={form.quota} onChange={(e) => set({ quota: e.target.value })} placeholder="100 000 appels / mois" />
@@ -387,11 +387,11 @@ function VersionForm({ api, onCancel, onDone }: { api: Api; onCancel: () => void
     return (
         <form onSubmit={(e) => void submit(e)} className={`${card} space-y-4 p-5`} aria-label="Nouvelle version">
             {errors.detail && <ErrorBanner>{errors.detail}</ErrorBanner>}
-            <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[10rem_1fr]">
                 <Input id="v-version" label="Version" value={form.version} onChange={(e) => set({ version: e.target.value })} error={errors.version} required placeholder="v2.1.0" />
                 <Input id="v-summary" label="Résumé" value={form.summary} onChange={(e) => set({ summary: e.target.value })} error={errors.summary} required placeholder="Support d'Orange Money" />
             </div>
-            <div className="grid gap-4 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                 <Textarea id="v-features" label="Nouveautés (une par ligne)" value={form.features} onChange={(e) => set({ features: e.target.value })} />
                 <Textarea id="v-fixes" label="Corrections" value={form.fixes} onChange={(e) => set({ fixes: e.target.value })} />
                 <Textarea id="v-breaking" label="Changements incompatibles" value={form.breaking} onChange={(e) => set({ breaking: e.target.value })} />

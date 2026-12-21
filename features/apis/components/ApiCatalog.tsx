@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Code2, FolderHeart, Plus, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
+import { Building2, ChevronDown, Code2, FolderHeart, Plus, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -39,6 +39,8 @@ export function ApiCatalog() {
     }));
     const [page, setPage] = useState(1);
     const [collecting, setCollecting] = useState<ApiSummary | null>(null);
+    const [filtersOpen, setFiltersOpen] = useState(false);
+    const activeCount = [filters.protocol, filters.pricing, filters.auth_method].filter(Boolean).length;
     const requireLogin = useLoginGuard();
 
     const search = useDebounced(filters.search ?? "");
@@ -105,12 +107,13 @@ export function ApiCatalog() {
                         </button>
                     )}
                 </div>
-                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+                {/* Mobile : rangée défilante (12 cartes empilées repoussaient les résultats) ; grille dès sm. */}
+                <div className="no-scrollbar -mx-5 flex gap-2.5 overflow-x-auto px-5 pb-0.5 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-6">
                     {API_CATEGORIES.map((cat) => {
                         const on = filters.category === cat.id;
                         return (
                             <button key={cat.id} type="button" aria-pressed={on} onClick={() => update({ category: on ? "" : cat.id })}
-                                className={`flex flex-col items-start rounded-xl border p-3 text-left transition-colors ${on ? "border-blue-600 bg-blue-50/80" : "border-slate-200 bg-slate-50/60 hover:border-slate-300 hover:bg-white"}`}>
+                                className={`flex w-40 shrink-0 flex-col items-start rounded-xl border p-3 text-left transition-colors sm:w-auto ${on ? "border-blue-600 bg-blue-50/80" : "border-slate-200 bg-slate-50/60 hover:border-slate-300 hover:bg-white"}`}>
                                 <span className="flex w-full items-center justify-between gap-2">
                                     <span className={`truncate text-xs font-semibold ${on ? "text-blue-700" : "text-slate-900"}`}>{cat.label}</span>
                                     <span className="font-mono text-[11px] text-slate-400 tabular-nums">{counts[cat.id] ?? 0}</span>
@@ -125,7 +128,14 @@ export function ApiCatalog() {
             <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <aside aria-label="Filtres du catalogue" className="space-y-6 self-start surface p-5 lg:col-span-3">
                     <div className="flex items-center justify-between">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                        {/* Mobile/tablette : les filtres se replient derrière ce bouton. */}
+                        <button type="button" aria-expanded={filtersOpen} aria-controls="catalog-filters" onClick={() => setFiltersOpen((v) => !v)}
+                            className="-my-2 inline-flex min-h-10 items-center gap-1.5 text-xs font-bold text-slate-900 lg:hidden">
+                            <SlidersHorizontal className="size-3.5 text-slate-500" aria-hidden="true" /> Filtres
+                            {activeCount > 0 && <span className="rounded-full bg-blue-700 px-1.5 text-[10px] text-white tabular-nums">{activeCount}</span>}
+                            <ChevronDown className={`size-4 text-slate-500 transition-transform ${filtersOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                        </button>
+                        <span className="hidden items-center gap-1.5 text-xs font-bold text-slate-900 lg:inline-flex">
                             <SlidersHorizontal className="size-3.5 text-slate-500" aria-hidden="true" /> Filtres
                         </span>
                         {active && (
@@ -135,9 +145,11 @@ export function ApiCatalog() {
                             </button>
                         )}
                     </div>
+                    <div id="catalog-filters" className={`space-y-6 ${filtersOpen ? "" : "max-lg:hidden"}`}>
                     <FilterGroup legend="Protocole" value={filters.protocol ?? ""} options={PROTOCOLS} onChange={(v) => update({ protocol: v as ApiFilters["protocol"] })} />
                     <FilterGroup legend="Tarification" value={filters.pricing ?? ""} options={PRICINGS} onChange={(v) => update({ pricing: v as ApiFilters["pricing"] })} />
                     <FilterGroup legend="Authentification" value={filters.auth_method ?? ""} options={AUTH_METHODS} onChange={(v) => update({ auth_method: v as ApiFilters["auth_method"] })} />
+                    </div>
                 </aside>
 
                 <section aria-label="Résultats" className="lg:col-span-9" aria-busy={loading}>

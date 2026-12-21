@@ -71,7 +71,7 @@ function GeneralSkillForm({ item, onClose, onSaved, onDeleted }: {
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
             {serverError && <ErrorBanner>{serverError}</ErrorBanner>}
-            <div className="grid gap-4 sm:grid-cols-[1fr_14rem]">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_14rem]">
                 <Input id="gs-name" label="Compétence" placeholder="Ex. Gestion de projet, Anglais, Négociation…"
                     error={errors.name?.message} {...register("name")} />
                 <Select id="gs-category" label="Catégorie" error={errors.category?.message} value={watch("category")}

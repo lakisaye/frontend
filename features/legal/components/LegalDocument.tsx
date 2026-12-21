@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, FileText, Info, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ChevronDown, FileText, Info, ShieldCheck } from "lucide-react";
 
 import { TwoWaySticky } from "@/components/shared/TwoWaySticky";
 
@@ -10,8 +10,8 @@ import { cn } from "cn";
 import { BRAND, LEGAL_DRAFT, LEGAL_UPDATED_LABEL, LEGAL_VERSION, type LegalDocumentData } from "../constants";
 
 const DOCUMENTS = [
-    { kind: "terms", href: "/terms", label: "Conditions d'utilisation", icon: FileText },
-    { kind: "privacy", href: "/privacy", label: "Confidentialité", icon: ShieldCheck },
+    { kind: "terms", href: "/terms", label: "Conditions d'utilisation", short: "Conditions", icon: FileText },
+    { kind: "privacy", href: "/privacy", label: "Confidentialité", short: "Vie privée", icon: ShieldCheck },
 ] as const;
 
 /**
@@ -20,18 +20,33 @@ const DOCUMENTS = [
  * Page publique et statique (composant serveur, aucun JavaScript nécessaire).
  */
 export function LegalDocument({ document }: { document: LegalDocumentData }) {
+    const toc = (
+        <ol className="space-y-0.5">
+            {document.sections.map((section, index) => (
+                <li key={section.id}>
+                    <a
+                        href={`#${section.id}`}
+                        className="flex gap-2 rounded-lg px-2 py-1.5 text-sm text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+                    >
+                        <span className="w-5 shrink-0 tabular-nums text-slate-400">{index + 1}.</span>
+                        <span>{section.title}</span>
+                    </a>
+                </li>
+            ))}
+        </ol>
+    );
     return (
         <div className="min-h-screen bg-slate-50 text-slate-900">
             <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
-                <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-                    <Link href="/" className="flex items-center gap-3" aria-label={`Accueil ${BRAND}`}>
-                        <Image src={logo} alt={BRAND} className="h-7 w-auto" priority />
+                <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 max-sm:gap-2 sm:px-6">
+                    <Link href="/" className="flex shrink-0 items-center gap-3" aria-label={`Accueil ${BRAND}`}>
+                        <Image src={logo} alt={BRAND} className="h-7 w-auto shrink-0" priority />
                         <span className="hidden border-l border-slate-200 pl-3 text-sm font-medium text-slate-500 sm:inline">
                             Centre juridique
                         </span>
                     </Link>
                     <nav aria-label="Textes légaux" className="flex items-center gap-1 rounded-full bg-slate-100 p-1">
-                        {DOCUMENTS.map(({ kind, href, label, icon: Icon }) => (
+                        {DOCUMENTS.map(({ kind, href, label, short, icon: Icon }) => (
                             <Link
                                 key={kind}
                                 href={href}
@@ -43,8 +58,9 @@ export function LegalDocument({ document }: { document: LegalDocumentData }) {
                                         : "text-slate-500 hover:text-slate-900",
                                 )}
                             >
-                                <Icon className="size-3.5" aria-hidden="true" />
-                                {label}
+                                <Icon className="size-3.5 max-sm:hidden" aria-hidden="true" />
+                                <span className="sm:hidden">{short}</span>
+                                <span className="hidden sm:inline">{label}</span>
                             </Link>
                         ))}
                     </nav>
@@ -76,25 +92,21 @@ export function LegalDocument({ document }: { document: LegalDocumentData }) {
                     </div>
                 )}
 
-                <div className="mt-10 grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-12">
+                <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-12">
+                    {/* Mobile/tablette : sommaire repliable (sans JavaScript), pour arriver vite au texte. */}
+                    <details className="group rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/70 lg:hidden">
+                        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-sm font-semibold text-slate-900 [&::-webkit-details-marker]:hidden">
+                            <span>Sommaire <span className="font-normal text-slate-500">· {document.sections.length} sections</span></span>
+                            <ChevronDown className="size-4 text-slate-500 transition-transform group-open:rotate-180" aria-hidden="true" />
+                        </summary>
+                        <div className="border-t border-slate-100 p-2">{toc}</div>
+                    </details>
                     {/* Sommaire collant dans les deux sens : il peut être plus haut que l'écran. */}
-                    <aside>
+                    <aside className="max-lg:hidden">
                         <TwoWaySticky top={96} className="lg:sticky lg:top-24">
                             <nav aria-label="Sommaire" className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/70">
                                 <p className="px-2 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Sommaire</p>
-                                <ol className="space-y-0.5">
-                                    {document.sections.map((section, index) => (
-                                        <li key={section.id}>
-                                            <a
-                                                href={`#${section.id}`}
-                                                className="flex gap-2 rounded-lg px-2 py-1.5 text-sm text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
-                                            >
-                                                <span className="w-5 shrink-0 tabular-nums text-slate-400">{index + 1}.</span>
-                                                <span>{section.title}</span>
-                                            </a>
-                                        </li>
-                                    ))}
-                                </ol>
+                                {toc}
                             </nav>
                         </TwoWaySticky>
                     </aside>

@@ -114,7 +114,7 @@ export function CollaboratorsPanel({ question, collaborators, onChange }: {
                 }}>
                     <h3 className="font-display text-sm font-semibold text-slate-900">Identifier un membre</h3>
                     <p className="mt-0.5 text-xs text-slate-500">Il verra l&apos;invitation sur cette question et pourra la confirmer.</p>
-                    <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+                    <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_auto]">
                         <label className="relative">
                             <span className="sr-only">Nom d&apos;utilisateur à identifier</span>
                             <AtSign className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />

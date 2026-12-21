@@ -120,7 +120,7 @@ function TeamsSection({ mission }: { mission: Mission }) {
             </div>
 
             {creating && (
-                <form onSubmit={create} className="mt-4 grid gap-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-2">
+                <form onSubmit={create} className="mt-4 grid grid-cols-1 gap-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-2">
                     <label className="block text-xs font-semibold text-slate-700">Nom de l’équipe *
                         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Ex : Équipe Horizon" className={`${field} bg-white`} />
                     </label>

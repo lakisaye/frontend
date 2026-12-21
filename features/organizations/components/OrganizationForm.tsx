@@ -100,7 +100,7 @@ export function OrganizationForm({ organization, onSubmit, onCancel, submitLabel
         <form onSubmit={handleSubmit(submit)} className="space-y-5" noValidate>
             {serverError && <ErrorBanner>{serverError}</ErrorBanner>}
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input id="org-name" label="Nom" placeholder="Ex. KivuTech Labs" autoComplete="organization"
                     error={errors.name?.message} {...nameField} />
                 <Input id="org-slug" label="Identifiant" placeholder="kivutech"
@@ -109,7 +109,7 @@ export function OrganizationForm({ organization, onSubmit, onCancel, submitLabel
                     {...register("slug", { onChange: () => setSlugTouched(true) })} />
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Select id="org-kind" label="Type" error={errors.kind?.message} value={watch("kind") ?? ""} onValueChange={(v) => setValue("kind", v as Values["kind"], { shouldDirty: true, shouldValidate: true })}>
                     {(Object.entries(ORGANIZATION_KINDS) as [OrganizationKind, { label: string }][]).map(([value, { label }]) => (
                         <option key={value} value={value}>{label}</option>
@@ -127,7 +127,7 @@ export function OrganizationForm({ organization, onSubmit, onCancel, submitLabel
                 placeholder="Mission, produits, culture technique, ce que vous cherchez…"
                 error={errors.description?.message} hint={`${description.length} / 3 000`} {...register("description")} />
 
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <Input id="org-website" label="Site web" type="url" placeholder="https://…" inputMode="url"
                     error={errors.website?.message} {...register("website")} />
                 <Input id="org-location" label="Localisation" placeholder="Ex. Goma, RDC"
@@ -141,7 +141,7 @@ export function OrganizationForm({ organization, onSubmit, onCancel, submitLabel
 
             <fieldset>
                 <legend className="text-sm font-medium text-slate-800">Visibilité</legend>
-                <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {VISIBILITIES.map(({ value, label, icon: Icon, description: text }) => (
                         <label key={value}
                             className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${visibility === value ? "border-blue-500 bg-blue-50/50 ring-2 ring-blue-500/20" : "border-slate-200 hover:bg-slate-50"}`}>

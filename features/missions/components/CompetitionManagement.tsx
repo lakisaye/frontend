@@ -200,7 +200,7 @@ function Evaluation({ submission, rank, winners, onRank, onChanged }: {
     };
 
     return (
-        <div className="mt-3 grid gap-2 border-t border-slate-100 pt-3 sm:grid-cols-[6rem_1fr_8rem_auto] sm:items-end">
+        <div className="mt-3 grid grid-cols-1 gap-2 border-t border-slate-100 pt-3 sm:grid-cols-[6rem_1fr_8rem_auto] sm:items-end">
             <label className="text-[11px] font-semibold text-slate-700">Note /100
                 <input type="number" min={0} max={100} value={score} onChange={(e) => setScore(e.target.value)}
                     className="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm focus:border-blue-600 focus:outline-none" />

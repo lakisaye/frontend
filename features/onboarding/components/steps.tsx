@@ -94,7 +94,7 @@ const ROLE_CHOICES: {
 
 export function RoleStep({ state, update }: StepProps) {
     return (
-        <div role="radiogroup" aria-label="Type de compte" className="grid gap-3 md:grid-cols-2">
+        <div role="radiogroup" aria-label="Type de compte" className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {ROLE_CHOICES.map((choice) => {
                 const selected = state.accountType === choice.value;
                 const Icon = choice.icon;
@@ -156,7 +156,7 @@ export function IdentityStep({ state, update }: StepProps) {
     const isItProfessional = state.accountType === "it_professional";
     return (
         <div className="space-y-5">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <TextField label="Prénom" value={state.firstName} onChange={(firstName) => update({ firstName })} placeholder="Amani" maxLength={60} />
                 <TextField label="Nom" value={state.lastName} onChange={(lastName) => update({ lastName })} placeholder="Kabila" maxLength={60} />
             </div>
@@ -208,7 +208,7 @@ const DOMAIN_ICONS: Record<string, ComponentType<{ className?: string }>> = {
 
 export function DomainsStep({ state, update }: StepProps) {
     return (
-        <ChoiceGroup legend="Domaines d'intervention" hint="Au moins un, plusieurs choix possibles." className="grid gap-2.5 sm:grid-cols-2">
+        <ChoiceGroup legend="Domaines d'intervention" hint="Au moins un, plusieurs choix possibles." className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {IT_DOMAINS.map((domain) => (
                 <OptionCard
                     key={domain.value}
@@ -372,7 +372,7 @@ export function SituationStep({ state, update }: StepProps) {
 export function CompanyStep({ state, update }: StepProps) {
     return (
         <div className="space-y-6">
-            <div role="radiogroup" aria-label="Avez-vous une entreprise ?" className="grid gap-2.5 sm:grid-cols-2">
+            <div role="radiogroup" aria-label="Avez-vous une entreprise ?" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <OptionCard
                     icon={Building2}
                     label="J'ai une entreprise"
@@ -391,7 +391,7 @@ export function CompanyStep({ state, update }: StepProps) {
 
             {state.hasCompany && (
                 <div className="space-y-5 rounded-xl border border-slate-200 p-4 sm:p-5">
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <TextField label="Nom de l'entreprise" value={state.companyName} onChange={(companyName) => update({ companyName })} placeholder="Mbote Market" maxLength={120} />
                         <TextField label="Site web" optional type="url" icon={Link2} value={state.companyWebsite} onChange={(companyWebsite) => update({ companyWebsite })} placeholder="mbote.cd" maxLength={200} />
                     </div>
@@ -439,7 +439,7 @@ const GOAL_ICONS: Record<string, ComponentType<{ className?: string }>> = {
 export function NeedStep({ state, update }: StepProps) {
     return (
         <div className="space-y-6">
-            <ChoiceGroup legend="Que voulez-vous réaliser ?" hint="Plusieurs choix possibles." className="grid gap-2.5 sm:grid-cols-2">
+            <ChoiceGroup legend="Que voulez-vous réaliser ?" hint="Plusieurs choix possibles." className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {NEED_GOALS.map((goal) => (
                     <OptionCard
                         key={goal.value}
@@ -453,7 +453,7 @@ export function NeedStep({ state, update }: StepProps) {
                 ))}
             </ChoiceGroup>
 
-            <ChoiceGroup legend="Comment souhaitez-vous collaborer ?" className="grid gap-2.5 sm:grid-cols-3">
+            <ChoiceGroup legend="Comment souhaitez-vous collaborer ?" className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 {NEED_COLLABORATION.map((choice) => (
                     <OptionCard
                         key={choice.value}

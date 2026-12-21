@@ -143,7 +143,7 @@ export function TwoFactorSettings() {
             {prompt}
 
             {view.step === "setup" && (
-                <form onSubmit={confirmSetup} className="grid gap-5 rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:grid-cols-[auto_1fr]" noValidate>
+                <form onSubmit={confirmSetup} className="grid grid-cols-1 gap-5 rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:grid-cols-[auto_1fr]" noValidate>
                     {/* eslint-disable-next-line @next/next/no-img-element -- image générée localement (data URL) */}
                     <img src={view.qr} alt="QR code à scanner avec votre application d'authentification" width={192} height={192}
                         className="mx-auto rounded-lg border border-slate-200 bg-white p-2" />

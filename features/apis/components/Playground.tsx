@@ -210,7 +210,7 @@ function HistoryCard({ onLoad }: { onLoad: (call: PlaygroundCall) => void }) {
                                 <span className="block text-[10px] text-slate-400">{ago(call.created_at)} · {call.duration_ms} ms{call.target === "sandbox" ? " · bac à sable" : ""}</span>
                             </button>
                             <button type="button" onClick={() => remove.mutate(call.id)} aria-label={`Effacer l'appel ${call.method} ${call.path}`}
-                                className="rounded p-1 text-slate-400 opacity-60 group-hover:opacity-100 hover:text-rose-600">
+                                className="touch-target rounded p-1 text-slate-400 opacity-60 group-hover:opacity-100 hover:text-rose-600 [@media(hover:none)]:opacity-100">
                                 <Trash2 className="size-3" aria-hidden="true" />
                             </button>
                         </li>
