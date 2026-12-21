@@ -121,7 +121,8 @@ export function HomeFeed({ composerExtraKinds }: { composerExtraKinds?: Composer
                     )}
                 </div>
 
-                <aside aria-label="À découvrir" className="lg:col-span-3">
+                {/* Masquée sur mobile / petit écran : elle tomberait sous le fil. */}
+                <aside aria-label="À découvrir" className="hidden lg:col-span-3 lg:block">
                     <div className="sticky top-20">
                         <DiscoverCard />
                     </div>

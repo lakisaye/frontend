@@ -83,6 +83,9 @@ export function Navbar() {
 
         {/* Zone 3 : Menu, Échanges, compte */}
         <div className="flex h-16 shrink-0 items-center justify-end gap-2 md:flex-1">
+          {/* Petit écran : les onglets sont masqués, Accueil et Notifications passent en boutons ronds. */}
+          <MobileRoundLink href="/home" label="Accueil" icon={Home} active={isSectionActive(pathName, '/home')} />
+
           <AppMenu active={MENU_SECTIONS.some((href) => isSectionActive(pathName, href))} />
 
           <Link
@@ -94,6 +97,14 @@ export function Navbar() {
           >
             <MessageCircle className="size-5" strokeWidth={2} aria-hidden="true" />
           </Link>
+
+          <MobileRoundLink
+            href="/notifications"
+            label="Notifications"
+            icon={Bell}
+            active={isSectionActive(pathName, '/notifications')}
+            badge={<NavNotificationBadge enabled={status === 'authenticated'} />}
+          />
 
           {status === 'unauthenticated' ? (
             <Link
@@ -114,6 +125,33 @@ export function Navbar() {
 /** Onglet actif : la page elle-même ou une de ses sous-pages (/projects/abc → Projets). */
 function isSectionActive(pathName: string, href: string): boolean {
   return pathName === href || pathName.startsWith(`${href}/`);
+}
+
+/**
+ * Petit écran (< md) : les onglets sont masqués, Accueil et Notifications
+ * deviennent des boutons ronds à droite, au même style qu'Échanges.
+ */
+function MobileRoundLink({ href, label, icon: Icon, active, badge }: {
+  href: string;
+  label: string;
+  icon: ComponentType<{ className?: string; strokeWidth?: number; 'aria-hidden'?: boolean | 'true' }>;
+  active: boolean;
+  badge?: ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      aria-label={label}
+      title={label}
+      aria-current={active ? 'page' : undefined}
+      className={`flex size-10 shrink-0 items-center justify-center rounded-full transition-[background-color,color,transform] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 md:hidden ${active ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-800 hover:bg-slate-200'}`}
+    >
+      <span className="relative inline-flex">
+        <Icon className="size-5" strokeWidth={2} aria-hidden="true" />
+        {badge}
+      </span>
+    </Link>
+  );
 }
 
 /**
