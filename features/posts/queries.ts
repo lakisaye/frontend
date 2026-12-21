@@ -10,6 +10,7 @@ export const postKeys = {
     feed: (filters: FeedFilters, version = 0) => [...postKeys.feeds(), filters, version] as const,
     detail: (id: string) => [...postKeys.all, "detail", id] as const,
     comments: (id: string) => [...postKeys.all, "comments", id] as const,
+    linkPreview: (url: string) => [...postKeys.all, "link-preview", url] as const,
 };
 
 /** Fil paginé par curseur : chaque page suit l'URL `next` renvoyée par le backend. */

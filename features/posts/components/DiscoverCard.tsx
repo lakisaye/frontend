@@ -81,11 +81,11 @@ export function DiscoverCard() {
     const apis = useQuery({ queryKey: ["home", "latest-apis"], queryFn: ({ signal }) => latestApis(signal), staleTime: 5 * 60_000 });
 
     return (
-        <section aria-labelledby="discover-title" className="surface space-y-5 p-5">
+        <section aria-labelledby="discover-title" className="space-y-5 p-5">
             <h2 id="discover-title" className="font-display text-base font-bold text-slate-900">À découvrir</h2>
-            <Section title="Opportunités récentes" more={{ href: "/opportunites", label: "Tout voir" }}
+            <Section title="Opportunités" more={{ href: "/opportunites", label: "Tout voir" }}
                 items={opportunities.data} loading={opportunities.isLoading} empty="Aucune opportunité ouverte pour le moment." />
-            <Section title="Nouvelles API" more={{ href: "/explore", label: "Catalogue" }}
+            <Section title="API" more={{ href: "/explore", label: "Catalogue" }}
                 items={apis.data} loading={apis.isLoading} empty="Aucune API publiée pour le moment." />
         </section>
     );

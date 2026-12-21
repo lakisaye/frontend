@@ -72,8 +72,8 @@ test("joindre un lien externe : aperçu lu par le serveur, carte sous la publica
     await author.locator("#composer-input").fill(`Lien ${stamp} : une page de référence`);
     await composer.getByRole("button", { name: "Lien" }).click();
     await composer.getByLabel("Lien externe").fill("example.com");
-    await composer.getByLabel("Lien externe").press("Enter");
-    await expect(composer.getByRole("link", { name: /Example Domain/ })).toBeVisible({ timeout: 20_000 });
+    // L'aperçu se charge seul pendant la saisie (sans clic ni Entrée).
+    await expect(composer.getByLabel("Aperçu du lien example.com")).toContainText("Example Domain", { timeout: 20_000 });
     await composer.getByRole("button", { name: "Publier" }).click();
     await expect(composer.getByRole("status")).toHaveText(/Publié/, { timeout: 20_000 });
     await expect(composer.getByLabel("Lien externe")).toHaveCount(0);
@@ -83,4 +83,23 @@ test("joindre un lien externe : aperçu lu par le serveur, carte sous la publica
     await expect(link).toHaveAttribute("href", "https://example.com");
     await expect(link).toHaveAttribute("target", "_blank");
     if (SHOTS) await card.screenshot({ path: `${SHOTS}/link-post.png` });
+});
+
+test("lien sans aperçu : l'adresse reste visible et cliquable dans la publication", async ({ browser }) => {
+    const author = await newUser(browser, `${PREFIX}lk2_${stamp}`);
+    await author.goto("/home", { timeout: 60_000 });
+    const composer = author.locator("#composer");
+    await author.locator("#composer-input").fill(`Lien brut ${stamp}`);
+    await composer.getByRole("button", { name: "Lien" }).click();
+    await composer.getByLabel("Lien externe").fill(`introuvable-${stamp}.example/docs`);
+    await expect(composer.getByText("Aperçu indisponible")).toBeVisible({ timeout: 20_000 });
+    await composer.getByRole("button", { name: "Publier" }).click();
+    await expect(composer.getByRole("status")).toHaveText(/Publié/, { timeout: 20_000 });
+
+    const card = author.locator("article").filter({ hasText: `Lien brut ${stamp}` });
+    const link = card.getByRole("link", { name: /nouvel onglet/ });
+    await expect(link).toHaveAttribute("href", `https://introuvable-${stamp}.example/docs`);
+    await expect(link).toContainText(`introuvable-${stamp}.example/docs`);
+    await expect(link).toContainText("Ouvrir");
+    if (SHOTS) await card.screenshot({ path: `${SHOTS}/link-post-minimal.png` });
 });

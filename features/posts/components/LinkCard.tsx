@@ -1,44 +1,83 @@
 "use client";
 
 import { useState } from "react";
-import { ExternalLink, Globe, X } from "lucide-react";
+import { ExternalLink, Globe } from "lucide-react";
+
+import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
+import { cn } from "@/lib/utils";
 
 export interface LinkPreview { url: string; title: string; description: string; image: string; site: string }
 
-/** Carte d'aperçu d'un lien externe (sous une publication, ou dans le composer avec `onRemove`). */
-export function LinkCard({ link, onRemove, className = "" }: { link: LinkPreview; onRemove?: () => void; className?: string }) {
-    const [imageFailed, setImageFailed] = useState(false);
-    const host = (() => { try { return new URL(link.url).hostname.replace(/^www\./, ""); } catch { return link.site; } })();
-    const showImage = link.image && !imageFailed;
+/** « exemple.com/docs/page » : l'adresse lisible, toujours affichée sous l'aperçu. */
+function displayUrl(url: string): { host: string; path: string } {
+    try {
+        const parsed = new URL(url);
+        const path = `${parsed.pathname}${parsed.search}`.replace(/\/$/, "");
+        return { host: parsed.hostname.replace(/^www\./, ""), path };
+    } catch {
+        return { host: url, path: "" };
+    }
+}
 
-    return (
-        <div className={`relative overflow-hidden rounded-xl border border-slate-200 bg-white ${className}`}>
-            <a href={link.url} target="_blank" rel="noopener noreferrer nofollow ugc"
-                className="group flex flex-col transition-colors hover:bg-slate-50 sm:flex-row">
-                {showImage ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- image d'un site tiers, dimensions inconnues
-                    <img src={link.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setImageFailed(true)}
-                        className="aspect-[1.91/1] w-full shrink-0 border-b border-slate-200 bg-slate-100 object-cover sm:aspect-square sm:w-32 sm:border-r sm:border-b-0" />
-                ) : (
-                    <span className="hidden w-20 shrink-0 items-center justify-center border-r border-slate-200 bg-slate-50 text-slate-400 sm:flex">
-                        <Globe className="size-6" aria-hidden="true" />
-                    </span>
-                )}
-                <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-3.5 py-2.5">
-                    <span className="flex items-center gap-1 text-[11px] font-medium tracking-wide text-slate-500 uppercase">
-                        {link.site || host} <ExternalLink className="size-3" aria-hidden="true" />
-                    </span>
-                    <span className="line-clamp-2 text-sm font-semibold text-slate-900 group-hover:text-blue-700">{link.title || link.url}</span>
-                    {link.description && <span className="line-clamp-2 text-xs text-slate-600">{link.description}</span>}
-                </span>
-            </a>
-            {onRemove && (
-                <button type="button" onClick={onRemove} aria-label="Retirer le lien"
-                    className="absolute top-1.5 right-1.5 rounded-full bg-slate-900/70 p-1 text-white hover:bg-slate-900">
-                    <X className="size-3" />
-                </button>
+/**
+ * Carte d'un lien externe (`Item` de shadcn). Sous une publication, toute la carte ouvre le lien
+ * dans un nouvel onglet ; l'adresse et « Ouvrir » restent visibles même sans aperçu (titre, image).
+ * `preview` : aperçu du composer, non cliquable.
+ */
+export function LinkCard({ link, preview = false, className = "" }: { link: LinkPreview; preview?: boolean; className?: string }) {
+    const [imageFailed, setImageFailed] = useState(false);
+    const { host, path } = displayUrl(link.url);
+    const showImage = !!link.image && !imageFailed;
+    const site = link.site || host;
+
+    const row = (
+        <Item size="sm" className="rounded-none border-0 bg-transparent">
+            {!showImage && (
+                <ItemMedia variant="icon" className="size-10 rounded-lg border border-slate-200 bg-slate-50 text-slate-500">
+                    <Globe aria-hidden="true" />
+                </ItemMedia>
             )}
-        </div>
+            <ItemContent className="min-w-0 gap-0.5">
+                <ItemDescription className="truncate text-[11px] font-medium tracking-wide text-slate-500 uppercase">{site}</ItemDescription>
+                <ItemTitle className={cn("line-clamp-2 w-full text-sm font-semibold text-slate-900", !preview && "group-hover/link:text-blue-700")}>
+                    {link.title || host}
+                </ItemTitle>
+                {link.description && <ItemDescription className="text-xs text-slate-600">{link.description}</ItemDescription>}
+                <span className="mt-0.5 truncate text-xs text-blue-700" title={link.url}>
+                    {host}<span className="text-blue-700/70">{path}</span>
+                </span>
+            </ItemContent>
+            {!preview && (
+                <ItemActions className="self-center">
+                    <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700 group-hover/link:border-blue-200 group-hover/link:text-blue-700">
+                        Ouvrir <ExternalLink className="size-3" aria-hidden="true" />
+                    </span>
+                </ItemActions>
+            )}
+        </Item>
+    );
+
+    // L'image (si elle existe) occupe toute la largeur au-dessus de la ligne `Item`.
+    const content = (
+        <>
+            {showImage && (
+                // eslint-disable-next-line @next/next/no-img-element -- image d'un site tiers, dimensions inconnues
+                <img src={link.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setImageFailed(true)}
+                    className="block aspect-[1.91/1] max-h-72 w-full border-b border-slate-200 bg-slate-100 object-cover" />
+            )}
+            {row}
+        </>
+    );
+
+    const classes = cn("group/link block overflow-hidden rounded-xl border border-slate-200 bg-white", className);
+    if (preview) {
+        return <div aria-label={`Aperçu du lien ${host}`} className={classes}>{content}</div>;
+    }
+    return (
+        <a href={link.url} target="_blank" rel="noopener noreferrer nofollow ugc" aria-label={`${link.title || host} (${host}, nouvel onglet)`}
+            className={cn(classes, "transition-colors hover:border-slate-300 hover:bg-slate-50 focus-visible:ring-3 focus-visible:ring-blue-600/30 focus-visible:outline-none")}>
+            {content}
+        </a>
     );
 }
 
