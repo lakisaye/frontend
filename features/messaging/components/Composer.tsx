@@ -1,31 +1,45 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Send, Smile, X } from "lucide-react";
+import { Paperclip, Send, Smile, X } from "lucide-react";
 
 import { useDismissMenus } from "@/components/echanges/useDismissMenus";
 
+import { ACCEPT, MAX_FILE_MB, MAX_FILES, selectFiles } from "../files";
 import type { Message } from "../types";
 
 const EMOJIS = ["👍", "❤️", "😂", "🎉", "🙏", "👏", "🔥", "🚀", "💡", "✅", "👀", "🤔"];
 const MAX_LENGTH = 4000;
 
 /** Zone de rédaction. Entrée envoie, Maj + Entrée passe à la ligne. */
-export function Composer({ name, draft, onDraft, replyTo, onCancelReply, onSend }: {
+export function Composer({ name, draft, onDraft, replyTo, onCancelReply, files, onFiles, canAttach, onSend }: {
     name: string;
     draft: string;
     onDraft: (text: string) => void;
     replyTo: Message | null;
     onCancelReply: () => void;
+    files: File[];
+    onFiles: (files: File[]) => void;
+    /** Pas de fichier tant qu'un inconnu n'a pas répondu. */
+    canAttach: boolean;
     onSend: (content: string) => void;
 }) {
     const input = useRef<HTMLTextAreaElement>(null);
     const [emojis, setEmojis] = useState(false);
     useDismissMenus(emojis, () => setEmojis(false));
+    const picker = useRef<HTMLInputElement>(null);
+    const [problem, setProblem] = useState<string | null>(null);
+    const add = (added: File[]) => {
+        const next = selectFiles(files, added);
+        onFiles(next.files);
+        setProblem(next.problem);
+    };
+    const ready = Boolean(draft.trim()) || files.length > 0;
     const left = MAX_LENGTH - draft.length;
 
     const submit = () => {
-        if (!draft.trim()) return;
+        if (!ready) return;
+        setProblem(null);
         onSend(draft.trim());
         input.current?.focus();
     };
@@ -41,17 +55,46 @@ export function Composer({ name, draft, onDraft, replyTo, onCancelReply, onSend 
             {replyTo && (
                 <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs">
                     <span className="truncate text-slate-700">
-                        Réponse à <strong className="text-slate-900">{replyTo.is_mine ? "vous-même" : replyTo.author.display_name}</strong> : {replyTo.content}
+                        Réponse à <strong className="text-slate-900">{replyTo.is_mine ? "vous-même" : replyTo.author.display_name}</strong> : {replyTo.content || replyTo.attachments[0]?.name}
                     </span>
                     <button type="button" onClick={onCancelReply} aria-label="Annuler la réponse" className="touch-target text-slate-500 hover:text-slate-800">
                         <X className="size-3.5" aria-hidden="true" />
                     </button>
                 </div>
             )}
+            {files.length > 0 && (
+                <ul aria-label="Fichiers à envoyer" className="mb-2 flex flex-wrap gap-2">
+                    {files.map((file, i) => (
+                        <li key={`${file.name}-${i}`} className="flex max-w-full items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs">
+                            <Paperclip className="size-3.5 shrink-0 text-blue-700" aria-hidden="true" />
+                            <span className="truncate text-slate-900">{file.name}</span>
+                            <button type="button" onClick={() => { onFiles(files.filter((_, at) => at !== i)); setProblem(null); }} aria-label={`Retirer ${file.name}`} className="touch-target text-slate-500 hover:text-slate-800">
+                                <X className="size-3" aria-hidden="true" />
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            {problem && <p role="alert" className="mb-2 text-xs wrap-anywhere text-rose-700">{problem}</p>}
             <form onSubmit={(e) => { e.preventDefault(); submit(); }}
                 className="relative flex items-end gap-2 rounded-xl border border-slate-200 bg-slate-100 p-2 focus-within:border-blue-500">
+                {canAttach && (
+                    <>
+                        <button type="button" onClick={() => picker.current?.click()} title={`Joindre des fichiers (${MAX_FILES} au plus, ${MAX_FILE_MB} Mo chacun)`} aria-label="Joindre des fichiers"
+                            className="rounded-lg p-2.5 text-slate-500 hover:bg-slate-200/70">
+                            <Paperclip className="size-4" aria-hidden="true" />
+                        </button>
+                        <input ref={picker} type="file" multiple accept={ACCEPT} hidden aria-label="Fichiers à joindre"
+                            onChange={(e) => { add([...(e.target.files ?? [])]); e.target.value = ""; }} />
+                    </>
+                )}
                 <textarea ref={input} rows={1} value={draft} maxLength={MAX_LENGTH} autoFocus={Boolean(replyTo)}
                     onChange={(e) => onDraft(e.target.value)}
+                    onPaste={(e) => {
+                        // Capture d'écran collée : jointe comme un fichier.
+                        const pasted = [...e.clipboardData.files];
+                        if (canAttach && pasted.length > 0) { e.preventDefault(); add(pasted); }
+                    }}
                     onKeyDown={(e) => {
                         // `isComposing` : Entrée valide un accent ou un mot suggéré, elle n'envoie pas.
                         if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); }
@@ -74,7 +117,7 @@ export function Composer({ name, draft, onDraft, replyTo, onCancelReply, onSend 
                         </div>
                     )}
                 </div>
-                <button type="submit" disabled={!draft.trim()} aria-label="Envoyer le message"
+                <button type="submit" disabled={!ready} aria-label="Envoyer le message"
                     className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-blue-700 px-3.5 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-blue-800 disabled:cursor-default disabled:opacity-50">
                     <Send className="size-3.5" aria-hidden="true" /><span className="hidden sm:inline">Envoyer</span>
                 </button>

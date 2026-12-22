@@ -2,7 +2,7 @@ import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 
 import { nextPageNumber } from "@/lib/api/query-pages";
 
-import { getConversation, getUnread, listConversations, listMessages } from "./services/messaging-service";
+import { getConversation, getUnread, listContacts, listConversations, listMessages, listPins } from "./services/messaging-service";
 
 /** Actualisation régulière en attendant le temps réel (phase 5) ; suspendue quand l'onglet est caché. */
 export const POLL = { thread: 4_000, list: 10_000, badge: 30_000 } as const;
@@ -14,6 +14,8 @@ export const messagingKeys = {
     detail: (id: string) => [...messagingKeys.all, "detail", id] as const,
     messages: (id: string) => [...messagingKeys.all, "messages", id] as const,
     changes: (id: string) => [...messagingKeys.all, "changes", id] as const,
+    pins: (id: string) => [...messagingKeys.all, "pins", id] as const,
+    contacts: (search: string) => [...messagingKeys.all, "contacts", search] as const,
     unread: () => [...messagingKeys.all, "unread"] as const,
 };
 
@@ -44,6 +46,24 @@ export function messagesQuery(id: string) {
         initialPageParam: null as string | null,
         getNextPageParam: (page) => page.next ?? null,
         staleTime: 0,
+    });
+}
+
+export function pinsQuery(id: string) {
+    return queryOptions({
+        queryKey: messagingKeys.pins(id),
+        queryFn: ({ signal }) => listPins(id, signal),
+        refetchInterval: POLL.list,
+        staleTime: 0,
+    });
+}
+
+export function contactsQuery(search: string) {
+    return infiniteQueryOptions({
+        queryKey: messagingKeys.contacts(search),
+        queryFn: ({ pageParam, signal }) => listContacts(search, pageParam, signal),
+        initialPageParam: 1,
+        getNextPageParam: nextPageNumber,
     });
 }
 

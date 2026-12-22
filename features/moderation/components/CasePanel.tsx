@@ -9,6 +9,7 @@ import { ErrorBanner, Select, Textarea } from "@/components/forms/fields";
 import { Card } from "@/components/shared/Card";
 import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { Skeleton } from "@/components/shared/skeletons";
+import { Attachments } from "@/features/messaging/components/Attachments";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
@@ -72,6 +73,7 @@ export function CasePanel({ id, onBack }: { id: string; onBack: () => void }) {
                 <p className="mt-2 max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-relaxed break-words whitespace-pre-line text-slate-800">
                     {item.excerpt || item.title || "Aucun texte : ouvrez le contenu pour l'examiner."}
                 </p>
+                {item.attachments.length > 0 && <Attachments items={item.attachments} />}
                 {!item.target_exists && <p className="mt-1.5 text-xs text-slate-500">Ce contenu a été supprimé depuis.</p>}
             </div>
 

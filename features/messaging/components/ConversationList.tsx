@@ -2,24 +2,32 @@
 
 import { useState } from "react";
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
-import { Pin, Plus, Search, X } from "lucide-react";
+import { Pin, Plus, Search, Users, X } from "lucide-react";
 
 import { Skeleton } from "@/components/shared/skeletons";
 import { badgeLabel } from "@/features/notifications/constants";
-import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage } from "@/lib/api/errors";
 import { flattenPages } from "@/lib/api/query-pages";
 
 import { conversationsQuery } from "../queries";
 import { shortDate } from "../thread";
 import type { Conversation, MessagePreview } from "../types";
+import { ConversationAvatar, titleOf } from "./ConversationAvatar";
 import { useSettled } from "./NewConversationDialog";
 
-const NOTES = { deleted: "Message supprimé", hidden: "Message masqué par la modération" } as const;
+const NOTES = { deleted: "Message supprimé", hidden: "Message masqué par la modération", blocked: "Message d'un membre bloqué" } as const;
 
 /** Texte d'un aperçu, y compris quand le message n'est plus lisible. */
 export function previewText(message: MessagePreview): string {
     return message.status === "active" ? message.excerpt : NOTES[message.status];
+}
+
+/** Dernière ligne d'une conversation : qui parle, puis l'aperçu. */
+function lastLine({ kind, last_message: last }: Conversation): string {
+    if (!last) return "";
+    if (last.kind === "event") return `${last.author_name} ${last.excerpt}`;
+    const speaker = last.is_mine ? "Vous : " : kind === "group" ? `${last.author_name.split(" ")[0]} : ` : "";
+    return speaker + previewText(last);
 }
 
 export interface ConversationActions {
@@ -28,10 +36,11 @@ export interface ConversationActions {
 }
 
 /** Colonne de gauche : mes conversations, épinglées puis récentes. */
-export function ConversationList({ activeId, onSelect, onNew, onPin, onHide, className = "" }: ConversationActions & {
+export function ConversationList({ activeId, onSelect, onNew, onNewGroup, onPin, onHide, className = "" }: ConversationActions & {
     activeId: string | null;
     onSelect: (id: string) => void;
     onNew: () => void;
+    onNewGroup: () => void;
     className?: string;
 }) {
     const [search, setSearch] = useState("");
@@ -57,10 +66,16 @@ export function ConversationList({ activeId, onSelect, onNew, onPin, onHide, cla
             <div className="border-b border-slate-200 p-3">
                 <div className="flex items-center justify-between gap-2">
                     <h2 className="font-display text-sm font-bold text-slate-900">Messages privés</h2>
-                    <button type="button" onClick={onNew} title="Nouveau message" aria-label="Nouveau message"
-                        className="touch-target rounded-md p-1.5 text-slate-700 hover:bg-slate-200/70">
-                        <Plus className="size-4" aria-hidden="true" />
-                    </button>
+                    <span className="flex items-center gap-1 pointer-coarse:gap-3">
+                        <button type="button" onClick={onNew} title="Nouveau message" aria-label="Nouveau message"
+                            className="touch-target rounded-md p-1.5 text-slate-700 hover:bg-slate-200/70">
+                            <Plus className="size-4" aria-hidden="true" />
+                        </button>
+                        <button type="button" onClick={onNewGroup} title="Créer un groupe" aria-label="Créer un groupe"
+                            className="touch-target rounded-md p-1.5 text-slate-700 hover:bg-slate-200/70">
+                            <Users className="size-4" aria-hidden="true" />
+                        </button>
+                    </span>
                 </div>
                 <div className="relative mt-2.5">
                     <Search className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-slate-500" aria-hidden="true" />
@@ -102,13 +117,13 @@ export function ConversationList({ activeId, onSelect, onNew, onPin, onHide, cla
 function Row({ conversation, active, onSelect, onPin, onHide }: ConversationActions & {
     conversation: Conversation; active: boolean; onSelect: (id: string) => void;
 }) {
-    const { other, last_message: last, unread_count: unread, is_pinned: pinned } = conversation;
-    const name = other?.display_name ?? "Compte supprimé";
+    const { unread_count: unread, is_pinned: pinned } = conversation;
+    const name = titleOf(conversation);
     return (
         <li className={`group relative rounded-lg transition-colors ${active ? "bg-blue-50" : "hover:bg-slate-100"}`}>
             <button type="button" onClick={() => onSelect(conversation.id)} aria-current={active ? "true" : undefined}
                 className="flex w-full min-w-0 items-center gap-2.5 rounded-lg px-2 py-2 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-700">
-                <ProfileAvatar name={name} src={other?.avatar} />
+                <ConversationAvatar conversation={conversation} />
                 <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
                         <span className={`truncate text-sm ${unread ? "font-bold" : "font-semibold"} ${active ? "text-blue-800" : "text-slate-900"}`}>{name}</span>
@@ -118,7 +133,7 @@ function Row({ conversation, active, onSelect, onPin, onHide }: ConversationActi
                     </span>
                     <span className="mt-0.5 flex items-center justify-between gap-2">
                         <span className={`truncate text-xs ${unread ? "font-semibold text-slate-900" : "text-slate-500"}`}>
-                            {last ? `${last.is_mine ? "Vous : " : ""}${previewText(last)}` : ""}
+                            {lastLine(conversation)}
                         </span>
                         {unread > 0 && (
                             <span className="shrink-0 rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] leading-none font-bold text-white tabular-nums">

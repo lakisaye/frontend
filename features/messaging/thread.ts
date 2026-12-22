@@ -19,6 +19,9 @@ export function mergeMessages(thread: Message[], incoming: readonly Message[], h
 
 /** Même aperçu que le serveur : une ligne, 160 caractères ; rien si le message n'est plus lisible. */
 function excerptOf(message: Message): string {
+    if (message.status !== "active") return "";
+    const files = message.attachments;
+    if (!message.content && files.length > 0) return files.length > 1 ? `${files.length} fichiers joints` : `Fichier joint : ${files[0].name}`;
     const text = message.content.split(/\s+/).filter(Boolean).join(" ");
     return text.length <= 160 ? text : `${text.slice(0, 159).trimEnd()}…`;
 }
@@ -35,7 +38,7 @@ const GROUP_WINDOW = 5 * 60_000;
 
 /** Même auteur à moins de 5 minutes, même jour : on ne répète ni la photo ni le nom. */
 export function followsPrevious(message: Message, previous: Message | undefined): boolean {
-    return Boolean(previous) && previous!.author.id === message.author.id && !message.reply_to
+    return Boolean(previous) && message.kind === "text" && previous!.kind === "text" && previous!.author.id === message.author.id && !message.reply_to
         && time(message) - time(previous!) < GROUP_WINDOW && sameDay(message.created_at, previous!.created_at);
 }
 

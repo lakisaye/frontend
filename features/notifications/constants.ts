@@ -26,6 +26,7 @@ export const CATEGORY_META: Record<NotificationCategory, { label: string; hint: 
 /** Pastille posée sur l'avatar : icône et couleur du type de notification. */
 export const KIND_META: Record<NotificationKind, { Icon: LucideIcon; color: string }> = {
     follow: { Icon: UserPlus, color: "bg-emerald-500" },
+    group_added: { Icon: Users, color: "bg-blue-600" },
     post_like: { Icon: Heart, color: "bg-rose-500" },
     post_comment: { Icon: MessageCircle, color: "bg-blue-600" },
     mention: { Icon: AtSign, color: "bg-indigo-600" },

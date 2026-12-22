@@ -114,8 +114,20 @@ test("un message non envoyé est gardé et peut être renvoyé", async () => {
 test("nouveau message, épingler, retirer de la liste", async () => {
     await ada.goto("/echanges");
     await ada.getByRole("button", { name: "Nouveau message" }).first().click();
-    await ada.getByRole("searchbox", { name: "Rechercher un membre" }).fill(BOB);
-    await ada.getByRole("dialog").getByRole("button", { name: new RegExp(BOB) }).click();
+    const field = ada.getByRole("combobox", { name: "Rechercher un membre" });
+    await field.click();
+    await expect(ada.getByRole("option")).toHaveCount(0); // rien avant la saisie
+    await shot(ada, "msg-6-nouveau");
+    await field.pressSequentially("introuvable-zzz");
+    await expect(ada.getByText("Aucun membre trouvé.")).toBeVisible();
+    await field.fill(BOB);
+    await expect(ada.getByRole("option", { name: new RegExp(BOB) })).toBeVisible();
+    await shot(ada, "msg-7-suggestions");
+    await ada.setViewportSize({ width: 320, height: 720 });
+    await expect(ada.getByRole("option", { name: new RegExp(BOB) })).toBeInViewport({ ratio: 1 });
+    await shot(ada, "msg-8-suggestions-mobile");
+    await ada.setViewportSize({ width: 1280, height: 720 });
+    await ada.getByRole("option", { name: new RegExp(BOB) }).click();
     await expect(row(ada, "Message fragile")).toBeVisible(); // la même conversation
     await ada.getByRole("button", { name: "Options de la conversation" }).click();
     await ada.getByRole("menuitem", { name: "Épingler" }).click();

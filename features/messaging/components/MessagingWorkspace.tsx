@@ -13,17 +13,18 @@ import { conversationQuery, messagingKeys, unreadQuery } from "../queries";
 import { hideConversation, pinConversation } from "../services/messaging-service";
 import type { Conversation } from "../types";
 import { ConversationList } from "./ConversationList";
+import { CreateGroupDrawer } from "./GroupDialogs";
 import { NewConversationDialog } from "./NewConversationDialog";
 import { Thread, ThreadHeader, ThreadSkeleton } from "./Thread";
 
 /**
- * Échanges (/echanges, ?c=<conversation>) : messages privés. Petit écran : la liste, puis la conversation.
+ * Échanges (/echanges, ?c=<conversation>) : messages privés et petits groupes. Petit écran : la liste, puis la conversation.
  * Les salons des collectifs prendront place dans la barre de gauche.
  */
 export function MessagingWorkspace() {
     const activeId = useSearchParams().get("c");
     const queryClient = useQueryClient();
-    const [creating, setCreating] = useState(false);
+    const [creating, setCreating] = useState<"message" | "group" | null>(null);
     // Brouillons gardés en passant d'une conversation à l'autre, jamais enregistrés sur l'appareil.
     const [drafts, setDrafts] = useState<Record<string, string>>({});
     const detail = useQuery({ ...conversationQuery(activeId ?? ""), enabled: activeId !== null });
@@ -57,12 +58,12 @@ export function MessagingWorkspace() {
     return (
         <div className="flex h-[calc(100dvh-4rem-1px-var(--mobile-nav-h,0px))] w-full overflow-hidden bg-white text-slate-900">
             <Rail onHome={() => open(null)} />
-            <ConversationList activeId={activeId} onSelect={open} onNew={() => setCreating(true)} onPin={(c) => void pin(c)} onHide={(c) => void hide(c)}
+            <ConversationList activeId={activeId} onSelect={open} onNew={() => setCreating("message")} onNewGroup={() => setCreating("group")} onPin={(c) => void pin(c)} onHide={(c) => void hide(c)}
                 className={`w-full md:flex md:w-72 ${activeId ? "hidden" : "flex"}`} />
             <main className={`h-full min-w-0 flex-1 md:flex ${activeId ? "flex" : "hidden"}`}>
                 {!activeId ? (
                     <Notice title="Vos messages privés" text="Choisissez une conversation, ou écrivez à un membre.">
-                        <button type="button" onClick={() => setCreating(true)} className="mt-4 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">Nouveau message</button>
+                        <button type="button" onClick={() => setCreating("message")} className="mt-4 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">Nouveau message</button>
                     </Notice>
                 ) : detail.data && !gone ? (
                     <Thread key={activeId} conversation={detail.data} draft={drafts[activeId] ?? ""}
@@ -80,7 +81,8 @@ export function MessagingWorkspace() {
                     </section>
                 )}
             </main>
-            {creating && <NewConversationDialog onClose={() => setCreating(false)} onOpen={(id) => { setCreating(false); open(id); }} />}
+            {creating === "message" && <NewConversationDialog onClose={() => setCreating(null)} onOpen={(id) => { setCreating(null); open(id); }} />}
+            <CreateGroupDrawer open={creating === "group"} onClose={() => setCreating(null)} onOpen={(id) => { setCreating(null); open(id); }} />
         </div>
     );
 }

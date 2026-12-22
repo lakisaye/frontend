@@ -3,7 +3,7 @@ import { api } from "@/lib/api/client";
 import { withQuery } from "@/lib/api/query";
 import type { Paginated } from "@/lib/api/types";
 
-import type { Conversation, ConversationDetail, Message, MessageChanges, Unread } from "../types";
+import type { Conversation, ConversationDetail, Correspondent, GroupInput, Message, MessageChanges, Unread } from "../types";
 
 const BASE = "/api/v1/messaging";
 const conversation = (id: string) => `${BASE}/conversations/${id}`;
@@ -45,8 +45,52 @@ export function getChanges(id: string, since: string, signal?: AbortSignal) {
     return api.get<MessageChanges>(withQuery(`${conversation(id)}/changes/`, { since }), { signal });
 }
 
-export function sendMessage(id: string, content: string, replyTo: string | null) {
-    return api.post<Message>(`${conversation(id)}/messages/`, { content, reply_to: replyTo });
+export function sendMessage(id: string, content: string, replyTo: string | null, files: File[] = []) {
+    const url = `${conversation(id)}/messages/`;
+    if (files.length === 0) return api.post<Message>(url, { content, reply_to: replyTo });
+    const form = new FormData();
+    form.append("content", content);
+    if (replyTo) form.append("reply_to", replyTo);
+    for (const file of files) form.append("files", file);
+    return api.post<Message>(url, form);
+}
+
+/** Ajoute ma réaction, ou la retire si elle y est déjà. */
+export function toggleReaction(id: string, emoji: string) {
+    return api.post<Message>(`${BASE}/messages/${id}/reactions/`, { emoji });
+}
+
+export function setMessagePinned(id: string, pinned: boolean) {
+    const url = `${BASE}/messages/${id}/pin/`;
+    return pinned ? api.put<Message>(url) : api.delete<Message>(url);
+}
+
+export function listPins(id: string, signal?: AbortSignal) {
+    return api.get<Message[]>(`${conversation(id)}/pins/`, { signal });
+}
+
+// --- Groupes ---
+
+/** Membres que je peux ajouter à un groupe : ils me suivent ou m'ont déjà écrit. */
+export function listContacts(search: string, page: number, signal?: AbortSignal) {
+    return api.get<Paginated<Correspondent>>(withQuery(`${BASE}/contacts/`, { search: search.trim() || undefined, page }), { signal });
+}
+
+export function createGroup(input: GroupInput & { usernames: string[] }) {
+    return api.post<ConversationDetail>(`${BASE}/groups/`, input);
+}
+
+export function updateGroup(id: string, input: GroupInput) {
+    return api.put<ConversationDetail>(`${BASE}/groups/${id}/`, input);
+}
+
+export function addGroupMembers(id: string, usernames: string[]) {
+    return api.post<ConversationDetail>(`${BASE}/groups/${id}/members/`, { usernames });
+}
+
+/** Retire une personne ; avec mon propre nom, je quitte le groupe. */
+export function removeGroupMember(id: string, username: string) {
+    return api.delete(`${BASE}/groups/${id}/members/${encodeURIComponent(username)}/`);
 }
 
 export function editMessage(id: string, content: string) {

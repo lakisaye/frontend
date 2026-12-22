@@ -7,7 +7,9 @@ import { getErrorMessage, isApiError } from "@/lib/api/errors";
 import { editPages, flattenPages } from "@/lib/api/query-pages";
 
 import { messagesQuery, messagingKeys, POLL } from "./queries";
-import { deleteMessage, editMessage, getChanges, markConversationRead, sendMessage } from "./services/messaging-service";
+import {
+    deleteMessage, editMessage, getChanges, markConversationRead, sendMessage, setMessagePinned, toggleReaction,
+} from "./services/messaging-service";
 import { mergeMessages } from "./thread";
 import type { ConversationDetail, Message, PendingMessage } from "./types";
 
@@ -65,7 +67,7 @@ export function useThread(conversation: ConversationDetail) {
     const deliver = useCallback((item: PendingMessage) => {
         queue.current = queue.current.then(async () => {
             try {
-                const sent = await sendMessage(id, item.content, item.replyTo?.id ?? null);
+                const sent = await sendMessage(id, item.content, item.replyTo?.id ?? null, item.files);
                 change((thread, hasOlder) => mergeMessages(thread, [sent], hasOlder));
                 setPending((items) => items.filter((other) => other.key !== item.key));
             } catch (error) {
@@ -75,8 +77,8 @@ export function useThread(conversation: ConversationDetail) {
         });
     }, [id, change, refreshAround]);
 
-    const send = (content: string, replyTo: Message | null) => {
-        const item: PendingMessage = { key: `${Date.now()}-${Math.random()}`, content, replyTo };
+    const send = (content: string, replyTo: Message | null, files: File[]) => {
+        const item: PendingMessage = { key: `${Date.now()}-${Math.random()}`, content, replyTo, files };
         setPending((items) => [...items, item]);
         deliver(item);
     };
@@ -94,8 +96,18 @@ export function useThread(conversation: ConversationDetail) {
     };
     const remove = async (message: Message) => {
         await deleteMessage(message.id);
-        change((thread, hasOlder) => mergeMessages(thread, [{ ...message, status: "deleted", content: "" }], hasOlder));
+        change((thread, hasOlder) => mergeMessages(thread, [{ ...message, status: "deleted", content: "", attachments: [], reactions: [], is_pinned: false }], hasOlder));
         refreshAround();
+        void queryClient.invalidateQueries({ queryKey: messagingKeys.pins(id) });
+    };
+    const react = async (message: Message, emoji: string) => {
+        const updated = await toggleReaction(message.id, emoji);
+        change((thread, hasOlder) => mergeMessages(thread, [updated], hasOlder));
+    };
+    const pin = async (message: Message, pinned: boolean) => {
+        const updated = await setMessagePinned(message.id, pinned);
+        change((thread, hasOlder) => mergeMessages(thread, [updated], hasOlder));
+        void queryClient.invalidateQueries({ queryKey: messagingKeys.pins(id) });
     };
 
     // Lu jusqu'au dernier message affiché, une seule fois par message.
@@ -109,5 +121,5 @@ export function useThread(conversation: ConversationDetail) {
         }, () => { lastRead.current = null; });
     }, [id, queryClient]);
 
-    return { history, messages, pending, send, retry, discard, edit, remove, markRead };
+    return { history, messages, pending, send, retry, discard, edit, remove, react, pin, markRead };
 }

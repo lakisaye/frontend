@@ -7,12 +7,17 @@ export type Message = Schemas["Message"];
 export type MessageChanges = Schemas["MessageChanges"];
 export type MessagePreview = Schemas["MessagePreview"];
 export type Unread = Schemas["Unread"];
+export type GroupMember = Schemas["GroupMember"];
+export type GroupTone = Schemas["GroupToneEnum"];
+export type MessageAttachment = Schemas["MessageAttachment"];
+export interface GroupInput { name: string; tone: GroupTone }
 
 /** Message écrit ici mais pas encore confirmé par le serveur. */
 export interface PendingMessage {
     key: string;
     content: string;
     replyTo: Message | null;
+    files: File[];
     /** Raison de l'échec ; absent pendant l'envoi. */
     error?: string;
 }

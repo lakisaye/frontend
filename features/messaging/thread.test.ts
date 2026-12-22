@@ -4,7 +4,7 @@ import { dayLabel, followsPrevious, mergeMessages, splitLinks } from "./thread";
 import type { Message } from "./types";
 
 const message = (id: string, minute: number, extra: Partial<Message> = {}) => ({
-    id, content: id, status: "active", is_mine: false, edited_at: null, reply_to: null, author: { id: "ada" },
+    id, content: id, kind: "text", status: "active", attachments: [], reactions: [], is_mine: false, edited_at: null, reply_to: null, author: { id: "ada" },
     created_at: new Date(2026, 11, 22, 10, minute).toISOString(), ...extra,
 }) as Message;
 const ids = (thread: Message[]) => thread.map((m) => m.id);
@@ -44,6 +44,7 @@ it("regroupe les messages rapprochés d'un même auteur", () => {
     expect(followsPrevious(message("b", 9), first)).toBe(false);
     expect(followsPrevious(message("b", 2, { author: { id: "bob" } as Message["author"] }), first)).toBe(false);
     expect(followsPrevious(first, undefined)).toBe(false);
+    expect(followsPrevious(message("b", 2), message("a", 1, { kind: "event" }))).toBe(false);
 });
 
 it("nomme les jours", () => {
