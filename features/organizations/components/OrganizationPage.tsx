@@ -6,6 +6,8 @@ import { Building, Calendar, ExternalLink, Globe, MapPin, Users } from "lucide-r
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Hint } from "@/components/shared/Hint";
+import { ShareButton } from "@/components/shared/ShareButton";
+import { excerpt } from "@/lib/seo/text";
 import { OrganizationApis } from "@/features/apis/components/OrganizationApis";
 import { ProfileAvatar } from "@/features/profiles";
 
@@ -99,7 +101,11 @@ function OrganizationContent({ organization, members, onSaved, reload }: {
                             </div>
                         </div>
                     </div>
-                    <ViewerActions organization={organization} onChanged={reload} onEdit={() => setEditing(true)} />
+                    <div className="flex flex-wrap items-start gap-2 sm:justify-end">
+                        <ShareButton url={`/organizations/${organization.slug}`} title={organization.name}
+                            text={excerpt(organization.tagline || organization.description, 120) || undefined} className="px-4 py-2" />
+                        <ViewerActions organization={organization} onChanged={reload} onEdit={() => setEditing(true)} />
+                    </div>
                 </div>
             </header>
 

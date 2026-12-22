@@ -14,6 +14,8 @@ import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage } from "@/lib/api/errors";
 import { loadStatus } from "@/lib/api/query-status";
 import { DetailSkeleton, Skeleton } from "@/components/shared/skeletons";
+import { ShareButton } from "@/components/shared/ShareButton";
+import { excerpt } from "@/lib/seo/text";
 import { LOGIN_ROUTE } from "@/lib/auth/redirect";
 
 import { COVER_THEMES, PROJECT_STATUSES, plural, projectHref } from "../constants";
@@ -139,6 +141,9 @@ export function ProjectPage({ slug }: { slug: string }) {
                     <div className="flex flex-wrap items-center gap-2">
                         <StarButton banner project={project} onChange={(next) => setProject((p) => p && { ...p, ...next })} />
                         <FollowProjectButton project={project} onChange={(next) => setProject((p) => p && { ...p, ...next })} />
+                        <ShareButton url={projectHref(project.slug)} title={`${project.name} — projet de ${project.owner.display_name}`}
+                            text={excerpt(project.description, 120) || undefined}
+                            className="border-0 bg-white/15 px-3.5 py-2 text-white hover:bg-white/25" />
                     </div>
                 </div>
 

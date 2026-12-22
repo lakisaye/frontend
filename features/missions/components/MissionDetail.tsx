@@ -13,6 +13,8 @@ import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { useLoginGuard } from "@/features/apis/components/shared";
 import { formatDate } from "@/features/opportunities/constants";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
+import { useShare } from "@/lib/hooks/use-share";
+import { excerpt, joinParts } from "@/lib/seo/text";
 
 import {
     MISSION_STATUS, MODE_EXPLANATION, PROPOSAL_BADGE, deadlineLabel, formatAmount, formatCompensation, missionSkills,
@@ -108,7 +110,7 @@ function MissionView({ mission }: { mission: Mission }) {
     const [proposing, setProposing] = useState(false);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [copied, setCopied] = useState(false);
+    const { share: shareLink, copied } = useShare();
     const status = MISSION_STATUS[mission.status];
     const skills = missionSkills(mission);
     const editable = mission.status === "draft" || mission.status === "open";
@@ -166,7 +168,11 @@ function MissionView({ mission }: { mission: Mission }) {
         }
     };
 
-    const share = () => navigator.clipboard?.writeText(window.location.href).then(() => setCopied(true), () => undefined);
+    const share = () => void shareLink({
+        url: `/opportunites/missions/${mission.id}`,
+        title: joinParts(mission.title, mission.publisher?.name),
+        text: excerpt(mission.summary, 120) || undefined,
+    });
 
     return (
         <OpportunitiesShell activeSection="missions">

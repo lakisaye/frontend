@@ -14,6 +14,8 @@ import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { useLoginGuard } from "@/features/apis/components/shared";
 import { OrganizationLogo } from "@/features/organizations/components/OrganizationLogo";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
+import { useShare } from "@/lib/hooks/use-share";
+import { excerpt, joinParts } from "@/lib/seo/text";
 
 import { JOB_STATUS_LABELS, STAGE_BADGE, formatDate, formatSalary } from "../constants";
 import { useToggleSave } from "../hooks";
@@ -67,7 +69,7 @@ export function JobDetail({ id }: { id: string }) {
     const { toggle, error: saveError } = useToggleSave();
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [copied, setCopied] = useState(false);
+    const { share: shareLink, copied } = useShare();
     const [applying, setApplying] = useState(false);
     const requireLogin = useLoginGuard();
     const job = query.data;
@@ -133,9 +135,11 @@ export function JobDetail({ id }: { id: string }) {
         }
     };
 
-    const share = () => {
-        navigator.clipboard?.writeText(window.location.href).then(() => setCopied(true), () => undefined);
-    };
+    const share = () => void shareLink({
+        url: `/opportunites/emplois/${job.id}`,
+        title: joinParts(job.title, job.organization?.name),
+        text: excerpt(job.summary, 120) || undefined,
+    });
 
     const documents = [
         job.require_cv && "Curriculum vitae (CV)",

@@ -1,10 +1,16 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
+import { projectMetadata } from "@/lib/seo/pages";
+
 import { ProjectPage } from "@/features/projects";
 import { DetailSkeleton } from "@/components/shared/skeletons";
 
-export const metadata: Metadata = { title: "Projet · Lakisaye" };
+/** Carte de lien (WhatsApp, LinkedIn, X…) construite depuis le contenu public. */
+export async function generateMetadata(props: PageProps<"/projects/[slug]">): Promise<Metadata> {
+  const { slug } = await props.params;
+  return projectMetadata(slug);
+}
 
 /** Fiche d'un projet (/projects/[slug]) : journal, liens de test, aperçus, testeurs. */
 export default function ProjectRoute(props: PageProps<"/projects/[slug]">) {

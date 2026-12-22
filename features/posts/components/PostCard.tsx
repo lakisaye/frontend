@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
-    ArrowUpRight, Bookmark, Check, Code2, ExternalLink, FolderGit2, Heart, Link2, Lock, MessageSquare, MoreHorizontal, Pencil, Trash2,
+    ArrowUpRight, Bookmark, Check, Code2, ExternalLink, FolderGit2, Heart, Lock, Share2, MessageSquare, MoreHorizontal, Pencil, Trash2,
 } from "lucide-react";
 
 import { CodeSnippet } from "@/components/shared/CodeSnippet";
@@ -16,6 +16,8 @@ import { ProfileAvatar } from "@/features/profiles";
 import { LOGIN_ROUTE } from "@/lib/auth/redirect";
 import { getErrorMessage } from "@/lib/api/errors";
 import { useOptimisticToggle } from "@/lib/hooks/use-optimistic-toggle";
+import { useShare } from "@/lib/hooks/use-share";
+import { excerpt } from "@/lib/seo/text";
 import { useRouter } from "next/navigation";
 
 import { POST_KINDS, PROJECT_ENTRY_STYLES, timeAgo } from "../constants";
@@ -56,7 +58,7 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
     const router = useRouter();
     const { status } = useSession();
     const [commentsOpen, setCommentsOpen] = useState(defaultCommentsOpen);
-    const [copied, setCopied] = useState(false);
+    const { share, copied } = useShare();
     const [editing, setEditing] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const confirm = useConfirm();
@@ -87,11 +89,11 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
         void (field === "liked" ? commitLike : commitSave)(on, post);
     };
 
-    const copyLink = () => {
-        void navigator.clipboard?.writeText(new URL(permalink, window.location.origin).toString()).catch(() => {});
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-    };
+    const sharePost = () => void share({
+        url: permalink,
+        title: `Publication de ${post.author.display_name}`,
+        text: excerpt(post.content || post.link_title || entry?.title || post.api?.tagline || post.code_filename, 120) || undefined,
+    });
 
     const remove = async () => {
         const ok = await confirm({
@@ -218,8 +220,8 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
                         <MessageSquare className="size-4" aria-hidden="true" />
                         <span>{post.comments_count} Commentaire{post.comments_count > 1 ? "s" : ""}</span>
                     </CollapsibleTrigger>
-                    <button type="button" onClick={copyLink} className="inline-flex items-center gap-1.5 transition-colors hover:text-slate-900">
-                        {copied ? <Check className="size-4 text-emerald-600" aria-hidden="true" /> : <Link2 className="size-4" aria-hidden="true" />}
+                    <button type="button" onClick={sharePost} aria-label="Partager la publication" className="inline-flex items-center gap-1.5 transition-colors hover:text-slate-900">
+                        {copied ? <Check className="size-4 text-emerald-600" aria-hidden="true" /> : <Share2 className="size-4" aria-hidden="true" />}
                         <span>{copied ? "Lien copié" : "Partager"}</span>
                     </button>
                 </div>

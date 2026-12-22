@@ -1,11 +1,14 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
+import { organizationMetadata } from "@/lib/seo/pages";
+
 import { OrganizationPage, OrganizationSkeleton } from "@/features/organizations";
 
+/** Carte de lien (WhatsApp, LinkedIn, X…) construite depuis le contenu public. */
 export async function generateMetadata(props: PageProps<"/organizations/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
-  return { title: `@${decodeURIComponent(slug)} · Organisations · Lakisaye` };
+  return organizationMetadata(decodeURIComponent(slug));
 }
 
 /** Page publique d'une organisation (/organizations/[slug]). */

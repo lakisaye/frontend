@@ -9,6 +9,8 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { getErrorMessage } from "@/lib/api/errors";
+import { useShare } from "@/lib/hooks/use-share";
+import { excerpt } from "@/lib/seo/text";
 import { loadStatus } from "@/lib/api/query-status";
 
 import { formatRating, plural, pricingClass, statusMeta } from "../constants";
@@ -49,7 +51,8 @@ export function ApiPage({ slug }: { slug: string }) {
             (typeof next === "function" ? next(current ?? null) : next) ?? undefined);
     const [tab, setTab] = useState<Tab>(() => (typeof window !== "undefined" ? tabFromHash() : "overview"));
     const [collecting, setCollecting] = useState(false);
-    const [copied, setCopied] = useState<"url" | "share" | null>(null);
+    const [copied, setCopied] = useState<"url" | null>(null);
+    const { share, copied: shared } = useShare();
     const requireLogin = useLoginGuard();
 
     useEffect(() => {
@@ -61,7 +64,7 @@ export function ApiPage({ slug }: { slug: string }) {
     // Après une modification (endpoint, avis, version…), relecture en arrière-plan.
     const reload = () => void queryClient.invalidateQueries({ queryKey: apiKeys.detail(slug) });
     const openTab = (next: Tab) => { setTab(next); window.history.replaceState(null, "", HASHES[next]); };
-    const copy = (text: string, key: "url" | "share") => {
+    const copy = (text: string, key: "url") => {
         void navigator.clipboard?.writeText(text).then(() => { setCopied(key); setTimeout(() => setCopied(null), 1500); });
     };
 
@@ -157,10 +160,10 @@ export function ApiPage({ slug }: { slug: string }) {
                     <div className="flex shrink-0 flex-wrap items-center gap-2">
                         <FavoriteButton wide api={api} onChange={(next) => setApi({ ...api, ...next })} />
                         <CollectionButton wide name={api.name} onClick={() => { if (!requireLogin()) setCollecting(true); }} />
-                        <button type="button" onClick={() => copy(window.location.href.split("#")[0], "share")}
+                        <button type="button" onClick={() => void share({ url: `/apis/${api.slug}`, title: `${api.name} · API`, text: excerpt(api.tagline || api.description, 120) || undefined })}
                             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                            {copied === "share" ? <Check className="size-3.5 text-emerald-600" aria-hidden="true" /> : <Share2 className="size-3.5" aria-hidden="true" />}
-                            {copied === "share" ? "Lien copié" : "Partager"}
+                            {shared ? <Check className="size-3.5 text-emerald-600" aria-hidden="true" /> : <Share2 className="size-3.5" aria-hidden="true" />}
+                            {shared ? "Lien copié" : "Partager"}
                         </button>
                         {api.status !== "archived" && (
                             <Link href={`/explore/playground?api=${api.slug}`}

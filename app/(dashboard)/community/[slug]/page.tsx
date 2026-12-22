@@ -1,10 +1,16 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
+import { collectiveMetadata } from "@/lib/seo/pages";
+
 import { CollectivePage } from "@/features/collectives";
 import { DetailSkeleton } from "@/components/shared/skeletons";
 
-export const metadata: Metadata = { title: "Collectif · Lakisaye" };
+/** Carte de lien (WhatsApp, LinkedIn, X…) construite depuis le contenu public. */
+export async function generateMetadata(props: PageProps<"/community/[slug]">): Promise<Metadata> {
+  const { slug } = await props.params;
+  return collectiveMetadata(slug);
+}
 
 /** Page d'un collectif (/community/[slug]). */
 export default function CollectiveRoute(props: PageProps<"/community/[slug]">) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Check, Copy, FolderHeart, Globe, Lock, Pencil, Plus, Trash2, X } from "lucide-react";
+import { ArrowLeft, Check, FolderHeart, Globe, Lock, Pencil, Plus, Share2, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -11,6 +11,8 @@ import { ErrorBanner, Input, Textarea } from "@/components/forms/fields";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 import { loadStatus } from "@/lib/api/query-status";
+import { useShare } from "@/lib/hooks/use-share";
+import { excerpt } from "@/lib/seo/text";
 import { Skeleton } from "@/components/shared/skeletons";
 
 import { TONES, toneClass } from "../constants";
@@ -149,7 +151,7 @@ export function CollectionPage({ id }: { id: string }) {
     const state = loadStatus(query);
     const setCollection = (next: CollectionDetail) => queryClient.setQueryData(apiKeys.collection(id), next);
     const [editing, setEditing] = useState(false);
-    const [copied, setCopied] = useState(false);
+    const { share, copied } = useShare();
 
 
     if (state !== "ready" || !collection) {
@@ -198,10 +200,10 @@ export function CollectionPage({ id }: { id: string }) {
                     {collection.is_owner && (
                         <div className="flex flex-wrap gap-2">
                             {collection.is_shared && (
-                                <button type="button" onClick={() => void navigator.clipboard?.writeText(window.location.href).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); })}
+                                <button type="button" onClick={() => void share({ url: `/explore/collections/${collection.id}`, title: `Collection d'API · ${collection.name}`, text: excerpt(collection.description, 120) || undefined })}
                                     className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                                    {copied ? <Check className="size-3.5 text-emerald-600" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
-                                    {copied ? "Lien copié" : "Copier le lien"}
+                                    {copied ? <Check className="size-3.5 text-emerald-600" aria-hidden="true" /> : <Share2 className="size-3.5" aria-hidden="true" />}
+                                    {copied ? "Lien copié" : "Partager"}
                                 </button>
                             )}
                             <button type="button" onClick={() => setEditing(true)}

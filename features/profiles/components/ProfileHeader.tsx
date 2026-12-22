@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import { Check, Pencil, Share2 } from "lucide-react";
+
+import { useShare } from "@/lib/hooks/use-share";
+import { excerpt } from "@/lib/seo/text";
 
 import { BANNER_TONES } from "../constants";
 import type { Profile } from "../types";
@@ -17,21 +19,16 @@ export function ProfileHeader({ profile, onEdit, onChange }: {
     onEdit: () => void;
     onChange: (profile: Profile) => void;
 }) {
-    const [copied, setCopied] = useState(false);
+    const { share: shareLink, copied } = useShare();
     const name = profile.user.display_name;
     const tone = BANNER_TONES[profile.banner_tone ?? "blue"];
     const subtitle = [profile.headline, profile.company].filter(Boolean).join(" · ");
 
-    const share = async () => {
-        const url = `${window.location.origin}/profile/${profile.user.username}`;
-        try {
-            await navigator.clipboard.writeText(url);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-        } catch {
-            window.prompt("Copiez l'adresse du profil :", url);
-        }
-    };
+    const share = () => shareLink({
+        url: `/profile/${profile.user.username}`,
+        title: `${name} (@${profile.user.username})`,
+        text: excerpt(subtitle || profile.bio, 120) || undefined,
+    });
 
     return (
         <section aria-labelledby="profile-name" className="overflow-hidden surface p-4">

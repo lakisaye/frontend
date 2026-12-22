@@ -1,10 +1,16 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
+import { postMetadata } from "@/lib/seo/pages";
+
 import { PostPage } from "@/features/posts";
 import { NarrowSkeleton } from "@/components/shared/skeletons";
 
-export const metadata: Metadata = { title: "Publication · Lakisaye" };
+/** Carte de lien (WhatsApp, LinkedIn, X…) construite depuis le contenu public. */
+export async function generateMetadata(props: PageProps<"/posts/[id]">): Promise<Metadata> {
+  const { id } = await props.params;
+  return postMetadata(id);
+}
 
 /** Publication partagée (/posts/[id]) — lisible sans compte. */
 export default function SinglePostPage(props: PageProps<"/posts/[id]">) {

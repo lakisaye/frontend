@@ -1,5 +1,5 @@
 import React from "react";
-import type { Viewport } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import localFont from "next/font/local";
 import { cn } from "@/lib/utils";
@@ -9,6 +9,8 @@ import { MotionProvider } from "@/components/motion/MotionProvider";
 import { QueryProvider } from "@/components/shared/QueryProvider";
 import { ConfirmProvider } from "@/components/shared/ConfirmDialog";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { SITE_URL } from "@/lib/seo/metadata";
+import { SITE_NAME } from "@/lib/seo/text";
 
 // Polices hébergées dans app/fonts : aucune requête vers Google au build, en dev ni chez l'utilisateur.
 // Chaque `variable` remplace la variable du même nom du thème Tailwind (globals.css) :
@@ -43,10 +45,28 @@ export const viewport: Viewport = {
   themeColor: "#ffffff",
 };
 
-export const metadata = {
-  title: "Sangisa — Réseau social des développeurs & Catalogue d'API",
-  description:
-    "Plateforme sociale dédiée aux développeurs pour construire leur identité technique, partager leurs projets et exposer leurs API.",
+const SITE_TITLE = "Sangisa — Réseau social des développeurs & Catalogue d'API";
+const SITE_DESCRIPTION =
+  "Plateforme sociale dédiée aux développeurs pour construire leur identité technique, partager leurs projets et exposer leurs API.";
+
+/**
+ * Valeurs par défaut des cartes de lien. Les pages partageables (publication, profil, API, offre…)
+ * les remplacent par leur propre contenu : voir lib/seo/pages.ts.
+ */
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "fr_FR",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [{ url: "/sangisa.png", width: 1278, height: 1231, alt: SITE_NAME }],
+  },
+  twitter: { card: "summary", title: SITE_TITLE, description: SITE_DESCRIPTION, images: ["/sangisa.png"] },
 };
 
 /**

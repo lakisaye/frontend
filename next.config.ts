@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
   // deux sites différents). En local, BACKEND_URL est vide : on appelle Django directement.
   // `(.*)` garde la barre finale exigée par Django (`:path*` la perdrait).
   skipTrailingSlashRedirect: true,
+  // Robots d'aperçu de lien : ils lisent le <head> sans attendre le streaming, les métadonnées de
+  // partage doivent donc y être dès la réponse. Liste par défaut de Next, plus les messageries et
+  // réseaux qu'elle oublie (Telegram, Pinterest, Mastodon, Teams, Viber, Snapchat, Bluesky…).
+  htmlLimitedBots:
+    /[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight|TelegramBot|Pinterest|Mastodon|MicrosoftPreview|Teams|Viber|Snap URL Preview|Bluesky|Cardyb|Embedly|Iframely|Line\/|KakaoTalk|Zalo/i,
   async rewrites() {
     const backend = process.env.BACKEND_URL;
     if (!backend) return [];

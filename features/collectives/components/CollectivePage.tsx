@@ -12,6 +12,8 @@ import { QaBoard } from "@/features/qa";
 import { getErrorMessage } from "@/lib/api/errors";
 import { loadStatus } from "@/lib/api/query-status";
 import { DetailSkeleton } from "@/components/shared/skeletons";
+import { ShareButton } from "@/components/shared/ShareButton";
+import { excerpt } from "@/lib/seo/text";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { COVER_TONES, JOIN_MODES, plural } from "../constants";
@@ -106,7 +108,11 @@ export function CollectivePage({ slug }: { slug: string }) {
                                 </p>
                             </div>
                         </div>
-                        {!collective.is_archived && join}
+                        <div className="flex flex-wrap items-center gap-2">
+                            <ShareButton url={`/community/${collective.slug}`} title={`${collective.name} — collectif`}
+                                text={excerpt(collective.tagline || collective.description, 120) || undefined} className="px-4 py-2" />
+                            {!collective.is_archived && join}
+                        </div>
                     </div>
                     {collective.tagline && <p className="mt-4 max-w-3xl text-sm leading-relaxed text-slate-700">{collective.tagline}</p>}
                     <div className="mt-4">

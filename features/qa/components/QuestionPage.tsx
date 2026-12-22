@@ -17,6 +17,8 @@ import { getErrorMessage } from "@/lib/api/errors";
 import { loadStatus } from "@/lib/api/query-status";
 import { DetailSkeleton } from "@/components/shared/skeletons";
 import { Hint } from "@/components/shared/Hint";
+import { ShareButton } from "@/components/shared/ShareButton";
+import { excerpt } from "@/lib/seo/text";
 
 import { plural, QUESTION_KINDS } from "../constants";
 import {
@@ -105,8 +107,10 @@ export function QuestionPage({ id }: { id: string }) {
                 <Link href={back.href} className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-blue-700">
                     <ArrowLeft className="size-4" aria-hidden="true" /> {back.label}
                 </Link>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-2">
                     <FollowButton questionId={question.id} following={question.following} onChange={(following) => setQuestion({ ...question, following })} />
+                    <ShareButton url={`/community/questions/${question.id}`} title={question.title}
+                        text={excerpt(question.excerpt || question.body, 120) || undefined} />
                     {question.can_participate && (
                         <button type="button" onClick={() => { setEcosystemKind("bug"); setTab("ecosystem"); }}
                             className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100">

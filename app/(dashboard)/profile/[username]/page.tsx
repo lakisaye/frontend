@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
+import { profileMetadata } from "@/lib/seo/pages";
+
 import { ProfileOrganizations } from "@/features/organizations";
 import { AuthorPosts } from "@/features/posts";
 import { ProfileProjects } from "@/features/projects";
@@ -9,9 +11,10 @@ import { ProfileQaCard } from "@/features/qa";
 import { ProfileFollowBar } from "@/features/social";
 import { ProfileSkeleton } from "@/features/profiles/components/ProfilePage";
 
+/** Carte de lien (WhatsApp, LinkedIn, X…) construite depuis le contenu public. */
 export async function generateMetadata(props: PageProps<"/profile/[username]">): Promise<Metadata> {
   const { username } = await props.params;
-  return { title: `@${decodeURIComponent(username)} · Lakisaye` };
+  return profileMetadata(decodeURIComponent(username));
 }
 
 /** Profil public d'un membre (/profile/[username]) — lisible sans être connecté. */
