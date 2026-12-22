@@ -41,7 +41,7 @@ export function MyMissionWork() {
                     <Rocket className="size-4 text-blue-700" aria-hidden="true" /> Missions qui me sont attribuées ({count(assigned.data)})
                 </h2>
                 {assigned.isLoading ? <div className="mt-4 h-20 skeleton rounded-xl" /> : missions.length === 0 ? (
-                    <p className="mt-3 text-sm text-slate-600">
+                    <p className="surface mt-3 p-5 text-sm text-slate-600">
                         Aucune mission attribuée pour le moment. <Link href="/opportunites/missions" className="font-semibold text-blue-700 hover:underline">Parcourir les missions</Link>
                     </p>
                 ) : (
@@ -69,7 +69,7 @@ export function MyMissionWork() {
                     <Trophy className="size-4 text-amber-500" aria-hidden="true" /> Mes compétitions ({count(competitions.data)})
                 </h2>
                 {competitions.isLoading ? <div className="mt-4 h-20 skeleton rounded-xl" /> : entered.length === 0 ? (
-                    <p className="mt-3 text-sm text-slate-600">
+                    <p className="surface mt-3 p-5 text-sm text-slate-600">
                         Vous ne participez à aucune compétition. <Link href="/opportunites/missions?mode=competition" className="font-semibold text-blue-700 hover:underline">Voir les compétitions</Link>
                     </p>
                 ) : (
@@ -98,7 +98,7 @@ export function MyMissionWork() {
                     <Send className="size-4 text-blue-700" aria-hidden="true" /> Mes propositions ({sent.length})
                 </h2>
                 {proposals.isLoading ? <div className="mt-4 h-20 skeleton rounded-xl" /> : sent.length === 0 ? (
-                    <p className="mt-3 text-sm text-slate-600">Vous n’avez encore envoyé aucune proposition.</p>
+                    <p className="surface mt-3 p-5 text-sm text-slate-600">Vous n’avez encore envoyé aucune proposition.</p>
                 ) : (
                     <div className="mt-4 divide-y divide-slate-100">
                         {sent.map((p) => (
@@ -146,7 +146,7 @@ export function MyPublishedMissions() {
                 </div>
             </div>
             {list.isLoading ? <div className="mt-4 h-24 skeleton rounded-xl" /> : shown.length === 0 ? (
-                <p className="mt-4 text-sm text-slate-600">
+                <p className="surface mt-4 p-5 text-sm text-slate-600">
                     {missions.length === 0 ? <>Aucune mission publiée. <Link href="/opportunites/missions/nouvelle" className="font-semibold text-blue-700 hover:underline">Publier une mission</Link></> : "Aucune mission dans ce statut."}
                 </p>
             ) : (
@@ -188,7 +188,7 @@ export function SavedMissions() {
                 <Bookmark className="size-4 text-blue-700" aria-hidden="true" /> Missions enregistrées ({count(list.data)})
             </h2>
             {missions.length === 0 ? (
-                <p className="mt-3 text-sm text-slate-600">Utilisez le signet d’une mission pour la retrouver ici.</p>
+                <p className="surface mt-3 p-5 text-sm text-slate-600">Utilisez le signet d’une mission pour la retrouver ici.</p>
             ) : (
                 <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {missions.map((m) => <MissionCard key={m.id} mission={m} onToggleSave={toggle} />)}

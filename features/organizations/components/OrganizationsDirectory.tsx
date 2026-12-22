@@ -12,7 +12,6 @@ import { flattenPages } from "@/lib/api/query-pages";
 import { ORGANIZATION_KINDS } from "../constants";
 import { organizationsQuery } from "../queries";
 import type { OrganizationKind } from "../types";
-import { MyOrganizationsPanel } from "./MyOrganizationsPanel";
 import { OrganizationCard } from "./OrganizationCard";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import { OptionSelect } from "@/components/shared/OptionSelect";
@@ -50,8 +49,6 @@ export function OrganizationsDirectory() {
                         <Plus className="size-3.5" aria-hidden="true" /> Créer une organisation
                     </Link>
                 )} />
-
-            {sessionStatus === "authenticated" && <div className="mt-6"><MyOrganizationsPanel /></div>}
 
             <div className="mt-6 flex flex-col gap-3 surface p-4 sm:flex-row sm:items-center">
                 <label className="relative flex-1">

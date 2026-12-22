@@ -220,7 +220,7 @@ export function JobDetail({ id }: { id: string }) {
 
                         <div className="flex flex-wrap items-center gap-2">
                             {job.my_application ? (
-                                <Link href="/opportunites/activites?tab=candidatures"
+                                <Link href="/activites/candidatures"
                                     className={`${button} border ${STAGE_BADGE[job.my_application.stage]}`}>
                                     <CheckCircle2 className="size-4" aria-hidden="true" /> Candidature envoyée · {job.my_application.stage_label}
                                 </Link>

@@ -45,7 +45,7 @@ describe("redirections d'authentification", () => {
         expect(isPublicRoute("/explore/providers")).toBe(true);
         expect(isPublicRoute("/apis/kongo-pay")).toBe(true);
         expect(isPublicRoute("/explore/publish")).toBe(false);
-        expect(isPublicRoute("/explore/my-apis")).toBe(false);
+        expect(isPublicRoute("/activites/api")).toBe(false);
         expect(isPublicRoute("/explore/collections/abc")).toBe(false);
     });
 

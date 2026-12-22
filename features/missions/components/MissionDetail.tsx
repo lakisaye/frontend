@@ -148,7 +148,7 @@ function MissionView({ mission }: { mission: Mission }) {
         try {
             await deleteMission(mission.id);
             void queryClient.invalidateQueries({ queryKey: missionKeys.lists() });
-            router.push("/opportunites/missions?vue=mes-missions");
+            router.push("/activites/annonces");
         } catch (err) {
             setBusy(false);
             setError(getErrorMessage(err));

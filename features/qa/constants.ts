@@ -15,7 +15,6 @@ export const QA_TABS: { id: QaTab; label: string; authOnly?: boolean }[] = [
     { id: "unanswered", label: "Sans réponse" },
     { id: "resolved", label: "Résolues" },
     { id: "popular", label: "Populaires" },
-    { id: "following", label: "Suivies", authOnly: true },
 ];
 
 /** Vote suivant quand on clique « pour » (1) ou « contre » (-1) : recliquer annule. */

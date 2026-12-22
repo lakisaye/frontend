@@ -122,7 +122,7 @@ export function PublishApi() {
         setPending(true);
         try {
             await deleteApi(existing.slug);
-            router.push("/explore/my-apis");
+            router.push("/activites/api");
         } catch (err) {
             setErrors({ detail: getErrorMessage(err) });
             setPending(false);
@@ -134,7 +134,7 @@ export function PublishApi() {
             <ApisShell active="publish">
                 {loadState === "loading" ? <Skeleton className="h-48 rounded-xl" /> : (
                     <EmptyState icon={<Lock className="size-6" />} title={loadState === "forbidden" ? "Modification réservée aux gestionnaires" : "API introuvable"}>
-                        <Link href="/explore/my-apis" className="font-semibold text-blue-700 hover:underline">Retour à mes API</Link>
+                        <Link href="/activites/api" className="font-semibold text-blue-700 hover:underline">Retour à mes API</Link>
                     </EmptyState>
                 )}
             </ApisShell>

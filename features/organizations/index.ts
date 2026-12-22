@@ -7,3 +7,5 @@ export type { Organization, OrganizationSummary } from "./types";
 export { ProfileOrganizations } from "./components/ProfileOrganizations";
 export { FollowButton } from "./components/FollowButton";
 export { organizationKeys, organizationsQuery } from "./queries";
+export { MyOrganizationsPanel } from "./components/MyOrganizationsPanel";
+export { FollowedOrganizations } from "./components/FollowedOrganizations";

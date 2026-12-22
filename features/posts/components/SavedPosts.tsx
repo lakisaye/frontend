@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Bookmark } from "lucide-react";
 
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import { SkeletonPost } from "@/components/shared/skeletons";
@@ -9,21 +8,14 @@ import { SkeletonPost } from "@/components/shared/skeletons";
 import { useFeed } from "../hooks/use-feed";
 import { PostCard } from "./PostCard";
 
-/** Mes activités : publications enregistrées (une publication retirée des enregistrements disparaît de la liste). */
+/** Mes activités › Publications enregistrées (une publication retirée des enregistrements disparaît de la liste). */
 export function SavedPosts() {
     const feed = useFeed({ saved: true });
 
     return (
-        <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
-            <header className="mb-6 surface px-5 py-4">
-                <h1 className="font-display text-xl font-bold text-slate-900">Mes activités</h1>
-                <p className="mt-0.5 text-sm text-slate-500">Les publications que vous avez enregistrées depuis le fil.</p>
-            </header>
-
+        <div className="mx-auto max-w-3xl">
             <section aria-labelledby="saved-title" className="space-y-5">
-                <h2 id="saved-title" className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                    <Bookmark className="size-4 text-blue-700" aria-hidden="true" /> Publications enregistrées
-                </h2>
+                <h2 id="saved-title" className="sr-only">Publications enregistrées</h2>
 
                 {feed.error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{feed.error}</p>}
 

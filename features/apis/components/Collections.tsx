@@ -39,7 +39,7 @@ export function Collections() {
     const [creating, setCreating] = useState(false);
 
     return (
-        <ApisShell active="collections">
+        <>
             <PageHeaderCard title="Mes collections"
                 description="Regroupez les API d'un projet ou d'un thème, et partagez la liste avec votre équipe."
                 actions={!creating && (
@@ -90,7 +90,7 @@ export function Collections() {
                             </ul>
                         )}
             </section>
-        </ApisShell>
+        </>
     );
 }
 
@@ -156,10 +156,10 @@ export function CollectionPage({ id }: { id: string }) {
 
     if (state !== "ready" || !collection) {
         return (
-            <ApisShell active="collections">
+            <ApisShell active="details">
                 {state === "loading" ? <Skeleton className="h-32 rounded-xl" /> : (
                     <EmptyState icon={<Lock className="size-6" />} title="Collection introuvable">
-                        Elle n&apos;existe pas ou n&apos;est pas partagée. <Link href="/explore/collections" className="font-semibold text-blue-700 hover:underline">Mes collections</Link>
+                        Elle n&apos;existe pas ou n&apos;est pas partagée. <Link href="/activites/collections" className="font-semibold text-blue-700 hover:underline">Mes collections</Link>
                     </EmptyState>
                 )}
             </ApisShell>
@@ -172,8 +172,8 @@ export function CollectionPage({ id }: { id: string }) {
     };
 
     return (
-        <ApisShell active="collections">
-            <Link href="/explore/collections" className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-blue-700">
+        <ApisShell active="details">
+            <Link href="/activites/collections" className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-blue-700">
                 <ArrowLeft className="size-3.5" aria-hidden="true" /> Mes collections
             </Link>
             {editing ? (
@@ -210,7 +210,7 @@ export function CollectionPage({ id }: { id: string }) {
                                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
                                 <Pencil className="size-3.5" aria-hidden="true" /> Modifier
                             </button>
-                            <ConfirmButton onConfirm={() => void deleteCollection(collection.id).then(() => router.push("/explore/collections"))}
+                            <ConfirmButton onConfirm={() => void deleteCollection(collection.id).then(() => router.push("/activites/collections"))}
                                 confirmLabel="Supprimer ?" className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-rose-700 hover:bg-rose-50">
                                 <Trash2 className="size-3.5" aria-hidden="true" /> Supprimer
                             </ConfirmButton>

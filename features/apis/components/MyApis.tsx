@@ -13,7 +13,7 @@ import { updateCachedLists } from "@/lib/api/query-cache";
 import type { NumberedPage } from "@/lib/api/query-pages";
 import type { ApiStatus, ApiSummary } from "../types";
 import { ApiCard } from "./ApiCard";
-import { ApisShell, EmptyState } from "./shared";
+import { EmptyState } from "./shared";
 import { PageHeaderCard } from "@/components/shared/Card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -43,7 +43,7 @@ export function MyApis() {
     ] : [];
 
     return (
-        <ApisShell active="mine">
+        <>
             <PageHeaderCard title="Mes API"
                 description="Les API que vous publiez en votre nom ou pour vos organisations, et celles que vous suivez."
                 actions={
@@ -106,6 +106,6 @@ export function MyApis() {
                         </div>
                     )}
             </section>
-        </ApisShell>
+        </>
     );
 }

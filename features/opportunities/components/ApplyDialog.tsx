@@ -97,7 +97,7 @@ export function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void })
                     <p className="mt-3 font-display text-base font-bold text-slate-900">Votre candidature est entre les mains de {job.organization.name}</p>
                     <p className="mt-1 text-sm text-slate-600">Vous serez prévenu à chaque étape : présélection, test, entretien, décision.</p>
                     <div className="mt-5 flex justify-center gap-2">
-                        <Link href="/opportunites/activites?tab=candidatures" className="rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">
+                        <Link href="/activites/candidatures" className="rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">
                             Suivre mes candidatures
                         </Link>
                         <button type="button" onClick={onClose} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">

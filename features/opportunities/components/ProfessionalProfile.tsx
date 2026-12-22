@@ -8,7 +8,6 @@ import {
     Pencil, Star, Trash2, Upload,
 } from "lucide-react";
 
-import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
 import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { profileCompletion } from "@/features/profiles/constants";
 import { ProfileAvatar } from "@/features/profiles/components/ProfileAvatar";
@@ -53,7 +52,7 @@ const editLink = (
 );
 
 /**
- * Profil professionnel (/opportunites/profil) : le profil Lakisaye vu comme un dossier
+ * Profil professionnel (/activites/profil-pro) : le profil Lakisaye vu comme un dossier
  * de candidature, plus les CV enregistrés pour postuler en un clic.
  */
 export function ProfessionalProfile() {
@@ -61,13 +60,13 @@ export function ProfessionalProfile() {
     const cvs = useQuery(cvsQuery());
 
     if (profile.isLoading) {
-        return <OpportunitiesShell activeSection="profile"><div className="h-96 skeleton rounded-xl" aria-busy="true" /></OpportunitiesShell>;
+        return <><div className="h-96 skeleton rounded-xl" aria-busy="true" /></>;
     }
     if (!profile.data) {
         return (
-            <OpportunitiesShell activeSection="profile">
+            <>
                 <div role="alert" className="surface p-6 text-sm text-red-700">{getErrorMessage(profile.error)}</div>
-            </OpportunitiesShell>
+            </>
         );
     }
     return <ProfessionalProfileView profile={profile.data} cvs={cvs.data ?? []} cvsLoading={cvs.isLoading} />;
@@ -92,7 +91,7 @@ function ProfessionalProfileView({ profile, cvs, cvsLoading }: { profile: Profil
     };
 
     return (
-        <OpportunitiesShell activeSection="profile">
+        <>
             <div className="space-y-5">
                 {percent < 100 && (
                     <section className="surface p-5">
@@ -120,7 +119,7 @@ function ProfessionalProfileView({ profile, cvs, cvsLoading }: { profile: Profil
                                 <div className="flex items-start gap-4">
                                     <ProfileAvatar name={name} src={profile.avatar} size="lg" />
                                     <div>
-                                        <h1 className="font-display text-2xl font-bold text-slate-900">{name}</h1>
+                                        <h2 className="font-display text-2xl font-bold text-slate-900">{name}</h2>
                                         <p className="mt-0.5 text-sm font-medium text-slate-700">{profile.headline || "Ajoutez un titre (ex. Développeuse backend Python)"}</p>
                                         <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-slate-500">
                                             {profile.location && <span className="inline-flex items-center gap-1"><MapPin className="size-3" aria-hidden="true" />{profile.location}</span>}
@@ -210,7 +209,7 @@ function ProfessionalProfileView({ profile, cvs, cvsLoading }: { profile: Profil
                     </aside>
                 </div>
             </div>
-        </OpportunitiesShell>
+        </>
     );
 }
 

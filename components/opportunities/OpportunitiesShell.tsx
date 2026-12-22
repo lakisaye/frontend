@@ -3,16 +3,12 @@
 import Link from "next/link";
 import React from 'react';
 import {
-  Activity,
   Bell,
   Briefcase,
   ChevronDown,
   Compass,
-  Kanban,
   Plus,
   Rocket,
-  UserCheck,
-  Users,
 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useNotificationCounts } from '@/features/notifications/store';
@@ -21,9 +17,6 @@ export type OpportunitiesSection =
   | 'discover'
   | 'missions'
   | 'jobs'
-  | 'activities'
-  | 'profile'
-  | 'recruitment'
   | 'notifications';
 
 interface OpportunitiesShellProps {
@@ -71,18 +64,6 @@ export function OpportunitiesShell({
       href: '/opportunites/emplois',
       icon: <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />,
     },
-    {
-      id: 'activities',
-      label: 'Mes activités',
-      href: '/opportunites/activites',
-      icon: <Activity className="h-3.5 w-3.5" aria-hidden="true" />,
-    },
-    {
-      id: 'profile',
-      label: 'Mon profil professionnel',
-      href: '/opportunites/profil',
-      icon: <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />,
-    },
   ];
 
   return (
@@ -114,26 +95,6 @@ export function OpportunitiesShell({
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
-            <Link
-              href="/opportunites/equipes"
-              className="hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
-            >
-              <Users className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-              <span>Équipes</span>
-            </Link>
-
-            <Link
-              href="/opportunites/recrutement"
-              className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                activeSection === 'recruitment'
-                  ? 'border-blue-200 bg-blue-50 text-blue-700 font-semibold'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              <Kanban className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Recrutement</span>
-            </Link>
-
             <Link
               href={`/notifications?categorie=${notificationsCategory}`}
               aria-label={`Notifications (${unreadNotificationsCount} non lues)`}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Compass, FlaskConical, FolderHeart, LayoutDashboard, Plus } from "lucide-react";
+import { Building2, Compass, FlaskConical, Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
@@ -11,12 +11,10 @@ import { LOGIN_ROUTE } from "@/lib/auth/redirect";
 import { monogram, toneClass } from "../constants";
 import type { ApiTone } from "../types";
 
-export type ApisSection = "explore" | "collections" | "mine" | "providers" | "playground" | "publish" | "details";
+export type ApisSection = "explore" | "providers" | "playground" | "publish" | "details";
 
 const NAV: { id: ApisSection; label: string; href: string; Icon: typeof Compass }[] = [
     { id: "explore", label: "Explorer les API", href: "/explore", Icon: Compass },
-    { id: "collections", label: "Mes collections", href: "/explore/collections", Icon: FolderHeart },
-    { id: "mine", label: "Mes API", href: "/explore/my-apis", Icon: LayoutDashboard },
     { id: "providers", label: "Fournisseurs", href: "/explore/providers", Icon: Building2 },
     { id: "playground", label: "Playground", href: "/explore/playground", Icon: FlaskConical },
 ];

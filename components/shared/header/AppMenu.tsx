@@ -5,17 +5,13 @@ import Link, { useLinkStatus } from 'next/link';
 import { Popover } from '@base-ui/react/popover';
 import {
     Airplay,
-    Bookmark,
     Briefcase,
     Building2,
     Cpu,
     FolderGit2,
     FolderPlus,
-    Kanban,
     Landmark,
-    LayoutDashboard,
     LayoutGrid,
-    ListChecks,
     MessagesSquare,
     PenSquare,
     Plane,
@@ -26,7 +22,6 @@ import {
     Terminal,
     UserSearch,
     Users,
-    UsersRound,
     type LucideProps,
 } from 'lucide-react';
 
@@ -39,9 +34,6 @@ const SECTIONS: { title: string; items: Entry[] }[] = [
         title: 'Opportunités',
         items: [
             { title: 'Missions & Emplois', desc: 'Missions, appels à projets, offres d’emploi et collaborations.', href: '/opportunites', icon: Briefcase, color: 'text-blue-600' },
-            { title: 'Équipes & Collaborations', desc: 'Constituer des équipes pluridisciplinaires et gérer vos invitations.', href: '/opportunites/equipes', icon: UsersRound, color: 'text-violet-600' },
-            { title: 'Mes activités pro', desc: 'Suivre vos participations, candidatures, favoris et publications.', href: '/opportunites/activites', icon: ListChecks, color: 'text-emerald-600' },
-            { title: 'Tableau de recrutement', desc: 'Suivre les candidatures reçues, étape par étape.', href: '/opportunites/recrutement', icon: Kanban, color: 'text-amber-600' },
         ],
     },
     {
@@ -50,8 +42,6 @@ const SECTIONS: { title: string; items: Entry[] }[] = [
             { title: 'Explorer les API', desc: 'Parcourir le catalogue REST, GraphQL et SOAP.', href: '/explore', icon: Server, color: 'text-blue-600' },
             { title: 'Fournisseurs', desc: 'Découvrir les éditeurs et équipes vérifiés.', href: '/explore/providers', icon: Building2, color: 'text-indigo-600' },
             { title: 'API Playground', desc: 'Tester un appel d’API directement dans le navigateur.', href: '/explore/playground', icon: Terminal, color: 'text-slate-700' },
-            { title: 'Mes API & statistiques', desc: 'Gérer vos API publiées et suivre leur audience.', href: '/explore/my-apis', icon: LayoutDashboard, color: 'text-sky-600' },
-            { title: 'Mes collections', desc: 'Retrouver les API que vous avez rangées.', href: '/explore/collections', icon: Bookmark, color: 'text-rose-600' },
         ],
     },
     {
@@ -69,7 +59,7 @@ const SECTIONS: { title: string; items: Entry[] }[] = [
 /** Colonne « Créer ». */
 const CREATE: { label: string; href: string; icon: Icon }[] = [
     { label: 'Publication', href: '/home#composer', icon: PenSquare },
-    { label: 'Projet', href: '/projects', icon: FolderPlus },
+    { label: 'Projet', href: '/activites/projets?nouveau=1', icon: FolderPlus },
     { label: 'API', href: '/explore/publish', icon: Rocket },
     { label: 'Mission', href: '/opportunites/missions/nouvelle', icon: Target },
     { label: 'Offre d’emploi', href: '/opportunites/emplois/nouvelle', icon: Briefcase },

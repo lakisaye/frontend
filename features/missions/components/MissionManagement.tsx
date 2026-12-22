@@ -103,7 +103,7 @@ function Workspace({ mission }: { mission: Mission }) {
         <OpportunitiesShell activeSection="missions">
             <div className="space-y-5">
                 <div className="flex flex-wrap items-center gap-3 text-xs">
-                    <Link href="/opportunites/missions?vue=mes-missions" className="inline-flex items-center gap-1.5 font-semibold text-slate-600 hover:text-blue-700">
+                    <Link href="/activites/annonces" className="inline-flex items-center gap-1.5 font-semibold text-slate-600 hover:text-blue-700">
                         <ArrowLeft className="size-3.5" aria-hidden="true" /> Mes missions publiées
                     </Link>
                     <span className="text-slate-300">/</span>

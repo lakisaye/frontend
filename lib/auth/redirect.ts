@@ -22,7 +22,7 @@ export const PUBLIC_ROUTES = [
 
 /** Exceptions privées à l'intérieur des routes publiques. */
 export const PRIVATE_ROUTES = [
-    "/organizations/new", "/explore/publish", "/explore/my-apis", "/explore/collections", "/explore/playground",
+    "/organizations/new", "/explore/publish", "/explore/collections", "/explore/playground",
     "/opportunites/emplois/nouvelle", "/opportunites/missions/nouvelle",
 ];
 

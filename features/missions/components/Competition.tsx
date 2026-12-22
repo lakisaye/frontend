@@ -108,7 +108,7 @@ function TeamsSection({ mission }: { mission: Mission }) {
                     </h2>
                     <p className="mt-0.5 text-xs text-slate-500">
                         {mission.participation_format === "team" ? "Compétition en équipe" : "Seul ou en équipe"} · {max} membres au plus par équipe.
-                        {" "}Gérez vos invitations dans <Link href="/opportunites/equipes" className="font-semibold text-blue-700 hover:underline">Mes équipes</Link>.
+                        {" "}Gérez vos invitations dans <Link href="/activites/equipes" className="font-semibold text-blue-700 hover:underline">Mes équipes</Link>.
                     </p>
                 </div>
                 {canChange && !myTeam && !creating && (

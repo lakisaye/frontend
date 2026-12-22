@@ -6,7 +6,7 @@ import { Autocomplete } from "@base-ui/react/autocomplete";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Crown, Mail, Plus, Send, Trash2, UserPlus, Users, X } from "lucide-react";
 
-import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
+import { PageHeaderCard } from "@/components/shared/Card";
 import { OptionSelect } from "@/components/shared/OptionSelect";
 import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { ComboboxContent, ComboboxList } from "@/components/ui/combobox";
@@ -57,30 +57,24 @@ export function useTeamCount() {
     return useQuery(myTeamsQuery()).data?.length ?? 0;
 }
 
-/** Gestion des équipes de compétition (/opportunites/equipes) : mes équipes, invitations reçues et envoyées. */
+/** Gestion des équipes de compétition (/activites/equipes) : mes équipes, invitations reçues et envoyées. */
 export function TeamsWorkspace() {
     const [creating, setCreating] = useState(false);
     return (
-        <OpportunitiesShell activeSection="missions">
-            <div className="space-y-6">
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                    <div>
-                        <p className="text-xs font-semibold text-blue-700">Compétitions en équipe</p>
-                        <h1 className="mt-1 font-display text-2xl font-bold text-slate-900">Gestion des équipes</h1>
-                        <p className="mt-1 text-sm text-slate-600">
-                            Créez une équipe pour une compétition, invitez des membres complémentaires et gérez vos invitations.
-                            La soumission collective se dépose depuis la fiche de la compétition.
-                        </p>
-                    </div>
-                    <button type="button" onClick={() => setCreating(true)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">
-                        <Plus className="size-3.5" aria-hidden="true" /> Créer une équipe
-                    </button>
-                </div>
+        <>
+            <div className="space-y-5">
+                <PageHeaderCard eyebrow="Mes activités" title="Équipes"
+                    description="Créez une équipe pour une compétition, invitez des membres complémentaires et gérez vos invitations. La soumission collective se dépose depuis la fiche de la compétition."
+                    actions={
+                        <button type="button" onClick={() => setCreating(true)}
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">
+                            <Plus className="size-3.5" aria-hidden="true" /> Créer une équipe
+                        </button>
+                    } />
                 <TeamsPanel />
             </div>
             {creating && <CreateTeamDialog onClose={() => setCreating(false)} />}
-        </OpportunitiesShell>
+        </>
     );
 }
 

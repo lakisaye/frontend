@@ -197,12 +197,12 @@ export function MyJobOffers() {
                 <h2 className="inline-flex items-center gap-2 font-display text-base font-bold text-slate-900">
                     <Briefcase className="size-4 text-blue-700" aria-hidden="true" /> Mes offres d’emploi ({total})
                 </h2>
-                <Link href="/opportunites/recrutement" className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">
+                <Link href="/activites/recrutement" className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">
                     <Kanban className="size-3.5" aria-hidden="true" /> Tableau de recrutement
                 </Link>
             </div>
             {list.isLoading ? <div className="mt-4 h-24 skeleton rounded-xl" /> : jobs.length === 0 ? (
-                <p className="mt-4 text-sm text-slate-600">
+                <p className="surface mt-4 p-5 text-sm text-slate-600">
                     Aucune offre publiée par vos organisations. <Link href="/opportunites/emplois/nouvelle" className="font-semibold text-blue-700 hover:underline">Publier une offre</Link>
                 </p>
             ) : (
@@ -243,7 +243,7 @@ export function SavedJobs() {
                 <Briefcase className="size-4 text-blue-700" aria-hidden="true" /> Offres d’emploi enregistrées ({list.data?.pages[0]?.count ?? 0})
             </h2>
             {jobs.length === 0 ? (
-                <p className="mt-3 text-sm text-slate-600">Utilisez le signet d’une offre pour la retrouver ici.</p>
+                <p className="surface mt-3 p-5 text-sm text-slate-600">Utilisez le signet d’une offre pour la retrouver ici.</p>
             ) : (
                 <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {jobs.map((job) => <JobCard key={job.id} job={job} onToggleSave={toggle} />)}

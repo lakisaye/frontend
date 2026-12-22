@@ -77,7 +77,7 @@ function ProfileCompletionCard({ authenticated }: { authenticated: boolean }) {
         <span className="font-mono text-[11px] text-slate-500 tabular-nums">
           {steps.length - missing.length}/{steps.length} rubriques validées
         </span>
-        <Link href="/opportunites/profil" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline">
+        <Link href="/activites/profil-pro" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline">
           <span>Gérer mon profil</span> <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       </div>
@@ -200,7 +200,7 @@ export function DiscoverOpportunitiesWorkspace() {
                   <span>Voir les offres d’emploi ({openJobsCount})</span>
                 </Link>
                 <Link
-                  href="/opportunites/equipes"
+                  href="/activites/equipes"
                   className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
                 >
                   <Users className="h-3.5 w-3.5" aria-hidden="true" />
@@ -309,12 +309,12 @@ export function DiscoverOpportunitiesWorkspace() {
                 {skillNames.length > 0 ? (
                   <>Sélectionnées selon vos compétences : {skillNames.slice(0, 4).join(' · ')}</>
                 ) : (
-                  <>Ajoutez des compétences à <Link href="/opportunites/profil" className="font-semibold text-blue-700 hover:underline">votre profil</Link> pour des suggestions plus précises.</>
+                  <>Ajoutez des compétences à <Link href="/activites/profil-pro" className="font-semibold text-blue-700 hover:underline">votre profil</Link> pour des suggestions plus précises.</>
                 )}
               </p>
             </div>
             <Link
-              href="/opportunites/activites"
+              href="/activites"
               className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline"
             >
               <span>Suivre mes activités</span>

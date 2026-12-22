@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 
-import { SavedPosts } from "@/features/posts/components/SavedPosts";
+import { ActivityHome } from "@/features/activities/components/ActivityHome";
 
 export const metadata: Metadata = { title: "Mes activités · Lakisaye" };
 
-/** Mes activités (/activites) : publications enregistrées depuis le fil. */
-export default function ActivitiesPage() {
-  return <SavedPosts />;
+/** Accueil du tableau de bord « Mes activités » (/activites). */
+export default function ActivitiesHomePage() {
+    return <ActivityHome />;
 }

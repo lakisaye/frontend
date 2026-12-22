@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, ChevronDown, Code2, FolderHeart, Plus, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
+import { Building2, ChevronDown, Code2, Plus, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -71,10 +71,6 @@ export function ApiCatalog() {
                     documentation, plans, avis et discussions au même endroit.
                 </>}
                 actions={<>
-                    <Link href="/explore/collections"
-                        className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                        <FolderHeart className="size-3.5 text-rose-600" aria-hidden="true" /> Mes collections
-                    </Link>
                     <Link href="/explore/publish"
                         className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">
                         <Plus className="size-3.5" aria-hidden="true" /> Publier une API

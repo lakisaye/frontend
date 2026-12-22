@@ -16,8 +16,6 @@ export const PROJECT_FILTERS = [
     { id: "in_progress", label: "En cours" },
     { id: "completed", label: "Terminés" },
     { id: "abandoned", label: "Abandonnés" },
-    { id: "starred", label: "Étoilés" },
-    { id: "mine", label: "Mes projets" },
 ] as const;
 export type ProjectFilterId = (typeof PROJECT_FILTERS)[number]["id"];
 

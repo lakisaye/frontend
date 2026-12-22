@@ -3,7 +3,7 @@
 import { useState, type ComponentType } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { Bookmark, ChevronDown, ChevronRight, FolderGit2, Landmark, LayoutDashboard, LogOut, Settings, ShieldCheck } from 'lucide-react';
+import { Airplay, ChevronDown, ChevronRight, LogOut, Settings, ShieldCheck } from 'lucide-react';
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { AccountSwitcher } from '@/features/auth/components/saved-logins/AccountSwitcher';
@@ -14,12 +14,9 @@ import { profileQuery } from '@/features/profiles/queries';
 type Icon = ComponentType<{ className?: string }>;
 
 const ITEMS: { label: string; href: string; icon: Icon; more?: boolean }[] = [
+    { label: 'Mes activités', href: '/activites', icon: Airplay },
     { label: 'Paramètres et confidentialité', href: '/settings', icon: Settings, more: true },
     { label: 'Sécurité et mot de passe', href: '/settings/security', icon: ShieldCheck },
-    { label: 'Mes projets', href: '/projects', icon: FolderGit2 },
-    { label: 'Mes organisations', href: '/organizations', icon: Landmark },
-    { label: 'Mes API et statistiques', href: '/explore/my-apis', icon: LayoutDashboard },
-    { label: 'Collections et favoris', href: '/explore/collections', icon: Bookmark },
 ];
 
 const itemClass = 'gap-3 rounded-lg px-2 py-1.5 text-[15px] font-medium text-slate-900 focus:bg-slate-100';

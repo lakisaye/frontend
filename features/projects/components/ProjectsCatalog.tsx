@@ -28,7 +28,7 @@ const ProjectDrawer = dynamic(() => import("./ProjectForm").then((m) => m.Projec
 function filtersFor(filter: ProjectFilterId, sort: ProjectSort, technology: string, search: string): ProjectFilters {
     return {
         status: filter === "in_progress" || filter === "completed" || filter === "abandoned" ? filter : "",
-        mine: filter === "mine", starred: filter === "starred", technology, search, sort,
+        technology, search, sort,
     };
 }
 
@@ -96,13 +96,7 @@ export function ProjectsCatalog() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
-                    <Tabs value={filter} className="min-w-0"
-                        onValueChange={(v) => {
-                            const next = v as typeof filter;
-                            if ((next === "mine" || next === "starred") && status !== "authenticated") {
-                                router.push(`${LOGIN_ROUTE}?next=${encodeURIComponent("/projects")}`);
-                            } else setFilter(next);
-                        }}>
+                    <Tabs value={filter} className="min-w-0" onValueChange={(v) => setFilter(v as typeof filter)}>
                         <TabsList variant="dark" aria-label="Filtrer les projets" className="overflow-x-auto text-xs font-medium">
                             {PROJECT_FILTERS.map((item) => (
                                 <TabsTrigger key={item.id} value={item.id}>{item.label}</TabsTrigger>

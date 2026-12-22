@@ -4,11 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { AlertCircle, Bookmark, FolderKanban, Plus, Rocket, RotateCcw, Search, SlidersHorizontal } from "lucide-react";
+import { AlertCircle, Plus, RotateCcw, Search, SlidersHorizontal } from "lucide-react";
 
 import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
 import { OptionSelect } from "@/components/shared/OptionSelect";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeaderCard } from "@/components/shared/Card";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { DOMAINS, EXPERIENCE_LEVELS, WORK_MODES } from "@/features/opportunities/constants";
@@ -21,7 +20,6 @@ import { missionsQuery } from "../queries";
 import type { MissionFilters } from "../types";
 import { MissionCard } from "./MissionCard";
 
-type Scope = "all" | "saved" | "mine";
 
 const EMPTY: MissionFilters = {
     search: "", category: "", domain: "", mode: "", work_mode: "", compensation_model: "", experience_level: "",
@@ -30,13 +28,11 @@ const EMPTY: MissionFilters = {
 
 const field = "mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none";
 
-/** Missions (/opportunites/missions) : recherche, filtres, enregistrées, missions que je publie. */
+/** Missions (/opportunites/missions) : recherche et filtres (enregistrées et publiées : tableau de bord Mes activités). */
 export function MissionsExplore() {
     const params = useSearchParams();
     const { status } = useSession();
     const authenticated = status === "authenticated";
-    const [scope, setScope] = useState<Scope>(() => (params.get("vue") === "enregistrees" ? "saved"
-        : params.get("vue") === "mes-missions" ? "mine" : "all"));
     const [filters, setFilters] = useState<MissionFilters>(() => ({
         ...EMPTY, organization: params.get("organization") ?? "", technology: params.get("technology") ?? "",
         publisher: params.get("membre") ?? "",
@@ -48,7 +44,7 @@ export function MissionsExplore() {
     const location = useDebounced(filters.location ?? "");
     const skill = useDebounced(filters.skill ?? "");
     const list = useInfiniteQuery(missionsQuery({
-        ...filters, search, location, skill, saved: scope === "saved", mine: scope === "mine",
+        ...filters, search, location, skill,
     }));
 
     const missions = list.data?.pages.flatMap((page) => page.results) ?? [];
@@ -57,12 +53,6 @@ export function MissionsExplore() {
     const update = (patch: Partial<MissionFilters>) => setFilters((f) => ({ ...f, ...patch }));
     const reset = () => setFilters(EMPTY);
     const active = Object.entries(filters).some(([key, value]) => key !== "sort" && Boolean(value));
-
-    const tabs: { id: Scope; label: string; icon: typeof Rocket }[] = [
-        { id: "all", label: "Missions ouvertes", icon: Rocket },
-        { id: "saved", label: "Enregistrées", icon: Bookmark },
-        { id: "mine", label: "Mes missions publiées", icon: FolderKanban },
-    ];
 
     return (
         <OpportunitiesShell activeSection="missions">
@@ -74,19 +64,7 @@ export function MissionsExplore() {
                             className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">
                             <Plus className="size-3.5" aria-hidden="true" /> Publier une mission
                         </Link>
-                    }>
-                    {authenticated && (
-                        <Tabs value={scope} onValueChange={(v) => setScope(v as typeof scope)}>
-                            <TabsList variant="soft" aria-label="Missions affichées" className="flex-wrap text-xs">
-                                {tabs.map((tab) => (
-                                    <TabsTrigger key={tab.id} value={tab.id} className="font-semibold">
-                                        <tab.icon className="size-3.5" aria-hidden="true" /> {tab.label}
-                                    </TabsTrigger>
-                                ))}
-                            </TabsList>
-                        </Tabs>
-                    )}
-                </PageHeaderCard>
+                    } />
 
                 <section className="surface p-5">
                     <div className="flex flex-col gap-3 md:flex-row">
@@ -169,7 +147,7 @@ export function MissionsExplore() {
                     <p className="inline-flex items-center gap-1.5">
                         <SlidersHorizontal className="size-3.5" aria-hidden="true" />
                         <span className="font-mono font-semibold text-slate-900 tabular-nums">{total}</span>
-                        {" "}mission{total > 1 ? "s" : ""} {scope === "saved" ? `enregistrée${total > 1 ? "s" : ""}` : `trouvée${total > 1 ? "s" : ""}`}
+                        {" "}mission{total > 1 ? "s" : ""} {`trouvée${total > 1 ? "s" : ""}`}
                     </p>
                     {missions.length > 0 && <p className="font-mono text-[11px] tabular-nums">Affichées : {missions.length} / {total}</p>}
                 </div>
@@ -187,19 +165,16 @@ export function MissionsExplore() {
                 ) : missions.length === 0 ? (
                     <div className="surface p-10 text-center">
                         <p className="font-display text-base font-bold text-slate-900">
-                            {scope === "saved" ? "Aucune mission enregistrée"
-                                : scope === "mine" ? "Vous n’avez encore publié aucune mission"
-                                : active ? "Aucune mission ne correspond à ces critères" : "Aucune mission ouverte pour le moment"}
+                            {active ? "Aucune mission ne correspond à ces critères" : "Aucune mission ouverte pour le moment"}
                         </p>
                         <p className="mt-1 text-xs text-slate-500">
-                            {scope === "saved" ? "Utilisez le signet d’une mission pour la retrouver ici."
-                                : active ? "Modifiez un filtre ou réinitialisez votre recherche." : "Publiez la première : un besoin, un budget, une date limite."}
+                            {active ? "Modifiez un filtre ou réinitialisez votre recherche." : "Publiez la première : un besoin, un budget, une date limite."}
                         </p>
                         {active ? (
                             <button type="button" onClick={reset} className="mt-4 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">
                                 Réinitialiser les filtres
                             </button>
-                        ) : scope !== "saved" && (
+                        ) : (
                             <Link href="/opportunites/missions/nouvelle" className="mt-4 inline-flex rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">
                                 Publier une mission
                             </Link>

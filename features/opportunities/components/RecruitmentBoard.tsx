@@ -8,7 +8,6 @@ import {
     AlertCircle, Calendar, ExternalLink, FileText, Kanban, Paperclip, Plus, Save, Search, Table, Trash2,
 } from "lucide-react";
 
-import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
 import { OptionSelect } from "@/components/shared/OptionSelect";
 import { PageHeaderCard } from "@/components/shared/Card";
 import { ProfileAvatar } from "@/features/profiles/components/ProfileAvatar";
@@ -59,7 +58,7 @@ function StageSelect({ application, onMoved, className = "" }: {
     );
 }
 
-/** Tableau de recrutement (/opportunites/recrutement) : candidatures reçues sur mes offres. */
+/** Tableau de recrutement (/activites/recrutement) : candidatures reçues sur mes offres. */
 export function RecruitmentBoard() {
     const params = useSearchParams();
     const router = useRouter();
@@ -80,12 +79,12 @@ export function RecruitmentBoard() {
 
     const closeSheet = () => {
         setOpenId(null);
-        if (params.get("candidature")) router.replace("/opportunites/recrutement");
+        if (params.get("candidature")) router.replace("/activites/recrutement");
     };
 
     if (!jobs.isLoading && managedJobs.length === 0) {
         return (
-            <OpportunitiesShell activeSection="recruitment">
+            <>
                 <div className="surface mx-auto max-w-xl p-8 text-center">
                     <p className="font-display text-lg font-bold text-slate-900">Aucune offre à suivre</p>
                     <p className="mt-1 text-sm text-slate-600">
@@ -95,12 +94,12 @@ export function RecruitmentBoard() {
                         Publier une offre
                     </Link>
                 </div>
-            </OpportunitiesShell>
+            </>
         );
     }
 
     return (
-        <OpportunitiesShell activeSection="recruitment">
+        <>
             <div className="space-y-5">
                 <PageHeaderCard eyebrow="Suivi des candidats" title="Tableau de recrutement"
                     description="Faites évoluer vos candidats d’une étape à l’autre, consultez leurs dossiers et programmez vos entretiens. Chaque changement d’étape prévient le candidat."
@@ -248,7 +247,7 @@ export function RecruitmentBoard() {
 
             {open && <CandidateSheet key={open.id} application={open} onClose={closeSheet} onChanged={replace} onInterview={() => setInterviewFor(open)} />}
             {interviewFor && <InterviewDialog application={interviewFor} onClose={() => setInterviewFor(null)} onSaved={(next) => { replace(next); setInterviewFor(null); }} />}
-        </OpportunitiesShell>
+        </>
     );
 }
 
