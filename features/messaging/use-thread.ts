@@ -96,7 +96,7 @@ export function useThread(conversation: ConversationDetail) {
     };
     const remove = async (message: Message) => {
         await deleteMessage(message.id);
-        change((thread, hasOlder) => mergeMessages(thread, [{ ...message, status: "deleted", content: "", attachments: [], reactions: [], is_pinned: false }], hasOlder));
+        change((thread, hasOlder) => mergeMessages(thread, [{ ...message, status: message.is_mine ? "deleted" : "removed", content: "", attachments: [], reactions: [], is_pinned: false }], hasOlder));
         refreshAround();
         void queryClient.invalidateQueries({ queryKey: messagingKeys.pins(id) });
     };

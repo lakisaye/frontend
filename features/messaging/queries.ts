@@ -2,7 +2,7 @@ import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 
 import { nextPageNumber } from "@/lib/api/query-pages";
 
-import { getConversation, getUnread, listContacts, listConversations, listMessages, listPins } from "./services/messaging-service";
+import { getConversation, getUnread, listCollectiveChannels, listContacts, listConversations, listMessages, listPins } from "./services/messaging-service";
 
 /** Actualisation régulière en attendant le temps réel (phase 5) ; suspendue quand l'onglet est caché. */
 export const POLL = { thread: 4_000, list: 10_000, badge: 30_000 } as const;
@@ -11,6 +11,8 @@ export const messagingKeys = {
     all: ["messaging"] as const,
     lists: () => [...messagingKeys.all, "list"] as const,
     list: (search: string) => [...messagingKeys.lists(), search] as const,
+    /** Rangé avec les listes : rafraîchi en même temps qu'elles. */
+    collectives: () => [...messagingKeys.lists(), { collectives: true }] as const,
     detail: (id: string) => [...messagingKeys.all, "detail", id] as const,
     messages: (id: string) => [...messagingKeys.all, "messages", id] as const,
     changes: (id: string) => [...messagingKeys.all, "changes", id] as const,
@@ -25,6 +27,16 @@ export function conversationsQuery(search: string) {
         queryFn: ({ pageParam, signal }) => listConversations(search, pageParam, signal),
         initialPageParam: 1,
         getNextPageParam: nextPageNumber,
+        refetchInterval: POLL.list,
+        refetchOnWindowFocus: "always",
+        staleTime: 0,
+    });
+}
+
+export function collectiveChannelsQuery() {
+    return queryOptions({
+        queryKey: messagingKeys.collectives(),
+        queryFn: ({ signal }) => listCollectiveChannels(signal),
         refetchInterval: POLL.list,
         refetchOnWindowFocus: "always",
         staleTime: 0,

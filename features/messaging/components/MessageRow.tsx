@@ -21,15 +21,21 @@ import { MessageText } from "./MessageText";
 /** Réactions acceptées par le serveur, comme pour les commentaires du site. */
 const REACTIONS = ["👍", "❤️", "🎉", "😄", "👀", "🚀"];
 
-const NOTICES = { deleted: "Message supprimé", hidden: "Message masqué par la modération", blocked: "Message d'un membre que vous avez bloqué" } as const;
+const NOTICES = { deleted: "Message supprimé", hidden: "Message masqué par la modération", blocked: "Message d'un membre que vous avez bloqué", removed: "Message retiré par l'équipe du collectif" } as const;
 
 /** Un message du fil. `compact` : suite du message précédent, sans photo ni nom. */
-export function MessageRow({ message, compact, canReply, onReply, onEdit, onRemove, onReact, onPin }: {
+export function MessageRow({ message, compact, canReply, canPin, canModerate, readOnly, onReply, onEdit, onRemove, onReact, onPin }: {
     message: Message;
     compact: boolean;
     canReply: boolean;
     onReply: () => void;
     onEdit: (content: string) => Promise<void>;
+    /** Épingler pour tout le monde. */
+    canPin: boolean;
+    /** Retirer les messages des autres (équipe d'un collectif). */
+    canModerate: boolean;
+    /** Collectif archivé : ni réaction ni modification. */
+    readOnly: boolean;
     onRemove: () => Promise<void>;
     onReact: (emoji: string) => Promise<void>;
     onPin: (pinned: boolean) => Promise<void>;
@@ -61,8 +67,9 @@ export function MessageRow({ message, compact, canReply, onReply, onEdit, onRemo
     };
     const remove = async () => {
         const ok = await confirm({
-            title: "Supprimer ce message ?", description: "Son contenu sera effacé pour toute la conversation.",
-            confirmLabel: "Supprimer", destructive: true,
+            title: mine ? "Supprimer ce message ?" : `Retirer le message de ${author.display_name} ?`,
+            description: "Son contenu sera effacé pour toute la conversation.",
+            confirmLabel: mine ? "Supprimer" : "Retirer", destructive: true,
         });
         if (ok) await run(onRemove, "Suppression impossible");
     };
@@ -124,7 +131,7 @@ export function MessageRow({ message, compact, canReply, onReply, onEdit, onRemo
                             {message.reactions.length > 0 && (
                                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                                     {message.reactions.map((reaction) => (
-                                        <button key={reaction.emoji} type="button" onClick={() => react(reaction.emoji)} disabled={busy} aria-pressed={reaction.reacted}
+                                        <button key={reaction.emoji} type="button" onClick={() => react(reaction.emoji)} disabled={busy || readOnly} aria-pressed={reaction.reacted}
                                             aria-label={`${reaction.emoji} : ${reaction.count} réaction${reaction.count > 1 ? "s" : ""}`}
                                             className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs tabular-nums ${reaction.reacted ? "border-blue-300 bg-blue-50 text-blue-800" : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"}`}>
                                             <span aria-hidden="true">{reaction.emoji}</span> {reaction.count}
@@ -152,7 +159,7 @@ export function MessageRow({ message, compact, canReply, onReply, onEdit, onRemo
 
             {active && draft === null && (
                 <div className="absolute -top-2 right-3 z-10 flex items-center gap-0.5 rounded-lg border border-slate-200 bg-white p-0.5 opacity-0 shadow-md transition-opacity group-hover:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:top-0 pointer-coarse:right-0 pointer-coarse:border-transparent pointer-coarse:bg-transparent pointer-coarse:opacity-100 pointer-coarse:shadow-none">
-                    <Popover open={picking} onOpenChange={setPicking}>
+                    {!readOnly && <Popover open={picking} onOpenChange={setPicking}>
                         <PopoverTrigger aria-label="Réagir à ce message" title="Réagir" disabled={busy}
                             className="touch-target rounded-md p-1.5 text-slate-700 outline-none hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-500/40 pointer-coarse:mr-3">
                             <Smile className="size-3.5" aria-hidden="true" />
@@ -162,13 +169,13 @@ export function MessageRow({ message, compact, canReply, onReply, onEdit, onRemo
                                 <button key={emoji} type="button" onClick={() => react(emoji)} aria-label={`Réagir avec ${emoji}`} className="rounded-md p-1.5 text-lg leading-none hover:bg-slate-100">{emoji}</button>
                             ))}
                         </PopoverContent>
-                    </Popover>
+                    </Popover>}
                     {canReply && (
                         <button type="button" onClick={onReply} title="Répondre" aria-label="Répondre à ce message" className={action}>
                             <Reply className="size-3.5" aria-hidden="true" />
                         </button>
                     )}
-                    {mine && (
+                    {mine && !readOnly && (
                         <button type="button" onClick={() => setDraft(message.content)} title="Modifier" aria-label="Modifier ce message" className={action}>
                             <Edit2 className="size-3.5" aria-hidden="true" />
                         </button>
@@ -180,15 +187,18 @@ export function MessageRow({ message, compact, canReply, onReply, onEdit, onRemo
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                             {canReply && <DropdownMenuItem onClick={onReply}><Reply /> Répondre</DropdownMenuItem>}
-                            <DropdownMenuItem onClick={togglePin}>{message.is_pinned ? <PinOff /> : <Pin />} {message.is_pinned ? "Désépingler" : "Épingler"}</DropdownMenuItem>
+                            {canPin && <DropdownMenuItem onClick={togglePin}>{message.is_pinned ? <PinOff /> : <Pin />} {message.is_pinned ? "Désépingler" : "Épingler"}</DropdownMenuItem>}
                             {message.content && <DropdownMenuItem onClick={() => void copy()}><Copy /> Copier le texte</DropdownMenuItem>}
                             {mine ? (
                                 <>
-                                    <DropdownMenuItem onClick={() => setDraft(message.content)}><Edit2 /> Modifier</DropdownMenuItem>
+                                    {!readOnly && <DropdownMenuItem onClick={() => setDraft(message.content)}><Edit2 /> Modifier</DropdownMenuItem>}
                                     <DropdownMenuItem variant="destructive" onClick={() => void remove()}><Trash2 /> Supprimer</DropdownMenuItem>
                                 </>
                             ) : (
-                                <DropdownMenuItem onClick={() => report({ type: "message", id: message.id, author })}><Flag /> Signaler ce message</DropdownMenuItem>
+                                <>
+                                    <DropdownMenuItem onClick={() => report({ type: "message", id: message.id, author })}><Flag /> Signaler ce message</DropdownMenuItem>
+                                    {canModerate && <DropdownMenuItem variant="destructive" onClick={() => void remove()}><Trash2 /> Retirer ce message</DropdownMenuItem>}
+                                </>
                             )}
                         </DropdownMenuContent>
                     </DropdownMenu>

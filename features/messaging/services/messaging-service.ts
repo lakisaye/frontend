@@ -3,7 +3,7 @@ import { api } from "@/lib/api/client";
 import { withQuery } from "@/lib/api/query";
 import type { Paginated } from "@/lib/api/types";
 
-import type { Conversation, ConversationDetail, Correspondent, GroupInput, Message, MessageChanges, Unread } from "../types";
+import type { ChannelInput, CollectiveChannels, Conversation, ConversationDetail, Correspondent, GroupInput, Message, MessageChanges, Unread } from "../types";
 
 const BASE = "/api/v1/messaging";
 const conversation = (id: string) => `${BASE}/conversations/${id}`;
@@ -67,6 +67,26 @@ export function setMessagePinned(id: string, pinned: boolean) {
 
 export function listPins(id: string, signal?: AbortSignal) {
     return api.get<Message[]>(`${conversation(id)}/pins/`, { signal });
+}
+
+// --- Salons des collectifs ---
+
+/** Mes collectifs et leurs salons, avec les non-lus. */
+export function listCollectiveChannels(signal?: AbortSignal) {
+    return api.get<CollectiveChannels[]>(`${BASE}/collectives/`, { signal });
+}
+
+export function createChannel(slug: string, input: ChannelInput) {
+    return api.post<ConversationDetail>(`${BASE}/collectives/${encodeURIComponent(slug)}/channels/`, input);
+}
+
+export function updateChannel(id: string, input: ChannelInput) {
+    return api.put<ConversationDetail>(`${BASE}/channels/${id}/`, input);
+}
+
+/** Supprime le salon et tous ses messages. */
+export function deleteChannel(id: string) {
+    return api.delete(`${BASE}/channels/${id}/`);
 }
 
 // --- Groupes ---

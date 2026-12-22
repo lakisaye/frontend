@@ -6,7 +6,7 @@ import { MessagingWorkspace } from "@/features/messaging";
 
 export const metadata: Metadata = { title: "Échanges · Lakisaye" };
 
-/** Échanges (/echanges) : messages privés, réservés aux membres connectés. */
+/** Échanges (/echanges) : messages privés, groupes et salons des collectifs, réservés aux membres connectés. */
 export default function EchangesPage() {
   return (
     <Suspense fallback={<ChatSkeleton />}>

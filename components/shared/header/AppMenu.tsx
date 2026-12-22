@@ -48,7 +48,7 @@ const SECTIONS: { title: string; items: Entry[] }[] = [
         title: 'Communauté',
         items: [
             { title: 'Projets collaboratifs', desc: 'Suivre l’avancement et les dépôts communautaires.', href: '/projects', icon: FolderGit2, color: 'text-emerald-600' },
-            { title: 'Échanges', desc: 'Vos messages privés avec les membres.', href: '/echanges', icon: MessagesSquare, color: 'text-blue-600' },
+            { title: 'Échanges', desc: 'Vos messages privés et les salons de vos collectifs.', href: '/echanges', icon: MessagesSquare, color: 'text-blue-600' },
             { title: 'Organisations', desc: 'Entreprises, startups, communautés et écoles de l’écosystème.', href: '/organizations', icon: Landmark, color: 'text-amber-600' },
             { title: 'Développeurs', desc: 'Trouver des développeurs par compétence ou par ville.', href: '/members', icon: UserSearch, color: 'text-violet-600' },
             { title: 'Catalogue des technologies', desc: 'Langages, frameworks et outils de la communauté.', href: '/technologies', icon: Cpu, color: 'text-slate-700' },

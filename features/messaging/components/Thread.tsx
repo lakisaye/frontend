@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowLeft, Ban, EyeOff, Flag, Loader2, MoreVertical, Pin, PinOff, UserRound, Users } from "lucide-react";
+import { ArrowDown, Ban, Edit2, ExternalLink, EyeOff, Flag, Loader2, Menu, MoreVertical, Pin, PinOff, Trash2, UserRound, Users } from "lucide-react";
 
 import { Skeleton } from "@/components/shared/skeletons";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -14,6 +14,7 @@ import { dayLabel, followsPrevious, sameDay } from "../thread";
 import type { ConversationDetail, Message } from "../types";
 import { useThread } from "../use-thread";
 import type { ConversationActions } from "./ConversationList";
+import { ChannelMembers } from "./ChannelMembers";
 import { Composer } from "./Composer";
 import { ConversationAvatar, titleOf } from "./ConversationAvatar";
 import { GroupDialog } from "./GroupDialogs";
@@ -24,20 +25,25 @@ import { PinnedMessages } from "./PinnedMessages";
 const NEAR_BOTTOM = 80;
 
 /** Conversation ouverte : en-tête, fil et zone de rédaction. */
-export function Thread({ conversation, draft, onDraft, onBack, onPin, onHide }: ConversationActions & {
+export function Thread({ conversation, draft, onDraft, onMenu, onLeave, onPin, onHide, onEditChannel, onDeleteChannel }: ConversationActions & {
     conversation: ConversationDetail;
     draft: string;
     onDraft: (text: string) => void;
-    onBack: () => void;
+    /** Ouvre le tiroir des conversations (petit écran). */
+    onMenu: () => void;
+    /** La conversation n'est plus à lire : bloquée ou quittée. */
+    onLeave: () => void;
+    onEditChannel: () => void;
+    onDeleteChannel: () => void;
 }) {
-    const { other, writing_block: blocked, is_pinned: pinned } = conversation;
+    const { other, channel, writing_block: blocked, is_pinned: pinned } = conversation;
     const isGroup = conversation.kind === "group";
     const name = titleOf(conversation);
     const { report, block } = useSafety();
     const { history, messages, pending, send, retry, discard, edit, remove, react, pin, markRead } = useThread(conversation);
     const [replyTo, setReplyTo] = useState<Message | null>(null);
     const [files, setFiles] = useState<File[]>([]);
-    const [panel, setPanel] = useState<"pins" | "group" | null>(null);
+    const [panel, setPanel] = useState<"pins" | "group" | "members" | null>(null);
     const scroller = useRef<HTMLDivElement>(null);
     const [atBottom, setAtBottom] = useState(true);
     const [visible, setVisible] = useState(true);
@@ -68,9 +74,17 @@ export function Thread({ conversation, draft, onDraft, onBack, onPin, onHide }: 
 
     const ordered = [...messages].reverse();
 
+    const readOnly = channel?.collective.is_archived ?? false;
+    const members = `${conversation.members_count} ${channel ? "membre" : "personne"}${conversation.members_count > 1 ? "s" : ""}`;
+    const [heading, readers] = channel
+        ? [`Bienvenue dans « ${name} »`, `Tous les membres de ${channel.collective.name} peuvent lire ce salon.`]
+        : isGroup ? [name, "Seules les personnes du groupe peuvent lire cette conversation."]
+        : [`Votre échange avec ${name}`, "Seuls vous deux pouvez lire cette conversation."];
+
     return (
-        <section aria-label={isGroup ? `Groupe ${name}` : `Conversation avec ${name}`} className="flex h-full min-w-0 flex-1 flex-col bg-white">
-            <ThreadHeader onBack={onBack}>
+        <>
+        <section aria-label={channel ? `Salon ${name}` : isGroup ? `Groupe ${name}` : `Conversation avec ${name}`} className="flex h-full min-w-0 flex-1 flex-col bg-white">
+            <ThreadHeader onMenu={onMenu}>
                 <ConversationAvatar conversation={conversation} size="sm" />
                 <div className="min-w-0 flex-1">
                     <h1 className="truncate font-display text-sm font-bold text-slate-900">
@@ -78,15 +92,22 @@ export function Thread({ conversation, draft, onDraft, onBack, onPin, onHide }: 
                     </h1>
                     {isGroup && (
                         <button type="button" onClick={() => setPanel("group")} className="block max-w-full truncate text-xs text-slate-500 hover:text-blue-700 hover:underline">
-                            {conversation.members_count} personne{conversation.members_count > 1 ? "s" : ""}
+                            {members}
                         </button>
                     )}
+                    {channel && <p className="truncate text-xs text-slate-500">{channel.topic || channel.collective.name}</p>}
                     {other && <p className="truncate text-xs text-slate-500">{other.headline || `@${other.username}`}</p>}
                 </div>
                 <button type="button" onClick={() => setPanel(panel === "pins" ? null : "pins")} aria-expanded={panel === "pins"} title="Messages épinglés" aria-label="Messages épinglés"
                     className={`touch-target rounded-lg p-1.5 hover:bg-slate-100 pointer-coarse:mr-1 ${panel === "pins" ? "bg-blue-50 text-blue-800" : "text-slate-700"}`}>
                     <Pin className="size-4" aria-hidden="true" />
                 </button>
+                {channel && (
+                    <button type="button" onClick={() => setPanel(panel === "members" ? null : "members")} aria-expanded={panel === "members"} title={members} aria-label={`Membres du collectif (${conversation.members_count})`}
+                        className={`touch-target rounded-lg p-1.5 hover:bg-slate-100 pointer-coarse:mr-1 ${panel === "members" ? "bg-blue-50 text-blue-800" : "text-slate-700"}`}>
+                        <Users className="size-4" aria-hidden="true" />
+                    </button>
+                )}
                 <DropdownMenu>
                     <DropdownMenuTrigger aria-label="Options de la conversation"
                         className="touch-target rounded-lg p-1.5 text-slate-700 outline-none hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-500/40">
@@ -95,12 +116,19 @@ export function Thread({ conversation, draft, onDraft, onBack, onPin, onHide }: 
                     <DropdownMenuContent align="end">
                         {other && <DropdownMenuItem render={<Link href={`/profile/${other.username}`} />}><UserRound /> Voir le profil</DropdownMenuItem>}
                         {isGroup && <DropdownMenuItem onClick={() => setPanel("group")}><Users /> {conversation.is_admin ? "Gérer le groupe" : "Membres du groupe"}</DropdownMenuItem>}
-                        <DropdownMenuItem onClick={() => onPin(conversation)}>{pinned ? <PinOff /> : <Pin />} {pinned ? "Désépingler" : "Épingler"} la conversation</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => onHide(conversation)}><EyeOff /> Retirer de la liste</DropdownMenuItem>
+                        {channel && (
+                            <>
+                                <DropdownMenuItem render={<Link href={`/community/${channel.collective.slug}`} />}><ExternalLink /> Page du collectif</DropdownMenuItem>
+                                {conversation.can_manage && <DropdownMenuItem onClick={onEditChannel}><Edit2 /> Modifier le salon</DropdownMenuItem>}
+                                {conversation.can_manage && !channel.is_default && <DropdownMenuItem variant="destructive" onClick={onDeleteChannel}><Trash2 /> Supprimer le salon</DropdownMenuItem>}
+                            </>
+                        )}
+                        {!channel && <DropdownMenuItem onClick={() => onPin(conversation)}>{pinned ? <PinOff /> : <Pin />} {pinned ? "Désépingler" : "Épingler"} la conversation</DropdownMenuItem>}
+                        {!channel && <DropdownMenuItem onClick={() => onHide(conversation)}><EyeOff /> Retirer de la liste</DropdownMenuItem>}
                         {other && (
                             <>
                                 <DropdownMenuItem onClick={() => report({ type: "member", id: other.id, author: other })}><Flag /> Signaler ce profil</DropdownMenuItem>
-                                <DropdownMenuItem variant="destructive" onClick={() => void block(other).then((done) => { if (done) onBack(); })}>
+                                <DropdownMenuItem variant="destructive" onClick={() => void block(other).then((done) => { if (done) onLeave(); })}>
                                     <Ban /> Bloquer {name}
                                 </DropdownMenuItem>
                             </>
@@ -110,9 +138,9 @@ export function Thread({ conversation, draft, onDraft, onBack, onPin, onHide }: 
             </ThreadHeader>
             {panel === "pins" && (
                 <PinnedMessages conversationId={conversation.id} onClose={() => setPanel(null)}
-                    onUnpin={(message) => void pin(message, false).catch((error) => toast.add({ title: "Action impossible", description: getErrorMessage(error), type: "error" }))} />
+                    onUnpin={conversation.can_pin ? (message) => void pin(message, false).catch((error) => toast.add({ title: "Action impossible", description: getErrorMessage(error), type: "error" })) : undefined} />
             )}
-            {panel === "group" && <GroupDialog key={`${conversation.name}-${conversation.tone}`} group={conversation} onClose={() => setPanel(null)} onLeft={onBack} />}
+            {panel === "group" && <GroupDialog key={`${conversation.name}-${conversation.tone}`} group={conversation} onClose={() => setPanel(null)} onLeft={onLeave} />}
 
             <div className="relative min-h-0 flex-1">
                 <div ref={scroller} onScroll={onScroll} tabIndex={0} role="region" aria-label="Messages"
@@ -135,8 +163,9 @@ export function Thread({ conversation, draft, onDraft, onBack, onPin, onHide }: 
                                 ) : (
                                     <div className="mb-3 border-b border-slate-200 pb-4">
                                         <ConversationAvatar conversation={conversation} size="lg" />
-                                        <h2 className="mt-3 font-display text-lg font-bold text-slate-900">{isGroup ? name : `Votre échange avec ${name}`}</h2>
-                                        <p className="mt-1 text-xs text-slate-500">{isGroup ? "Seules les personnes du groupe peuvent lire cette conversation." : "Seuls vous deux pouvez lire cette conversation."} Si un message est signalé, l&apos;équipe de modération voit ce message uniquement.</p>
+                                        <h2 className="mt-3 font-display text-lg font-bold text-slate-900">{heading}</h2>
+                                        {channel?.topic && <p className="mt-1 text-sm text-slate-700">{channel.topic}</p>}
+                                        <p className="mt-1 text-xs text-slate-500">{readers} Si un message est signalé, l&apos;équipe de modération voit ce message uniquement.</p>
                                     </div>
                                 )}
                                 {ordered.map((message, i) => {
@@ -145,6 +174,7 @@ export function Thread({ conversation, draft, onDraft, onBack, onPin, onHide }: 
                                         <Fragment key={message.id}>
                                             {(!previous || !sameDay(previous.created_at, message.created_at)) && <DaySeparator iso={message.created_at} />}
                                             <MessageRow message={message} compact={followsPrevious(message, previous)} canReply={!blocked}
+                                                canPin={conversation.can_pin} canModerate={conversation.can_moderate} readOnly={readOnly}
                                                 onReply={() => setReplyTo(message)} onReact={(emoji) => react(message, emoji)} onPin={(on) => pin(message, on)} onEdit={(content) => edit(message, content)}
                                                 onRemove={async () => { await remove(message); if (replyTo?.id === message.id) setReplyTo(null); }} />
                                         </Fragment>
@@ -185,14 +215,16 @@ export function Thread({ conversation, draft, onDraft, onBack, onPin, onHide }: 
                     onSend={(content) => { send(content, replyTo, files); onDraft(""); setFiles([]); setReplyTo(null); toBottom(); }} />
             )}
         </section>
+        {channel && panel === "members" && <ChannelMembers slug={channel.collective.slug} onClose={() => setPanel(null)} />}
+        </>
     );
 }
 
-export function ThreadHeader({ onBack, children }: { onBack: () => void; children?: ReactNode }) {
+export function ThreadHeader({ onMenu, children }: { onMenu: () => void; children?: ReactNode }) {
     return (
         <header className="flex min-h-14 shrink-0 items-center gap-3 border-b border-slate-200 px-4 py-2.5 max-sm:px-3">
-            <button type="button" onClick={onBack} aria-label="Retour aux conversations" className="touch-target -ml-1 rounded-lg p-1.5 text-slate-700 hover:bg-slate-100 md:hidden">
-                <ArrowLeft className="size-5" aria-hidden="true" />
+            <button type="button" onClick={onMenu} aria-label="Ouvrir les conversations et les salons" className="touch-target -ml-1 rounded-lg p-1.5 text-slate-700 hover:bg-slate-100 lg:hidden">
+                <Menu className="size-5" aria-hidden="true" />
             </button>
             {children}
         </header>

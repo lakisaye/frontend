@@ -1,5 +1,5 @@
 import {
-    AtSign, BadgeCheck, Briefcase, Bug, Building2, CalendarClock, Code2, Flag, Gavel, ShieldCheck, GitBranch, FlaskConical, FolderGit2, Handshake, Heart, type LucideIcon,
+    AtSign, BadgeCheck, Briefcase, Bug, Building2, CalendarClock, Code2, Flag, Gavel, ShieldCheck, GitBranch, FlaskConical, FolderGit2, Handshake, Heart, type LucideIcon, Megaphone,
     MessageCircle, MessageSquareReply, Rocket, SmilePlus, Star, Trophy, UserCheck, UserPlus, Users,
     MessageCircleQuestion, PackageCheck,
 } from "lucide-react";
@@ -27,6 +27,7 @@ export const CATEGORY_META: Record<NotificationCategory, { label: string; hint: 
 export const KIND_META: Record<NotificationKind, { Icon: LucideIcon; color: string }> = {
     follow: { Icon: UserPlus, color: "bg-emerald-500" },
     group_added: { Icon: Users, color: "bg-blue-600" },
+    collective_announcement: { Icon: Megaphone, color: "bg-amber-500" },
     post_like: { Icon: Heart, color: "bg-rose-500" },
     post_comment: { Icon: MessageCircle, color: "bg-blue-600" },
     mention: { Icon: AtSign, color: "bg-indigo-600" },

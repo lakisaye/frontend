@@ -140,7 +140,7 @@ test("nouveau message, épingler, retirer de la liste", async () => {
     await expect(list(ada).getByText("Toujours là ?")).toBeVisible({ timeout: 20_000 });
 });
 
-test("petits écrans : la liste, puis la conversation, sans débordement", async () => {
+test("petits écrans : la conversation, et la liste dans le tiroir, sans débordement", async () => {
     for (const width of [320, 375, 768]) {
         await ada.setViewportSize({ width, height: 720 });
         await ada.goto("/echanges");
@@ -152,12 +152,18 @@ test("petits écrans : la liste, puis la conversation, sans débordement", async
         await expect(row(ada, "Toujours là ?")).toBeInViewport();
         expect(await ada.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
         if (width === 375) await shot(ada, "msg-5-mobile-fil");
-        if (width < 768) {
-            await ada.getByRole("button", { name: "Retour aux conversations" }).click();
-            await expect(item).toBeVisible();
-            await ada.goBack();
-            await expect(box(ada, BOB)).toBeVisible();
-        }
+        await expect(item).toHaveCount(0); // le tiroir s'est refermé
+        await ada.getByRole("button", { name: "Ouvrir les conversations et les salons" }).click();
+        await expect(item).toBeInViewport();
+        await ada.keyboard.press("Escape");
+        await expect(item).toHaveCount(0);
+        await expect(box(ada, BOB)).toBeVisible();
+        // Écrire à quelqu'un depuis le tiroir
+        await ada.getByRole("button", { name: "Ouvrir les conversations et les salons" }).click();
+        await list(ada).getByRole("button", { name: "Nouveau message" }).first().click();
+        await ada.getByRole("combobox", { name: "Rechercher un membre" }).fill(BOB);
+        await ada.getByRole("option", { name: new RegExp(BOB) }).click();
+        await expect(box(ada, BOB)).toBeInViewport();
     }
     await ada.setViewportSize({ width: 1366, height: 768 });
 });

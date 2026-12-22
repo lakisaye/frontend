@@ -10,6 +10,9 @@ export type Unread = Schemas["Unread"];
 export type GroupMember = Schemas["GroupMember"];
 export type GroupTone = Schemas["GroupToneEnum"];
 export type MessageAttachment = Schemas["MessageAttachment"];
+export type CollectiveChannels = Schemas["CollectiveChannels"];
+export type Channel = Schemas["Channel"];
+export interface ChannelInput { name: string; topic: string; is_announcement: boolean }
 export interface GroupInput { name: string; tone: GroupTone }
 
 /** Message écrit ici mais pas encore confirmé par le serveur. */

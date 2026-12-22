@@ -1,36 +1,84 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { MessageCircle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 
+import { useConfirm } from "@/components/shared/ConfirmDialog";
+import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
-import { badgeLabel } from "@/features/notifications/constants";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 
-import { conversationQuery, messagingKeys, unreadQuery } from "../queries";
-import { hideConversation, pinConversation } from "../services/messaging-service";
-import type { Conversation } from "../types";
+import { collectiveChannelsQuery, conversationQuery, messagingKeys } from "../queries";
+import { deleteChannel, hideConversation, pinConversation } from "../services/messaging-service";
+import type { CollectiveChannels, Conversation, ConversationDetail } from "../types";
+import { ChannelDrawer } from "./ChannelDrawer";
+import { ChannelList } from "./ChannelList";
+import { CollectiveRail } from "./CollectiveRail";
 import { ConversationList } from "./ConversationList";
 import { CreateGroupDrawer } from "./GroupDialogs";
 import { NewConversationDialog } from "./NewConversationDialog";
 import { Thread, ThreadHeader, ThreadSkeleton } from "./Thread";
 
 /**
- * Échanges (/echanges, ?c=<conversation>) : messages privés et petits groupes. Petit écran : la liste, puis la conversation.
- * Les salons des collectifs prendront place dans la barre de gauche.
+ * Échanges (/echanges) : messages privés, petits groupes et salons de mes collectifs. L'adresse porte la
+ * conversation ouverte (?c=<id>) ou le collectif choisi (?k=<slug>). Petit écran : la conversation en entier,
+ * la barre et la liste dans un tiroir ouvert par le menu ; sans conversation ouverte, le tiroir s'affiche d'emblée.
  */
+const NARROW = "(width < 64rem)"; // sous `lg`
+
+function useNarrow() {
+    return useSyncExternalStore((notify) => {
+        const query = window.matchMedia(NARROW);
+        query.addEventListener("change", notify);
+        return () => query.removeEventListener("change", notify);
+    }, () => window.matchMedia(NARROW).matches, () => false);
+}
+
 export function MessagingWorkspace() {
-    const activeId = useSearchParams().get("c");
+    const params = useSearchParams();
+    const activeId = params.get("c");
+    const confirm = useConfirm();
     const queryClient = useQueryClient();
-    const [creating, setCreating] = useState<"message" | "group" | null>(null);
+    const [creating, setCreating] = useState<"message" | "group" | "channel" | "channel-edit" | null>(null);
     // Brouillons gardés en passant d'une conversation à l'autre, jamais enregistrés sur l'appareil.
     const [drafts, setDrafts] = useState<Record<string, string>>({});
+    // Tiroir du petit écran ; `null` : ouvert seulement s'il n'y a rien à lire.
+    const [menu, setMenu] = useState<boolean | null>(null);
+    const narrow = useNarrow();
     const detail = useQuery({ ...conversationQuery(activeId ?? ""), enabled: activeId !== null });
 
-    // L'adresse porte la conversation ouverte : lien direct et bouton « retour » du navigateur.
-    const open = (id: string | null) => window.history.pushState(null, "", id ? `/echanges?c=${id}` : "/echanges");
+    const collectives = useQuery(collectiveChannelsQuery());
+    const entries = collectives.data ?? [];
+    const slug = activeId === null ? params.get("k")
+        : entries.find((entry) => entry.channels.some((channel) => channel.id === activeId))?.collective.slug ?? detail.data?.channel?.collective.slug ?? null;
+    const entry = entries.find((item) => item.collective.slug === slug);
+
+    const go = (query: string) => window.history.pushState(null, "", `/echanges${query}`);
+    const open = (id: string | null) => {
+        setMenu(null);
+        go(id ? `?c=${id}` : "");
+    };
+    const create = (what: "message" | "group" | "channel") => {
+        setMenu(false);
+        setCreating(what);
+    };
+    const showCollective = ({ collective, channels }: CollectiveChannels) => {
+        // À côté de la liste, le salon principal s'ouvre aussitôt ; dans le tiroir, on choisit d'abord un salon.
+        go(!narrow && channels.length > 0 ? `?c=${channels[0].id}` : `?k=${collective.slug}`);
+    };
+    const removeChannel = async (channel: ConversationDetail) => {
+        const ok = await confirm({
+            title: `Supprimer le salon « ${channel.name} » ?`, description: "Tous ses messages et fichiers seront effacés pour tous les membres. Cette action est définitive.",
+            confirmLabel: "Supprimer", destructive: true,
+        });
+        if (!ok || !await run(() => deleteChannel(channel.id))) return;
+        toast.add({ title: "Salon supprimé", type: "success" });
+        setMenu(null);
+        go(slug ? `?k=${slug}` : "");
+        await queryClient.invalidateQueries({ queryKey: messagingKeys.lists() });
+    };
 
     const run = async (action: () => Promise<unknown>) => {
         try {
@@ -55,23 +103,47 @@ export function MessagingWorkspace() {
 
     const gone = isApiError(detail.error) && detail.error.isNotFound;
 
+    const sidebar = (
+        <>
+            <CollectiveRail entries={entries} activeSlug={slug} onHome={() => go("")} onSelect={showCollective} />
+            <div className="flex h-full min-w-0 flex-1 flex-col lg:w-72 lg:flex-none">
+                {entry ? <ChannelList entry={entry} activeId={activeId} onSelect={open} onNew={() => create("channel")} /> : (
+                    <ConversationList activeId={activeId} onSelect={open} onNew={() => create("message")} onNewGroup={() => create("group")} onPin={(c) => void pin(c)} onHide={(c) => void hide(c)} />
+                )}
+            </div>
+        </>
+    );
+    const openMenu = () => setMenu(true);
+
     return (
         <div className="flex h-[calc(100dvh-4rem-1px-var(--mobile-nav-h,0px))] w-full overflow-hidden bg-white text-slate-900">
-            <Rail onHome={() => open(null)} />
-            <ConversationList activeId={activeId} onSelect={open} onNew={() => setCreating("message")} onNewGroup={() => setCreating("group")} onPin={(c) => void pin(c)} onHide={(c) => void hide(c)}
-                className={`w-full md:flex md:w-72 ${activeId ? "hidden" : "flex"}`} />
-            <main className={`h-full min-w-0 flex-1 md:flex ${activeId ? "flex" : "hidden"}`}>
+            <div className="hidden h-full shrink-0 lg:flex">{sidebar}</div>
+            <Sheet open={narrow && (menu ?? !activeId)} onOpenChange={(next) => setMenu(next)}>
+                <SheetContent side="left" showCloseButton={false} className="flex-row gap-0 data-[side=left]:w-[min(23rem,calc(100%-3.5rem))]">
+                    <SheetTitle className="sr-only">Conversations et salons</SheetTitle>
+                    {sidebar}
+                    <SheetClose className="sr-only">Fermer</SheetClose>
+                </SheetContent>
+            </Sheet>
+            <main className="relative flex h-full min-w-0 flex-1">
                 {!activeId ? (
-                    <Notice title="Vos messages privés" text="Choisissez une conversation, ou écrivez à un membre.">
-                        <button type="button" onClick={() => setCreating("message")} className="mt-4 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">Nouveau message</button>
-                    </Notice>
+                    <section className="flex min-w-0 flex-1 flex-col">
+                        <div className="lg:hidden"><ThreadHeader onMenu={openMenu}><span className="truncate font-display text-sm font-bold text-slate-900">{entry?.collective.name ?? "Messages privés"}</span></ThreadHeader></div>
+                        {!slug ? (
+                            <Notice title="Vos messages privés" text="Choisissez une conversation, ou écrivez à un membre.">
+                                <button type="button" onClick={() => create("message")} className="mt-4 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">Nouveau message</button>
+                            </Notice>
+                        ) : collectives.isPending ? null
+                            : entry ? <Notice title={entry.collective.name} text="Choisissez un salon pour lire et écrire." />
+                            : <Notice title="Collectif indisponible" text="Il n'existe pas, ou vous n'en êtes pas membre." />}
+                    </section>
                 ) : detail.data && !gone ? (
                     <Thread key={activeId} conversation={detail.data} draft={drafts[activeId] ?? ""}
                         onDraft={(text) => setDrafts((all) => ({ ...all, [activeId]: text }))}
-                        onBack={() => open(null)} onPin={(c) => void pin(c)} onHide={(c) => void hide(c)} />
+                        onMenu={openMenu} onLeave={() => open(null)} onEditChannel={() => setCreating("channel-edit")} onDeleteChannel={() => void removeChannel(detail.data)} onPin={(c) => void pin(c)} onHide={(c) => void hide(c)} />
                 ) : (
                     <section className="flex min-w-0 flex-1 flex-col">
-                        <ThreadHeader onBack={() => open(null)} />
+                        <ThreadHeader onMenu={openMenu} />
                         {gone ? <Notice title="Conversation indisponible" text="Elle n'existe pas, ou vous n'y avez plus accès." />
                             : detail.isError ? (
                                 <Notice title="Chargement impossible" text={getErrorMessage(detail.error)}>
@@ -82,6 +154,10 @@ export function MessagingWorkspace() {
                 )}
             </main>
             {creating === "message" && <NewConversationDialog onClose={() => setCreating(null)} onOpen={(id) => { setCreating(null); open(id); }} />}
+            <ChannelDrawer slug={slug ?? ""} open={creating === "channel"} onClose={() => setCreating(null)} onSaved={(id) => { setCreating(null); open(id); }} />
+            {detail.data?.channel && (
+                <ChannelDrawer slug={detail.data.channel.collective.slug} channel={detail.data} open={creating === "channel-edit"} onClose={() => setCreating(null)} onSaved={() => setCreating(null)} />
+            )}
             <CreateGroupDrawer open={creating === "group"} onClose={() => setCreating(null)} onOpen={(id) => { setCreating(null); open(id); }} />
         </div>
     );
@@ -95,21 +171,5 @@ function Notice({ title, text, children }: { title: string; text: string; childr
             <p className="mt-1 max-w-sm text-sm text-slate-600">{text}</p>
             {children}
         </div>
-    );
-}
-
-/** Barre de gauche (grand écran) : les messages privés ; les collectifs viendront dessous. */
-function Rail({ onHome }: { onHome: () => void }) {
-    const unread = useQuery(unreadQuery()).data?.messages ?? 0;
-    return (
-        <nav aria-label="Navigation des échanges" className="hidden h-full w-[72px] shrink-0 flex-col items-center border-r border-slate-200 bg-slate-100 py-3 lg:flex">
-            <button type="button" onClick={onHome} title="Messages privés" aria-label="Messages privés" aria-current="true"
-                className="relative flex size-12 items-center justify-center rounded-2xl bg-blue-700 text-white shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
-                <MessageCircle className="size-5" aria-hidden="true" />
-                {unread > 0 && (
-                    <span className="absolute -right-1 -bottom-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white tabular-nums ring-2 ring-slate-100">{badgeLabel(unread)}</span>
-                )}
-            </button>
-        </nav>
     );
 }

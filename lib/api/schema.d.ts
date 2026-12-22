@@ -1013,6 +1013,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/messaging/channels/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["messaging_channels_update"];
+        post?: never;
+        /** Supprime le salon et ses messages */
+        delete: operations["messaging_channels_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/collectives/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Mes collectifs et leurs salons. */
+        get: operations["messaging_collectives_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/collectives/{slug}/channels/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Crée un salon */
+        post: operations["messaging_collectives_channels_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/messaging/contacts/": {
         parameters: {
             query?: never;
@@ -4760,6 +4811,45 @@ export interface components {
             credential_url?: string;
             description?: string;
         };
+        /** @description Un salon dans la liste de son collectif (l'objet est ma place, `Participant`). */
+        Channel: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            topic: string;
+            is_announcement: boolean;
+            is_default: boolean;
+            unread_count: number;
+        };
+        ChannelCollective: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Nom */
+            name: string;
+            /** Identifiant */
+            slug: string;
+            /** Couleur */
+            cover_tone?: components["schemas"]["BannerToneEnum"];
+            /**
+             * Archivé
+             * @description Lecture seule : plus de publication.
+             */
+            is_archived?: boolean;
+        };
+        /** @description Ce qui est propre à un salon (l'objet est la `Conversation`). */
+        ChannelInfo: {
+            collective: components["schemas"]["ChannelCollective"];
+            topic: string;
+            is_announcement: boolean;
+            is_default: boolean;
+        };
+        ChannelWriteRequest: {
+            name: string;
+            /** @default  */
+            topic: string;
+            /** @default false */
+            is_announcement: boolean;
+        };
         /**
          * @description * `freelance` - Mission ponctuelle
          *     * `hire` - Recrutement
@@ -4887,6 +4977,16 @@ export interface components {
          * @enum {string}
          */
         CollectiveCategoryEnum: "languages" | "frameworks" | "mobile" | "data" | "devops" | "ai" | "security" | "architecture" | "design" | "career" | "other";
+        CollectiveChannels: {
+            collective: components["schemas"]["ChannelCollective"];
+            /**
+             * Rôle
+             * @default member
+             */
+            role: components["schemas"]["CollectiveRoleEnum"];
+            readonly can_manage: boolean;
+            channels: components["schemas"]["Channel"][];
+        };
         /** @description Commentaire racine et ses réponses (un seul niveau). */
         CollectiveComment: {
             /** Format: uuid */
@@ -5212,7 +5312,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             kind: components["schemas"]["ConversationKindEnum"];
-            /** @description Nom du groupe ; vide à deux. */
+            /** @description Nom du groupe ou du salon ; vide à deux. */
             name: string;
             tone: components["schemas"]["GroupToneEnum"];
             readonly members_count: number;
@@ -5229,7 +5329,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             kind: components["schemas"]["ConversationKindEnum"];
-            /** @description Nom du groupe ; vide à deux. */
+            /** @description Nom du groupe ou du salon ; vide à deux. */
             name: string;
             tone: components["schemas"]["GroupToneEnum"];
             readonly members_count: number;
@@ -5243,15 +5343,23 @@ export interface components {
             /** @description Pourquoi je ne peux pas écrire ici ; vide si je peux. */
             writing_block: string;
             can_attach: boolean;
+            /** @description Épingler des messages pour tout le monde. */
+            can_pin: boolean;
+            /** @description Retirer les messages des autres (équipe du collectif). */
+            can_moderate: boolean;
+            /** @description Créer, modifier et supprimer les salons du collectif. */
+            can_manage: boolean;
+            readonly channel: components["schemas"]["ChannelInfo"] | null;
             is_admin: boolean;
             readonly members: components["schemas"]["GroupMember"][];
         };
         /**
          * @description * `direct` - Message privé
          *     * `group` - Groupe privé
+         *     * `channel` - Salon d'un collectif
          * @enum {string}
          */
-        ConversationKindEnum: "direct" | "group";
+        ConversationKindEnum: "direct" | "group" | "channel";
         ConversationReadRequest: {
             /**
              * Format: uuid
@@ -6326,11 +6434,12 @@ export interface components {
         /**
          * @description * `active` - Visible
          *     * `deleted` - Supprimé par son auteur
+         *     * `removed` - Retiré par un modérateur du collectif
          *     * `hidden` - Masqué par la modération
          *     * `blocked` - Écrit par un membre que j'ai bloqué
          * @enum {string}
          */
-        MessageStatusEnum: "active" | "deleted" | "hidden" | "blocked";
+        MessageStatusEnum: "active" | "deleted" | "removed" | "hidden" | "blocked";
         MessageWriteRequest: {
             /** @default  */
             content: string;
@@ -7085,9 +7194,10 @@ export interface components {
          *     * `moderation_decision` - Décision de modération
          *     * `moderation_appeal` - Réponse à une contestation
          *     * `group_added` - Ajout à un groupe privé
+         *     * `collective_announcement` - Annonce d'un collectif
          * @enum {string}
          */
-        NotificationKindEnum: "follow" | "post_like" | "post_comment" | "mention" | "comment_reply" | "comment_reaction" | "collective_invitation" | "collective_request" | "collective_accepted" | "collective_like" | "collective_comment" | "org_invitation" | "org_request" | "org_accepted" | "qa_answer" | "qa_accepted" | "qa_collaborator_invite" | "qa_collaborator_joined" | "qa_ecosystem" | "project_invitation" | "project_joined" | "project_entry" | "project_star" | "project_tester" | "api_review" | "api_discussion" | "api_reply" | "api_version" | "api_published" | "job_application" | "job_stage" | "job_interview" | "mission_proposal" | "mission_decision" | "mission_delivery" | "mission_review" | "mission_question" | "mission_answer" | "mission_team_invitation" | "mission_team" | "mission_submission" | "mission_results" | "mission_deadline" | "job_published" | "report_decision" | "moderation_decision" | "moderation_appeal" | "group_added";
+        NotificationKindEnum: "follow" | "post_like" | "post_comment" | "mention" | "comment_reply" | "comment_reaction" | "collective_invitation" | "collective_request" | "collective_accepted" | "collective_like" | "collective_comment" | "org_invitation" | "org_request" | "org_accepted" | "qa_answer" | "qa_accepted" | "qa_collaborator_invite" | "qa_collaborator_joined" | "qa_ecosystem" | "project_invitation" | "project_joined" | "project_entry" | "project_star" | "project_tester" | "api_review" | "api_discussion" | "api_reply" | "api_version" | "api_published" | "job_application" | "job_stage" | "job_interview" | "mission_proposal" | "mission_decision" | "mission_delivery" | "mission_review" | "mission_question" | "mission_answer" | "mission_team_invitation" | "mission_team" | "mission_submission" | "mission_results" | "mission_deadline" | "job_published" | "report_decision" | "moderation_decision" | "moderation_appeal" | "group_added" | "collective_announcement";
         NotificationReadAllRequest: {
             category?: (components["schemas"]["NotificationCategoryEnum"] | components["schemas"]["NullEnum"]) | null;
         };
@@ -9613,6 +9723,8 @@ export interface components {
         Unread: {
             conversations: number;
             messages: number;
+            /** @description Salons de mes collectifs où il y a du nouveau. */
+            channels: number;
         };
         UnreadByCategory: {
             social: number;
@@ -11781,6 +11893,99 @@ export interface operations {
                 };
                 content: {
                     "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    messaging_channels_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChannelWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ChannelWriteRequest"];
+                "multipart/form-data": components["schemas"]["ChannelWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetail"];
+                };
+            };
+        };
+    };
+    messaging_channels_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    messaging_collectives_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectiveChannels"][];
+                };
+            };
+        };
+    };
+    messaging_collectives_channels_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChannelWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ChannelWriteRequest"];
+                "multipart/form-data": components["schemas"]["ChannelWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetail"];
                 };
             };
         };

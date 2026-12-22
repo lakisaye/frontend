@@ -15,7 +15,7 @@ import type { Conversation, MessagePreview } from "../types";
 import { ConversationAvatar, titleOf } from "./ConversationAvatar";
 import { useSettled } from "./NewConversationDialog";
 
-const NOTES = { deleted: "Message supprimé", hidden: "Message masqué par la modération", blocked: "Message d'un membre bloqué" } as const;
+const NOTES = { deleted: "Message supprimé", hidden: "Message masqué par la modération", blocked: "Message d'un membre bloqué", removed: "Message retiré par l'équipe du collectif" } as const;
 
 /** Texte d'un aperçu, y compris quand le message n'est plus lisible. */
 export function previewText(message: MessagePreview): string {
@@ -36,12 +36,11 @@ export interface ConversationActions {
 }
 
 /** Colonne de gauche : mes conversations, épinglées puis récentes. */
-export function ConversationList({ activeId, onSelect, onNew, onNewGroup, onPin, onHide, className = "" }: ConversationActions & {
+export function ConversationList({ activeId, onSelect, onNew, onNewGroup, onPin, onHide }: ConversationActions & {
     activeId: string | null;
     onSelect: (id: string) => void;
     onNew: () => void;
     onNewGroup: () => void;
-    className?: string;
 }) {
     const [search, setSearch] = useState("");
     const settled = useSettled(search.trim());
@@ -62,7 +61,7 @@ export function ConversationList({ activeId, onSelect, onNew, onNewGroup, onPin,
     );
 
     return (
-        <aside aria-label="Conversations privées" className={`h-full shrink-0 flex-col border-r border-slate-200 bg-slate-50 ${className}`}>
+        <aside aria-label="Conversations privées" className="flex min-h-0 w-full flex-1 flex-col border-r border-slate-200 bg-slate-50">
             <div className="border-b border-slate-200 p-3">
                 <div className="flex items-center justify-between gap-2">
                     <h2 className="font-display text-sm font-bold text-slate-900">Messages privés</h2>

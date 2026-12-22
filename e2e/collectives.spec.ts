@@ -105,14 +105,18 @@ test("bob rejoint depuis le catalogue, réagit et commente ; ada épingle", asyn
     expect((await replied).status()).toBe(201);
     await expect(post.getByText("2 commentaires", { exact: true })).toBeVisible();
     await expect(post.getByText("participe")).toBeVisible(); // pile d'avatars des participants
-    await expect(post.getByRole("button", { name: "Options de la discussion" })).toHaveCount(0);
+    // Un simple membre peut signaler la discussion, pas la gérer
+    await post.getByRole("button", { name: "Options de la discussion" }).click();
+    await expect(bob.getByRole("menuitem", { name: /Signaler/ })).toBeVisible();
+    await expect(bob.getByRole("menuitem", { name: /Épingler|Supprimer/ })).toHaveCount(0);
+    await bob.keyboard.press("Escape");
 
     // Ressource partagée par un membre
     await bob.getByRole("tab", { name: "Ressources" }).click();
     await bob.getByRole("button", { name: "Partager une ressource" }).click();
     await bob.getByLabel("Titre de la ressource").fill("Documentation Django");
     await bob.getByLabel("Lien").fill("https://docs.djangoproject.com/fr/");
-    await bob.getByRole("button", { name: "Partager", exact: true }).click();
+    await bob.locator("form").getByRole("button", { name: "Partager", exact: true }).click();
     await expect(bob.getByRole("link", { name: /Documentation Django/ })).toBeVisible();
 
     // Ada (créatrice) épingle la discussion ; les membres actifs apparaissent
@@ -145,7 +149,7 @@ test("collectif sur approbation : contenu verrouillé, demande puis acceptation"
     await expect(bob.getByRole("button", { name: /Lancer une discussion/ })).toBeVisible();
 });
 
-test("collectif sur invitation : invisible, puis invitation acceptée depuis /community", async () => {
+test("collectif sur invitation : invisible, puis invitation acceptée depuis Mes activités", async () => {
     const url = await createCollective(ada, PRIVATE, "Sur invitation");
     const slug = new URL(url).pathname;
     await bob.goto(slug);
@@ -156,7 +160,7 @@ test("collectif sur invitation : invisible, puis invitation acceptée depuis /co
     await ada.getByRole("button", { name: "Inviter", exact: true }).click();
     await expect(ada.getByText(`Invitation envoyée à @${BOB}.`)).toBeVisible();
 
-    await bob.goto("/community");
+    await bob.goto("/activites/collectifs");
     const invitations = bob.getByRole("region", { name: /Invitations/ });
     await expect(invitations.getByText(PRIVATE)).toBeVisible();
     if (SHOTS) await bob.screenshot({ path: `${SHOTS}/community.png`, fullPage: true });

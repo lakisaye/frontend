@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Archive, BookOpen, Globe, HelpCircle, Lock, MessageSquare, Settings, Users } from "lucide-react";
+import { Archive, BookOpen, Globe, HelpCircle, Lock, MessageSquare, MessagesSquare, Settings, Users } from "lucide-react";
 
 import { PostBody } from "@/features/posts/components/PostBody";
 import { ProfileAvatar } from "@/features/profiles";
@@ -111,6 +111,11 @@ export function CollectivePage({ slug }: { slug: string }) {
                         <div className="flex flex-wrap items-center gap-2">
                             <ShareButton url={`/community/${collective.slug}`} title={`${collective.name} — collectif`}
                                 text={excerpt(collective.tagline || collective.description, 120) || undefined} className="px-4 py-2" />
+                            {isMember && (
+                                <Link href={`/echanges?k=${collective.slug}`} className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100">
+                                    <MessagesSquare className="size-4" aria-hidden="true" /> Salons
+                                </Link>
+                            )}
                             {!collective.is_archived && join}
                         </div>
                     </div>
