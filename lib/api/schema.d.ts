@@ -1637,6 +1637,170 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/moderation/cases/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["moderation_cases_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/cases/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["moderation_cases_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/cases/{id}/decide/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["moderation_cases_decide_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/cases/{id}/reject-appeal/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["moderation_cases_reject_appeal_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/cases/{id}/reverse/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Annule une décision (et accepte la contestation, s'il y en a une). */
+        post: operations["moderation_cases_reverse_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/decisions/{id}/appeal/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["moderation_decisions_appeal_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/decisions/mine/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Décisions de modération qui me concernent. */
+        get: operations["moderation_decisions_mine_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/reports/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Signaler un contenu ou un membre. */
+        post: operations["moderation_reports_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/reports/mine/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Mes signalements et leur suite. */
+        get: operations["moderation_reports_mine_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["moderation_summary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications/": {
         parameters: {
             query?: never;
@@ -3418,6 +3582,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/social/blocks/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Membres que j'ai bloqués. */
+        get: operations["social_blocks_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/social/members/": {
         parameters: {
             query?: never;
@@ -3427,6 +3608,23 @@ export interface paths {
         };
         /** @description Annuaire des membres (public). */
         get: operations["social_members_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/social/mutes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Membres dont j'ai masqué les publications. */
+        get: operations["social_mutes_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3463,6 +3661,24 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/social/users/{username}/block/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description PUT : applique la restriction à un membre ; DELETE : la lève. */
+        put: operations["social_users_block_update"];
+        post?: never;
+        /** @description PUT : applique la restriction à un membre ; DELETE : la lève. */
+        delete: operations["social_users_block_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3511,6 +3727,24 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/social/users/{username}/mute/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description PUT : applique la restriction à un membre ; DELETE : la lève. */
+        put: operations["social_users_mute_update"];
+        post?: never;
+        /** @description PUT : applique la restriction à un membre ; DELETE : la lève. */
+        delete: operations["social_users_mute_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3934,6 +4168,9 @@ export interface components {
             /** @description Publier au nom d'une organisation que vous gérez (création). */
             organization?: string;
         };
+        AppealRequest: {
+            message: string;
+        };
         ApplicationAnswer: {
             question: string;
             answer: string;
@@ -4048,6 +4285,141 @@ export interface components {
             readonly experience_label: string;
             readonly skills: string[];
             readonly profile_url: string;
+        };
+        Case: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Type de contenu */
+            readonly target_type: components["schemas"]["ModerationTargetEnum"];
+            target_label: string;
+            /** Titre */
+            readonly title: string;
+            /** Texte signalé */
+            readonly excerpt: string;
+            /** Lien */
+            readonly url: string;
+            owner: components["schemas"]["CollectiveUser"] | null;
+            /** Statut */
+            readonly status: components["schemas"]["ModerationCaseStatusEnum"];
+            /** Décision */
+            readonly decision: components["schemas"]["ModerationDecisionEnum"];
+            decision_label: string;
+            /** Motif retenu */
+            readonly reason: components["schemas"]["ReportReasonEnum"];
+            reason_label: string;
+            /** Message à l'auteur */
+            readonly message: string;
+            decided_by: components["schemas"]["CollectiveUser"] | null;
+            /**
+             * Décidé le
+             * Format: date-time
+             */
+            readonly decided_at: string | null;
+            /**
+             * Suspendu jusqu'au
+             * Format: date-time
+             */
+            readonly suspended_until: string | null;
+            /**
+             * Annulée le
+             * Format: date-time
+             */
+            readonly reversed_at: string | null;
+            /** Contestation */
+            readonly appeal_status: components["schemas"]["ModerationAppealStatusEnum"];
+            /** Message de contestation */
+            readonly appeal_message: string;
+            /**
+             * Contestée le
+             * Format: date-time
+             */
+            readonly appealed_at: string | null;
+            reports_count: number;
+            is_urgent: boolean;
+            reports: components["schemas"]["CaseReport"][];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        CaseAction: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Action */
+            readonly kind: components["schemas"]["ModerationActionKindEnum"];
+            kind_label: string;
+            moderator: components["schemas"]["CollectiveUser"] | null;
+            /** Note interne */
+            readonly note: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        CaseDetail: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Type de contenu */
+            readonly target_type: components["schemas"]["ModerationTargetEnum"];
+            target_label: string;
+            /** Titre */
+            readonly title: string;
+            /** Texte signalé */
+            readonly excerpt: string;
+            /** Lien */
+            readonly url: string;
+            owner: components["schemas"]["CollectiveUser"] | null;
+            /** Statut */
+            readonly status: components["schemas"]["ModerationCaseStatusEnum"];
+            /** Décision */
+            readonly decision: components["schemas"]["ModerationDecisionEnum"];
+            decision_label: string;
+            /** Motif retenu */
+            readonly reason: components["schemas"]["ReportReasonEnum"];
+            reason_label: string;
+            /** Message à l'auteur */
+            readonly message: string;
+            decided_by: components["schemas"]["CollectiveUser"] | null;
+            /**
+             * Décidé le
+             * Format: date-time
+             */
+            readonly decided_at: string | null;
+            /**
+             * Suspendu jusqu'au
+             * Format: date-time
+             */
+            readonly suspended_until: string | null;
+            /**
+             * Annulée le
+             * Format: date-time
+             */
+            readonly reversed_at: string | null;
+            /** Contestation */
+            readonly appeal_status: components["schemas"]["ModerationAppealStatusEnum"];
+            /** Message de contestation */
+            readonly appeal_message: string;
+            /**
+             * Contestée le
+             * Format: date-time
+             */
+            readonly appealed_at: string | null;
+            reports_count: number;
+            is_urgent: boolean;
+            reports: components["schemas"]["CaseReport"][];
+            /** Format: date-time */
+            readonly created_at: string;
+            actions: components["schemas"]["CaseAction"][];
+            readonly history: components["schemas"]["MemberHistory"];
+            readonly target_exists: boolean;
+        };
+        CaseReport: {
+            /** Format: uuid */
+            readonly id: string;
+            reporter: components["schemas"]["CollectiveUser"] | null;
+            /** Motif */
+            readonly reason: components["schemas"]["ReportReasonEnum"];
+            reason_label: string;
+            /** Précisions */
+            readonly details: string;
+            /** Format: date-time */
+            readonly created_at: string;
         };
         Certification: {
             /** Format: uuid */
@@ -4566,6 +4938,16 @@ export interface components {
         CvUploadRequest: {
             /** Format: binary */
             file: string;
+        };
+        DecideRequest: {
+            decision: components["schemas"]["ModerationDecisionEnum"];
+            /** @default  */
+            reason: components["schemas"]["ReportReasonEnum"] | components["schemas"]["BlankEnum"];
+            /** @default  */
+            message: string;
+            /** @default  */
+            note: string;
+            suspension_days?: number | null;
         };
         DecisionRequest: {
             /** @default  */
@@ -5413,22 +5795,33 @@ export interface components {
              * Format: date-time
              */
             readonly date_joined: string;
+            /**
+             * Statut équipe
+             * @description Précise si l’utilisateur peut se connecter à ce site d'administration.
+             */
+            readonly is_staff: boolean;
         };
         /** @description Carte d'un membre (annuaire, suggestions, listes d'abonnés). */
         Member: {
+            /** Format: uuid */
+            id: string;
             username: string;
+            readonly display_name: string;
             followers_count: number;
             following_count: number;
             is_following: boolean;
             follows_you: boolean;
-            /** Format: uuid */
-            id: string;
-            readonly display_name: string;
+            is_muted: boolean;
             readonly avatar: string | null;
             readonly headline: string;
             readonly location: string;
             readonly open_to_opportunities: boolean;
             readonly skills: string[];
+        };
+        MemberHistory: {
+            warnings: number;
+            hidden: number;
+            suspensions: number;
         };
         MemberQa: {
             username: string;
@@ -5945,6 +6338,59 @@ export interface components {
          * @enum {string}
          */
         MissionWriteStatusEnum: "draft" | "open";
+        /**
+         * @description * `dismiss` - Dossier classé sans suite
+         *     * `warn` - Avertissement envoyé
+         *     * `hide` - Contenu masqué
+         *     * `suspend` - Compte suspendu
+         *     * `reverse` - Décision annulée
+         *     * `appeal_rejected` - Contestation refusée
+         * @enum {string}
+         */
+        ModerationActionKindEnum: "dismiss" | "warn" | "hide" | "suspend" | "reverse" | "appeal_rejected";
+        /**
+         * @description * `pending` - En attente
+         *     * `accepted` - Acceptée
+         *     * `rejected` - Refusée
+         * @enum {string}
+         */
+        ModerationAppealStatusEnum: "pending" | "accepted" | "rejected";
+        /**
+         * @description * `open` - À examiner
+         *     * `closed` - Traité
+         * @enum {string}
+         */
+        ModerationCaseStatusEnum: "open" | "closed";
+        /**
+         * @description * `dismiss` - Aucune infraction
+         *     * `warn` - Avertissement
+         *     * `hide` - Contenu masqué
+         *     * `suspend` - Compte suspendu
+         * @enum {string}
+         */
+        ModerationDecisionEnum: "dismiss" | "warn" | "hide" | "suspend";
+        ModerationSummary: {
+            open: number;
+            appeals: number;
+        };
+        /**
+         * @description * `member` - Profil
+         *     * `post` - Publication
+         *     * `comment` - Commentaire
+         *     * `collective_post` - Discussion de collectif
+         *     * `collective_comment` - Commentaire de collectif
+         *     * `question` - Question
+         *     * `answer` - Réponse
+         *     * `project` - Projet
+         *     * `api` - API
+         *     * `api_review` - Avis sur une API
+         *     * `api_discussion` - Discussion d'API
+         *     * `api_reply` - Réponse dans une discussion d'API
+         *     * `job` - Offre d'emploi
+         *     * `mission` - Mission
+         * @enum {string}
+         */
+        ModerationTargetEnum: "member" | "post" | "comment" | "collective_post" | "collective_comment" | "question" | "answer" | "project" | "api" | "api_review" | "api_discussion" | "api_reply" | "job" | "mission";
         MyApiStats: {
             total: number;
             active: number;
@@ -5987,6 +6433,51 @@ export interface components {
             stage: components["schemas"]["ApplicationStageEnum"];
             stage_label: string;
         };
+        /** @description Décision vue par le membre concerné : jamais qui a signalé, ni quel modérateur a décidé. */
+        MyDecision: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Type de contenu */
+            readonly target_type: components["schemas"]["ModerationTargetEnum"];
+            target_label: string;
+            /** Titre */
+            readonly title: string;
+            /** Texte signalé */
+            readonly excerpt: string;
+            /** Décision */
+            readonly decision: components["schemas"]["ModerationDecisionEnum"];
+            decision_label: string;
+            /** Motif retenu */
+            readonly reason: components["schemas"]["ReportReasonEnum"];
+            reason_label: string;
+            /** Message à l'auteur */
+            readonly message: string;
+            /**
+             * Décidé le
+             * Format: date-time
+             */
+            readonly decided_at: string | null;
+            /**
+             * Suspendu jusqu'au
+             * Format: date-time
+             */
+            readonly suspended_until: string | null;
+            /**
+             * Annulée le
+             * Format: date-time
+             */
+            readonly reversed_at: string | null;
+            /** Contestation */
+            readonly appeal_status: components["schemas"]["ModerationAppealStatusEnum"];
+            /** Message de contestation */
+            readonly appeal_message: string;
+            /**
+             * Contestée le
+             * Format: date-time
+             */
+            readonly appealed_at: string | null;
+            readonly can_appeal: boolean;
+        };
         MyInvitations: {
             received: components["schemas"]["TeamInvitation"][];
             sent: components["schemas"]["TeamInvitation"][];
@@ -6021,11 +6512,32 @@ export interface components {
             status: components["schemas"]["ProposalStatusEnum"];
             status_label: string;
         };
+        /** @description Suivi d'un signalement par son auteur : la mesure prise n'est pas détaillée. */
+        MyReport: {
+            /** Format: uuid */
+            readonly id: string;
+            target_type: components["schemas"]["ModerationTargetEnum"];
+            target_label: string;
+            title: string;
+            /** Motif */
+            readonly reason: components["schemas"]["ReportReasonEnum"];
+            reason_label: string;
+            status: components["schemas"]["ModerationCaseStatusEnum"];
+            readonly action_taken: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            decided_at: string | null;
+        };
         MyTeamRef: {
             /** Format: uuid */
             id: string;
             name: string;
             is_leader: boolean;
+        };
+        NoteRequest: {
+            /** @default  */
+            note: string;
         };
         NotesWriteRequest: {
             notes: string;
@@ -6065,9 +6577,10 @@ export interface components {
          *     * `api` - API
          *     * `job` - Emplois
          *     * `mission` - Missions
+         *     * `moderation` - Modération
          * @enum {string}
          */
-        NotificationCategoryEnum: "social" | "mention" | "invitation" | "qa" | "project" | "api" | "job" | "mission";
+        NotificationCategoryEnum: "social" | "mention" | "invitation" | "qa" | "project" | "api" | "job" | "mission" | "moderation";
         NotificationCount: {
             unread: number;
             by_category: components["schemas"]["UnreadByCategory"];
@@ -6117,9 +6630,12 @@ export interface components {
          *     * `mission_results` - Résultats d'une compétition
          *     * `mission_deadline` - Échéance d'une mission
          *     * `job_published` - Offre d'une organisation suivie
+         *     * `report_decision` - Suite donnée à un signalement
+         *     * `moderation_decision` - Décision de modération
+         *     * `moderation_appeal` - Réponse à une contestation
          * @enum {string}
          */
-        NotificationKindEnum: "follow" | "post_like" | "post_comment" | "mention" | "comment_reply" | "comment_reaction" | "collective_invitation" | "collective_request" | "collective_accepted" | "collective_like" | "collective_comment" | "org_invitation" | "org_request" | "org_accepted" | "qa_answer" | "qa_accepted" | "qa_collaborator_invite" | "qa_collaborator_joined" | "qa_ecosystem" | "project_invitation" | "project_joined" | "project_entry" | "project_star" | "project_tester" | "api_review" | "api_discussion" | "api_reply" | "api_version" | "api_published" | "job_application" | "job_stage" | "job_interview" | "mission_proposal" | "mission_decision" | "mission_delivery" | "mission_review" | "mission_question" | "mission_answer" | "mission_team_invitation" | "mission_team" | "mission_submission" | "mission_results" | "mission_deadline" | "job_published";
+        NotificationKindEnum: "follow" | "post_like" | "post_comment" | "mention" | "comment_reply" | "comment_reaction" | "collective_invitation" | "collective_request" | "collective_accepted" | "collective_like" | "collective_comment" | "org_invitation" | "org_request" | "org_accepted" | "qa_answer" | "qa_accepted" | "qa_collaborator_invite" | "qa_collaborator_joined" | "qa_ecosystem" | "project_invitation" | "project_joined" | "project_entry" | "project_star" | "project_tester" | "api_review" | "api_discussion" | "api_reply" | "api_version" | "api_published" | "job_application" | "job_stage" | "job_interview" | "mission_proposal" | "mission_decision" | "mission_delivery" | "mission_review" | "mission_question" | "mission_answer" | "mission_team_invitation" | "mission_team" | "mission_submission" | "mission_results" | "mission_deadline" | "job_published" | "report_decision" | "moderation_decision" | "moderation_appeal";
         NotificationReadAllRequest: {
             category?: (components["schemas"]["NotificationCategoryEnum"] | components["schemas"]["NullEnum"]) | null;
         };
@@ -6323,6 +6839,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["ApiSummary"][];
         };
+        PaginatedCaseList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Case"][];
+        };
         PaginatedCollectiveMemberList: {
             /** @example 123 */
             count: number;
@@ -6443,6 +6974,36 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["MissionSummary"][];
         };
+        PaginatedMyDecisionList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["MyDecision"][];
+        };
+        PaginatedMyReportList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["MyReport"][];
+        };
         PaginatedNotificationList: {
             /**
              * Format: uri
@@ -6528,6 +7089,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["QuestionSummary"][];
+        };
+        PaginatedRestrictedMemberList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["RestrictedMember"][];
         };
         PaginatedReviewList: {
             /** @example 123 */
@@ -8028,6 +8604,34 @@ export interface components {
             parent?: string | null;
         };
         /**
+         * @description * `spam` - Spam ou publicité
+         *     * `scam` - Arnaque ou offre trompeuse
+         *     * `harassment` - Harcèlement ou intimidation
+         *     * `hate` - Propos haineux ou discriminatoires
+         *     * `violence` - Violence ou menaces
+         *     * `self_harm` - Suicide ou automutilation
+         *     * `sexual` - Nudité ou contenu sexuel
+         *     * `privacy` - Atteinte à la vie privée
+         *     * `impersonation` - Usurpation d'identité ou faux compte
+         *     * `malware` - Code malveillant ou lien piégé
+         *     * `ip` - Propriété intellectuelle
+         *     * `illegal` - Contenu illégal
+         *     * `other` - Autre problème
+         * @enum {string}
+         */
+        ReportReasonEnum: "spam" | "scam" | "harassment" | "hate" | "violence" | "self_harm" | "sexual" | "privacy" | "impersonation" | "malware" | "ip" | "illegal" | "other";
+        ReportResult: {
+            already_reported: boolean;
+        };
+        ReportWriteRequest: {
+            target_type: components["schemas"]["ModerationTargetEnum"];
+            /** Format: uuid */
+            target_id: string;
+            reason: components["schemas"]["ReportReasonEnum"];
+            /** @default  */
+            details: string;
+        };
+        /**
          * @description * `invitation` - Invitation
          *     * `request` - Demande d'adhésion
          * @enum {string}
@@ -8051,6 +8655,14 @@ export interface components {
          * @enum {string}
          */
         ResourceKindEnum: "documentation" | "tutorial" | "repository" | "example" | "guide" | "link";
+        /** @description Membre que j'ai bloqué ou masqué (Paramètres > Blocages). */
+        RestrictedMember: {
+            /** Format: uuid */
+            id: string;
+            username: string;
+            readonly display_name: string;
+            readonly avatar: string | null;
+        };
         Result: {
             rank: number;
             /** @description Équipe ou membre gagnant. */
@@ -8195,11 +8807,15 @@ export interface components {
             skills: components["schemas"]["SkillInputRequest"][];
         };
         SocialStats: {
+            /** Format: uuid */
+            id: string;
             username: string;
+            readonly display_name: string;
             followers_count: number;
             following_count: number;
             is_following: boolean;
             follows_you: boolean;
+            is_muted: boolean;
         };
         StageWriteRequest: {
             stage: components["schemas"]["ApplicationStageEnum"];
@@ -8502,6 +9118,7 @@ export interface components {
             api: number;
             job: number;
             mission: number;
+            moderation: number;
         };
         /**
          * @description * `-1` - -1
@@ -11920,6 +12537,299 @@ export interface operations {
             };
         };
     };
+    moderation_cases_list: {
+        parameters: {
+            query?: {
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+                /**
+                 * @description * `open` - open
+                 *     * `appeals` - appeals
+                 *     * `closed` - closed
+                 */
+                queue?: "open" | "appeals" | "closed";
+                /**
+                 * @description * `spam` - Spam ou publicité
+                 *     * `scam` - Arnaque ou offre trompeuse
+                 *     * `harassment` - Harcèlement ou intimidation
+                 *     * `hate` - Propos haineux ou discriminatoires
+                 *     * `violence` - Violence ou menaces
+                 *     * `self_harm` - Suicide ou automutilation
+                 *     * `sexual` - Nudité ou contenu sexuel
+                 *     * `privacy` - Atteinte à la vie privée
+                 *     * `impersonation` - Usurpation d'identité ou faux compte
+                 *     * `malware` - Code malveillant ou lien piégé
+                 *     * `ip` - Propriété intellectuelle
+                 *     * `illegal` - Contenu illégal
+                 *     * `other` - Autre problème
+                 */
+                reason?: "spam" | "scam" | "harassment" | "hate" | "violence" | "self_harm" | "sexual" | "privacy" | "impersonation" | "malware" | "ip" | "illegal" | "other" | "";
+                search?: string;
+                /**
+                 * @description * `member` - Profil
+                 *     * `post` - Publication
+                 *     * `comment` - Commentaire
+                 *     * `collective_post` - Discussion de collectif
+                 *     * `collective_comment` - Commentaire de collectif
+                 *     * `question` - Question
+                 *     * `answer` - Réponse
+                 *     * `project` - Projet
+                 *     * `api` - API
+                 *     * `api_review` - Avis sur une API
+                 *     * `api_discussion` - Discussion d'API
+                 *     * `api_reply` - Réponse dans une discussion d'API
+                 *     * `job` - Offre d'emploi
+                 *     * `mission` - Mission
+                 */
+                target_type?: "member" | "post" | "comment" | "collective_post" | "collective_comment" | "question" | "answer" | "project" | "api" | "api_review" | "api_discussion" | "api_reply" | "job" | "mission" | "";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCaseList"];
+                };
+            };
+        };
+    };
+    moderation_cases_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseDetail"];
+                };
+            };
+        };
+    };
+    moderation_cases_decide_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DecideRequest"];
+                "multipart/form-data": components["schemas"]["DecideRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseDetail"];
+                };
+            };
+        };
+    };
+    moderation_cases_reject_appeal_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["NoteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["NoteRequest"];
+                "multipart/form-data": components["schemas"]["NoteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseDetail"];
+                };
+            };
+        };
+    };
+    moderation_cases_reverse_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["NoteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["NoteRequest"];
+                "multipart/form-data": components["schemas"]["NoteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseDetail"];
+                };
+            };
+        };
+    };
+    moderation_decisions_appeal_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppealRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AppealRequest"];
+                "multipart/form-data": components["schemas"]["AppealRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDecision"];
+                };
+            };
+        };
+    };
+    moderation_decisions_mine_list: {
+        parameters: {
+            query?: {
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedMyDecisionList"];
+                };
+            };
+        };
+    };
+    moderation_reports_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReportWriteRequest"];
+                "multipart/form-data": components["schemas"]["ReportWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportResult"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportResult"];
+                };
+            };
+        };
+    };
+    moderation_reports_mine_list: {
+        parameters: {
+            query?: {
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedMyReportList"];
+                };
+            };
+        };
+    };
+    moderation_summary_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModerationSummary"];
+                };
+            };
+        };
+    };
     notifications_list: {
         parameters: {
             query?: {
@@ -11936,8 +12846,9 @@ export interface operations {
                  *     * `api` - api
                  *     * `job` - job
                  *     * `mission` - mission
+                 *     * `moderation` - moderation
                  */
-                filter?: "all" | "unread" | "social" | "mention" | "invitation" | "qa" | "project" | "api" | "job" | "mission";
+                filter?: "all" | "unread" | "social" | "mention" | "invitation" | "qa" | "project" | "api" | "job" | "mission" | "moderation";
             };
             header?: never;
             path?: never;
@@ -15710,6 +16621,30 @@ export interface operations {
             };
         };
     };
+    social_blocks_list: {
+        parameters: {
+            query?: {
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedRestrictedMemberList"];
+                };
+            };
+        };
+    };
     social_members_list: {
         parameters: {
             query?: {
@@ -15734,6 +16669,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedMemberList"];
+                };
+            };
+        };
+    };
+    social_mutes_list: {
+        parameters: {
+            query?: {
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedRestrictedMemberList"];
                 };
             };
         };
@@ -15775,6 +16734,46 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SocialStats"];
                 };
+            };
+        };
+    };
+    social_users_block_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    social_users_block_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -15868,6 +16867,46 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PaginatedMemberList"];
                 };
+            };
+        };
+    };
+    social_users_mute_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    social_users_mute_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

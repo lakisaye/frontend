@@ -9,6 +9,7 @@ import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { CommentBox } from "@/components/templates/comment-box";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { countThread, toCommentAuthor, toCommentItem, useCommentAuthor, useThreadCount } from "@/features/comments";
+import { SafetyItems, useSafety } from "@/features/moderation";
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
@@ -32,6 +33,7 @@ export function DiscussionCard({ slug, post, isMember, onChange, onDelete }: {
     onDelete: (id: string) => void;
 }) {
     const me = useCommentAuthor();
+    const { report } = useSafety();
     const confirm = useConfirm();
     const [editing, setEditing] = useState(false);
     const [draft, setDraft] = useState({ title: post.title, content: post.content });
@@ -122,25 +124,25 @@ export function DiscussionCard({ slug, post, isMember, onChange, onDelete }: {
                         </p>
                     </div>
                 </div>
-                {(post.is_author || post.can_moderate) && (
-                    <DropdownMenu>
-                        <DropdownMenuTrigger aria-label="Options de la discussion"
-                            className="rounded-md p-1 text-slate-400 outline-none hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-blue-500/40 data-popup-open:bg-slate-100 data-popup-open:text-slate-700">
-                            <MoreHorizontal className="size-4" />
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                            {post.can_moderate && (
-                                <DropdownMenuItem disabled={busy}
-                                    onClick={() => void act(async () => onChange(await setPostPinned(slug, post.id, !post.is_pinned)))}>
-                                    {post.is_pinned ? <PinOff /> : <Pin />}
-                                    {post.is_pinned ? "Désépingler" : "Épingler en tête"}
-                                </DropdownMenuItem>
-                            )}
-                            {post.is_author && (
-                                <DropdownMenuItem onClick={() => setEditing(true)}>
-                                    <Pencil /> Modifier
-                                </DropdownMenuItem>
-                            )}
+                <DropdownMenu>
+                    <DropdownMenuTrigger aria-label="Options de la discussion"
+                        className="rounded-md p-1 text-slate-400 outline-none hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-blue-500/40 data-popup-open:bg-slate-100 data-popup-open:text-slate-700">
+                        <MoreHorizontal className="size-4" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        {post.can_moderate && (
+                            <DropdownMenuItem disabled={busy}
+                                onClick={() => void act(async () => onChange(await setPostPinned(slug, post.id, !post.is_pinned)))}>
+                                {post.is_pinned ? <PinOff /> : <Pin />}
+                                {post.is_pinned ? "Désépingler" : "Épingler en tête"}
+                            </DropdownMenuItem>
+                        )}
+                        {post.is_author ? (
+                            <DropdownMenuItem onClick={() => setEditing(true)}>
+                                <Pencil /> Modifier
+                            </DropdownMenuItem>
+                        ) : <SafetyItems target={{ type: "collective_post", id: post.id, author: post.author }} />}
+                        {(post.is_author || post.can_moderate) && (
                             <DropdownMenuItem variant="destructive" disabled={busy} onClick={() => void (async () => {
                                 const ok = await confirm({
                                     title: "Supprimer cette discussion ?",
@@ -152,9 +154,9 @@ export function DiscussionCard({ slug, post, isMember, onChange, onDelete }: {
                             })()}>
                                 <Trash2 /> Supprimer
                             </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                )}
+                        )}
+                    </DropdownMenuContent>
+                </DropdownMenu>
             </header>
 
             {editing ? (
@@ -230,6 +232,7 @@ export function DiscussionCard({ slug, post, isMember, onChange, onDelete }: {
                             setError(null);
                             toggleCommentReaction(slug, id, emoji).catch(fail);
                         }}
+                        onReport={(c) => report({ type: "collective_comment", id: c.id, author: { username: c.author.id, display_name: c.author.name } })}
                         onDelete={removeComment}
                     />
                 </div>

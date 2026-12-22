@@ -11,6 +11,7 @@ import { ConfirmButton } from "@/components/forms/ConfirmButton";
 import { Modal } from "@/components/forms/Modal";
 import { CodeSnippet } from "@/components/shared/CodeSnippet";
 import { useSession } from "@/features/auth/components/SessionProvider";
+import { SafetyMenu } from "@/features/moderation";
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -130,6 +131,10 @@ export function QuestionPage({ id }: { id: string }) {
                             armedClassName="bg-red-600 text-white hover:bg-red-700">
                             <Trash2 className="size-3.5" aria-hidden="true" /> Supprimer
                         </ConfirmButton>
+                    )}
+                    {!question.is_author && (
+                        <SafetyMenu target={{ type: "question", id: question.id, author: question.author }} onBlocked={() => router.replace(back.href)}
+                            className="border border-slate-200 bg-white p-1.5" />
                     )}
                 </div>
             </div>

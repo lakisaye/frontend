@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Users } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 import { useSession } from "@/features/auth/components/SessionProvider";
+import { SafetyMenu } from "@/features/moderation";
 import { Skeleton } from "@/components/shared/skeletons";
 
 import { socialStatsQuery } from "../queries";
@@ -21,6 +23,7 @@ export function ProfileFollowBar({ username }: { username?: string }) {
     const target = username ?? user?.username ?? "";
     const self = Boolean(user && user.username.toLowerCase() === target.toLowerCase());
     const queryClient = useQueryClient();
+    const router = useRouter();
     const options = socialStatsQuery(target);
     const stats = useQuery({ ...options, enabled: Boolean(target) }).data ?? null;
     const setStats = (next: SocialStats) => queryClient.setQueryData(options.queryKey, next);
@@ -44,8 +47,12 @@ export function ProfileFollowBar({ username }: { username?: string }) {
                     <span aria-hidden="true" className="text-slate-300">·</span>
                     {counter("following", stats.following_count, "abonnement", "abonnements")}
                 </p>
-                {stats.follows_you && !self && (
-                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">Vous suit</span>
+                {!self && (
+                    <span className="flex items-center gap-1.5">
+                        {stats.follows_you && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">Vous suit</span>}
+                        <SafetyMenu muted={stats.is_muted} onBlocked={() => router.replace("/home")}
+                            target={{ type: "member", id: stats.id, author: { username: stats.username, display_name: stats.display_name } }} />
+                    </span>
                 )}
             </div>
             {!self && (

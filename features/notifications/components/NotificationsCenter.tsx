@@ -29,6 +29,7 @@ const EMPTY: Record<NotificationFilter, string> = {
     api: "Les avis, discussions et nouvelles versions de vos API apparaîtront ici.",
     job: "Les candidatures reçues, l'avancée de vos candidatures et vos entretiens apparaîtront ici.",
     mission: "Les propositions, attributions, livraisons et questions sur vos missions apparaîtront ici.",
+    moderation: "Aucune décision ni suite de signalement.",
 };
 
 const GROUP_ORDER: DateGroup[] = ["Aujourd'hui", "Hier", "Cette semaine", "Plus ancien"];

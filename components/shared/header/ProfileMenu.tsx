@@ -3,11 +3,13 @@
 import { useState, type ComponentType } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { Airplay, ChevronDown, ChevronRight, LogOut, Settings, ShieldCheck } from 'lucide-react';
+import { Airplay, ChevronDown, ChevronRight, Gavel, LogOut, Settings, ShieldCheck } from 'lucide-react';
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { meQuery } from '@/features/accounts/queries';
 import { AccountSwitcher } from '@/features/auth/components/saved-logins/AccountSwitcher';
 import { useSession } from '@/features/auth/components/SessionProvider';
+import { summaryQuery } from '@/features/moderation/queries';
 import { ProfileAvatar } from '@/features/profiles/components/ProfileAvatar';
 import { profileQuery } from '@/features/profiles/queries';
 
@@ -40,6 +42,11 @@ export function ProfileMenu() {
     const [loggingOut, setLoggingOut] = useState(false);
     // Mon profil est déjà en cache dès qu'une page l'a chargé : la photo s'affiche sans requête de plus.
     const { data: profile } = useQuery({ ...profileQuery(), enabled: Boolean(user), staleTime: 5 * 60_000 });
+
+    // Entrée « Modération » : lue à l'ouverture du menu, pour l'équipe seulement.
+    const { data: me } = useQuery({ ...meQuery(), enabled: Boolean(user) && open, staleTime: 5 * 60_000 });
+    const { data: queue } = useQuery({ ...summaryQuery(), enabled: Boolean(me?.is_staff) && open });
+    const waiting = (queue?.open ?? 0) + (queue?.appeals ?? 0);
 
     const name = user?.display || user?.username || '';
     const avatar = profile?.avatar ?? null;
@@ -79,6 +86,13 @@ export function ProfileMenu() {
                             {item.more && <ChevronRight className="size-5 text-slate-500" />}
                         </DropdownMenuItem>
                     ))}
+                    {me?.is_staff && (
+                        <DropdownMenuItem className={itemClass} render={<Link href="/moderation" />}>
+                            <IconChip icon={Gavel} />
+                            <span className="min-w-0 flex-1 truncate">Modération</span>
+                            {waiting > 0 && <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">{waiting}</span>}
+                        </DropdownMenuItem>
+                    )}
                     <DropdownMenuItem className={itemClass} disabled={loggingOut} onClick={() => void handleLogout()}>
                         <IconChip icon={LogOut} />
                         <span className="flex-1">{loggingOut ? 'Déconnexion…' : 'Se déconnecter'}</span>

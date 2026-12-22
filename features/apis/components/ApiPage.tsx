@@ -16,6 +16,7 @@ import { loadStatus } from "@/lib/api/query-status";
 import { formatRating, plural, pricingClass, statusMeta } from "../constants";
 import { apiKeys, apiQuery } from "../queries";
 import type { Api } from "../types";
+import { SafetyMenu } from "@/features/moderation";
 import { CommunityPreview } from "./ApiOverview";
 import { CollectionButton, CollectionPicker } from "./CollectionPicker";
 import { FavoriteButton } from "./FavoriteButton";
@@ -171,6 +172,7 @@ export function ApiPage({ slug }: { slug: string }) {
                                 <FlaskConical className="size-3.5" aria-hidden="true" /> Tester
                             </Link>
                         )}
+                        {!api.can_manage && <SafetyMenu target={{ type: "api", id: api.id }} className="touch-target rounded-lg border border-slate-200 bg-white p-2 text-slate-600" />}
                         {api.can_manage && (
                             <Link href={`/explore/publish?edit=${api.slug}`}
                                 className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">

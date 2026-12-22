@@ -12,6 +12,7 @@ import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShel
 import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { useLoginGuard } from "@/features/apis/components/shared";
 import { formatDate } from "@/features/opportunities/constants";
+import { SafetyMenu } from "@/features/moderation";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 import { useShare } from "@/lib/hooks/use-share";
 import { excerpt, joinParts } from "@/lib/seo/text";
@@ -252,6 +253,9 @@ function MissionView({ mission }: { mission: Mission }) {
                                 <button type="button" onClick={share} className={`${button} border border-slate-200 bg-white text-slate-700 hover:bg-slate-50`}>
                                     <Share2 className="size-3.5" aria-hidden="true" /> {copied ? "Lien copié" : "Partager"}
                                 </button>
+                                {!mission.can_manage && (
+                                    <SafetyMenu target={{ type: "mission", id: mission.id }} className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600" />
+                                )}
                             </div>
                             {mission.can_manage && editable && (
                                 <div className="flex flex-wrap gap-2">

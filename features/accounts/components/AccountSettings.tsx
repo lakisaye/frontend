@@ -18,7 +18,7 @@ import { EmailChange } from "./security/EmailChange";
 import { TwoFactorSettings } from "./security/TwoFactorSettings";
 
 /** Cadre d'une page de paramètres : titre, description, retour (petit écran). */
-function SettingsPage({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+export function SettingsPage({ title, description, children }: { title: string; description: string; children: ReactNode }) {
     return (
         <div className="mx-auto max-w-3xl space-y-4 px-4 py-6 sm:px-6">
             <Link href="/settings" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 lg:hidden">
@@ -33,7 +33,7 @@ function SettingsPage({ title, description, children }: { title: string; descrip
     );
 }
 
-function Section({ id, icon, title, children }: { id: string; icon: ReactNode; title: string; children: ReactNode }) {
+export function Section({ id, icon, title, children }: { id: string; icon: ReactNode; title: string; children: ReactNode }) {
     return (
         <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 surface p-5 sm:p-6">
             <h2 id={`${id}-title`} className="-mx-5 mb-5 flex items-center gap-2 border-b border-slate-100 px-5 pb-4 sm:-mx-6 sm:px-6 font-display text-base font-semibold text-slate-900">

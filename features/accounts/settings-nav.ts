@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { FileText, Link2, Lock, MonitorSmartphone, ShieldCheck, UserRound } from "lucide-react";
+import { Ban, FileText, Flag, Link2, Lock, MonitorSmartphone, ShieldCheck, UserRound } from "lucide-react";
 
 /** Une entrée des paramètres : barre latérale, recherche et page d'accueil /settings. */
 export interface SettingsItem {
@@ -48,6 +48,22 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
                 id: "devices", label: "Appareils enregistrés", href: "/settings/devices", icon: MonitorSmartphone,
                 description: "Les appareils où votre compte s'ouvre en un clic.",
                 keywords: ["appareil", "navigateur", "ordinateur", "telephone", "connexion rapide", "un clic"],
+            },
+        ],
+    },
+    {
+        title: "Tranquillité et modération",
+        description: "Choisissez qui vous voyez et suivez vos signalements.",
+        items: [
+            {
+                id: "blocking", label: "Blocages", href: "/settings/blocking", icon: Ban,
+                description: "Les membres que vous avez bloqués ou masqués.",
+                keywords: ["bloquer", "debloquer", "masquer", "harcelement", "ignorer"],
+            },
+            {
+                id: "moderation", label: "Signalements et décisions", href: "/settings/moderation", icon: Flag,
+                description: "La suite de vos signalements et les décisions sur vos contenus.",
+                keywords: ["signaler", "moderation", "contester", "avertissement", "abus"],
             },
         ],
     },

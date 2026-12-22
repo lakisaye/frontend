@@ -24,6 +24,7 @@ export const CommentBox = ({
   onDelete,
   onPost,
   onReact,
+  onReport,
   placeholder = "Ajouter un commentaire…",
   title = "Commentaires",
   users,
@@ -59,6 +60,7 @@ export const CommentBox = ({
     currentUser,
     mentionable,
     readOnly,
+    report: onReport,
     post: async (content, parentId) => {
       const id = createId();
       const comment: CommentItem = {

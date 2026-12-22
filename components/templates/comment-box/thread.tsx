@@ -5,6 +5,7 @@ import { generateText } from "@tiptap/core";
 import {
   ChevronDown,
   Copy,
+  Flag,
   MoreHorizontal,
   SmilePlus,
   Trash2,
@@ -82,10 +83,12 @@ const CommentMenu = ({
   canDelete,
   onCopy,
   onDelete,
+  onReport,
 }: {
   canDelete: boolean;
   onCopy: () => void;
   onDelete: () => void;
+  onReport?: () => void;
 }) => (
   <DropdownMenu>
     <DropdownMenuTrigger
@@ -106,6 +109,12 @@ const CommentMenu = ({
         <Copy />
         Copier le texte
       </DropdownMenuItem>
+      {onReport && (
+        <DropdownMenuItem className={ITEM} onClick={onReport}>
+          <Flag />
+          Signaler
+        </DropdownMenuItem>
+      )}
       {canDelete && (
         <DropdownMenuItem
           className={ITEM}
@@ -204,6 +213,11 @@ const CommentBody = ({
               )
             }
             onDelete={() => actions.remove(comment.id)}
+            onReport={
+              actions.report && comment.author.id !== actions.currentUser.id
+                ? () => actions.report?.(comment)
+                : undefined
+            }
           />
         </div>
       </div>

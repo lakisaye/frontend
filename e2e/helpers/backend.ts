@@ -21,3 +21,8 @@ export async function pendingCode(context: BrowserContext): Promise<string> {
 export function deleteUsers(prefix: string) {
     helper("cleanup", prefix);
 }
+
+/** Donne l'accès à la modération à un compte de test. */
+export function makeStaff(username: string) {
+    helper("staff", username);
+}

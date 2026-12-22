@@ -9,6 +9,7 @@ import { Code2, ExternalLink, FlaskConical, FolderGit2, Image as ImageIcon, Laye
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { OptionSelect } from "@/components/shared/OptionSelect";
 import { useSession } from "@/features/auth/components/SessionProvider";
+import { SafetyMenu } from "@/features/moderation";
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -144,6 +145,10 @@ export function ProjectPage({ slug }: { slug: string }) {
                         <ShareButton url={projectHref(project.slug)} title={`${project.name} — projet de ${project.owner.display_name}`}
                             text={excerpt(project.description, 120) || undefined}
                             className="border-0 bg-white/15 px-3.5 py-2 text-white hover:bg-white/25" />
+                        {project.my_role !== "owner" && (
+                            <SafetyMenu target={{ type: "project", id: project.id, author: project.owner }} onBlocked={() => router.replace("/projects")}
+                                className="rounded-lg bg-white/15 p-2 text-white hover:bg-white/25 hover:text-white" />
+                        )}
                     </div>
                 </div>
 

@@ -44,6 +44,8 @@ export interface CommentBoxProps {
   onDelete?: (id: string) => void;
   onPost?: (content: JSONContent, parentId?: string) => unknown;
   onReact?: (id: string, emoji: string) => void;
+  /** Lakisaye : ajoute « Signaler » au menu des commentaires des autres membres. */
+  onReport?: (comment: CommentReply) => void;
   placeholder?: string;
   title?: string;
   users?: CommentAuthor[];
@@ -56,4 +58,5 @@ export interface ThreadActions {
   post: (content: JSONContent, parentId?: string) => Promise<void>;
   react: (id: string, emoji: string) => void;
   remove: (id: string) => void;
+  report?: (comment: CommentReply) => void;
 }

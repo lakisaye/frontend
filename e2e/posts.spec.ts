@@ -111,13 +111,16 @@ test("un lecteur aime, commente et enregistre", async () => {
     expect((await savedResponse).status()).toBe(200); // mise à jour optimiste : attendre le serveur avant de filtrer
     await expect(post.getByRole("button", { name: "Enregistrer la publication" })).toHaveAttribute("aria-pressed", "true");
     // Les publications enregistrées se retrouvent dans « Mes activités ».
-    await reader.goto("/activites");
+    await reader.goto("/activites/publications");
     const saved = card(reader, `Premier post ${stamp}`);
     await expect(saved).toBeVisible();
     await expect(reader.locator("article")).toHaveCount(1);
 
-    // Pas de menu d'édition sur la publication d'un autre
-    await expect(saved.getByRole("button", { name: "Options de la publication" })).toHaveCount(0);
+    // Sur la publication d'un autre : signaler ou bloquer, mais ni modifier ni supprimer.
+    await saved.getByRole("button", { name: "Options de la publication" }).click();
+    await expect(reader.getByRole("menuitem", { name: "Signaler cette publication" })).toBeVisible();
+    await expect(reader.getByRole("menuitem", { name: /Modifier|Supprimer/ })).toHaveCount(0);
+    await reader.keyboard.press("Escape");
 
     // Partager : copie le lien permanent
     await saved.getByRole("link", { name: /il y a|à l'instant/ }).click();

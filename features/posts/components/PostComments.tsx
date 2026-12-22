@@ -7,6 +7,7 @@ import Link from "next/link";
 import { CommentBox } from "@/components/templates/comment-box";
 import { Skeleton } from "@/components/shared/skeletons";
 import { toCommentAuthor, toCommentItem, useCommentAuthor, useThreadCount } from "@/features/comments";
+import { useSafety } from "@/features/moderation";
 import { LOGIN_ROUTE } from "@/lib/auth/redirect";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
@@ -22,6 +23,7 @@ import type { Post } from "../types";
 export function PostComments({ post, onCountChange }: { post: Post; onCountChange: (delta: number) => void }) {
     const queryClient = useQueryClient();
     const me = useCommentAuthor();
+    const { report } = useSafety();
     const query = useQuery({ ...commentsQuery(post.id), refetchOnWindowFocus: false });
     const [error, setError] = useState<string | null>(null);
     const counter = useThreadCount(query.data);
@@ -84,6 +86,7 @@ export function PostComments({ post, onCountChange }: { post: Post; onCountChang
                     setError(null);
                     toggleCommentReaction(id, emoji).then(stale, fail);
                 }}
+                onReport={(c) => report({ type: "comment", id: c.id, author: { username: c.author.id, display_name: c.author.name } })}
                 onDelete={(id) => {
                     setError(null);
                     deleteComment(id).then(() => {

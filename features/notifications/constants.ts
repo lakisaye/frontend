@@ -1,5 +1,5 @@
 import {
-    AtSign, BadgeCheck, Briefcase, Bug, Building2, CalendarClock, Code2, GitBranch, FlaskConical, FolderGit2, Handshake, Heart, type LucideIcon,
+    AtSign, BadgeCheck, Briefcase, Bug, Building2, CalendarClock, Code2, Flag, Gavel, ShieldCheck, GitBranch, FlaskConical, FolderGit2, Handshake, Heart, type LucideIcon,
     MessageCircle, MessageSquareReply, Rocket, SmilePlus, Star, Trophy, UserCheck, UserPlus, Users,
     MessageCircleQuestion, PackageCheck,
 } from "lucide-react";
@@ -20,6 +20,7 @@ export const CATEGORY_META: Record<NotificationCategory, { label: string; hint: 
     api: { label: "API", hint: "Avis, discussions, versions", Icon: Code2, color: "bg-cyan-100 text-cyan-700" },
     job: { label: "Emplois", hint: "Candidatures et entretiens", Icon: Briefcase, color: "bg-blue-100 text-blue-700" },
     mission: { label: "Missions", hint: "Propositions, livraisons, questions", Icon: Rocket, color: "bg-indigo-100 text-indigo-700" },
+    moderation: { label: "Modération", hint: "Signalements et décisions", Icon: ShieldCheck, color: "bg-slate-200 text-slate-700" },
 };
 
 /** Pastille posée sur l'avatar : icône et couleur du type de notification. */
@@ -68,6 +69,9 @@ export const KIND_META: Record<NotificationKind, { Icon: LucideIcon; color: stri
     mission_submission: { Icon: PackageCheck, color: "bg-indigo-600" },
     mission_results: { Icon: Trophy, color: "bg-amber-500" },
     mission_deadline: { Icon: CalendarClock, color: "bg-amber-500" },
+    report_decision: { Icon: Flag, color: "bg-slate-600" },
+    moderation_decision: { Icon: Gavel, color: "bg-red-600" },
+    moderation_appeal: { Icon: Gavel, color: "bg-slate-600" },
 };
 
 /** Invitations et demandes : un bouton « Répondre » mène à la page où l'on accepte. */

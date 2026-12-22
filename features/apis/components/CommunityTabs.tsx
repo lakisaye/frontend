@@ -11,6 +11,7 @@ import { CommentBox } from "@/components/templates/comment-box";
 import { ErrorBanner, Input, Select, Textarea } from "@/components/forms/fields";
 import type { Paginated } from "@/features/collectives/types";
 import { toCommentAuthor, toCommentItem, useCommentAuthor, type BadgeOf } from "@/features/comments";
+import { SafetyMenu, useSafety } from "@/features/moderation";
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
@@ -111,7 +112,10 @@ export function ReviewsTab({ api, onChanged }: { api: Api; onChanged: () => void
                     <article key={review.id} className={`${card} p-5`}>
                         <div className="flex items-start justify-between gap-3">
                             <Author user={review.author} date={review.updated_at} />
-                            <Stars value={review.rating} />
+                            <span className="flex shrink-0 items-center gap-2">
+                                <Stars value={review.rating} />
+                                {review.id !== api.my_review && <SafetyMenu target={{ type: "api_review", id: review.id, author: review.author }} />}
+                            </span>
                         </div>
                         <h3 className="mt-3 text-sm font-semibold text-slate-900">{review.title}</h3>
                         <p className="mt-1 whitespace-pre-line text-sm text-slate-700">{review.comment}</p>
@@ -258,6 +262,7 @@ function DiscussionForm({ api, onDone }: { api: Api; onDone: () => void }) {
 
 function DiscussionItem({ discussion, isTeam, onChanged }: { discussion: Discussion; isTeam: boolean; onChanged: () => void }) {
     const author = useCommentAuthor();
+    const { report } = useSafety();
     // Mes nouvelles réponses portent tout de suite le badge « Équipe » si je gère l'API.
     const me = author && isTeam ? { ...author, badge: "Équipe" } : author;
     const pathname = usePathname();
@@ -288,6 +293,9 @@ function DiscussionItem({ discussion, isTeam, onChanged }: { discussion: Discuss
                             className="rounded-lg px-2 py-1 text-xs text-rose-700 hover:bg-rose-50">
                             <Trash2 className="size-3.5" aria-label="Supprimer la discussion" />
                         </ConfirmButton>
+                    )}
+                    {discussion.author.username !== author?.id && (
+                        <SafetyMenu target={{ type: "api_discussion", id: discussion.id, author: discussion.author }} />
                     )}
                 </div>
             </div>
@@ -325,6 +333,7 @@ function DiscussionItem({ discussion, isTeam, onChanged }: { discussion: Discuss
                     setError(null);
                     toggleReplyReaction(id, emoji).catch(fail);
                 }}
+                onReport={(c) => report({ type: "api_reply", id: c.id, author: { username: c.author.id, display_name: c.author.name } })}
                 onDelete={(id) => {
                     setError(null);
                     deleteReply(id).then(onChanged, fail);

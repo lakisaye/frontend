@@ -12,6 +12,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ApiMonogram } from "@/features/apis/components/shared";
 import { useSession } from "@/features/auth/components/SessionProvider";
+import { SafetyItems } from "@/features/moderation";
 import { ProfileAvatar } from "@/features/profiles";
 import { LOGIN_ROUTE } from "@/lib/auth/redirect";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -150,19 +151,23 @@ export function PostCard({ post, onChange, onDelete, onTagClick, defaultComments
 
                 {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
 
-                {post.is_author && (
+                {status !== "loading" && (
                     <DropdownMenu>
                         <DropdownMenuTrigger aria-label="Options de la publication"
                             className="shrink-0 rounded-md p-1 text-slate-400 outline-none hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-blue-500/40 data-popup-open:bg-slate-100 data-popup-open:text-slate-700">
                             <MoreHorizontal className="size-4" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => setEditing(true)}>
-                                <Pencil /> Modifier
-                            </DropdownMenuItem>
-                            <DropdownMenuItem variant="destructive" onClick={() => void remove()}>
-                                <Trash2 /> Supprimer
-                            </DropdownMenuItem>
+                            {post.is_author ? (
+                                <>
+                                    <DropdownMenuItem onClick={() => setEditing(true)}>
+                                        <Pencil /> Modifier
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem variant="destructive" onClick={() => void remove()}>
+                                        <Trash2 /> Supprimer
+                                    </DropdownMenuItem>
+                                </>
+                            ) : <SafetyItems target={{ type: "post", id: post.id, author }} />}
                         </DropdownMenuContent>
                     </DropdownMenu>
                 )}

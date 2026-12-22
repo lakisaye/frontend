@@ -6,6 +6,7 @@ import { CheckCircle2, Pencil, Trash2 } from "lucide-react";
 
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
 import { CodeSnippet } from "@/components/shared/CodeSnippet";
+import { SafetyMenu } from "@/features/moderation";
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -57,11 +58,14 @@ export function AnswerCard({ answer, canParticipate, canAccept, onAccept, onChan
                             <span className="text-slate-500">{timeAgo(answer.created_at)}{answer.edited_at ? " · modifiée" : ""}</span>
                         </span>
                     </Link>
-                    {answer.is_accepted && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
-                            <CheckCircle2 className="size-3.5" aria-hidden="true" /> Solution acceptée
-                        </span>
-                    )}
+                    <span className="ml-auto flex items-center gap-2">
+                        {answer.is_accepted && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                                <CheckCircle2 className="size-3.5" aria-hidden="true" /> Solution acceptée
+                            </span>
+                        )}
+                        {!answer.is_author && <SafetyMenu target={{ type: "answer", id: answer.id, author: answer.author }} />}
+                    </span>
                 </div>
 
                 {editing ? (
