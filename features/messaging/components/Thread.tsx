@@ -1,0 +1,197 @@
+"use client";
+
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { ArrowDown, ArrowLeft, Ban, EyeOff, Flag, Loader2, MoreVertical, Pin, PinOff, UserRound } from "lucide-react";
+
+import { Skeleton } from "@/components/shared/skeletons";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useSafety } from "@/features/moderation";
+import { ProfileAvatar } from "@/features/profiles";
+import { getErrorMessage } from "@/lib/api/errors";
+
+import { dayLabel, followsPrevious, sameDay } from "../thread";
+import type { ConversationDetail, Message } from "../types";
+import { useThread } from "../use-thread";
+import type { ConversationActions } from "./ConversationList";
+import { Composer } from "./Composer";
+import { MessageRow, MessageText } from "./MessageRow";
+
+const NEAR_BOTTOM = 80;
+
+/** Conversation ouverte : en-tête, fil et zone de rédaction. */
+export function Thread({ conversation, draft, onDraft, onBack, onPin, onHide }: ConversationActions & {
+    conversation: ConversationDetail;
+    draft: string;
+    onDraft: (text: string) => void;
+    onBack: () => void;
+}) {
+    const { other, writing_block: blocked, is_pinned: pinned } = conversation;
+    const name = other?.display_name ?? "Compte supprimé";
+    const { report, block } = useSafety();
+    const { history, messages, pending, send, retry, discard, edit, remove, markRead } = useThread(conversation);
+    const [replyTo, setReplyTo] = useState<Message | null>(null);
+    const scroller = useRef<HTMLDivElement>(null);
+    const [atBottom, setAtBottom] = useState(true);
+    const [visible, setVisible] = useState(true);
+    const newest = messages[0];
+    const latestReceived = messages.find((message) => !message.is_mine);
+
+    useEffect(() => {
+        const update = () => setVisible(document.visibilityState === "visible");
+        update();
+        document.addEventListener("visibilitychange", update);
+        return () => document.removeEventListener("visibilitychange", update);
+    }, []);
+
+    // Lu seulement si le bas du fil est réellement à l'écran.
+    useEffect(() => {
+        if (newest && !newest.is_mine && atBottom && visible) markRead(newest);
+    }, [newest, atBottom, visible, markRead]);
+
+    // Le fil est posé à l'envers (flex-col-reverse) : 0 est le bas, et il y reste quand un message arrive.
+    const toBottom = () => scroller.current?.scrollTo({ top: 0 });
+    // Repère du dernier message reçu quand on quitte le bas : au-delà, il y a du nouveau.
+    const [seen, setSeen] = useState<string | undefined>(undefined);
+    const onScroll = () => {
+        const bottom = Math.abs(scroller.current?.scrollTop ?? 0) < NEAR_BOTTOM;
+        if (atBottom && !bottom) setSeen(latestReceived?.id);
+        setAtBottom(bottom);
+    };
+
+    const ordered = [...messages].reverse();
+
+    return (
+        <section aria-label={`Conversation avec ${name}`} className="flex h-full min-w-0 flex-1 flex-col bg-white">
+            <ThreadHeader onBack={onBack}>
+                <ProfileAvatar name={name} src={other?.avatar} size="sm" />
+                <div className="min-w-0 flex-1">
+                    <h1 className="truncate font-display text-sm font-bold text-slate-900">
+                        {other ? <Link href={`/profile/${other.username}`} className="hover:text-blue-700">{name}</Link> : name}
+                    </h1>
+                    {other && <p className="truncate text-xs text-slate-500">{other.headline || `@${other.username}`}</p>}
+                </div>
+                <DropdownMenu>
+                    <DropdownMenuTrigger aria-label="Options de la conversation"
+                        className="touch-target rounded-lg p-1.5 text-slate-700 outline-none hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-500/40">
+                        <MoreVertical className="size-4" aria-hidden="true" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        {other && <DropdownMenuItem render={<Link href={`/profile/${other.username}`} />}><UserRound /> Voir le profil</DropdownMenuItem>}
+                        <DropdownMenuItem onClick={() => onPin(conversation)}>{pinned ? <PinOff /> : <Pin />} {pinned ? "Désépingler" : "Épingler"}</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => onHide(conversation)}><EyeOff /> Retirer de la liste</DropdownMenuItem>
+                        {other && (
+                            <>
+                                <DropdownMenuItem onClick={() => report({ type: "member", id: other.id, author: other })}><Flag /> Signaler ce profil</DropdownMenuItem>
+                                <DropdownMenuItem variant="destructive" onClick={() => void block(other).then((done) => { if (done) onBack(); })}>
+                                    <Ban /> Bloquer {name}
+                                </DropdownMenuItem>
+                            </>
+                        )}
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </ThreadHeader>
+
+            <div className="relative min-h-0 flex-1">
+                <div ref={scroller} onScroll={onScroll} tabIndex={0} role="region" aria-label="Messages"
+                    className="flex h-full flex-col-reverse overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-700">
+                    <div className="px-4 py-4 max-sm:px-3">
+                        {history.isPending ? <ThreadSkeleton /> : history.isError && messages.length === 0 ? (
+                            <div role="alert" className="py-12 text-center">
+                                <p className="text-sm text-slate-600">{getErrorMessage(history.error)}</p>
+                                <button type="button" onClick={() => void history.refetch()} className="mt-3 text-sm font-semibold text-blue-700 hover:underline">Réessayer</button>
+                            </div>
+                        ) : (
+                            <>
+                                {history.hasNextPage ? (
+                                    <div className="pb-3 text-center">
+                                        <button type="button" onClick={() => void history.fetchNextPage()} disabled={history.isFetchingNextPage}
+                                            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-slate-50 disabled:opacity-60">
+                                            {history.isFetchingNextPage && <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />} Messages précédents
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="mb-3 border-b border-slate-200 pb-4">
+                                        <ProfileAvatar name={name} src={other?.avatar} size="lg" />
+                                        <h2 className="mt-3 font-display text-lg font-bold text-slate-900">Votre échange avec {name}</h2>
+                                        <p className="mt-1 text-xs text-slate-500">Seuls vous deux pouvez lire cette conversation. Si un message est signalé, l&apos;équipe de modération voit ce message uniquement.</p>
+                                    </div>
+                                )}
+                                {ordered.map((message, i) => {
+                                    const previous = ordered[i - 1];
+                                    return (
+                                        <Fragment key={message.id}>
+                                            {(!previous || !sameDay(previous.created_at, message.created_at)) && <DaySeparator iso={message.created_at} />}
+                                            <MessageRow message={message} compact={followsPrevious(message, previous)} canReply={!blocked}
+                                                onReply={() => setReplyTo(message)} onEdit={(content) => edit(message, content)}
+                                                onRemove={async () => { await remove(message); if (replyTo?.id === message.id) setReplyTo(null); }} />
+                                        </Fragment>
+                                    );
+                                })}
+                                {pending.map((item) => (
+                                    <div key={item.key} className="mt-2 pl-13 max-sm:pr-1 sm:pl-16">
+                                        <div className={item.error ? "" : "opacity-60"}><MessageText text={item.content} /></div>
+                                        {item.error ? (
+                                            <p role="alert" className="mt-1 flex flex-wrap gap-x-3 text-xs text-rose-700">
+                                                <span>Non envoyé : {item.error}</span>
+                                                <button type="button" onClick={() => retry(item)} className="font-semibold underline">Réessayer</button>
+                                                <button type="button" onClick={() => discard(item.key)} className="font-semibold underline">Abandonner</button>
+                                            </p>
+                                        ) : <p className="text-[11px] text-slate-500">Envoi…</p>}
+                                    </div>
+                                ))}
+                            </>
+                        )}
+                    </div>
+                </div>
+                {!atBottom && (
+                    <button type="button" onClick={toBottom}
+                        className="absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-700 shadow-md hover:bg-slate-50">
+                        <ArrowDown className="size-3.5" aria-hidden="true" /> {latestReceived?.id !== seen ? "Nouveau message" : "Derniers messages"}
+                    </button>
+                )}
+                {/* Annonce les messages reçus aux lecteurs d'écran, sans relire tout le fil. */}
+                <p className="sr-only" aria-live="polite">{newest && !newest.is_mine && newest.status === "active" ? `${name} : ${newest.content.slice(0, 200)}` : ""}</p>
+            </div>
+
+            {blocked ? (
+                <p className="shrink-0 border-t border-slate-200 bg-slate-50 px-4 py-4 text-center text-sm text-slate-600">{blocked}</p>
+            ) : (
+                <Composer key={replyTo?.id ?? "new"} name={name} draft={draft} onDraft={onDraft} replyTo={replyTo} onCancelReply={() => setReplyTo(null)}
+                    onSend={(content) => { send(content, replyTo); onDraft(""); setReplyTo(null); toBottom(); }} />
+            )}
+        </section>
+    );
+}
+
+export function ThreadHeader({ onBack, children }: { onBack: () => void; children?: ReactNode }) {
+    return (
+        <header className="flex min-h-14 shrink-0 items-center gap-3 border-b border-slate-200 px-4 py-2.5 max-sm:px-3">
+            <button type="button" onClick={onBack} aria-label="Retour aux conversations" className="touch-target -ml-1 rounded-lg p-1.5 text-slate-700 hover:bg-slate-100 md:hidden">
+                <ArrowLeft className="size-5" aria-hidden="true" />
+            </button>
+            {children}
+        </header>
+    );
+}
+
+function DaySeparator({ iso }: { iso: string }) {
+    return (
+        <div className="my-3 flex items-center gap-3 text-[11px] font-semibold text-slate-500">
+            <span className="h-px flex-1 bg-slate-200" /><span className="first-letter:uppercase">{dayLabel(iso)}</span><span className="h-px flex-1 bg-slate-200" />
+        </div>
+    );
+}
+
+export function ThreadSkeleton() {
+    return (
+        <div role="status" aria-label="Chargement des messages" className="space-y-5 p-1">
+            {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="flex gap-3">
+                    <Skeleton className="size-10 shrink-0 rounded-full" />
+                    <div className="flex-1 space-y-2"><Skeleton className="h-3.5 w-32" /><Skeleton className={i % 2 ? "h-3 w-2/3" : "h-3 w-11/12"} /></div>
+                </div>
+            ))}
+        </div>
+    );
+}

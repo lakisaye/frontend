@@ -26,6 +26,7 @@ import {
   getThemeTokens,
   type ExchangeTheme,
 } from '@/components/echanges/echangesTheme';
+import { ChannelIcon } from '@/components/echanges/ChannelIcon';
 
 type Tone = ExchangeCommunity['tone'];
 const TONES: Tone[] = ['blue', 'orange', 'emerald', 'indigo', 'slate'];
@@ -83,7 +84,7 @@ export function CreateCommunityModal({
               Créer une communauté
             </h2>
             <p className={`mt-0.5 text-xs ${t.textMuted}`}>
-              Configurez votre serveur avec ses premiers salons par défaut.
+              Configurez votre communauté avec ses premiers salons par défaut.
             </p>
           </div>
           <button
@@ -167,7 +168,7 @@ export function CreateCommunityModal({
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Objet du serveur, technologies abordées..."
+              placeholder="Objet de la communauté, technologies abordées…"
               className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none ${t.inputBg}`}
             />
           </div>
@@ -210,7 +211,7 @@ export function CreateCommunityModal({
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-blue-600 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+              className="rounded-lg bg-blue-700 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-800"
             >
               Créer la communauté
             </button>
@@ -298,7 +299,7 @@ export function CommunitySettingsModal({
                 { id: 'members', label: 'Membres & Rôles' },
                 { id: 'invites', label: 'Invitations' },
                 { id: 'channels', label: 'Catégories & Salons' },
-                { id: 'danger', label: 'Supprimer le serveur' },
+                { id: 'danger', label: 'Supprimer la communauté' },
               ] as const
             ).map((item) => (
               <button
@@ -332,7 +333,7 @@ export function CommunitySettingsModal({
                 className="space-y-4"
               >
                 <div>
-                  <label className="block text-xs font-semibold">Nom du serveur</label>
+                  <label className="block text-xs font-semibold">Nom de la communauté</label>
                   <input
                     type="text"
                     value={name}
@@ -378,7 +379,7 @@ export function CommunitySettingsModal({
                 </div>
                 <button
                   type="submit"
-                  className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                  className="rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
                 >
                   Enregistrer les modifications
                 </button>
@@ -484,7 +485,7 @@ export function CommunitySettingsModal({
                       }
                       onNotify('Lien d’invitation copié.');
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-800"
                   >
                     <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Copier</span>
@@ -512,8 +513,13 @@ export function CommunitySettingsModal({
                     <ul className="mt-2 space-y-1 text-xs">
                       {cat.channels.map((ch) => (
                         <li key={ch.id} className={`flex items-center justify-between ${t.textSecondary}`}>
-                          <span># {ch.name}</span>
-                          <span className={`font-mono text-[11px] ${t.textMuted}`}>{ch.type}</span>
+                          <span className="flex min-w-0 items-center gap-2">
+                            <ChannelIcon type={ch.type} className={`h-3.5 w-3.5 shrink-0 ${t.textMuted}`} />
+                            <span className="truncate">{ch.name}</span>
+                          </span>
+                          <span className={`text-[11px] ${t.textMuted}`}>
+                            {{ text: 'Texte', voice: 'Vocal', announcement: 'Annonces' }[ch.type]}
+                          </span>
                         </li>
                       ))}
                     </ul>
@@ -637,7 +643,7 @@ export function InviteModal({
                   className={`whitespace-nowrap rounded-lg px-3 py-1 text-xs font-semibold ${
                     alreadyIn
                       ? 'bg-emerald-600/15 text-emerald-500'
-                      : 'bg-blue-600 text-white hover:bg-blue-700'
+                      : 'bg-blue-700 text-white hover:bg-blue-800'
                   }`}
                 >
                   {alreadyIn ? 'Membre' : 'Inviter'}
@@ -665,7 +671,7 @@ export function InviteModal({
                 setCopied(true);
                 setTimeout(() => setCopied(false), 1800);
               }}
-              className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white"
+              className="inline-flex items-center gap-1 rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white"
             >
               {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
               <span>{copied ? 'Copié' : 'Copier'}</span>
@@ -915,7 +921,7 @@ export function GroupModal({
               </button>
               <button
                 type="submit"
-                className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                className="rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
               >
                 {mode === 'create' ? 'Créer le groupe' : 'Enregistrer'}
               </button>

@@ -996,6 +996,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/messaging/conversations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Mes conversations privées. */
+        get: operations["messaging_conversations_list"];
+        put?: never;
+        /**
+         * Ouvre la conversation avec un membre (créée au besoin)
+         * @description Mes conversations privées.
+         */
+        post: operations["messaging_conversations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/conversations/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["messaging_conversations_retrieve"];
+        put?: never;
+        post?: never;
+        /** Retire la conversation de ma liste jusqu'au prochain message */
+        delete: operations["messaging_conversations_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["messaging_conversations_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/messaging/conversations/{id}/changes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Messages nouveaux ou modifiés depuis la dernière lecture (actualisation) */
+        get: operations["messaging_conversations_changes_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/conversations/{id}/messages/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Messages d'une conversation, du plus récent au plus ancien. */
+        get: operations["messaging_conversations_messages_list"];
+        put?: never;
+        /** @description Messages d'une conversation, du plus récent au plus ancien. */
+        post: operations["messaging_conversations_messages_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/conversations/{id}/read/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["messaging_conversations_read_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/messages/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["messaging_messages_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["messaging_messages_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/messaging/unread/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Messages non lus (pastille « Échanges ») */
+        get: operations["messaging_unread_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/missions/": {
         parameters: {
             query?: never;
@@ -4928,6 +5050,55 @@ export interface components {
          * @enum {string}
          */
         ContractTypeEnum: "cdi" | "cdd" | "internship" | "apprenticeship" | "freelance" | "consultant" | "temporary" | "other";
+        /** @description Une conversation vue par le membre connecté (l'objet est sa place, `Participant`). */
+        Conversation: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ConversationKindEnum"];
+            readonly other: components["schemas"]["Correspondent"] | null;
+            last_message: components["schemas"]["MessagePreview"] | null;
+            /** Format: date-time */
+            last_message_at: string | null;
+            unread_count: number;
+            is_pinned: boolean;
+        };
+        /** @description Une conversation vue par le membre connecté (l'objet est sa place, `Participant`). */
+        ConversationDetail: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ConversationKindEnum"];
+            readonly other: components["schemas"]["Correspondent"] | null;
+            last_message: components["schemas"]["MessagePreview"] | null;
+            /** Format: date-time */
+            last_message_at: string | null;
+            unread_count: number;
+            is_pinned: boolean;
+            /** @description Pourquoi je ne peux pas écrire ici ; vide si je peux. */
+            readonly writing_block: string;
+        };
+        /**
+         * @description * `direct` - Message privé
+         * @enum {string}
+         */
+        ConversationKindEnum: "direct";
+        ConversationReadRequest: {
+            /**
+             * Format: uuid
+             * @description Dernier message affiché à l'écran.
+             */
+            message: string;
+        };
+        ConversationStartRequest: {
+            username: string;
+        };
+        Correspondent: {
+            /** Format: uuid */
+            id: string;
+            username: string;
+            readonly display_name: string;
+            readonly avatar: string | null;
+            readonly headline: string;
+        };
         /**
          * @description * `XAF` - FCFA (XAF)
          *     * `EUR` - Euro (EUR)
@@ -5888,6 +6059,49 @@ export interface components {
          * @enum {string}
          */
         MembershipRoleEnum: "admin" | "member";
+        Message: {
+            /** Format: uuid */
+            readonly id: string;
+            author: components["schemas"]["Correspondent"];
+            readonly is_mine: boolean;
+            status: components["schemas"]["MessageStatusEnum"];
+            readonly content: string;
+            reply_to: components["schemas"]["MessagePreview"] | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            edited_at?: string | null;
+        };
+        MessageChanges: {
+            /** Format: date-time */
+            now: string;
+            messages: components["schemas"]["Message"][];
+            /** @description Trop de changements : recharger le fil. */
+            truncated: boolean;
+        };
+        /** @description Aperçu d'un message : dernière ligne d'une conversation, ou message auquel on répond. */
+        MessagePreview: {
+            /** Format: uuid */
+            id: string;
+            readonly author_name: string;
+            readonly is_mine: boolean;
+            status: components["schemas"]["MessageStatusEnum"];
+            readonly excerpt: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        /**
+         * @description * `active` - Visible
+         *     * `deleted` - Supprimé par son auteur
+         *     * `hidden` - Masqué par la modération
+         * @enum {string}
+         */
+        MessageStatusEnum: "active" | "deleted" | "hidden";
+        MessageWriteRequest: {
+            content: string;
+            /** Format: uuid */
+            reply_to?: string | null;
+        };
         Milestone: {
             title: string;
             percentage: number;
@@ -6388,9 +6602,10 @@ export interface components {
          *     * `api_reply` - Réponse dans une discussion d'API
          *     * `job` - Offre d'emploi
          *     * `mission` - Mission
+         *     * `message` - Message privé
          * @enum {string}
          */
-        ModerationTargetEnum: "member" | "post" | "comment" | "collective_post" | "collective_comment" | "question" | "answer" | "project" | "api" | "api_review" | "api_discussion" | "api_reply" | "job" | "mission";
+        ModerationTargetEnum: "member" | "post" | "comment" | "collective_post" | "collective_comment" | "question" | "answer" | "project" | "api" | "api_review" | "api_discussion" | "api_reply" | "job" | "mission" | "message";
         MyApiStats: {
             total: number;
             active: number;
@@ -6914,6 +7129,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["CollectiveSummary"][];
         };
+        PaginatedConversationList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Conversation"][];
+        };
         PaginatedDiscussionList: {
             /** @example 123 */
             count: number;
@@ -6958,6 +7188,19 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Member"][];
+        };
+        PaginatedMessageList: {
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cD00ODY%3D"
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+             */
+            previous?: string | null;
+            results: components["schemas"]["Message"][];
         };
         PaginatedMissionSummaryList: {
             /** @example 123 */
@@ -7327,6 +7570,9 @@ export interface components {
             /** Format: uuid */
             parent?: string | null;
         };
+        PatchedConversationUpdateRequest: {
+            is_pinned?: boolean;
+        };
         PatchedCvUpdateRequest: {
             name?: string;
             is_default?: boolean;
@@ -7504,6 +7750,9 @@ export interface components {
         PatchedMembershipUpdateRequest: {
             role?: components["schemas"]["MemberRoleEnum"];
             title?: string;
+        };
+        PatchedMessageEditRequest: {
+            content?: string;
         };
         PatchedMissionWriteRequest: {
             /** @description Organisation qui publie (création) ; vide : en mon nom. */
@@ -9108,6 +9357,10 @@ export interface components {
             starred?: boolean;
             following?: boolean;
             stars_count?: number;
+        };
+        Unread: {
+            conversations: number;
+            messages: number;
         };
         UnreadByCategory: {
             social: number;
@@ -11259,6 +11512,292 @@ export interface operations {
             };
         };
     };
+    messaging_conversations_list: {
+        parameters: {
+            query?: {
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedConversationList"];
+                };
+            };
+        };
+    };
+    messaging_conversations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationStartRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConversationStartRequest"];
+                "multipart/form-data": components["schemas"]["ConversationStartRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetail"];
+                };
+            };
+        };
+    };
+    messaging_conversations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetail"];
+                };
+            };
+        };
+    };
+    messaging_conversations_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    messaging_conversations_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedConversationUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedConversationUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedConversationUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetail"];
+                };
+            };
+        };
+    };
+    messaging_conversations_changes_retrieve: {
+        parameters: {
+            query: {
+                /** @description Valeur `now` de la réponse précédente. */
+                since: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageChanges"];
+                };
+            };
+        };
+    };
+    messaging_conversations_messages_list: {
+        parameters: {
+            query?: {
+                /** @description La valeur du curseur de pagination. */
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedMessageList"];
+                };
+            };
+        };
+    };
+    messaging_conversations_messages_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MessageWriteRequest"];
+                "multipart/form-data": components["schemas"]["MessageWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+        };
+    };
+    messaging_conversations_read_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationReadRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConversationReadRequest"];
+                "multipart/form-data": components["schemas"]["ConversationReadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Unread"];
+                };
+            };
+        };
+    };
+    messaging_messages_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    messaging_messages_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedMessageEditRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedMessageEditRequest"];
+                "multipart/form-data": components["schemas"]["PatchedMessageEditRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+        };
+    };
+    messaging_unread_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Unread"];
+                };
+            };
+        };
+    };
     missions_list: {
         parameters: {
             query?: {
@@ -12582,8 +13121,9 @@ export interface operations {
                  *     * `api_reply` - Réponse dans une discussion d'API
                  *     * `job` - Offre d'emploi
                  *     * `mission` - Mission
+                 *     * `message` - Message privé
                  */
-                target_type?: "member" | "post" | "comment" | "collective_post" | "collective_comment" | "question" | "answer" | "project" | "api" | "api_review" | "api_discussion" | "api_reply" | "job" | "mission" | "";
+                target_type?: "member" | "post" | "comment" | "collective_post" | "collective_comment" | "question" | "answer" | "project" | "api" | "api_review" | "api_discussion" | "api_reply" | "job" | "mission" | "message" | "";
             };
             header?: never;
             path?: never;

@@ -21,7 +21,7 @@ const TYPES: [string, string][] = [
     ["member", "Profils"], ["post", "Publications"], ["comment", "Commentaires"], ["collective_post", "Discussions de collectif"],
     ["collective_comment", "Commentaires de collectif"], ["question", "Questions"], ["answer", "Réponses"], ["project", "Projets"],
     ["api", "API"], ["api_review", "Avis d'API"], ["api_discussion", "Discussions d'API"], ["api_reply", "Réponses d'API"],
-    ["job", "Offres d'emploi"], ["mission", "Missions"],
+    ["job", "Offres d'emploi"], ["mission", "Missions"], ["message", "Messages privés"],
 ];
 
 /** /moderation : file des signalements, réservée à l'équipe (le serveur refuse aussi tout autre membre). */

@@ -1,0 +1,84 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { Send, Smile, X } from "lucide-react";
+
+import { useDismissMenus } from "@/components/echanges/useDismissMenus";
+
+import type { Message } from "../types";
+
+const EMOJIS = ["👍", "❤️", "😂", "🎉", "🙏", "👏", "🔥", "🚀", "💡", "✅", "👀", "🤔"];
+const MAX_LENGTH = 4000;
+
+/** Zone de rédaction. Entrée envoie, Maj + Entrée passe à la ligne. */
+export function Composer({ name, draft, onDraft, replyTo, onCancelReply, onSend }: {
+    name: string;
+    draft: string;
+    onDraft: (text: string) => void;
+    replyTo: Message | null;
+    onCancelReply: () => void;
+    onSend: (content: string) => void;
+}) {
+    const input = useRef<HTMLTextAreaElement>(null);
+    const [emojis, setEmojis] = useState(false);
+    useDismissMenus(emojis, () => setEmojis(false));
+    const left = MAX_LENGTH - draft.length;
+
+    const submit = () => {
+        if (!draft.trim()) return;
+        onSend(draft.trim());
+        input.current?.focus();
+    };
+    const insert = (emoji: string) => {
+        const at = input.current?.selectionStart ?? draft.length;
+        onDraft((draft.slice(0, at) + emoji + draft.slice(input.current?.selectionEnd ?? at)).slice(0, MAX_LENGTH));
+        setEmojis(false);
+        input.current?.focus();
+    };
+
+    return (
+        <div className="shrink-0 border-t border-slate-200 px-4 pt-3 pb-4 max-sm:px-3 max-sm:pb-3">
+            {replyTo && (
+                <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs">
+                    <span className="truncate text-slate-700">
+                        Réponse à <strong className="text-slate-900">{replyTo.is_mine ? "vous-même" : replyTo.author.display_name}</strong> : {replyTo.content}
+                    </span>
+                    <button type="button" onClick={onCancelReply} aria-label="Annuler la réponse" className="touch-target text-slate-500 hover:text-slate-800">
+                        <X className="size-3.5" aria-hidden="true" />
+                    </button>
+                </div>
+            )}
+            <form onSubmit={(e) => { e.preventDefault(); submit(); }}
+                className="relative flex items-end gap-2 rounded-xl border border-slate-200 bg-slate-100 p-2 focus-within:border-blue-500">
+                <textarea ref={input} rows={1} value={draft} maxLength={MAX_LENGTH} autoFocus={Boolean(replyTo)}
+                    onChange={(e) => onDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                        // `isComposing` : Entrée valide un accent ou un mot suggéré, elle n'envoie pas.
+                        if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); }
+                        if (e.key === "Escape" && replyTo) onCancelReply();
+                    }}
+                    aria-label={`Message à ${name}`} placeholder="Votre message…"
+                    className="field-sizing-content max-h-32 min-h-9 min-w-0 flex-1 resize-none bg-transparent px-2 py-1.5 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none max-md:text-base" />
+                {left < 300 && <span className="pb-2 text-[11px] text-slate-500 tabular-nums" aria-live="polite">{left}</span>}
+                <div className="relative" data-menu>
+                    <button type="button" onClick={() => setEmojis((open) => !open)} aria-expanded={emojis} title="Insérer un émoji" aria-label="Insérer un émoji"
+                        className="rounded-lg p-2.5 text-slate-500 hover:bg-slate-200/70">
+                        <Smile className="size-4" aria-hidden="true" />
+                    </button>
+                    {emojis && (
+                        <div className="absolute right-0 bottom-12 z-30 grid w-56 grid-cols-6 gap-1 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
+                            {EMOJIS.map((emoji) => (
+                                <button key={emoji} type="button" onClick={() => insert(emoji)} aria-label={`Insérer ${emoji}`}
+                                    className="rounded-md p-1.5 text-base hover:bg-slate-100">{emoji}</button>
+                            ))}
+                        </div>
+                    )}
+                </div>
+                <button type="submit" disabled={!draft.trim()} aria-label="Envoyer le message"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-blue-700 px-3.5 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-blue-800 disabled:cursor-default disabled:opacity-50">
+                    <Send className="size-3.5" aria-hidden="true" /><span className="hidden sm:inline">Envoyer</span>
+                </button>
+            </form>
+        </div>
+    );
+}

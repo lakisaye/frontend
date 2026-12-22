@@ -8,10 +8,8 @@ import {
   Edit2,
   Eye,
   FileText,
-  Hash,
   Headphones,
   Image as ImageIcon,
-  Megaphone,
   Menu,
   Mic,
   MicOff,
@@ -47,6 +45,8 @@ import {
   getThemeTokens,
   type ExchangeTheme,
 } from '@/components/echanges/echangesTheme';
+import { ChannelIcon } from '@/components/echanges/ChannelIcon';
+import { useDismissMenus } from '@/components/echanges/useDismissMenus';
 
 interface ChatAreaProps {
   theme: ExchangeTheme;
@@ -59,6 +59,8 @@ interface ChatAreaProps {
   currentUserId: string;
   showMemberList: boolean;
   onToggleMemberList: () => void;
+  /** Petit écran : la liste des membres s'ouvre en tiroir. */
+  onOpenMembersDrawer: () => void;
   onOpenMobileMenu: () => void;
   // Voice props
   isVoiceConnected: boolean;
@@ -116,6 +118,7 @@ export function ChatArea({
   currentUserId,
   showMemberList,
   onToggleMemberList,
+  onOpenMembersDrawer,
   onOpenMobileMenu,
   isVoiceConnected,
   isMuted,
@@ -155,6 +158,21 @@ export function ChatArea({
   const [reactionPickerForMsg, setReactionPickerForMsg] = useState<string | null>(null);
   const [openMenuForMsg, setOpenMenuForMsg] = useState<string | null>(null);
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
+
+  useDismissMenus(
+    Boolean(optionsMenuOpen || showEmojiPicker || showAttachmentMenu || reactionPickerForMsg || openMenuForMsg),
+    () => {
+      setOptionsMenuOpen(false);
+      setShowEmojiPicker(false);
+      setShowAttachmentMenu(false);
+      setReactionPickerForMsg(null);
+      setOpenMenuForMsg(null);
+    },
+  );
+
+  // Supprimer le message d'un autre : réservé à l'équipe de la communauté.
+  const canModerate =
+    mode === 'community' && (community?.memberRoles[currentUserId] ?? 'Membre') !== 'Membre';
 
   const memberMap = useMemo(() => {
     const map = new Map<string, ExchangeMember>();
@@ -196,6 +214,7 @@ export function ChatArea({
           subtitle: `${conversation.participantIds.length} participants · Groupe privé`,
           memberCount: conversation.participantIds.length,
           isGroup: true,
+          other: undefined,
         };
       }
       const otherId = conversation.participantIds.find((id) => id !== currentUserId);
@@ -205,8 +224,9 @@ export function ChatArea({
         subtitle: other
           ? `${other.handle} · ${PRESENCE_META[other.status].label}`
           : 'Message direct',
-        memberCount: 2,
+        memberCount: null,
         isGroup: false,
+        other,
       };
     }
     return {
@@ -214,6 +234,7 @@ export function ChatArea({
       subtitle: channel?.topic ?? '',
       memberCount: community?.memberCount ?? members.length,
       isGroup: false,
+      other: undefined,
     };
   }, [mode, conversation, channel, community, members.length, currentUserId, memberMap]);
 
@@ -261,7 +282,7 @@ export function ChatArea({
   if (mode === 'community' && !channel) {
     return (
       <div className={`flex flex-1 flex-col items-center justify-center p-8 text-center ${t.mainBg}`}>
-        <Hash className={`h-10 w-10 ${t.textMuted}`} aria-hidden="true" />
+        <ChannelIcon type="text" className={`h-10 w-10 ${t.textMuted}`} />
         <h2 className={`mt-3 font-display text-lg font-bold ${t.textPrimary}`}>
           Sélectionnez un salon pour discuter
         </h2>
@@ -304,17 +325,21 @@ export function ChatArea({
           </button>
 
           {mode === 'community' && channel ? (
-            channel.type === 'voice' ? (
-              <Volume2 className="h-5 w-5 shrink-0 text-emerald-500" aria-hidden="true" />
-            ) : channel.type === 'announcement' ? (
-              <Megaphone className="h-5 w-5 shrink-0 text-orange-500" aria-hidden="true" />
-            ) : (
-              <Hash className={`h-5 w-5 shrink-0 ${t.textMuted}`} aria-hidden="true" />
-            )
+            <ChannelIcon
+              type={channel.type}
+              className={`h-5 w-5 shrink-0 ${
+                channel.type === 'voice' ? t.emeraldText : channel.type === 'announcement' ? 'text-orange-600' : t.textMuted
+              }`}
+            />
           ) : headerInfo.isGroup ? (
             <Users className="h-5 w-5 shrink-0 text-blue-500" aria-hidden="true" />
           ) : (
-            <span className="font-mono text-sm font-bold text-blue-500">@</span>
+            <Avatar
+              initials={headerInfo.other?.initials ?? '??'}
+              name={headerInfo.title}
+              tone={headerInfo.other?.avatarTone ?? 'slate'}
+              size="sm"
+            />
           )}
 
           <div className="min-w-0">
@@ -322,9 +347,11 @@ export function ChatArea({
               <h1 className={`truncate font-display text-sm font-bold ${t.textPrimary}`}>
                 {headerInfo.title}
               </h1>
-              <span className={`hidden text-xs sm:inline tabular-nums ${t.textMuted}`}>
-                · {headerInfo.memberCount.toLocaleString('fr-FR')} membres
-              </span>
+              {headerInfo.memberCount !== null && !headerInfo.isGroup && (
+                <span className={`hidden shrink-0 text-xs whitespace-nowrap tabular-nums sm:inline ${t.textMuted}`}>
+                  · {headerInfo.memberCount.toLocaleString('fr-FR')} membres
+                </span>
+              )}
             </div>
             {headerInfo.subtitle && (
               <p className={`truncate text-xs ${t.textMuted}`}>{headerInfo.subtitle}</p>
@@ -378,10 +405,21 @@ export function ChatArea({
           {mode === 'community' && (
             <button
               type="button"
+              onClick={onOpenMembersDrawer}
+              title="Afficher les membres"
+              aria-label="Afficher les membres"
+              className={`touch-target rounded-lg p-1.5 transition-colors lg:hidden ${t.textSecondary} ${t.hoverRow}`}
+            >
+              <Users className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+          {mode === 'community' && (
+            <button
+              type="button"
               onClick={onToggleMemberList}
               title={showMemberList ? 'Masquer les membres' : 'Afficher les membres'}
               aria-label={showMemberList ? 'Masquer les membres' : 'Afficher les membres'}
-              className={`touch-target rounded-lg p-1.5 transition-colors ${
+              className={`hidden rounded-lg p-1.5 transition-colors lg:block ${
                 showMemberList ? t.activeRow : `${t.textSecondary} ${t.hoverRow}`
               }`}
             >
@@ -389,9 +427,10 @@ export function ChatArea({
             </button>
           )}
 
-          <div className="relative">
+          <div className="relative" data-menu>
             <button
               type="button"
+              aria-expanded={optionsMenuOpen}
               onClick={() => setOptionsMenuOpen((v) => !v)}
               title="Options du salon"
               aria-label="Options du salon"
@@ -431,7 +470,7 @@ export function ChatArea({
                 <button
                   type="button"
                   onClick={() => {
-                    onNotify(`Lien de #${headerInfo.title} copié.`);
+                    onNotify(`Lien de « ${headerInfo.title} » copié.`);
                     setOptionsMenuOpen(false);
                   }}
                   className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs ${t.hoverRow}`}
@@ -630,24 +669,33 @@ export function ChatArea({
             {/* Bannière d'accueil en haut du fil */}
             <div className={`mb-5 border-b pb-4 ${t.borderHairline}`}>
               <div
-                className={`inline-flex h-12 w-12 items-center justify-center rounded-2xl ${
-                  mode === 'dm'
+                className={`inline-flex min-h-12 min-w-12 items-center justify-center rounded-2xl ${
+                  headerInfo.other
+                    ? ''
+                    : mode === 'dm'
                     ? COMMUNITY_TONE_CLASSES[conversation?.groupTone ?? 'blue']
                     : t.isDark
                       ? 'bg-[#2a2e39] text-slate-200'
                       : 'bg-slate-100 text-slate-700'
                 }`}
               >
-                {mode === 'dm' ? (
+                {headerInfo.other ? (
+                  <Avatar
+                    initials={headerInfo.other.initials}
+                    name={headerInfo.other.name}
+                    tone={headerInfo.other.avatarTone}
+                    size="lg"
+                  />
+                ) : mode === 'dm' ? (
                   <Users className="h-6 w-6" aria-hidden="true" />
                 ) : (
-                  <Hash className="h-6 w-6" aria-hidden="true" />
+                  <ChannelIcon type={channel?.type ?? 'text'} className="h-6 w-6" />
                 )}
               </div>
               <h2 className={`mt-3 font-display text-lg font-bold ${t.textPrimary}`}>
                 {mode === 'dm'
-                  ? `Début de votre échange — ${headerInfo.title}`
-                  : `Bienvenue dans #${headerInfo.title}`}
+                  ? headerInfo.isGroup ? headerInfo.title : `Votre échange avec ${headerInfo.title}`
+                  : `Bienvenue dans « ${headerInfo.title} »`}
               </h2>
               <p className={`mt-1 text-xs ${t.textMuted}`}>
                 {headerInfo.subtitle || 'Échangez librement avec les membres de la communauté.'}
@@ -675,7 +723,7 @@ export function ChatArea({
                     {repliedMsg && (
                       <div className={`mb-1.5 flex items-center gap-2 pl-10 text-xs ${t.textMuted}`}>
                         <Reply className={`h-3 w-3 shrink-0 rotate-180 ${t.accentText}`} aria-hidden="true" />
-                        <span className={`font-semibold ${t.accentText}`}>
+                        <span className={`shrink-0 font-semibold whitespace-nowrap ${t.accentText}`}>
                           {repliedAuthor?.name ?? 'Membre'}
                         </span>
                         <span className="truncate">{repliedMsg.content}</span>
@@ -760,7 +808,7 @@ export function ChatArea({
                             <div className="flex items-center gap-2 text-xs">
                               <button
                                 type="submit"
-                                className="rounded-md bg-blue-600 px-3 py-1 font-semibold text-white hover:bg-blue-700"
+                                className="rounded-md bg-blue-700 px-3 py-1 font-semibold text-white hover:bg-blue-800"
                               >
                                 Enregistrer
                               </button>
@@ -852,6 +900,7 @@ export function ChatArea({
 
                     {/* Barre d'actions contextuelles au survol */}
                     <div
+                      data-menu
                       className={`absolute -top-3 right-3 z-20 hidden items-center gap-0.5 rounded-lg border p-0.5 shadow-md group-hover:flex group-focus-within:flex ${t.surfaceElevated}`}
                     >
                       <button
@@ -906,6 +955,7 @@ export function ChatArea({
                     {/* Sélecteur rapide d'émoji sur le message */}
                     {reactionPickerForMsg === msg.id && (
                       <div
+                        data-menu
                         className={`absolute top-6 right-4 z-30 flex flex-wrap gap-1 rounded-xl border p-2 shadow-xl ${t.modalBg}`}
                       >
                         {QUICK_EMOJIS.map((em) => (
@@ -927,6 +977,7 @@ export function ChatArea({
                     {/* Menu contextuel complet (Modifier, Supprimer, Copier, Épingler) */}
                     {openMenuForMsg === msg.id && (
                       <div
+                        data-menu
                         className={`absolute top-6 right-3 z-30 w-44 rounded-xl border p-1.5 shadow-xl ${t.modalBg}`}
                       >
                         <button
@@ -966,7 +1017,7 @@ export function ChatArea({
                             <span>Modifier</span>
                           </button>
                         )}
-                        <button
+                        {(isOwn || canModerate) && <button
                           type="button"
                           onClick={() => {
                             onDeleteMessage(msg.id);
@@ -976,7 +1027,7 @@ export function ChatArea({
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Supprimer</span>
-                        </button>
+                        </button>}
                       </div>
                     )}
                   </article>
@@ -1056,7 +1107,7 @@ export function ChatArea({
               className={`relative flex items-end gap-2 rounded-xl border p-2 ${t.inputBg}`}
             >
               {/* Bouton pièce jointe simulée */}
-              <div className="relative">
+              <div className="relative" data-menu>
                 <button
                   type="button"
                   onClick={() => {
@@ -1113,12 +1164,11 @@ export function ChatArea({
                     handleSubmitMessage(e);
                   }
                 }}
-                placeholder={
-                  mode === 'dm'
-                    ? `Envoyer un message à ${headerInfo.title}...`
-                    : `Envoyer un message dans #${headerInfo.title}...`
+                aria-label={
+                  mode === 'dm' ? `Message à ${headerInfo.title}` : `Message dans ${headerInfo.title}`
                 }
-                className="max-h-32 min-h-[36px] flex-1 resize-none bg-transparent py-1.5 text-sm focus:outline-none"
+                placeholder="Votre message…"
+                className="field-sizing-content max-h-32 min-h-9 min-w-0 flex-1 resize-none bg-transparent py-1.5 text-sm focus:outline-none"
               />
 
               {/* Bouton Aperçu avant envoi */}
@@ -1127,7 +1177,7 @@ export function ChatArea({
                 onClick={() => setShowPreviewBeforeSend((v) => !v)}
                 title="Aperçu avant envoi"
                 aria-label="Aperçu du message avant envoi"
-                className={`rounded-lg p-2 transition-colors ${
+                className={`max-sm:hidden rounded-lg p-2 transition-colors ${
                   showPreviewBeforeSend ? t.accentText : t.textMuted
                 } ${t.hoverRow}`}
               >
@@ -1135,7 +1185,7 @@ export function ChatArea({
               </button>
 
               {/* Bouton Émojis */}
-              <div className="relative">
+              <div className="relative" data-menu>
                 <button
                   type="button"
                   onClick={() => {
@@ -1173,7 +1223,8 @@ export function ChatArea({
               <button
                 type="submit"
                 aria-label="Envoyer le message"
-                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-600 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
+                disabled={!draft.trim() && pendingAttachments.length === 0}
+                className="disabled:cursor-default disabled:opacity-50 inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-700 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-blue-800"
               >
                 <Send className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Envoyer</span>

@@ -8,9 +8,7 @@ import {
   ChevronDown,
   ChevronRight,
   Edit2,
-  Hash,
   Headphones,
-  Megaphone,
   Mic,
   MicOff,
   PhoneOff,
@@ -37,6 +35,7 @@ import {
   getThemeTokens,
   type ExchangeTheme,
 } from '@/components/echanges/echangesTheme';
+import { ChannelIcon } from '@/components/echanges/ChannelIcon';
 import type { RailViewMode } from '@/components/echanges/ServerRail';
 
 interface ChannelSidebarProps {
@@ -73,12 +72,6 @@ interface ChannelSidebarProps {
   onHideDm: (dmId: string) => void;
   onOpenNewDmModal: () => void;
   onOpenCreateGroupModal: () => void;
-}
-
-function ChannelIcon({ type, className }: { type: ChannelType; className?: string }) {
-  if (type === 'voice') return <Volume2 className={className} aria-hidden="true" />;
-  if (type === 'announcement') return <Megaphone className={className} aria-hidden="true" />;
-  return <Hash className={className} aria-hidden="true" />;
 }
 
 export function ChannelSidebar({
@@ -213,7 +206,7 @@ export function ChannelSidebar({
           </div>
         </button>
 
-        <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+        <div className="hidden shrink-0 items-center gap-0.5 group-hover:flex group-focus-within:flex">
           <button
             type="button"
             onClick={() => onTogglePinDm(conv.id)}
@@ -240,7 +233,7 @@ export function ChannelSidebar({
   return (
     <aside
       aria-label={viewMode === 'dm' ? 'Conversations privées' : 'Salons de la communauté'}
-      className={`flex h-full w-64 shrink-0 flex-col border-r ${t.sidebarBg}`}
+      className={`flex h-full w-64 shrink-0 flex-col border-r max-lg:min-w-0 max-lg:shrink ${t.sidebarBg}`}
     >
       {/* MODE MESSAGES PRIVÉS & GROUPES */}
       {viewMode === 'dm' && (
@@ -281,7 +274,8 @@ export function ChannelSidebar({
                 type="search"
                 value={dmSearch}
                 onChange={(e) => setDmSearch(e.target.value)}
-                placeholder="Rechercher un membre ou groupe..."
+                placeholder="Rechercher…"
+                aria-label="Rechercher un membre ou un groupe"
                 className={`w-full rounded-lg border py-1.5 pr-2.5 pl-8 text-xs focus:border-blue-500 focus:outline-none ${t.inputBg}`}
               />
             </div>
@@ -372,7 +366,7 @@ export function ChannelSidebar({
               <button
                 type="button"
                 onClick={() => setNewCategoryMode((v) => !v)}
-                className={`inline-flex items-center gap-1 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-medium ${t.borderHairline} ${t.textSecondary} ${t.hoverRow}`}
+                className={`inline-flex items-center gap-1 whitespace-nowrap rounded-lg border px-2 py-1.5 text-xs font-medium ${t.borderHairline} ${t.textSecondary} ${t.hoverRow}`}
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Catégorie</span>
@@ -394,13 +388,14 @@ export function ChannelSidebar({
                   type="text"
                   value={newCategoryName}
                   onChange={(e) => setNewCategoryName(e.target.value)}
-                  placeholder="Nom catégorie..."
+                  placeholder="Nom de la catégorie"
+                  aria-label="Nom de la catégorie"
                   className={`min-w-0 flex-1 rounded-md border px-2 py-1 text-xs focus:border-blue-500 focus:outline-none ${t.inputBg}`}
                 />
                 <button
                   type="submit"
                   aria-label="Valider la catégorie"
-                  className="rounded-md bg-blue-600 p-1.5 text-white hover:bg-blue-700"
+                  className="rounded-md bg-blue-700 p-1.5 text-white hover:bg-blue-800"
                 >
                   <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -501,7 +496,7 @@ export function ChannelSidebar({
                       </select>
                       <button
                         type="submit"
-                        className="rounded bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-blue-700"
+                        className="rounded bg-blue-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-blue-800"
                       >
                         Créer
                       </button>
@@ -538,7 +533,7 @@ export function ChannelSidebar({
                               <button
                                 type="submit"
                                 aria-label="Enregistrer le nom"
-                                className="rounded bg-blue-600 p-1 text-white"
+                                className="rounded bg-blue-700 p-1 text-white"
                               >
                                 <Check className="h-3 w-3" aria-hidden="true" />
                               </button>
@@ -550,7 +545,7 @@ export function ChannelSidebar({
                       return (
                         <li
                           key={ch.id}
-                          className={`group flex items-center justify-between gap-1 rounded-lg px-2 py-1.5 transition-colors ${
+                          className={`group flex min-h-8 items-center justify-between gap-1 rounded-lg px-2 py-1 transition-colors ${
                             isSelected ? t.activeRow : t.hoverRow
                           }`}
                         >

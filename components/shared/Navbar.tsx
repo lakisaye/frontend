@@ -5,6 +5,7 @@ import { Bell, FolderGit2, Home, MessageCircle, Users } from 'lucide-react';
 import { useSession } from '@/features/auth/components/SessionProvider';
 import { loginUrlFor } from '@/lib/auth/redirect';
 import { NavNotificationBadge } from '@/features/notifications';
+import { NavMessageBadge } from '@/features/messaging/components/NavMessageBadge';
 import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 import { m } from 'motion/react';
@@ -89,12 +90,15 @@ export function Navbar() {
 
           <Link
             href="/echanges"
-            aria-label="Échanges"
             title="Échanges"
             aria-current={echangesActive ? 'page' : undefined}
             className={`hidden size-10 shrink-0 items-center justify-center rounded-full transition-[background-color,color,transform] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 md:flex ${echangesActive ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-800 hover:bg-slate-200'}`}
           >
-            <MessageCircle className="size-5" strokeWidth={2} aria-hidden="true" />
+            <span className="sr-only">Échanges</span>
+            <span className="relative inline-flex">
+              <MessageCircle className="size-5" strokeWidth={2} aria-hidden="true" />
+              <NavMessageBadge enabled={status === 'authenticated'} />
+            </span>
           </Link>
 
           {status === 'unauthenticated' ? (
@@ -149,6 +153,7 @@ function MobileTabBar({ pathName, authenticated }: { pathName: string; authentic
                 <span className="relative inline-flex">
                   <Icon className="size-[22px]" strokeWidth={active ? 2.2 : 1.8} aria-hidden="true" />
                   {item.href === '/notifications' && <NavNotificationBadge enabled={authenticated} />}
+                  {item.href === '/echanges' && <NavMessageBadge enabled={authenticated} />}
                 </span>
                 <span className="max-w-full truncate">{item.label}</span>
                 {active && <span aria-hidden="true" className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-blue-700" />}

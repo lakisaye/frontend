@@ -275,7 +275,7 @@ export const INITIAL_COMMUNITIES: ExchangeCommunity[] = [
             id: 'ch-bienvenue',
             name: 'bienvenue',
             type: 'text',
-            topic: 'Présentez-vous, partagez votre stack et découvrez les règles du serveur.',
+            topic: 'Présentez-vous, partagez votre stack et découvrez les règles de la communauté.',
           },
           {
             id: 'ch-annonces',
@@ -807,7 +807,7 @@ export const INITIAL_MESSAGES: ExchangeMessage[] = [
         name: 'mockup-echanges-dark-theme.png',
         size: '860 Ko · Maquette UI',
         kind: 'image',
-        previewText: 'Aperçu grille 3 colonnes · Barre serveurs + Salons + Chat + Membres',
+        previewText: 'Aperçu grille 3 colonnes · Communautés + Salons + Chat + Membres',
       },
     ],
     reactions: [{ emoji: '❤️', count: 7, reactedByMe: false }],

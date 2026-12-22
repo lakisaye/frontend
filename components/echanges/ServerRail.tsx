@@ -14,6 +14,7 @@ import {
   getThemeTokens,
   type ExchangeTheme,
 } from '@/components/echanges/echangesTheme';
+import { useDismissMenus } from '@/components/echanges/useDismissMenus';
 
 export type RailViewMode = 'dm' | 'community' | 'discover';
 
@@ -24,6 +25,7 @@ interface ServerRailProps {
   viewMode: RailViewMode;
   joinedCommunities: ExchangeCommunity[];
   activeCommunityId: string | null;
+  activeChannelId: string | null;
   totalDmUnread: number;
   currentUser: ExchangeMember;
   onSelectDmHome: () => void;
@@ -38,6 +40,7 @@ export function ServerRail({
   viewMode,
   joinedCommunities,
   activeCommunityId,
+  activeChannelId,
   totalDmUnread,
   currentUser,
   onSelectDmHome,
@@ -48,21 +51,16 @@ export function ServerRail({
 }: ServerRailProps) {
   const t = getThemeTokens(theme);
   const [presenceMenuOpen, setPresenceMenuOpen] = useState(false);
+  useDismissMenus(presenceMenuOpen, () => setPresenceMenuOpen(false));
 
   return (
     <aside
       aria-label="Navigation des communautés"
       className={`flex h-full w-[72px] shrink-0 flex-col items-center justify-between border-r py-3 select-none ${t.railBg}`}
     >
-      <div className="flex w-full flex-col items-center gap-2 overflow-y-auto px-2 pb-2">
+      <div className="flex w-full flex-col items-center gap-2 overflow-y-auto px-2 pt-1 pb-2">
         {/* Bouton Accueil / Messages privés */}
         <div className="relative flex w-full items-center justify-center">
-          {viewMode === 'dm' && (
-            <span
-              aria-hidden="true"
-              className="absolute left-0 h-8 w-1 rounded-r-full bg-blue-500"
-            />
-          )}
           <button
             type="button"
             onClick={onSelectDmHome}
@@ -70,7 +68,7 @@ export function ServerRail({
             aria-label="Messages privés et groupes"
             className={`relative flex h-12 w-12 items-center justify-center transition-all duration-150 ${
               viewMode === 'dm'
-                ? 'rounded-2xl bg-blue-600 text-white shadow-sm'
+                ? 'rounded-2xl bg-blue-700 text-white shadow-sm'
                 : t.isDark
                   ? 'rounded-full bg-[#262a34] text-slate-200 hover:rounded-2xl hover:bg-blue-600 hover:text-white'
                   : 'rounded-full bg-white text-slate-700 border border-slate-200 hover:rounded-2xl hover:bg-blue-600 hover:text-white'
@@ -78,7 +76,7 @@ export function ServerRail({
           >
             <MessageCircle className="h-5 w-5" aria-hidden="true" />
             {totalDmUnread > 0 && (
-            <span className="absolute -right-1 -bottom-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 font-mono text-[10px] font-bold text-white tabular-nums ring-2 ring-slate-900/40">
+              <span className={`absolute -right-1 -bottom-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white tabular-nums ring-2 ${t.isDark ? 'ring-[#111318]' : 'ring-slate-100'}`}>
                 {totalDmUnread}
               </span>
             )}
@@ -92,7 +90,12 @@ export function ServerRail({
           const isActive = viewMode === 'community' && activeCommunityId === srv.id;
           const unreadTotal = srv.categories.reduce(
             (sum, cat) =>
-              sum + cat.channels.reduce((cSum, ch) => cSum + (ch.unreadCount ?? 0), 0),
+              sum +
+              // Le salon ouvert est en train d'être lu : il ne compte pas.
+              cat.channels.reduce(
+                (cSum, ch) => cSum + (isActive && ch.id === activeChannelId ? 0 : (ch.unreadCount ?? 0)),
+                0,
+              ),
             0,
           );
 
@@ -101,30 +104,15 @@ export function ServerRail({
               key={srv.id}
               className="relative flex w-full items-center justify-center"
             >
-              {isActive && (
-                <span
-                  aria-hidden="true"
-                  className={`absolute left-0 h-9 w-1 rounded-r-full ${
-                    t.isDark ? 'bg-white' : 'bg-blue-700'
-                  }`}
-                />
-              )}
-              {!isActive && unreadTotal > 0 && (
-                <span
-                  aria-hidden="true"
-                  className={`absolute left-0 h-2.5 w-1 rounded-r-full ${
-                    t.isDark ? 'bg-slate-300' : 'bg-slate-600'
-                  }`}
-                />
-              )}
               <button
                 type="button"
                 onClick={() => onSelectCommunity(srv.id)}
                 title={`${srv.name} (${srv.category})`}
-                aria-label={`Ouvrir ${srv.name}`}
+                aria-label={`Ouvrir ${srv.name}${unreadTotal > 0 ? ` (${unreadTotal} non lus)` : ''}`}
+                aria-current={isActive ? 'true' : undefined}
                 className={`relative flex h-12 w-12 items-center justify-center font-display text-sm font-bold transition-all duration-150 ${
                   isActive
-                    ? `rounded-2xl ${COMMUNITY_TONE_CLASSES[srv.tone]} ring-2 ring-blue-400/70`
+                    ? `rounded-2xl ${COMMUNITY_TONE_CLASSES[srv.tone]} ring-2 ring-blue-700 ring-offset-2 ${t.isDark ? 'ring-offset-[#111318]' : 'ring-offset-slate-100'}`
                     : `rounded-full ${COMMUNITY_TONE_CLASSES[srv.tone]} opacity-85 hover:rounded-2xl hover:opacity-100`
                 }`}
               >
@@ -160,12 +148,6 @@ export function ServerRail({
 
         {/* Bouton Découvrir des communautés */}
         <div className="relative flex w-full items-center justify-center">
-          {viewMode === 'discover' && (
-            <span
-              aria-hidden="true"
-              className="absolute left-0 h-8 w-1 rounded-r-full bg-emerald-500"
-            />
-          )}
           <button
             type="button"
             onClick={onOpenDiscover}
@@ -176,7 +158,7 @@ export function ServerRail({
                 ? 'rounded-2xl bg-emerald-600 text-white'
                 : t.isDark
                   ? 'rounded-full bg-[#232630] text-emerald-400 hover:rounded-2xl hover:bg-emerald-600 hover:text-white'
-                  : 'border border-slate-200 bg-white text-emerald-700 hover:rounded-2xl hover:bg-emerald-600 hover:text-white'
+                  : 'rounded-full border border-slate-200 bg-white text-emerald-700 hover:rounded-2xl hover:bg-emerald-600 hover:text-white'
             }`}
           >
             <Compass className="h-5 w-5" aria-hidden="true" />
@@ -186,9 +168,10 @@ export function ServerRail({
 
       {/* Pied de barre : statut de présence (bascule de thème retirée, thème revu plus tard) */}
       <div className="relative flex flex-col items-center gap-2.5 pt-2">
-        <div className="relative">
+        <div className="relative" data-menu>
           <button
             type="button"
+            aria-expanded={presenceMenuOpen}
             onClick={() => setPresenceMenuOpen((prev) => !prev)}
             title={`Statut actuel : ${PRESENCE_META[currentUser.status].label}`}
             aria-label="Changer votre statut de présence"

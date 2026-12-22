@@ -40,6 +40,7 @@ export const PRIVACY: LegalDocumentData = {
                             <><strong>Accueil (onboarding)</strong> : type de compte (développeur, informaticien, entrepreneur), domaines informatiques, niveau d&apos;expérience, ce que vous recherchez, disponibilité.</>,
                             <><strong>Entreprise et besoins</strong> : nom, secteur, taille, site web et localisation de l&apos;entreprise ; besoins de projet (objectifs, mode de collaboration, délai).</>,
                             <><strong>Contenus et activité</strong> : publications, commentaires, réactions, abonnements, communautés, questions-réponses, projets, API publiées, avis, discussions et collections.</>,
+                            <><strong>Messages privés</strong> : leur texte, leur date et leur état de lecture. Ils ne sont visibles que des participants. Si l&apos;un d&apos;eux signale un message, l&apos;équipe de modération reçoit une copie de ce seul message.</>,
                         ]}
                     />
                     <H3>Données créées par l&apos;utilisation du service</H3>
@@ -134,6 +135,7 @@ export const PRIVACY: LegalDocumentData = {
                         ["Codes de vérification et de réinitialisation", "15 minutes, puis inutilisables."],
                         ["Journaux de connexion et de sécurité", "12 mois."],
                         ["Preuve d'acceptation des conditions", "Durée du compte, puis 5 ans (prescription des actions en justice)."],
+                        ["Messages privés", "Jusqu'à la suppression du compte de leur auteur. Un message supprimé est effacé aussitôt."],
                         ["Contenus signalés et décisions de modération", "Durée nécessaire au traitement, puis 12 mois."],
                     ]}
                 />

@@ -1,9 +1,16 @@
-import React from 'react';
-import { EchangesWorkspace } from '@/components/echanges/EchangesWorkspace';
+import { Suspense } from "react";
+import type { Metadata } from "next";
 
-/**
- * Page Échanges (/echanges) — Messagerie communautaire multi-panneaux inspirée de Discord.
- */
+import { ChatSkeleton } from "@/components/shared/skeletons";
+import { MessagingWorkspace } from "@/features/messaging";
+
+export const metadata: Metadata = { title: "Échanges · Lakisaye" };
+
+/** Échanges (/echanges) : messages privés, réservés aux membres connectés. */
 export default function EchangesPage() {
-  return <EchangesWorkspace />;
+  return (
+    <Suspense fallback={<ChatSkeleton />}>
+      <MessagingWorkspace />
+    </Suspense>
+  );
 }

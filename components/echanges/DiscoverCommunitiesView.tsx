@@ -78,14 +78,14 @@ export function DiscoverCommunitiesView({
               Découvrir des communautés
             </h1>
             <p className={`mt-1 text-sm ${t.textMuted}`}>
-              Rejoignez des serveurs thématiques organisés par salons pour échanger avec d&apos;autres développeurs.
+              Rejoignez des communautés thématiques organisées par salons pour échanger avec d&apos;autres développeurs.
             </p>
           </div>
 
           <button
             type="button"
             onClick={onOpenCreateCommunity}
-            className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700"
+            className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg bg-blue-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-800"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Créer une communauté</span>
@@ -146,7 +146,7 @@ export function DiscoverCommunitiesView({
             onClick={() => setSelectedCategory('Toutes')}
             className={`whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
               selectedCategory === 'Toutes'
-                ? 'border-blue-600 bg-blue-600 text-white'
+                ? 'border-blue-600 bg-blue-700 text-white'
                 : `${t.borderHairline} ${t.textSecondary} ${t.hoverRow}`
             }`}
           >
@@ -159,7 +159,7 @@ export function DiscoverCommunitiesView({
               onClick={() => setSelectedCategory(cat)}
               className={`whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                 selectedCategory === cat
-                  ? 'border-blue-600 bg-blue-600 text-white'
+                  ? 'border-blue-600 bg-blue-700 text-white'
                   : `${t.borderHairline} ${t.textSecondary} ${t.hoverRow}`
               }`}
             >
@@ -236,7 +236,7 @@ export function DiscoverCommunitiesView({
                     <button
                       type="button"
                       onClick={() => onJoinCommunity(srv.id)}
-                      className="whitespace-nowrap shrink-0 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+                      className="whitespace-nowrap shrink-0 rounded-lg bg-blue-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-800"
                     >
                       Rejoindre
                     </button>
@@ -268,7 +268,7 @@ export function DiscoverCommunitiesView({
               <button
                 type="button"
                 onClick={onOpenCreateCommunity}
-                className="rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                className="rounded-lg bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-800"
               >
                 Créer une communauté
               </button>

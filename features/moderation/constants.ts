@@ -35,6 +35,7 @@ export const TARGET_NAMES: Record<TargetType, string> = {
     api_reply: "cette réponse",
     job: "cette offre",
     mission: "cette mission",
+    message: "ce message",
 };
 
 /** L'usurpation d'identité vise un compte : proposée en premier pour un profil, absente ailleurs. */

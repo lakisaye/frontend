@@ -6,6 +6,7 @@ import { Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { useSession } from "@/features/auth/components/SessionProvider";
+import { MessageButton } from "@/features/messaging/components/MessageButton";
 import { SafetyMenu } from "@/features/moderation";
 import { Skeleton } from "@/components/shared/skeletons";
 
@@ -56,7 +57,10 @@ export function ProfileFollowBar({ username }: { username?: string }) {
                 )}
             </div>
             {!self && (
-                <FollowButton username={stats.username} following={stats.is_following} onChange={setStats} size="md" className="mt-3 w-full" />
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                    <FollowButton username={stats.username} following={stats.is_following} onChange={setStats} size="md" />
+                    <MessageButton username={stats.username} />
+                </div>
             )}
             <FollowListDialog key={list ?? "none"} username={stats.username} kind={list} onClose={() => setList(null)}
                 onFollowChange={() => void queryClient.invalidateQueries({ queryKey: options.queryKey })} />

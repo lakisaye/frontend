@@ -313,7 +313,7 @@ export function WizardSkeleton({ label }: { label: string }) {
   );
 }
 
-/** Messagerie plein écran (/echanges) : serveurs, salons, conversation. */
+/** Messagerie plein écran (/echanges) : barre, conversations, fil. Petit écran : la liste seule. */
 export function ChatSkeleton() {
   return (
     <div role="status" aria-busy="true" aria-label="Chargement des échanges" className="skeleton-enter flex h-[calc(100vh-4rem)] w-full overflow-hidden max-md:h-[calc(100dvh-4rem-var(--mobile-nav-h))]">
@@ -321,11 +321,11 @@ export function ChatSkeleton() {
       <div className="hidden w-[72px] flex-col items-center gap-3 border-r border-slate-200 bg-slate-100 py-3 lg:flex">
         {repeat(6, (i) => <Skeleton key={i} className="size-11 rounded-2xl" />)}
       </div>
-      <div className="hidden w-60 space-y-3 border-r border-slate-200 bg-white p-4 md:block">
+      <div className="w-full space-y-3 border-r border-slate-200 bg-white p-4 md:w-72">
         <Skeleton className="h-5 w-32" />
         {repeat(8, (i) => <Skeleton key={i} className="h-4 w-full" />)}
       </div>
-      <div className="flex flex-1 flex-col bg-white">
+      <div className="hidden flex-1 flex-col bg-white md:flex">
         <div className="flex-1 space-y-6 p-6">
           {repeat(5, (i) => (
             <div key={i} className="flex gap-3">

@@ -59,7 +59,8 @@ export function CasePanel({ id, onBack }: { id: string; onBack: () => void }) {
                         </span>
                     </Link>
                 ) : <p className="text-sm text-slate-500">Compte supprimé</p>}
-                {item.target_exists && (
+                {/* Une conversation privée ne s'ouvre pas à l'équipe : le message signalé est ci-dessous. */}
+                {item.target_exists && item.target_type !== "message" && (
                     <Link href={item.url} target="_blank" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline">
                         Voir en contexte <ExternalLink className="size-3.5" aria-hidden="true" />
                     </Link>
