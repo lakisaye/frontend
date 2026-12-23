@@ -1064,6 +1064,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/messaging/collectives/{slug}/layout/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Range les salons d'un collectif */
+        put: operations["messaging_collectives_layout_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/messaging/contacts/": {
         parameters: {
             query?: never;
@@ -4802,6 +4819,15 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        CategoryLayoutRequest: {
+            /**
+             * Format: uuid
+             * @description Absent pour une nouvelle catégorie.
+             */
+            id?: string | null;
+            name: string;
+            channels: string[];
+        };
         Certification: {
             /** Format: uuid */
             readonly id: string;
@@ -4870,7 +4896,15 @@ export interface components {
             topic: string;
             is_announcement: boolean;
             is_default: boolean;
+            /** Format: uuid */
+            category: string | null;
             unread_count: number;
+        };
+        ChannelCategory: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Nom */
+            name: string;
         };
         ChannelCollective: {
             /** Format: uuid */
@@ -4895,6 +4929,14 @@ export interface components {
             topic: string;
             is_announcement: boolean;
             is_default: boolean;
+            /** Format: uuid */
+            category: string | null;
+        };
+        /** @description Toute l'organisation d'un collectif : chaque salon y figure une fois. */
+        ChannelLayoutRequest: {
+            /** @description Salons sans catégorie, en haut. */
+            channels: string[];
+            categories: components["schemas"]["CategoryLayoutRequest"][];
         };
         ChannelWriteRequest: {
             name: string;
@@ -4902,6 +4944,11 @@ export interface components {
             topic: string;
             /** @default false */
             is_announcement: boolean;
+            /**
+             * Format: uuid
+             * @description Absente : le salon reste où il est.
+             */
+            category?: string | null;
         };
         /**
          * @description * `freelance` - Mission ponctuelle
@@ -5038,6 +5085,7 @@ export interface components {
              */
             role: components["schemas"]["CollectiveRoleEnum"];
             readonly can_manage: boolean;
+            categories: components["schemas"]["ChannelCategory"][];
             channels: components["schemas"]["Channel"][];
         };
         /** @description Commentaire racine et ses réponses (un seul niveau). */
@@ -12074,6 +12122,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConversationDetail"];
+                };
+            };
+        };
+    };
+    messaging_collectives_layout_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChannelLayoutRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ChannelLayoutRequest"];
+                "multipart/form-data": components["schemas"]["ChannelLayoutRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectiveChannels"];
                 };
             };
         };

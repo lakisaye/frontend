@@ -5,7 +5,7 @@ import type { Paginated } from "@/lib/api/types";
 
 import type { QuestionInput } from "@/features/qa/types";
 
-import type { ChannelInput, CollectiveChannels, Conversation, ConversationDetail, Correspondent, GroupInput, Message, MessageChanges, Unread, LinkedKind } from "../types";
+import type { ChannelInput, ChannelLayout, CollectiveChannels, Conversation, ConversationDetail, Correspondent, GroupInput, Message, MessageChanges, Unread, LinkedKind } from "../types";
 
 const BASE = "/api/v1/messaging";
 const conversation = (id: string) => `${BASE}/conversations/${id}`;
@@ -80,6 +80,11 @@ export function listCollectiveChannels(signal?: AbortSignal) {
 
 export function createChannel(slug: string, input: ChannelInput) {
     return api.post<ConversationDetail>(`${BASE}/collectives/${encodeURIComponent(slug)}/channels/`, input);
+}
+
+/** Enregistre l'ordre des salons et leurs catégories, en une fois. */
+export function organizeChannels(slug: string, layout: ChannelLayout) {
+    return api.put<CollectiveChannels>(`${BASE}/collectives/${encodeURIComponent(slug)}/layout/`, layout);
 }
 
 export function updateChannel(id: string, input: ChannelInput) {

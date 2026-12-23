@@ -13,8 +13,9 @@ export type LinkedKind = Schemas["LinkedKindEnum"];
 export type GroupTone = Schemas["GroupToneEnum"];
 export type MessageAttachment = Schemas["MessageAttachment"];
 export type CollectiveChannels = Schemas["CollectiveChannels"];
+export type ChannelLayout = Schemas["ChannelLayoutRequest"];
 export type Channel = Schemas["Channel"];
-export interface ChannelInput { name: string; topic: string; is_announcement: boolean }
+export interface ChannelInput { name: string; topic: string; is_announcement: boolean; category: string | null }
 export interface GroupInput { name: string; tone: GroupTone }
 
 /** Message écrit ici mais pas encore confirmé par le serveur. */

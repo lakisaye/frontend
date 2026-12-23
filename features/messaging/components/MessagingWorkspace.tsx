@@ -19,6 +19,7 @@ import { CollectiveRail } from "./CollectiveRail";
 import { ConversationList } from "./ConversationList";
 import { CreateGroupDrawer } from "./GroupDialogs";
 import { NewConversationDialog } from "./NewConversationDialog";
+import { OrganizeDrawer } from "./OrganizeDrawer";
 import { Thread, ThreadHeader, ThreadSkeleton } from "./Thread";
 
 /**
@@ -41,7 +42,8 @@ export function MessagingWorkspace() {
     const activeId = params.get("c");
     const confirm = useConfirm();
     const queryClient = useQueryClient();
-    const [creating, setCreating] = useState<"message" | "group" | "channel" | "channel-edit" | null>(null);
+    const [creating, setCreating] = useState<"message" | "group" | "channel" | "channel-edit" | "organize" | null>(null);
+    const [category, setCategory] = useState<string | null>(null);
     // Brouillons gardés en passant d'une conversation à l'autre, jamais enregistrés sur l'appareil.
     const [drafts, setDrafts] = useState<Record<string, string>>({});
     // Tiroir du petit écran ; `null` : ouvert seulement s'il n'y a rien à lire.
@@ -60,13 +62,14 @@ export function MessagingWorkspace() {
         setMenu(null);
         go(id ? `?c=${id}` : "");
     };
-    const create = (what: "message" | "group" | "channel") => {
+    const create = (what: "message" | "group" | "channel" | "organize") => {
         setMenu(false);
         setCreating(what);
     };
     const showCollective = ({ collective, channels }: CollectiveChannels) => {
         // À côté de la liste, le salon principal s'ouvre aussitôt ; dans le tiroir, on choisit d'abord un salon.
-        go(!narrow && channels.length > 0 ? `?c=${channels[0].id}` : `?k=${collective.slug}`);
+        const first = channels.find((channel) => channel.is_default) ?? channels[0];
+        go(!narrow && first ? `?c=${first.id}` : `?k=${collective.slug}`);
     };
     const removeChannel = async (channel: ConversationDetail) => {
         const ok = await confirm({
@@ -107,7 +110,7 @@ export function MessagingWorkspace() {
         <>
             <CollectiveRail entries={entries} activeSlug={slug} onHome={() => go("")} onSelect={showCollective} />
             <div className="flex h-full min-w-0 flex-1 flex-col lg:w-72 lg:flex-none">
-                {entry ? <ChannelList entry={entry} activeId={activeId} onSelect={open} onNew={() => create("channel")} /> : (
+                {entry ? <ChannelList entry={entry} activeId={activeId} onSelect={open} onNew={(id) => { setCategory(id); create("channel"); }} onOrganize={() => create("organize")} /> : (
                     <ConversationList activeId={activeId} onSelect={open} onNew={() => create("message")} onNewGroup={() => create("group")} onPin={(c) => void pin(c)} onHide={(c) => void hide(c)} />
                 )}
             </div>
@@ -154,10 +157,11 @@ export function MessagingWorkspace() {
                 )}
             </main>
             {creating === "message" && <NewConversationDialog onClose={() => setCreating(null)} onOpen={(id) => { setCreating(null); open(id); }} />}
-            <ChannelDrawer slug={slug ?? ""} open={creating === "channel"} onClose={() => setCreating(null)} onSaved={(id) => { setCreating(null); open(id); }} />
+            <ChannelDrawer slug={slug ?? ""} categories={entry?.categories ?? []} category={category} open={creating === "channel"} onClose={() => setCreating(null)} onSaved={(id) => { setCreating(null); open(id); }} />
             {detail.data?.channel && (
-                <ChannelDrawer slug={detail.data.channel.collective.slug} channel={detail.data} open={creating === "channel-edit"} onClose={() => setCreating(null)} onSaved={() => setCreating(null)} />
+                <ChannelDrawer slug={detail.data.channel.collective.slug} categories={entry?.categories ?? []} channel={detail.data} open={creating === "channel-edit"} onClose={() => setCreating(null)} onSaved={() => setCreating(null)} />
             )}
+            {entry?.can_manage && <OrganizeDrawer entry={entry} open={creating === "organize"} onClose={() => setCreating(null)} />}
             <CreateGroupDrawer open={creating === "group"} onClose={() => setCreating(null)} onOpen={(id) => { setCreating(null); open(id); }} />
         </div>
     );

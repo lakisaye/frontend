@@ -5,14 +5,15 @@ import { useQueryClient } from "@tanstack/react-query";
 import { MessagesSquare } from "lucide-react";
 
 import { Drawer } from "@/components/forms/Drawer";
-import { ErrorBanner, FormActions, Input } from "@/components/forms/fields";
+import { ErrorBanner, FormActions, Input, Select } from "@/components/forms/fields";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
 import { messagingKeys } from "../queries";
 import { createChannel, updateChannel } from "../services/messaging-service";
-import type { ChannelInput, ConversationDetail } from "../types";
+import type { ChannelInput, CollectiveChannels, ConversationDetail } from "../types";
 import { ChannelIcon } from "./ChannelIcon";
 
+const NONE = "none";
 const TYPES = [
     { announcement: false, label: "Discussion", hint: "Tous les membres écrivent." },
     { announcement: true, label: "Annonces", hint: "Seule l'équipe du collectif publie ; les membres sont prévenus." },
@@ -20,6 +21,9 @@ const TYPES = [
 
 interface Props {
     slug: string;
+    categories: CollectiveChannels["categories"];
+    /** Catégorie proposée pour une création. */
+    category?: string | null;
     /** Salon à modifier ; absent pour une création. */
     channel?: ConversationDetail;
     onClose: () => void;
@@ -36,10 +40,11 @@ export function ChannelDrawer({ open, ...props }: Props & { open: boolean }) {
     );
 }
 
-function ChannelForm({ slug, channel, onClose, onSaved }: Props) {
+function ChannelForm({ slug, categories, category = null, channel, onClose, onSaved }: Props) {
     const queryClient = useQueryClient();
     const [value, setValue] = useState<ChannelInput>({
         name: channel?.name ?? "", topic: channel?.channel?.topic ?? "", is_announcement: channel?.channel?.is_announcement ?? false,
+        category: channel?.channel ? channel.channel.category : category,
     });
     const [error, setError] = useState<unknown>(null);
     const [busy, setBusy] = useState(false);
@@ -64,6 +69,12 @@ function ChannelForm({ slug, channel, onClose, onSaved }: Props) {
                 placeholder="Ex. : Entraide" error={fields.name} />
             <Input id="channel-topic" label="Sujet (facultatif)" value={value.topic} onChange={(e) => setValue({ ...value, topic: e.target.value })} maxLength={160}
                 placeholder="De quoi parle-t-on ici ?" error={fields.topic} />
+            {categories.length > 0 && (
+                <Select id="channel-category" label="Catégorie" value={value.category ?? NONE} onValueChange={(id) => setValue({ ...value, category: id === NONE ? null : id })} error={fields.category}>
+                    <option value={NONE}>Sans catégorie</option>
+                    {categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </Select>
+            )}
             {!channel?.channel?.is_default && (
                 <fieldset>
                     <legend className="text-sm font-medium text-slate-800">Type de salon</legend>
