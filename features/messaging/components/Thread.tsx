@@ -16,7 +16,8 @@ import { useThread } from "../use-thread";
 import type { ConversationActions } from "./ConversationList";
 import { ChannelMembers } from "./ChannelMembers";
 import { Composer } from "./Composer";
-import { ConversationAvatar, titleOf } from "./ConversationAvatar";
+import { AskQuestionDrawer } from "./AskQuestionDrawer";
+import { ConversationAvatar, LINKED, titleOf } from "./ConversationAvatar";
 import { GroupDialog } from "./GroupDialogs";
 import { MessageRow } from "./MessageRow";
 import { MessageText } from "./MessageText";
@@ -36,12 +37,14 @@ export function Thread({ conversation, draft, onDraft, onMenu, onLeave, onPin, o
     onEditChannel: () => void;
     onDeleteChannel: () => void;
 }) {
-    const { other, channel, writing_block: blocked, is_pinned: pinned } = conversation;
+    const { other, channel, linked, writing_block: blocked, is_pinned: pinned } = conversation;
     const isGroup = conversation.kind === "group";
+    const about = linked && LINKED[linked.kind];
     const name = titleOf(conversation);
     const { report, block } = useSafety();
-    const { history, messages, pending, send, retry, discard, edit, remove, react, pin, markRead } = useThread(conversation);
+    const { history, messages, pending, send, retry, discard, edit, remove, react, ask, pin, markRead } = useThread(conversation);
     const [replyTo, setReplyTo] = useState<Message | null>(null);
+    const [asking, setAsking] = useState<Message | null>(null);
     const [files, setFiles] = useState<File[]>([]);
     const [panel, setPanel] = useState<"pins" | "group" | "members" | null>(null);
     const scroller = useRef<HTMLDivElement>(null);
@@ -78,21 +81,22 @@ export function Thread({ conversation, draft, onDraft, onMenu, onLeave, onPin, o
     const members = `${conversation.members_count} ${channel ? "membre" : "personne"}${conversation.members_count > 1 ? "s" : ""}`;
     const [heading, readers] = channel
         ? [`Bienvenue dans « ${name} »`, `Tous les membres de ${channel.collective.name} peuvent lire ce salon.`]
+        : about ? [name, about.readers]
         : isGroup ? [name, "Seules les personnes du groupe peuvent lire cette conversation."]
         : [`Votre échange avec ${name}`, "Seuls vous deux pouvez lire cette conversation."];
 
     return (
         <>
-        <section aria-label={channel ? `Salon ${name}` : isGroup ? `Groupe ${name}` : `Conversation avec ${name}`} className="flex h-full min-w-0 flex-1 flex-col bg-white">
+        <section aria-label={channel ? `Salon ${name}` : linked ? `Discussion ${name}` : isGroup ? `Groupe ${name}` : `Conversation avec ${name}`} className="flex h-full min-w-0 flex-1 flex-col bg-white">
             <ThreadHeader onMenu={onMenu}>
                 <ConversationAvatar conversation={conversation} size="sm" />
                 <div className="min-w-0 flex-1">
                     <h1 className="truncate font-display text-sm font-bold text-slate-900">
                         {other ? <Link href={`/profile/${other.username}`} className="hover:text-blue-700">{name}</Link> : name}
                     </h1>
-                    {isGroup && (
+                    {(isGroup || about) && (
                         <button type="button" onClick={() => setPanel("group")} className="block max-w-full truncate text-xs text-slate-500 hover:text-blue-700 hover:underline">
-                            {members}
+                            {about && `${about.label} · `}{members}
                         </button>
                     )}
                     {channel && <p className="truncate text-xs text-slate-500">{channel.topic || channel.collective.name}</p>}
@@ -115,6 +119,8 @@ export function Thread({ conversation, draft, onDraft, onMenu, onLeave, onPin, o
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         {other && <DropdownMenuItem render={<Link href={`/profile/${other.username}`} />}><UserRound /> Voir le profil</DropdownMenuItem>}
+                        {linked && about && <DropdownMenuItem render={<Link href={linked.url} />}><ExternalLink /> {about.page}</DropdownMenuItem>}
+                        {linked && <DropdownMenuItem onClick={() => setPanel("group")}><Users /> Participants</DropdownMenuItem>}
                         {isGroup && <DropdownMenuItem onClick={() => setPanel("group")}><Users /> {conversation.is_admin ? "Gérer le groupe" : "Membres du groupe"}</DropdownMenuItem>}
                         {channel && (
                             <>
@@ -174,6 +180,7 @@ export function Thread({ conversation, draft, onDraft, onMenu, onLeave, onPin, o
                                         <Fragment key={message.id}>
                                             {(!previous || !sameDay(previous.created_at, message.created_at)) && <DaySeparator iso={message.created_at} />}
                                             <MessageRow message={message} compact={followsPrevious(message, previous)} canReply={!blocked}
+                                                canAsk={!readOnly && (message.is_mine || channel?.collective.has_public_questions === false)} onAsk={() => setAsking(message)}
                                                 canPin={conversation.can_pin} canModerate={conversation.can_moderate} readOnly={readOnly}
                                                 onReply={() => setReplyTo(message)} onReact={(emoji) => react(message, emoji)} onPin={(on) => pin(message, on)} onEdit={(content) => edit(message, content)}
                                                 onRemove={async () => { await remove(message); if (replyTo?.id === message.id) setReplyTo(null); }} />
@@ -210,11 +217,12 @@ export function Thread({ conversation, draft, onDraft, onMenu, onLeave, onPin, o
             {blocked ? (
                 <p className="shrink-0 border-t border-slate-200 bg-slate-50 px-4 py-4 text-center text-sm text-slate-600">{blocked}</p>
             ) : (
-                <Composer key={replyTo?.id ?? "new"} name={name} draft={draft} onDraft={onDraft} replyTo={replyTo} onCancelReply={() => setReplyTo(null)}
+                <Composer key={replyTo?.id ?? "new"} conversationId={conversation.id} canMention={conversation.kind !== "direct"} name={name} draft={draft} onDraft={onDraft} replyTo={replyTo} onCancelReply={() => setReplyTo(null)}
                     files={files} onFiles={setFiles} canAttach={conversation.can_attach}
                     onSend={(content) => { send(content, replyTo, files); onDraft(""); setFiles([]); setReplyTo(null); toBottom(); }} />
             )}
         </section>
+        {asking && <AskQuestionDrawer message={asking} channel={channel} onAsk={(data) => ask(asking, data)} onClose={() => setAsking(null)} />}
         {channel && panel === "members" && <ChannelMembers slug={channel.collective.slug} onClose={() => setPanel(null)} />}
         </>
     );

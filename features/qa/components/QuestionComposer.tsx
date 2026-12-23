@@ -8,20 +8,24 @@ import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
 import { QUESTION_KINDS } from "../constants";
 import { createQuestion, updateQuestion } from "../services/qa-service";
-import type { Question, QuestionKind } from "../types";
+import type { Question, QuestionInput, QuestionKind } from "../types";
 
 const field = "w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none";
 
 /** Formulaire « Poser une question » (création ou modification), affiché dans une fenêtre modale. */
-export function QuestionComposer({ collective, question, onDone, onCancel }: {
+export function QuestionComposer({ collective, question, initialBody = "", publish, onDone, onCancel }: {
     collective?: string;
     question?: Question;
-    onDone: (question: Question) => void;
+    /** Détails déjà écrits ailleurs (message transformé en question). */
+    initialBody?: string;
+    /** Remplace l'envoi habituel ; `onDone` n'est alors pas appelé. */
+    publish?: (data: QuestionInput) => Promise<void>;
+    onDone?: (question: Question) => void;
     onCancel: () => void;
 }) {
     const [kind, setKind] = useState<QuestionKind>(question?.kind ?? "question");
     const [title, setTitle] = useState(question?.title ?? "");
-    const [body, setBody] = useState(question?.body ?? "");
+    const [body, setBody] = useState(question?.body ?? initialBody);
     const [technologies, setTechnologies] = useState<SelectedTechnology[]>(question?.technologies ?? []);
     const [showCode, setShowCode] = useState(Boolean(question?.code));
     const [code, setCode] = useState(question?.code ?? "");
@@ -39,7 +43,8 @@ export function QuestionComposer({ collective, question, onDone, onCancel }: {
             code: showCode ? code : "", code_filename: showCode ? filename.trim() : "", code_language: showCode ? language.trim() : "",
         };
         try {
-            onDone(question ? await updateQuestion(question.id, data) : await createQuestion({ ...data, collective }));
+            if (publish) await publish(data);
+            else onDone?.(question ? await updateQuestion(question.id, data) : await createQuestion({ ...data, collective }));
         } catch (err) {
             const fields = getFieldErrors(err);
             setErrors(Object.keys(fields).length ? fields : { detail: getErrorMessage(err) });

@@ -3,7 +3,9 @@ import { api } from "@/lib/api/client";
 import { withQuery } from "@/lib/api/query";
 import type { Paginated } from "@/lib/api/types";
 
-import type { ChannelInput, CollectiveChannels, Conversation, ConversationDetail, Correspondent, GroupInput, Message, MessageChanges, Unread } from "../types";
+import type { QuestionInput } from "@/features/qa/types";
+
+import type { ChannelInput, CollectiveChannels, Conversation, ConversationDetail, Correspondent, GroupInput, Message, MessageChanges, Unread, LinkedKind } from "../types";
 
 const BASE = "/api/v1/messaging";
 const conversation = (id: string) => `${BASE}/conversations/${id}`;
@@ -111,6 +113,21 @@ export function addGroupMembers(id: string, usernames: string[]) {
 /** Retire une personne ; avec mon propre nom, je quitte le groupe. */
 export function removeGroupMember(id: string, username: string) {
     return api.delete(`${BASE}/groups/${id}/members/${encodeURIComponent(username)}/`);
+}
+
+/** Discussion d'un projet, d'une mission ou d'une candidature, créée au premier accès. */
+export function openDiscussion(kind: LinkedKind, target: string) {
+    return api.post<ConversationDetail>(`${BASE}/discussions/`, { kind, target });
+}
+
+/** Membres à mentionner ici, d'après le début de leur nom. */
+export function listPeople(id: string, search: string, signal?: AbortSignal) {
+    return api.get<Correspondent[]>(withQuery(`${BASE}/conversations/${id}/people/`, { search }), { signal });
+}
+
+/** Transforme un message en question ; renvoie le message, relié à sa question. */
+export function askQuestion(id: string, data: QuestionInput) {
+    return api.post<Message>(`${BASE}/messages/${id}/question/`, data);
 }
 
 export function editMessage(id: string, content: string) {

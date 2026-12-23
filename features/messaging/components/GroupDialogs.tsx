@@ -19,7 +19,7 @@ import { flattenPages } from "@/lib/api/query-pages";
 import { contactsQuery, messagingKeys } from "../queries";
 import { addGroupMembers, createGroup, removeGroupMember, updateGroup } from "../services/messaging-service";
 import type { ConversationDetail, GroupInput } from "../types";
-import { GroupIcon, TONES } from "./ConversationAvatar";
+import { GroupIcon, TONES, titleOf } from "./ConversationAvatar";
 import { useSettled } from "./NewConversationDialog";
 
 const MAX_MEMBERS = 20;
@@ -192,7 +192,7 @@ export function GroupDialog({ group, onClose, onLeft }: { group: ConversationDet
         <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
             <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle>{group.is_admin ? "Gérer le groupe" : group.name}</DialogTitle>
+                    <DialogTitle>{group.is_admin ? "Gérer le groupe" : titleOf(group)}</DialogTitle>
                     <DialogDescription>{group.members_count} personne{group.members_count > 1 ? "s" : ""}</DialogDescription>
                 </DialogHeader>
                 {group.is_admin && (
@@ -228,7 +228,8 @@ export function GroupDialog({ group, onClose, onLeft }: { group: ConversationDet
                                 </li>
                             ))}
                         </ul>
-                        <div className="mt-3 flex flex-wrap justify-between gap-2 border-t border-slate-200 pt-3">
+                        {/* Les participants d'une discussion liée suivent son projet, sa mission ou sa candidature. */}
+                        {group.kind === "group" && <div className="mt-3 flex flex-wrap justify-between gap-2 border-t border-slate-200 pt-3">
                             <button type="button" onClick={() => void leave()} disabled={busy}
                                 className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100">
                                 <LogOut className="size-3.5" aria-hidden="true" /> Quitter le groupe
@@ -236,7 +237,7 @@ export function GroupDialog({ group, onClose, onLeft }: { group: ConversationDet
                             {group.is_admin && group.members_count < MAX_MEMBERS && (
                                 <button type="button" onClick={() => setAdding([])} className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100">Ajouter des personnes</button>
                             )}
-                        </div>
+                        </div>}
                     </section>
                 )}
             </DialogContent>

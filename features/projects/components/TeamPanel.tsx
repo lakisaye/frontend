@@ -7,6 +7,7 @@ import { Crown, MailPlus, X } from "lucide-react";
 
 import { ConfirmButton } from "@/components/forms/ConfirmButton";
 import { useSession } from "@/features/auth/components/SessionProvider";
+import { DiscussionButton } from "@/features/messaging/components/DiscussionButton";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
@@ -74,6 +75,9 @@ export function TeamPanel({ project, onChanged }: { project: Project; onChanged:
                     </li>
                 ))}
             </ul>
+            {project.my_role && project.team.length > 1 && (
+                <DiscussionButton kind="project" target={project.id} className="mt-4 w-full rounded-lg px-3 py-2 text-xs">Discussion d&apos;équipe</DiscussionButton>
+            )}
 
             {project.invited.length > 0 && (
                 <div className="mt-4 border-t border-slate-100 pt-3">

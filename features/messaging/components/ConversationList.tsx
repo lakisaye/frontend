@@ -26,7 +26,7 @@ export function previewText(message: MessagePreview): string {
 function lastLine({ kind, last_message: last }: Conversation): string {
     if (!last) return "";
     if (last.kind === "event") return `${last.author_name} ${last.excerpt}`;
-    const speaker = last.is_mine ? "Vous : " : kind === "group" ? `${last.author_name.split(" ")[0]} : ` : "";
+    const speaker = last.is_mine ? "Vous : " : kind !== "direct" ? `${last.author_name.split(" ")[0]} : ` : "";
     return speaker + previewText(last);
 }
 

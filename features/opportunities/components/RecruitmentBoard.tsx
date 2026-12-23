@@ -10,6 +10,7 @@ import {
 
 import { OptionSelect } from "@/components/shared/OptionSelect";
 import { PageHeaderCard } from "@/components/shared/Card";
+import { DiscussionButton } from "@/features/messaging/components/DiscussionButton";
 import { ProfileAvatar } from "@/features/profiles/components/ProfileAvatar";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 
@@ -301,6 +302,7 @@ function CandidateSheet({ application, onClose, onChanged, onInterview }: {
                                 {APPLICATION_STAGES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                             </OptionSelect>
                         </label>
+                        <DiscussionButton kind="application" target={application.id} className="rounded-xl px-3 py-1.5">Écrire au candidat</DiscussionButton>
                         <button type="button" onClick={onInterview}
                             className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-3 py-1.5 font-semibold text-white hover:bg-blue-800">
                             <Calendar className="size-3.5" aria-hidden="true" /> {application.interview ? "Modifier l’entretien" : "Programmer un entretien"}

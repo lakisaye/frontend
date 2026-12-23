@@ -32,7 +32,7 @@ export function PinnedMessages({ conversationId, onUnpin, onClose }: { conversat
                                 </p>
                                 {message.status === "blocked" ? <p className="mt-0.5 text-sm text-slate-500 italic">Message d&apos;un membre bloqué</p> : (
                                     <>
-                                        {message.content && <MessageText text={message.content} />}
+                                        {message.content && <MessageText text={message.content} mentions={message.mentions} />}
                                         {message.attachments.length > 0 && <Attachments items={message.attachments} compact />}
                                     </>
                                 )}

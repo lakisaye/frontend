@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Copy, Edit2, Flag, MoreHorizontal, Pin, PinOff, Reply, Smile, Trash2 } from "lucide-react";
+import { Copy, Edit2, CircleHelp, Flag, MoreHorizontal, Pin, PinOff, Reply, Smile, Trash2 } from "lucide-react";
 
 import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -24,10 +24,13 @@ const REACTIONS = ["👍", "❤️", "🎉", "😄", "👀", "🚀"];
 const NOTICES = { deleted: "Message supprimé", hidden: "Message masqué par la modération", blocked: "Message d'un membre que vous avez bloqué", removed: "Message retiré par l'équipe du collectif" } as const;
 
 /** Un message du fil. `compact` : suite du message précédent, sans photo ni nom. */
-export function MessageRow({ message, compact, canReply, canPin, canModerate, readOnly, onReply, onEdit, onRemove, onReact, onPin }: {
+export function MessageRow({ message, compact, canReply, canPin, canModerate, canAsk, readOnly, onReply, onAsk, onEdit, onRemove, onReact, onPin }: {
     message: Message;
     compact: boolean;
     canReply: boolean;
+    /** Ce message peut devenir une question. */
+    canAsk: boolean;
+    onAsk: () => void;
     onReply: () => void;
     onEdit: (content: string) => Promise<void>;
     /** Épingler pour tout le monde. */
@@ -120,8 +123,14 @@ export function MessageRow({ message, compact, canReply, canPin, canModerate, re
                         </p>
                     ) : draft === null ? (
                         <>
-                            {message.content && <MessageText text={message.content} />}
+                            {message.content && <MessageText text={message.content} mentions={message.mentions} />}
                             {message.attachments.length > 0 && <Attachments items={message.attachments} />}
+                            {message.question && (
+                                <Link href={`/community/questions/${message.question.id}`}
+                                    className="mt-1.5 inline-flex max-w-full items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">
+                                    <CircleHelp className="size-3.5 shrink-0" aria-hidden="true" /> <span className="truncate">Question : {message.question.title}</span>
+                                </Link>
+                            )}
                             {(message.edited_at || message.is_pinned) && (
                                 <p className="flex items-center gap-2 text-[11px] text-slate-500">
                                     {message.edited_at && <span>(modifié)</span>}
@@ -188,6 +197,7 @@ export function MessageRow({ message, compact, canReply, canPin, canModerate, re
                         <DropdownMenuContent align="end">
                             {canReply && <DropdownMenuItem onClick={onReply}><Reply /> Répondre</DropdownMenuItem>}
                             {canPin && <DropdownMenuItem onClick={togglePin}>{message.is_pinned ? <PinOff /> : <Pin />} {message.is_pinned ? "Désépingler" : "Épingler"}</DropdownMenuItem>}
+                            {canAsk && message.content && !message.question && <DropdownMenuItem onClick={onAsk}><CircleHelp /> Transformer en question</DropdownMenuItem>}
                             {message.content && <DropdownMenuItem onClick={() => void copy()}><Copy /> Copier le texte</DropdownMenuItem>}
                             {mine ? (
                                 <>

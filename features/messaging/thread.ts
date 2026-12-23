@@ -70,6 +70,28 @@ export function shortDate(iso: string, now: Date = new Date()): string {
     return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 }
 
+/** Mention en cours de saisie juste avant le curseur : « @ » suivi d'au moins une lettre. */
+export function mentionAt(text: string, caret: number): { start: number; search: string } | null {
+    const search = text.slice(0, caret).match(/(?<![\p{L}\d_@.])@([\p{L}\d_.-]{1,30})$/u)?.[1];
+    return search ? { start: caret - search.length - 1, search } : null;
+}
+
+/** Repère les @membres réellement mentionnés (`names`, confirmés par le serveur). */
+export function splitMentions(text: string, names: readonly string[]): { text: string; username?: string }[] {
+    const known = new Map(names.map((name) => [name.toLowerCase(), name]));
+    const parts: { text: string; username?: string }[] = [];
+    let from = 0;
+    for (const match of known.size ? text.matchAll(/(?<![\w@.])@([A-Za-z0-9_][\w.-]*)/g) : []) {
+        const name = match[1].replace(/[.-]+$/, "");
+        const username = known.get(name.toLowerCase());
+        if (!username) continue;
+        if (match.index > from) parts.push({ text: text.slice(from, match.index) });
+        from = match.index + 1 + name.length;
+        parts.push({ text: text.slice(match.index, from), username });
+    }
+    return from < text.length ? [...parts, { text: text.slice(from) }] : parts;
+}
+
 /** Découpe un texte en morceaux simples et en liens http(s), sans avaler la ponctuation finale. */
 export function splitLinks(text: string): { text: string; href?: string }[] {
     return text.split(/(https?:\/\/[^\s<>"]+)/g).flatMap((part, i) => {

@@ -1,18 +1,26 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Paperclip, Send, Smile, X } from "lucide-react";
 
 import { useDismissMenus } from "@/components/echanges/useDismissMenus";
 
 import { ACCEPT, MAX_FILE_MB, MAX_FILES, selectFiles } from "../files";
-import type { Message } from "../types";
+import { peopleQuery } from "../queries";
+import { mentionAt } from "../thread";
+import type { Correspondent, Message } from "../types";
+import { MentionList, mentionOption } from "./MentionList";
+import { useSettled } from "./NewConversationDialog";
 
 const EMOJIS = ["👍", "❤️", "😂", "🎉", "🙏", "👏", "🔥", "🚀", "💡", "✅", "👀", "🤔"];
 const MAX_LENGTH = 4000;
 
-/** Zone de rédaction. Entrée envoie, Maj + Entrée passe à la ligne. */
-export function Composer({ name, draft, onDraft, replyTo, onCancelReply, files, onFiles, canAttach, onSend }: {
+/** Zone de rédaction. Entrée envoie, Maj + Entrée passe à la ligne, « @ » propose les membres. */
+export function Composer({ conversationId, canMention, name, draft, onDraft, replyTo, onCancelReply, files, onFiles, canAttach, onSend }: {
+    conversationId: string;
+    /** Ailleurs qu'à deux. */
+    canMention: boolean;
     name: string;
     draft: string;
     onDraft: (text: string) => void;
@@ -36,6 +44,26 @@ export function Composer({ name, draft, onDraft, replyTo, onCancelReply, files, 
     };
     const ready = Boolean(draft.trim()) || files.length > 0;
     const left = MAX_LENGTH - draft.length;
+
+    const [caret, setCaret] = useState(0);
+    const [active, setActive] = useState(0);
+    const [dismissed, setDismissed] = useState<number | null>(null);
+    const mention = canMention ? mentionAt(draft, caret) : null;
+    const wanted = mention && mention.start !== dismissed ? mention.search : "";
+    const settled = useSettled(wanted, 200);
+    const { data } = useQuery({ ...peopleQuery(conversationId, settled), placeholderData: keepPreviousData });
+    // Pas d'anciens résultats : Entrée choisirait la mauvaise personne.
+    const people = wanted && settled === wanted && data ? data : [];
+    const current = Math.min(active, people.length - 1);
+    const choose = (person: Correspondent) => {
+        if (!mention) return;
+        const start = `${draft.slice(0, mention.start)}@${person.username} `;
+        const next = start + draft.slice(caret).replace(/^ /, "");
+        if (next.length > MAX_LENGTH) return;
+        onDraft(next);
+        setCaret(start.length);
+        requestAnimationFrame(() => { input.current?.focus(); input.current?.setSelectionRange(start.length, start.length); });
+    };
 
     const submit = () => {
         if (!ready) return;
@@ -78,6 +106,7 @@ export function Composer({ name, draft, onDraft, replyTo, onCancelReply, files, 
             {problem && <p role="alert" className="mb-2 text-xs wrap-anywhere text-rose-700">{problem}</p>}
             <form onSubmit={(e) => { e.preventDefault(); submit(); }}
                 className="relative flex items-end gap-2 rounded-xl border border-slate-200 bg-slate-100 p-2 focus-within:border-blue-500">
+                {people.length > 0 && <MentionList id="mentions" people={people} active={current} onChoose={choose} />}
                 {canAttach && (
                     <>
                         <button type="button" onClick={() => picker.current?.click()} title={`Joindre des fichiers (${MAX_FILES} au plus, ${MAX_FILE_MB} Mo chacun)`} aria-label="Joindre des fichiers"
@@ -89,17 +118,30 @@ export function Composer({ name, draft, onDraft, replyTo, onCancelReply, files, 
                     </>
                 )}
                 <textarea ref={input} rows={1} value={draft} maxLength={MAX_LENGTH} autoFocus={Boolean(replyTo)}
-                    onChange={(e) => onDraft(e.target.value)}
+                    onChange={(e) => { onDraft(e.target.value); setCaret(e.target.selectionStart); setActive(0); setDismissed(null); }}
+                    onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
+                    onBlur={() => setDismissed(mention?.start ?? null)}
                     onPaste={(e) => {
                         // Capture d'écran collée : jointe comme un fichier.
                         const pasted = [...e.clipboardData.files];
                         if (canAttach && pasted.length > 0) { e.preventDefault(); add(pasted); }
                     }}
                     onKeyDown={(e) => {
+                        if (people.length > 0 && !e.nativeEvent.isComposing) {
+                            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                                e.preventDefault();
+                                setActive((current + (e.key === "ArrowDown" ? 1 : people.length - 1)) % people.length);
+                                return;
+                            }
+                            if ((e.key === "Enter" && !e.shiftKey) || e.key === "Tab") { e.preventDefault(); choose(people[current]); return; }
+                            if (e.key === "Escape") { setDismissed(mention?.start ?? null); return; }
+                        }
                         // `isComposing` : Entrée valide un accent ou un mot suggéré, elle n'envoie pas.
                         if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); }
                         if (e.key === "Escape" && replyTo) onCancelReply();
                     }}
+                    aria-autocomplete={canMention ? "list" : undefined} aria-controls={people.length > 0 ? "mentions" : undefined}
+                    aria-activedescendant={people.length > 0 ? mentionOption(current) : undefined}
                     aria-label={`Message à ${name}`} placeholder="Votre message…"
                     className="field-sizing-content max-h-32 min-h-9 min-w-0 flex-1 resize-none bg-transparent px-2 py-1.5 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none max-md:text-base" />
                 {left < 300 && <span className="pb-2 text-[11px] text-slate-500 tabular-nums" aria-live="polite">{left}</span>}

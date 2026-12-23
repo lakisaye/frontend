@@ -1154,6 +1154,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/messaging/conversations/{id}/people/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Membres à mentionner dans une conversation ; rien tant que `search` est vide. */
+        get: operations["messaging_conversations_people_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/messaging/conversations/{id}/pins/": {
         parameters: {
             query?: never;
@@ -1181,6 +1198,23 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["messaging_conversations_read_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/discussions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ouvre la discussion d'un projet, d'une mission ou d'une candidature */
+        post: operations["messaging_discussions_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1280,6 +1314,23 @@ export interface paths {
         put: operations["messaging_messages_pin_update"];
         post?: never;
         delete: operations["messaging_messages_pin_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/messages/{id}/question/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Transforme le message en question */
+        post: operations["messaging_messages_question_create"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -4835,6 +4886,8 @@ export interface components {
              * @description Lecture seule : plus de publication.
              */
             is_archived?: boolean;
+            /** @description Collectif ouvert : ses questions sont lisibles par tous. */
+            readonly has_public_questions: boolean;
         };
         /** @description Ce qui est propre à un salon (l'objet est la `Conversation`). */
         ChannelInfo: {
@@ -5318,6 +5371,8 @@ export interface components {
             readonly members_count: number;
             /** @description Mon correspondant, dans une conversation à deux. */
             readonly other: components["schemas"]["Correspondent"] | null;
+            /** @description Projet, mission ou candidature dont c'est la discussion. */
+            readonly linked: components["schemas"]["LinkedSubject"] | null;
             last_message: components["schemas"]["MessagePreview"] | null;
             /** Format: date-time */
             last_message_at: string | null;
@@ -5335,6 +5390,8 @@ export interface components {
             readonly members_count: number;
             /** @description Mon correspondant, dans une conversation à deux. */
             readonly other: components["schemas"]["Correspondent"] | null;
+            /** @description Projet, mission ou candidature dont c'est la discussion. */
+            readonly linked: components["schemas"]["LinkedSubject"] | null;
             last_message: components["schemas"]["MessagePreview"] | null;
             /** Format: date-time */
             last_message_at: string | null;
@@ -5357,9 +5414,10 @@ export interface components {
          * @description * `direct` - Message privé
          *     * `group` - Groupe privé
          *     * `channel` - Salon d'un collectif
+         *     * `linked` - Discussion d'un projet, d'une mission ou d'une candidature
          * @enum {string}
          */
-        ConversationKindEnum: "direct" | "group" | "channel";
+        ConversationKindEnum: "direct" | "group" | "channel" | "linked";
         ConversationReadRequest: {
             /**
              * Format: uuid
@@ -5476,6 +5534,14 @@ export interface components {
             readonly replies: components["schemas"]["ReplyThread"][];
             readonly is_team: boolean;
             readonly can_delete: boolean;
+        };
+        DiscussionOpenRequest: {
+            kind: components["schemas"]["LinkedKindEnum"];
+            /**
+             * Format: uuid
+             * @description Identifiant du projet, de la mission ou de la candidature.
+             */
+            target: string;
         };
         DiscussionWriteRequest: {
             /** @default integration */
@@ -6229,6 +6295,19 @@ export interface components {
             readonly publisher: components["schemas"]["Publisher"];
         };
         /**
+         * @description * `project` - Projet
+         *     * `mission` - Mission
+         *     * `application` - Candidature
+         * @enum {string}
+         */
+        LinkedKindEnum: "project" | "mission" | "application";
+        LinkedSubject: {
+            kind: components["schemas"]["LinkedKindEnum"];
+            title: string;
+            /** @description Page du projet, de la mission ou de la candidature. */
+            url: string;
+        };
+        /**
          * @description * `path` - path
          *     * `query` - query
          *     * `header` - header
@@ -6383,6 +6462,10 @@ export interface components {
             readonly reactions: components["schemas"]["Reaction"][];
             readonly is_pinned: boolean;
             reply_to: components["schemas"]["MessagePreview"] | null;
+            /** @description Membres mentionnés, par nom d'utilisateur. */
+            readonly mentions: string[];
+            /** @description Question tirée de ce message. */
+            readonly question: components["schemas"]["MessageQuestion"] | null;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -6430,6 +6513,11 @@ export interface components {
             readonly excerpt: string;
             /** Format: date-time */
             created_at: string;
+        };
+        MessageQuestion: {
+            /** Format: uuid */
+            id: string;
+            title: string;
         };
         /**
          * @description * `active` - Visible
@@ -12208,6 +12296,29 @@ export interface operations {
             };
         };
     };
+    messaging_conversations_people_list: {
+        parameters: {
+            query?: {
+                search?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Correspondent"][];
+                };
+            };
+        };
+    };
     messaging_conversations_pins_list: {
         parameters: {
             query?: never;
@@ -12252,6 +12363,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Unread"];
+                };
+            };
+        };
+    };
+    messaging_discussions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscussionOpenRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DiscussionOpenRequest"];
+                "multipart/form-data": components["schemas"]["DiscussionOpenRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetail"];
                 };
             };
         };
@@ -12441,6 +12577,33 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    messaging_messages_question_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["QuestionWriteRequest"];
+                "multipart/form-data": components["schemas"]["QuestionWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
             };
         };
     };

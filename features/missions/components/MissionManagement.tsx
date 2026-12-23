@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ArrowLeft, Ban, CheckCircle2, Pencil, Rocket, XCircle } from "lucide-react";
 
+import { DiscussionButton } from "@/features/messaging/components/DiscussionButton";
 import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useConfirm } from "@/components/shared/ConfirmDialog";
@@ -121,6 +122,9 @@ function Workspace({ mission }: { mission: Mission }) {
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
                             <span className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${status.badge}`}>{status.label}</span>
+                            {(mission.assignee || mission.contributors.length > 0) && (
+                                <DiscussionButton kind="mission" target={mission.id} className="rounded-xl px-3 py-1.5 text-xs">Discussion</DiscussionButton>
+                            )}
                             {(mission.status === "draft" || mission.status === "open") && (
                                 <Link href={`/opportunites/missions/${mission.id}/modifier`} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
                                     <Pencil className="size-3.5" aria-hidden="true" /> Modifier

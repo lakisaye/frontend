@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import type { QuestionInput } from "@/features/qa/types";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 import { editPages, flattenPages } from "@/lib/api/query-pages";
 
 import { messagesQuery, messagingKeys, POLL } from "./queries";
-import {
+import { askQuestion,
     deleteMessage, editMessage, getChanges, markConversationRead, sendMessage, setMessagePinned, toggleReaction,
 } from "./services/messaging-service";
 import { mergeMessages } from "./thread";
@@ -104,6 +105,10 @@ export function useThread(conversation: ConversationDetail) {
         const updated = await toggleReaction(message.id, emoji);
         change((thread, hasOlder) => mergeMessages(thread, [updated], hasOlder));
     };
+    const ask = async (message: Message, data: QuestionInput) => {
+        const updated = await askQuestion(message.id, data);
+        change((thread, hasOlder) => mergeMessages(thread, [updated], hasOlder));
+    };
     const pin = async (message: Message, pinned: boolean) => {
         const updated = await setMessagePinned(message.id, pinned);
         change((thread, hasOlder) => mergeMessages(thread, [updated], hasOlder));
@@ -121,5 +126,5 @@ export function useThread(conversation: ConversationDetail) {
         }, () => { lastRead.current = null; });
     }, [id, queryClient]);
 
-    return { history, messages, pending, send, retry, discard, edit, remove, react, pin, markRead };
+    return { history, messages, pending, send, retry, discard, edit, remove, react, ask, pin, markRead };
 }

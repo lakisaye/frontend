@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dayLabel, followsPrevious, mergeMessages, splitLinks } from "./thread";
+import { dayLabel, followsPrevious, mentionAt, mergeMessages, splitLinks, splitMentions } from "./thread";
 import type { Message } from "./types";
 
 const message = (id: string, minute: number, extra: Partial<Message> = {}) => ({
@@ -59,4 +59,19 @@ it("repère les liens sans la ponctuation, et seulement http(s)", () => {
         { text: "Voir " }, { text: "https://a.dev/x?y=1", href: "https://a.dev/x?y=1" }, { text: "." }, { text: " Merci" },
     ]);
     expect(splitLinks("javascript:alert(1)")).toEqual([{ text: "javascript:alert(1)" }]);
+});
+
+it("reconnaît une mention en cours de saisie", () => {
+    expect(mentionAt("Salut @ad", 9)).toEqual({ start: 6, search: "ad" });
+    expect(mentionAt("@Élo", 4)).toEqual({ start: 0, search: "Élo" });
+    expect(mentionAt("Salut @ad et toi", 9)).toEqual({ start: 6, search: "ad" });
+    for (const text of ["@", "moi@site", "a @b c", "rien"]) expect(mentionAt(text, text.length)).toBeNull();
+});
+
+it("ne relie que les membres réellement mentionnés", () => {
+    expect(splitMentions("Merci @Ada. et @bob, @inconnu", ["ada", "bob"])).toEqual([
+        { text: "Merci " }, { text: "@Ada", username: "ada" }, { text: ". et " }, { text: "@bob", username: "bob" }, { text: ", @inconnu" },
+    ]);
+    expect(splitMentions("moi@ada", ["ada"])).toEqual([{ text: "moi@ada" }]);
+    expect(splitMentions("@ada", [])).toEqual([{ text: "@ada" }]);
 });

@@ -11,6 +11,7 @@ import {
 import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
 import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { useLoginGuard } from "@/features/apis/components/shared";
+import { DiscussionButton } from "@/features/messaging/components/DiscussionButton";
 import { formatDate } from "@/features/opportunities/constants";
 import { SafetyMenu } from "@/features/moderation";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
@@ -244,6 +245,9 @@ function MissionView({ mission }: { mission: Mission }) {
                                     <span className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-600">
                                         {mission.status === "open" ? "Propositions closes" : status.label}
                                     </span>
+                                )}
+                                {(mission.is_assignee || (mission.can_manage && (mission.assignee || mission.contributors.length > 0))) && (
+                                    <DiscussionButton kind="mission" target={mission.id} className="shrink-0 rounded-xl px-3.5 py-2.5 text-xs">Discussion</DiscussionButton>
                                 )}
                                 <button type="button" onClick={() => toggle(mission)} aria-pressed={mission.is_saved}
                                     className={`${button} border ${mission.is_saved ? "border-blue-200 bg-blue-50 text-blue-700" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
