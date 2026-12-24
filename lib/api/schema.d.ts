@@ -22,6 +22,30 @@ export interface paths {
         patch: operations["accounts_me_partial_update"];
         trace?: never;
     };
+    "/api/v1/accounts/me/closure/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description GET : ce qu'il reste à régler avant de supprimer son compte.
+         *     POST : ferme le compte ; il est effacé 30 jours plus tard, sauf reconnexion.
+         */
+        get: operations["accounts_me_closure_retrieve"];
+        put?: never;
+        /**
+         * @description GET : ce qu'il reste à régler avant de supprimer son compte.
+         *     POST : ferme le compte ; il est effacé 30 jours plus tard, sauf reconnexion.
+         */
+        post: operations["accounts_me_closure_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/accounts/me/saved-devices/": {
         parameters: {
             query?: never;
@@ -4949,6 +4973,22 @@ export interface components {
              * @description Absente : le salon reste où il est.
              */
             category?: string | null;
+        };
+        /** @description Ce qu'il faut régler avant de fermer son compte. */
+        ClosureBlocker: {
+            title: string;
+            message: string;
+            /** @description Page du site où le régler ; vide s'il n'y en a pas. */
+            url: string;
+        };
+        ClosureResult: {
+            /** Format: date-time */
+            deletion_date: string;
+        };
+        ClosureStatus: {
+            /** @description Jours pendant lesquels se reconnecter annule la suppression. */
+            grace_days: number;
+            blockers: components["schemas"]["ClosureBlocker"][];
         };
         /**
          * @description * `freelance` - Mission ponctuelle
@@ -9998,6 +10038,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Me"];
+                };
+            };
+        };
+    };
+    accounts_me_closure_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosureStatus"];
+                };
+            };
+        };
+    };
+    accounts_me_closure_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosureResult"];
+                };
+            };
+            /** @description Identité à confirmer (même réponse qu'allauth : data.flows) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosureStatus"];
                 };
             };
         };

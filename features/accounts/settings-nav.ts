@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Ban, FileText, Flag, Link2, Lock, MonitorSmartphone, ShieldCheck, UserRound } from "lucide-react";
+import { Ban, FileText, Flag, Link2, Lock, MonitorSmartphone, ShieldCheck, Trash2, UserRound } from "lucide-react";
 
 /** Une entrée des paramètres : barre latérale, recherche et page d'accueil /settings. */
 export interface SettingsItem {
@@ -27,6 +27,11 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
                 id: "account", label: "Informations personnelles", href: "/settings/account", icon: UserRound,
                 description: "Nom, prénom, nom d'utilisateur, adresse e-mail et déconnexion.",
                 keywords: ["nom", "prenom", "email", "e-mail", "mail", "adresse", "identifiant", "pseudo", "deconnexion", "session"],
+            },
+            {
+                id: "delete", label: "Supprimer mon compte", href: "/settings/delete", icon: Trash2,
+                description: "Fermez votre compte et effacez vos données.",
+                keywords: ["supprimer", "suppression", "effacer", "fermer", "desactiver", "quitter", "donnees"],
             },
         ],
     },

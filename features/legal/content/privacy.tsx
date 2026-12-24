@@ -130,7 +130,7 @@ export const PRIVACY: LegalDocumentData = {
                 <Table
                     head={["Données", "Durée de conservation"]}
                     rows={[
-                        ["Compte, profil, contenus", "Tant que le compte est actif. Supprimés dans les 30 jours suivant la fermeture du compte."],
+                        ["Compte, profil, contenus", "Tant que le compte est actif. Invisibles dès la fermeture du compte, puis effacés 30 jours plus tard. Vous reconnecter pendant ce délai annule la suppression."],
                         ["Compte jamais confirmé (e-mail non vérifié)", "Supprimé au bout de 30 jours."],
                         ["Codes de vérification et de réinitialisation", "15 minutes, puis inutilisables."],
                         ["Journaux de connexion et de sécurité", "12 mois."],
@@ -151,7 +151,7 @@ export const PRIVACY: LegalDocumentData = {
                         items={[
                             <><strong>Accès</strong> : obtenir une copie de vos données.</>,
                             <><strong>Rectification</strong> : corriger des données inexactes (la plupart sont modifiables directement dans votre profil et vos paramètres).</>,
-                            <><strong>Effacement</strong> : demander la suppression de votre compte et de vos données.</>,
+                            <><strong>Effacement</strong> : supprimer votre compte et vos données, depuis Paramètres, « Supprimer mon compte ».</>,
                             <><strong>Portabilité</strong> : recevoir vos données dans un format structuré et lisible par machine.</>,
                             <><strong>Opposition</strong> : vous opposer aux traitements fondés sur notre intérêt légitime.</>,
                             <><strong>Limitation</strong> : demander le gel temporaire d&apos;un traitement, par exemple pendant une contestation.</>,

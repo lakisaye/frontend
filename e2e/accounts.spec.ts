@@ -95,3 +95,30 @@ test("mot de passe oublié : code par e-mail puis nouveau mot de passe", async (
     await anon.waitForURL("**/home");
     await context.close();
 });
+
+test("suppression du compte : confirmation, fermeture, puis retour en se reconnectant", async ({ page }) => {
+    const username = newUsername();
+    await signupAndVerify(page, username);
+
+    await page.goto("/settings/delete");
+    const remove = page.locator("#suppression").getByRole("button", { name: "Supprimer mon compte" });
+    await remove.click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Supprimer mon compte" }).click();
+
+    // Identité redemandée : annuler ne ferme rien.
+    await expect(page.locator("#reauth-value")).toBeVisible();
+    await page.locator("#suppression").getByRole("button", { name: "Annuler" }).click();
+    await expect(remove).toBeEnabled();
+
+    await remove.click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Supprimer mon compte" }).click();
+    await page.locator("#reauth-value").fill(PASSWORD);
+    await page.getByRole("button", { name: "Confirmer" }).click();
+    await page.waitForURL("**/login?compte=ferme");
+    await formReady(page, "#username");
+    await expect(page.getByText("Votre compte est fermé.")).toBeVisible();
+
+    await login(page, username, PASSWORD);
+    await page.goto("/settings/account");
+    await expect(page.locator("#email")).toHaveValue(`${username}@example.com`);
+});

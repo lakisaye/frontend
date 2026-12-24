@@ -1,4 +1,5 @@
 import { AuthShell } from '@/features/auth/components/AuthShell';
+import { ClosedAccountNotice } from '@/features/auth/components/login/ClosedAccountNotice';
 import LoginForm from '@/features/auth/components/login/login-form';
 import { SavedLoginTiles } from '@/features/auth/components/saved-logins/SavedLoginTiles';
 import Link from 'next/link';
@@ -45,6 +46,7 @@ async function LoginPageContent() {
         </div>
 
         <Suspense>
+          <ClosedAccountNotice />
           <LoginForm />
         </Suspense>
 

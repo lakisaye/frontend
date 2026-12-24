@@ -10,7 +10,16 @@ export const PASSWORD = "Lakisaye-e2e-42!";
  * en double : on attend qu'il ne reste qu'une copie avant de remplir.
  */
 export async function formReady(page: Page, field: string) {
-    await expect(page.locator(field)).toHaveCount(1);
+    // Une seule copie, visible, et qui le reste : le bloc caché peut arriver juste après la première.
+    const ready = async () => {
+        expect(await page.locator(field).count()).toBe(1);
+        expect(await page.locator(`${field}:visible`).count()).toBe(1);
+    };
+    await expect(async () => {
+        await ready();
+        await page.waitForTimeout(500);
+        await ready();
+    }).toPass({ timeout: 10_000 });
 }
 
 /**

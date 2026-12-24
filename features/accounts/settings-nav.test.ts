@@ -19,6 +19,11 @@ describe("recherche dans les paramètres", () => {
         expect(ids("github")).toEqual(["connections"]);
     });
 
+    it("trouve la suppression du compte", () => {
+        expect(ids("fermer")).toEqual(["delete"]);
+        expect(ids("supprimer compte")).toEqual(["delete"]);
+    });
+
     it("exige tous les mots", () => {
         expect(ids("mot de passe google")).toEqual([]);
     });
