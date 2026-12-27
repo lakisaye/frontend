@@ -4,6 +4,30 @@
  */
 
 export interface paths {
+    "/api/v1/accounts/app-login/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description GET : fournisseurs proposés par l'app (liste vide si aucun n'est configuré).
+         *     POST : commence un passage chez l'un d'eux, pour se connecter ou lier son compte.
+         */
+        get: operations["accounts_app_login_list"];
+        put?: never;
+        /**
+         * @description GET : fournisseurs proposés par l'app (liste vide si aucun n'est configuré).
+         *     POST : commence un passage chez l'un d'eux, pour se connecter ou lier son compte.
+         */
+        post: operations["accounts_app_login_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/accounts/me/": {
         parameters: {
             query?: never;
@@ -1806,8 +1830,7 @@ export interface paths {
         delete: operations["missions_proposals_destroy"];
         options?: never;
         head?: never;
-        /** Modifier ma proposition (en attente) */
-        patch: operations["missions_proposals_partial_update"];
+        patch?: never;
         trace?: never;
     };
     "/api/v1/missions/proposals/{id}/accept/": {
@@ -4582,6 +4605,23 @@ export interface components {
             tone?: components["schemas"]["ApiToneEnum"];
             /** @description Publier au nom d'une organisation que vous gérez (création). */
             organization?: string;
+        };
+        /** @description Fournisseur de connexion proposé par l'app mobile. */
+        AppLoginProvider: {
+            id: string;
+            name: string;
+        };
+        AppLoginStartRequest: {
+            provider: string;
+            process: components["schemas"]["ProcessEnum"];
+            /** @description Adresse de retour vers l'app. */
+            redirect_uri: string;
+        };
+        AppLoginStarted: {
+            /** @description Page à ouvrir dans le navigateur du téléphone. */
+            url: string;
+            /** @description À garder en mémoire, et à renvoyer avec le code de retour. */
+            secret: string;
         };
         AppealRequest: {
             message: string;
@@ -8480,12 +8520,6 @@ export interface components {
             /** Couleur */
             cover_tone?: components["schemas"]["ProjectCoverToneEnum"];
         };
-        PatchedProposalWriteRequest: {
-            amount?: number | null;
-            delay?: string;
-            message?: string;
-            methodology?: string;
-        };
         PatchedQuestionWriteRequest: {
             /** Type */
             kind?: components["schemas"]["QuestionKindEnum"];
@@ -8822,6 +8856,12 @@ export interface components {
             title: string;
             amount: number;
         };
+        /**
+         * @description * `login` - Connexion
+         *     * `connect` - Liaison à un compte
+         * @enum {string}
+         */
+        ProcessEnum: "login" | "connect";
         /** @description Profil public complet. */
         Profile: {
             /** Format: uuid */
@@ -9674,6 +9714,14 @@ export interface components {
             readonly created_at: string;
             /** Format: date-time */
             readonly updated_at: string;
+            /** @description Dernière modification, montrée aux participants. */
+            readonly edited_by_name: string;
+            /**
+             * Modifiée le
+             * Format: date-time
+             */
+            edited_at?: string | null;
+            readonly can_withdraw: boolean;
         };
         SubmissionFile: {
             /** Format: uuid */
@@ -9706,14 +9754,16 @@ export interface components {
             name: string;
             /** Présentation */
             description?: string;
-            /** Ouverte à tous */
-            open_to_join?: boolean;
+            /** @description Une équipe qui a déposé se présente aux autres comme fermée, sans dire pourquoi. */
+            readonly open_to_join: boolean;
             mission: components["schemas"]["TeamMission"];
             readonly members: components["schemas"]["TeamMember"][];
             /** @default 0 */
             members_count: number;
-            /** @default false */
-            has_submission: boolean;
+            /** @description Pour l'équipe et le publieur ; null sinon. */
+            readonly has_submission: boolean | null;
+            /** @description Un travail a déjà été déposé : nom et membres acquis. Pour l'équipe et le publieur ; null sinon. */
+            readonly is_settled: boolean | null;
             readonly is_member: boolean;
             readonly is_leader: boolean;
             /** Format: date-time */
@@ -9998,6 +10048,57 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    accounts_app_login_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppLoginProvider"][];
+                };
+            };
+        };
+    };
+    accounts_app_login_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppLoginStartRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AppLoginStartRequest"];
+                "multipart/form-data": components["schemas"]["AppLoginStartRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppLoginStarted"];
+                };
+            };
+            /** @description Liaison : identité à confirmer (data.flows) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     accounts_me_retrieve: {
         parameters: {
             query?: never;
@@ -13658,33 +13759,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    missions_proposals_partial_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["PatchedProposalWriteRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedProposalWriteRequest"];
-                "multipart/form-data": components["schemas"]["PatchedProposalWriteRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Proposal"];
-                };
             };
         };
     };

@@ -220,6 +220,8 @@ function TeamDetail({ team }: { team: Team }) {
     const [notice, setNotice] = useState<string | null>(null);
     const open = team.mission.status === "open";
     const editable = open && !team.has_submission;
+    // Un travail a été déposé, même retiré depuis : le chef n'exclut plus personne et ne dissout plus l'équipe.
+    const settled = Boolean(team.is_settled);
     const status = MISSION_STATUS[team.mission.status];
 
     const invite = async (e: FormEvent) => {
@@ -260,7 +262,7 @@ function TeamDetail({ team }: { team: Team }) {
                 <h3 className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900">
                     <Users className="size-3.5" aria-hidden="true" /> Membres ({team.members_count}/{team.mission.max_team_size})
                 </h3>
-                <TeamMembers team={team} action={(memberId) => team.is_leader && editable && !team.members.find((m) => m.id === memberId)?.is_leader && (
+                <TeamMembers team={team} action={(memberId) => team.is_leader && editable && !settled && !team.members.find((m) => m.id === memberId)?.is_leader && (
                     <button type="button" aria-label="Retirer ce membre" disabled={busy !== null}
                         onClick={async () => { if (await confirm({ title: "Retirer ce membre de l’équipe ?", confirmLabel: "Retirer", destructive: true })) void run(memberId, () => removeTeamMember(team.id, memberId)); }}
                         className="text-slate-400 hover:text-red-700"><X className="size-3" /></button>
@@ -293,7 +295,7 @@ function TeamDetail({ team }: { team: Team }) {
                         className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
                         Quitter l’équipe
                     </button>
-                    {team.is_leader && (
+                    {team.is_leader && !settled && (
                         <button type="button" disabled={busy !== null}
                             onClick={async () => { if (await confirm({ title: `Dissoudre l’équipe ${team.name} ?`, description: "Les membres restent inscrits à la compétition.", confirmLabel: "Dissoudre", destructive: true })) void run("disband", () => disbandTeam(team.id)); }}
                             className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-700">
@@ -303,6 +305,7 @@ function TeamDetail({ team }: { team: Team }) {
                 </div>
             )}
             {team.has_submission && <p className="text-[11px] text-slate-500"><Crown className="mr-1 inline size-3 text-amber-500" aria-hidden="true" />Travail soumis : la composition de l’équipe est figée.</p>}
+            {settled && !team.has_submission && <p className="text-[11px] text-slate-500">L’équipe a déjà déposé un travail : elle garde son nom, et le chef ne peut plus retirer de membre ni la dissoudre.</p>}
         </section>
     );
 }

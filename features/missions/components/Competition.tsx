@@ -287,8 +287,11 @@ export function SubmissionCard({ submission, actions, showScore = true }: { subm
                 <div className="min-w-0">
                     <p className="text-sm font-bold text-slate-900">{submission.title}</p>
                     <p className="text-xs text-slate-500">
-                        {submission.team_name ? `Équipe ${submission.team_name} · déposée par ` : ""}{submission.author_name} · {formatDate(submission.updated_at)}
+                        {submission.team_name ? `Équipe ${submission.team_name} · déposée par ` : ""}{submission.author_name} · {formatDate(submission.created_at)}
                     </p>
+                    {submission.edited_at && submission.edited_by_name && (
+                        <p className="text-xs text-slate-500">Modifiée par {submission.edited_by_name} · {formatDate(submission.edited_at)}</p>
+                    )}
                 </div>
                 <div className="flex items-center gap-2">
                     {submission.rank && <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900"><Medal className="size-3.5" /> {submission.rank}{submission.rank === 1 ? "er" : "e"}</span>}
@@ -321,7 +324,7 @@ function MySubmission({ mission }: { mission: Mission }) {
     const needsTeam = mission.participation_format === "team" && !participation?.team;
 
     const withdraw = async () => {
-        if (!mine || !(await confirm({ title: "Retirer la soumission ?", description: "Vous pourrez en déposer une nouvelle avant la date limite.", confirmLabel: "Retirer", destructive: true }))) return;
+        if (!mine || !(await confirm({ title: "Retirer la soumission ?", description: `${participation?.team ? "Toute l’équipe sera prévenue. " : ""}Vous pourrez en déposer une nouvelle avant la date limite.`, confirmLabel: "Retirer", destructive: true }))) return;
         setBusy(true);
         try {
             await withdrawSubmission(mine.id);
@@ -347,7 +350,9 @@ function MySubmission({ mission }: { mission: Mission }) {
                 <div className="mt-4">
                     <SubmissionCard submission={mine} actions={open && (
                         <div className="mt-3 flex justify-end gap-2 border-t border-slate-100 pt-3">
-                            <button type="button" disabled={busy} onClick={withdraw} className="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-700">Retirer</button>
+                            {mine.can_withdraw ? (
+                                <button type="button" disabled={busy} onClick={withdraw} className="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-700">Retirer</button>
+                            ) : <p className="mr-auto self-center text-[11px] text-slate-500">Seul le chef d’équipe peut retirer ce travail.</p>}
                             <button type="button" onClick={() => setEditing(true)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Modifier</button>
                         </div>
                     )} />
