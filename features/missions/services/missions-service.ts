@@ -43,8 +43,6 @@ export const listMissionProposals = (id: string, signal?: AbortSignal) =>
     http.get<Proposal[]>(`${one(id)}/proposals/`, { signal });
 export const sendProposal = (id: string, data: ProposalInput) => http.post<Proposal>(`${one(id)}/proposals/`, data);
 export const listMyProposals = (signal?: AbortSignal) => http.get<Proposal[]>(`${BASE}/proposals/mine/`, { signal });
-export const updateProposal = (pk: string, data: Partial<ProposalInput>) =>
-    http.patch<Proposal>(`${BASE}/proposals/${pk}/`, data);
 export const withdrawProposal = (pk: string) => http.delete(`${BASE}/proposals/${pk}/`);
 export const acceptProposal = (pk: string, message = "") =>
     http.post<Proposal>(`${BASE}/proposals/${pk}/accept/`, { message });

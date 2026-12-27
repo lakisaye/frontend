@@ -8,22 +8,21 @@ import { getErrorMessage, isApiError } from "@/lib/api/errors";
 
 import { currencySymbol, formatCompensation } from "../constants";
 import { missionKeys } from "../queries";
-import { sendProposal, updateProposal } from "../services/missions-service";
-import type { Mission, Proposal } from "../types";
+import { sendProposal } from "../services/missions-service";
+import type { Mission } from "../types";
 
 type Errors = Partial<Record<"amount" | "delay" | "message" | "methodology" | "form", string>>;
 
-/** Envoyer (ou modifier) une proposition pour une mission en mode attribution. */
-export function ProposalDialog({ mission, proposal, onClose }: {
+/** Envoyer une proposition. Une fois envoyée, elle ne se modifie plus. */
+export function ProposalDialog({ mission, onClose }: {
     mission: Mission;
-    proposal?: Proposal | null;
     onClose: () => void;
 }) {
     const queryClient = useQueryClient();
-    const [amount, setAmount] = useState(proposal?.amount != null ? String(proposal.amount) : "");
-    const [delay, setDelay] = useState(proposal?.delay ?? "");
-    const [message, setMessage] = useState(proposal?.message ?? "");
-    const [methodology, setMethodology] = useState(proposal?.methodology ?? "");
+    const [amount, setAmount] = useState("");
+    const [delay, setDelay] = useState("");
+    const [message, setMessage] = useState("");
+    const [methodology, setMethodology] = useState("");
     const [errors, setErrors] = useState<Errors>({});
     const [busy, setBusy] = useState(false);
     const volunteer = mission.compensation_model === "volunteer";
@@ -42,8 +41,7 @@ export function ProposalDialog({ mission, proposal, onClose }: {
             methodology: methodology.trim(),
         };
         try {
-            if (proposal) await updateProposal(proposal.id, data);
-            else await sendProposal(mission.id, data);
+            await sendProposal(mission.id, data);
             void queryClient.invalidateQueries({ queryKey: missionKeys.all });
             onClose();
         } catch (err) {
@@ -62,12 +60,13 @@ export function ProposalDialog({ mission, proposal, onClose }: {
     const error = (key: keyof Errors) => errors[key] && <span className="mt-1 block text-xs font-normal text-red-600">{errors[key]}</span>;
 
     return (
-        <Modal width="max-w-xl" onClose={onClose} title={proposal ? "Modifier ma proposition" : "Envoyer une proposition"}
+        <Modal width="max-w-xl" onClose={onClose} title="Envoyer une proposition"
             subtitle={mission.title}>
             <form onSubmit={submit} className="mt-4 space-y-4" noValidate>
                 <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
                     Rémunération annoncée : <span className="font-semibold text-slate-900">{formatCompensation(mission)}</span>.
-                    Seul le publieur voit votre proposition.
+                    Seul le publieur voit votre proposition. Une fois envoyée, elle ne se modifie plus ;
+                    vous pouvez la retirer tant qu’il n’a pas répondu.
                 </p>
                 {errors.form && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{errors.form}</p>}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -100,7 +99,7 @@ export function ProposalDialog({ mission, proposal, onClose }: {
                 <div className="flex justify-end gap-2 pt-1">
                     <button type="button" onClick={onClose} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Annuler</button>
                     <button type="submit" disabled={busy} className="rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-60">
-                        {busy ? "Envoi…" : proposal ? "Enregistrer" : "Envoyer ma proposition"}
+                        {busy ? "Envoi…" : "Envoyer ma proposition"}
                     </button>
                 </div>
             </form>

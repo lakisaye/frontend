@@ -280,10 +280,7 @@ function MissionView({ mission }: { mission: Mission }) {
                                 </button>
                             )}
                             {mission.my_proposal?.status === "pending" && (
-                                <div className="flex gap-2">
-                                    <button type="button" disabled={!mine} onClick={() => setProposing(true)} className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">Modifier ma proposition</button>
-                                    <button type="button" disabled={busy} onClick={withdraw} className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-700">Retirer</button>
-                                </div>
+                                <button type="button" disabled={busy} onClick={withdraw} className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-700">Retirer ma proposition</button>
                             )}
                         </div>
                     </div>
@@ -449,7 +446,7 @@ function MissionView({ mission }: { mission: Mission }) {
                 )}
             </div>
 
-            {proposing && <ProposalDialog mission={mission} proposal={mission.my_proposal ? mine : null} onClose={() => setProposing(false)} />}
+            {proposing && <ProposalDialog mission={mission} onClose={() => setProposing(false)} />}
         </OpportunitiesShell>
     );
 }
