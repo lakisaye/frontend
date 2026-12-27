@@ -24,7 +24,7 @@ export function useMyApplicationsCount() {
 }
 
 /** Historique d'une candidature (vu par le candidat ou les recruteurs). */
-export function ApplicationTimeline({ application }: { application: Pick<MyApplication, "events"> }) {
+export function ApplicationTimeline({ application }: { application: { events: (MyApplication["events"][number] & { actor_name?: string })[] } }) {
     return (
         <ol className="mt-2 space-y-1.5 text-xs text-slate-600">
             {application.events.map((event) => (
@@ -34,6 +34,7 @@ export function ApplicationTimeline({ application }: { application: Pick<MyAppli
                             {event.kind === "stage" ? event.stage_label : event.kind_label}
                         </span>
                         {event.message && <> : {event.message}</>}
+                        {event.actor_name && <span className="text-slate-400"> · {event.actor_name}</span>}
                     </span>
                     <span className="shrink-0 font-mono text-[11px] text-slate-400 tabular-nums">{formatDate(event.created_at)}</span>
                 </li>

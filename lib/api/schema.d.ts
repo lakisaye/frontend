@@ -2446,6 +2446,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/opportunities/applications/received/rows/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Candidatures reçues, en lignes légères et page par page (app mobile). */
+        get: operations["opportunities_applications_received_rows_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/opportunities/applications/received/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mon recrutement en chiffres */
+        get: operations["opportunities_applications_received_summary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/opportunities/cvs/": {
         parameters: {
             query?: never;
@@ -4626,6 +4660,15 @@ export interface components {
         AppealRequest: {
             message: string;
         };
+        /** @description Le candidat tel que le voient les recruteurs (lu sur son profil public). */
+        Applicant: {
+            /** Format: uuid */
+            id: string;
+            username: string;
+            readonly display_name: string;
+            readonly avatar: string | null;
+            readonly headline: string;
+        };
         ApplicationAnswer: {
             question: string;
             answer: string;
@@ -4659,6 +4702,24 @@ export interface components {
             location: string;
             status: components["schemas"]["JobStatusEnum"];
             questions: string[];
+        };
+        /** @description Une ligne de la liste du recruteur ; le dossier entier se lit à part. */
+        ApplicationRow: {
+            /** Format: uuid */
+            id: string;
+            job: components["schemas"]["ApplicationRowJob"];
+            candidate: components["schemas"]["Applicant"];
+            stage: components["schemas"]["ApplicationStageEnum"];
+            stage_label: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            readonly interview_at: string | null;
+        };
+        ApplicationRowJob: {
+            /** Format: uuid */
+            id: string;
+            title: string;
         };
         /**
          * @description * `received` - Reçue
@@ -6014,6 +6075,11 @@ export interface components {
             kind: components["schemas"]["InterviewKindEnum"];
             location: string;
             instructions?: string;
+            /**
+             * Format: date-time
+             * @description `updated_at` de l'entretien affiché, null s'il n'y en avait pas : refus s'il a changé depuis.
+             */
+            seen_at?: string | null;
         };
         InviteCollaboratorRequest: {
             /** @default  */
@@ -7317,6 +7383,11 @@ export interface components {
         };
         NotesWriteRequest: {
             notes: string;
+            /**
+             * Format: date-time
+             * @description `notes_updated_at` des notes affichées : refus si elles ont changé depuis.
+             */
+            seen_at?: string | null;
         };
         Notification: {
             /** Format: uuid */
@@ -7616,6 +7687,19 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["ApiSummary"][];
+        };
+        PaginatedApplicationRowList: {
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cD00ODY%3D"
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+             */
+            previous?: string | null;
+            results: components["schemas"]["ApplicationRow"][];
         };
         PaginatedCaseList: {
             /** @example 123 */
@@ -9379,13 +9463,35 @@ export interface components {
             answers: components["schemas"]["ApplicationAnswer"][];
             attachments: components["schemas"]["Attachment"][];
             readonly interview: components["schemas"]["Interview"] | null;
-            events: components["schemas"]["ApplicationEvent"][];
+            events: components["schemas"]["RecruiterEvent"][];
             readonly can_withdraw: boolean;
             candidate: components["schemas"]["Candidate"];
             notes: string;
             /** Format: date-time */
             notes_updated_at: string | null;
             readonly notes_updated_by: string | null;
+        };
+        /** @description Entre recruteurs, chaque geste est signé ; le candidat, lui, ne voit que l'organisation. */
+        RecruiterEvent: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: components["schemas"]["ApplicationEventKindEnum"];
+            kind_label: string;
+            stage: components["schemas"]["ApplicationStageEnum"];
+            stage_label: string;
+            /** Message au candidat */
+            message?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** @description Vide si le compte n'existe plus. */
+            readonly actor_name: string;
+        };
+        RecruitmentSummary: {
+            /** @description Offres que je gère, tous statuts. */
+            offers: number;
+            todo: number;
+            active: number;
+            decided: number;
         };
         ReorderRequest: {
             ids: string[];
@@ -9648,6 +9754,17 @@ export interface components {
             stage: components["schemas"]["ApplicationStageEnum"];
             /** @description Message facultatif visible par le candidat. */
             message?: string;
+            /**
+             * @description Étape affichée au recruteur : la demande est refusée si un autre recruteur l'a changée depuis.
+             *
+             *     * `received` - Reçue
+             *     * `shortlisted` - Présélectionnée
+             *     * `test` - Test technique
+             *     * `interview` - Entretien
+             *     * `final` - Sélection finale
+             *     * `rejected` - Non retenue
+             */
+            from_stage?: components["schemas"]["ApplicationStageEnum"];
         };
         StatusCode: {
             code: number;
@@ -14844,6 +14961,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReceivedApplication"][];
+                };
+            };
+        };
+    };
+    opportunities_applications_received_rows_list: {
+        parameters: {
+            query?: {
+                /** @description La valeur du curseur de pagination. */
+                cursor?: string;
+                /**
+                 * @description * `todo` - À traiter
+                 *     * `active` - En cours
+                 *     * `decided` - Décidées
+                 */
+                group?: "todo" | "active" | "decided";
+                job?: string;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedApplicationRowList"];
+                };
+            };
+        };
+    };
+    opportunities_applications_received_summary_retrieve: {
+        parameters: {
+            query?: {
+                job?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecruitmentSummary"];
                 };
             };
         };

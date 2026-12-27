@@ -46,11 +46,12 @@ export const listReceivedApplications = (filters: ApplicationFilters = {}, signa
 export const getApplication = (id: string, signal?: AbortSignal) =>
     http.get<ReceivedApplication>(`${BASE}/applications/${id}/`, { signal });
 
-export const moveApplication = (id: string, stage: ApplicationStage, message = "") =>
-    http.post<ReceivedApplication>(`${BASE}/applications/${id}/stage/`, { stage, message });
+/** Le serveur refuse si un autre recruteur a changé l'étape, les notes ou l'entretien depuis leur affichage. */
+export const moveApplication = ({ id, stage: from_stage }: ReceivedApplication, stage: ApplicationStage, message = "") =>
+    http.post<ReceivedApplication>(`${BASE}/applications/${id}/stage/`, { stage, message, from_stage });
 
-export const saveApplicationNotes = (id: string, notes: string) =>
-    http.put<ReceivedApplication>(`${BASE}/applications/${id}/notes/`, { notes });
+export const saveApplicationNotes = (id: string, notes: string, seen_at: string | null) =>
+    http.put<ReceivedApplication>(`${BASE}/applications/${id}/notes/`, { notes, seen_at });
 
 export const scheduleInterview = (id: string, data: InterviewInput) =>
     http.put<ReceivedApplication>(`${BASE}/applications/${id}/interview/`, data);

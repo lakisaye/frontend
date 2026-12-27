@@ -24,6 +24,12 @@ import type { ApplicationStage, InterviewKind, ReceivedApplication } from "../ty
 import { ApplicationTimeline, InterviewNotice } from "./Activities";
 import { Modal } from "./Modal";
 
+/** Un autre recruteur est passé avant : le tableau se relit. */
+function useReread() {
+    const queryClient = useQueryClient();
+    return () => void queryClient.invalidateQueries({ queryKey: applicationKeys.receivedLists() });
+}
+
 /** Applique une candidature mise à jour à toutes les listes du tableau. */
 function useReplace() {
     const queryClient = useQueryClient();
@@ -41,13 +47,15 @@ function StageSelect({ application, onMoved, className = "" }: {
     className?: string;
 }) {
     const [busy, setBusy] = useState(false);
+    const reread = useReread();
     return (
         <OptionSelect aria-label={`Étape de ${application.candidate.display_name}`} value={application.stage} disabled={busy}
             onValueChange={async (v) => {
                 setBusy(true);
                 try {
-                    onMoved(await moveApplication(application.id, v as ApplicationStage));
+                    onMoved(await moveApplication(application, v as ApplicationStage));
                 } catch (err) {
+                    reread();
                     window.alert(getErrorMessage(err));
                 } finally {
                     setBusy(false);
@@ -264,6 +272,10 @@ function CandidateSheet({ application, onClose, onChanged, onInterview }: {
     const stage = draftStage ?? application.stage;
     const [message, setMessage] = useState("");
     const [notes, setNotes] = useState(application.notes);
+    // Les notes d'où je suis parti : si un collègue les change entre-temps, les siennes ne sont pas écrasées.
+    const [notesSeen, setNotesSeen] = useState(application.notes_updated_at);
+    const notesCrossed = application.notes_updated_at !== notesSeen;
+    const reread = useReread();
     const [busy, setBusy] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [savedNotes, setSavedNotes] = useState(false);
@@ -272,11 +284,13 @@ function CandidateSheet({ application, onClose, onChanged, onInterview }: {
         setBusy(key);
         setError(null);
         try {
-            onChanged(await action());
-            return true;
+            const next = await action();
+            onChanged(next);
+            return next;
         } catch (err) {
+            reread();
             setError(getErrorMessage(err));
-            return false;
+            return null;
         } finally {
             setBusy(null);
         }
@@ -314,7 +328,7 @@ function CandidateSheet({ application, onClose, onChanged, onInterview }: {
                                 aria-label="Message au candidat" placeholder="Message au candidat (facultatif) : il le verra dans le suivi de sa candidature."
                                 className="w-full rounded-lg border border-slate-200 bg-white p-2.5 focus:border-blue-600 focus:outline-none" />
                             <button type="button" disabled={busy !== null}
-                                onClick={async () => { if (await run("stage", () => moveApplication(application.id, stage, message))) { setMessage(""); setDraftStage(null); } }}
+                                onClick={async () => { if (await run("stage", () => moveApplication(application, stage, message))) { setMessage(""); setDraftStage(null); } }}
                                 className="rounded-lg bg-slate-900 px-3 py-1.5 font-semibold text-white hover:bg-slate-800 disabled:opacity-60">
                                 {busy === "stage" ? "Envoi…" : "Appliquer et prévenir le candidat"}
                             </button>
@@ -389,12 +403,25 @@ function CandidateSheet({ application, onClose, onChanged, onInterview }: {
                             placeholder="Observations, impressions d’entretien… Jamais visibles par le candidat."
                             className="mt-1.5 w-full rounded-xl border border-slate-200 p-3 font-normal focus:border-blue-600 focus:outline-none" />
                     </label>
+                    {notesCrossed && (
+                        <div role="status" className="mt-1.5 space-y-1.5 rounded-xl bg-amber-50 p-3 text-amber-900">
+                            <p className="font-semibold">Entre-temps, {application.notes_updated_by ?? "un recruteur"} a écrit :</p>
+                            <p className="whitespace-pre-line">{application.notes || "(notes effacées)"}</p>
+                            <button type="button" className="font-semibold underline"
+                                onClick={() => { setNotes([application.notes, notes].filter(Boolean).join("\n")); setNotesSeen(application.notes_updated_at); }}>
+                                Réunir les deux
+                            </button>
+                        </div>
+                    )}
                     <div className="mt-1.5 flex items-center justify-between gap-2">
                         <span className="text-[11px] text-slate-500">
                             {application.notes_updated_at && `Modifiées par ${application.notes_updated_by ?? "un recruteur"} le ${formatDate(application.notes_updated_at)}`}
                         </span>
-                        <button type="button" disabled={busy !== null || notes === application.notes}
-                            onClick={async () => { if (await run("notes", () => saveApplicationNotes(application.id, notes))) setSavedNotes(true); }}
+                        <button type="button" disabled={busy !== null || notesCrossed || notes === application.notes}
+                            onClick={async () => {
+                                const next = await run("notes", () => saveApplicationNotes(application.id, notes, notesSeen));
+                                if (next) { setNotesSeen(next.notes_updated_at); setSavedNotes(true); }
+                            }}
                             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50">
                             <Save className="size-3.5" aria-hidden="true" /> {savedNotes ? "Enregistrées" : "Enregistrer les notes"}
                         </button>
@@ -415,7 +442,9 @@ function InterviewDialog({ application, onClose, onSaved }: {
     onClose: () => void;
     onSaved: (next: ReceivedApplication) => void;
 }) {
-    const current = application.interview;
+    // L'entretien affiché à l'ouverture : le serveur refuse si un autre recruteur l'a changé depuis.
+    const [current] = useState(application.interview);
+    const reread = useReread();
     const initial = current ? new Date(current.scheduled_at) : null;
     const pad = (n: number) => String(n).padStart(2, "0");
     const [date, setDate] = useState(initial ? `${initial.getFullYear()}-${pad(initial.getMonth() + 1)}-${pad(initial.getDate())}` : "");
@@ -434,8 +463,9 @@ function InterviewDialog({ application, onClose, onSaved }: {
         setError(null);
         try {
             const scheduledAt = new Date(`${date}T${time}`).toISOString();
-            onSaved(await scheduleInterview(application.id, { scheduled_at: scheduledAt, kind, location, instructions }));
+            onSaved(await scheduleInterview(application.id, { scheduled_at: scheduledAt, kind, location, instructions, seen_at: current?.updated_at ?? null }));
         } catch (err) {
+            reread();
             const body = isApiError(err) ? (err.data as Record<string, string[]> | null) : null;
             setError(body?.scheduled_at?.[0] ?? body?.location?.[0] ?? getErrorMessage(err));
             setBusy(false);
