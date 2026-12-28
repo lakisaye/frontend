@@ -78,6 +78,7 @@ export function MissionHistory({ missionId }: { missionId: string }) {
                     <p className="font-semibold text-slate-900">{e.kind_label}
                         <span className="font-normal text-slate-500"> · {formatDateTime(e.created_at)}{e.actor_name ? ` · ${e.actor_name}` : ""}</span>
                     </p>
+                    {e.changes.length > 0 && <p className="mt-0.5 text-slate-600">{e.changes.join(", ")}</p>}
                     {e.message && <p className="mt-0.5 whitespace-pre-line text-slate-600">{e.message}</p>}
                 </li>
             ))}

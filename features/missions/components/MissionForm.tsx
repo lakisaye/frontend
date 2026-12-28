@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Eye, Plus, Save, Trash2 } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Eye, Lock, Plus, Save, Trash2 } from "lucide-react";
 
 import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
 import { OptionSelect } from "@/components/shared/OptionSelect";
@@ -83,7 +83,7 @@ function draftOf(m: Mission): Draft {
     };
 }
 
-function toInput(draft: Draft, technologies: SelectedTechnology[], status: Status, editing: boolean): Partial<MissionInput> {
+function toInput(draft: Draft, technologies: SelectedTechnology[], status: Status | undefined, editing: boolean): Partial<MissionInput> {
     const { organization, amount, amount_max, estimated_units, deliverables, acceptance_criteria, skills, milestones,
         prizes, max_team_size, max_participants, ...rest } = draft;
     const model = draft.compensation_model ?? "fixed";
@@ -165,14 +165,16 @@ export function checkStep(step: number, draft: Draft): Record<string, string> {
 
 const input = "mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-600 focus:outline-none aria-invalid:border-red-400";
 
-function Field({ label, error, hint, children, wide = false }: { label: string; error?: string; hint?: string; children: ReactNode; wide?: boolean }) {
+function Field({ label, error, hint, children, wide = false, locked = false }: { label: string; error?: string; hint?: string; children: ReactNode; wide?: boolean; locked?: boolean }) {
     return (
-        <label className={`block text-xs font-semibold text-slate-700 ${wide ? "sm:col-span-2" : ""}`}>
-            {label}
-            {children}
-            {error ? <span className="mt-1 block text-xs font-normal text-red-600">{error}</span>
-                : hint ? <span className="mt-1 block text-[11px] font-normal text-slate-500">{hint}</span> : null}
-        </label>
+        <fieldset disabled={locked} className={`min-w-0 disabled:opacity-60 ${wide ? "sm:col-span-2" : ""}`}>
+            <label className="block text-xs font-semibold text-slate-700">
+                {label}
+                {children}
+                {error ? <span className="mt-1 block text-xs font-normal text-red-600">{error}</span>
+                    : hint ? <span className="mt-1 block text-[11px] font-normal text-slate-500">{hint}</span> : null}
+            </label>
+        </fieldset>
     );
 }
 
@@ -221,8 +223,15 @@ function MissionWizard({ mission, organizations }: { mission?: Mission; organiza
 
     const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }));
     const competition = draft.mode === "competition";
-    // Des participants sont inscrits : le mode ne change plus (le serveur le refuse aussi).
-    const modeLocked = Boolean(mission && (mission.proposals_count > 0 || mission.participants_count > 0));
+    // Conditions auxquelles des membres ont déjà répondu (le serveur les refuse aussi).
+    const locked = (field: string) => mission?.locked_fields.includes(field) ?? false;
+    const answered = Boolean(mission?.locked_fields.length);
+    // Une date annoncée ne peut qu'être repoussée ; déjà passée, elle peut rester telle quelle.
+    const check = (index: number) => {
+        const found = checkStep(index, draft);
+        if (mission?.status === "open" && draft.proposal_deadline === mission.proposal_deadline) delete found.proposal_deadline;
+        return found;
+    };
     const setMode = (mode: ParticipationMode) => setDraft((d) => {
         const allowed = modelsFor(mode).map((m) => m.value);
         const current = d.compensation_model ?? "fixed";
@@ -235,21 +244,21 @@ function MissionWizard({ mission, organizations }: { mission?: Mission; organiza
     const progress = Math.round(((step + 1) / STEPS.length) * 100);
 
     const next = () => {
-        const found = checkStep(step, draft);
+        const found = check(step);
         setErrors(found);
         if (Object.keys(found).length === 0) setStep((s) => Math.min(STEPS.length - 1, s + 1));
     };
 
     const submit = async (status: Status) => {
         for (let s = 0; s < (status === "draft" ? 1 : STEPS.length - 1); s++) {
-            const found = checkStep(s, draft);
+            const found = check(s);
             if (Object.keys(found).length) { setErrors(found); setStep(s); return; }
         }
         setSaving(status);
         setFormError(null);
         try {
-            const data = toInput(draft, technologies, status, editing);
-            const saved = mission ? await updateMission(mission.id, data) : await createMission(data as MissionInput);
+            const data = toInput(draft, technologies, mission && mission.status !== "draft" ? undefined : status, editing);
+            const saved = mission ? await updateMission(mission.id, { ...data, version: mission.updated_at }) : await createMission(data as MissionInput);
             queryClient.setQueryData(missionKeys.detail(saved.id), saved);
             void queryClient.invalidateQueries({ queryKey: missionKeys.lists() });
             router.push(`/opportunites/missions/${saved.id}`);
@@ -324,6 +333,14 @@ function MissionWizard({ mission, organizations }: { mission?: Mission; organiza
                         </div>
                     )}
 
+                    {answered && step < 5 && (
+                        <p className="mb-4 flex items-start gap-2 rounded-xl bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+                            <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                            {step === 4 ? "Des membres comptent sur les dates limites annoncées : elles ne peuvent être que repoussées."
+                                : "Des membres ont répondu à ces conditions : les champs grisés ne changent plus. Pour les changer, annulez la mission et publiez-en une nouvelle."}
+                        </p>
+                    )}
+
                     {step === 0 && (
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <h2 className="font-display text-base font-bold text-slate-900 sm:col-span-2">1. Informations générales</h2>
@@ -337,11 +354,11 @@ function MissionWizard({ mission, organizations }: { mission?: Mission; organiza
                                     ))}
                                 </OptionSelect>
                             </Field>
-                            <Field label="Titre de la mission *" error={errors.title} wide>
+                            <Field label="Titre de la mission *" error={errors.title} locked={locked("title")} wide>
                                 <input value={draft.title} onChange={(e) => set("title", e.target.value)} maxLength={120}
                                     placeholder="Ex : Intégrer le paiement Mobile Money à notre boutique" aria-invalid={Boolean(errors.title)} className={input} />
                             </Field>
-                            <Field label="Catégorie *" error={errors.category}>
+                            <Field label="Catégorie *" error={errors.category} locked={locked("category")}>
                                 <OptionSelect value={draft.category} onValueChange={(v) => set("category", v as Draft["category"])} className={`${input} bg-white`}>
                                     {CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
                                 </OptionSelect>
@@ -354,15 +371,15 @@ function MissionWizard({ mission, organizations }: { mission?: Mission; organiza
                             <Field label="Résumé *" error={errors.summary} wide hint="Une phrase, affichée sur la carte de la mission (200 caractères).">
                                 <input value={draft.summary} onChange={(e) => set("summary", e.target.value)} maxLength={200} aria-invalid={Boolean(errors.summary)} className={input} />
                             </Field>
-                            <Field label="Description complète *" error={errors.description} wide>
+                            <Field label="Description complète *" error={errors.description} locked={locked("description")} wide>
                                 <textarea rows={6} value={draft.description} onChange={(e) => set("description", e.target.value)} maxLength={5000}
                                     placeholder="Le besoin, le contexte, ce qui existe déjà…" aria-invalid={Boolean(errors.description)} className={input} />
                             </Field>
-                            <Field label="Lieu *" error={errors.location} hint="Ville et pays, ou « Télétravail ».">
+                            <Field label="Lieu *" error={errors.location} locked={locked("location")} hint="Ville et pays, ou « Télétravail ».">
                                 <input value={draft.location} onChange={(e) => set("location", e.target.value)} maxLength={100}
                                     placeholder="Ex : Goma / Télétravail" aria-invalid={Boolean(errors.location)} className={input} />
                             </Field>
-                            <Field label="Mode de travail" error={errors.work_mode}>
+                            <Field label="Mode de travail" error={errors.work_mode} locked={locked("work_mode")}>
                                 <OptionSelect value={draft.work_mode} onValueChange={(v) => set("work_mode", v as Draft["work_mode"])} className={`${input} bg-white`}>
                                     {WORK_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
                                 </OptionSelect>
@@ -378,7 +395,7 @@ function MissionWizard({ mission, organizations }: { mission?: Mission; organiza
                                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Mode de participation">
                                     {MODES.map((m) => (
                                         <button key={m.value} type="button" role="radio" aria-checked={draft.mode === m.value}
-                                            disabled={modeLocked && draft.mode !== m.value} onClick={() => setMode(m.value)}
+                                            disabled={locked("mode") && draft.mode !== m.value} onClick={() => setMode(m.value)}
                                             className={`rounded-xl p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${draft.mode === m.value
                                                 ? "border-2 border-blue-600 bg-blue-50/50" : "border border-slate-200 hover:bg-slate-50"}`}>
                                             <span className="block text-sm font-bold text-slate-900">{m.label}</span>
@@ -387,21 +404,20 @@ function MissionWizard({ mission, organizations }: { mission?: Mission; organiza
                                     ))}
                                 </div>
                                 {errors.mode && <p className="text-xs text-red-600">{errors.mode}</p>}
-                                {modeLocked && <p className="text-[11px] text-slate-500">Des membres participent déjà : le mode ne change plus.</p>}
                             </div>
                             {draft.mode === "competition" && (
                                 <>
-                                    <Field label="Format" error={errors.participation_format}>
+                                    <Field label="Format" error={errors.participation_format} locked={locked("participation_format")}>
                                         <OptionSelect value={draft.participation_format} onValueChange={(v) => set("participation_format", v as Draft["participation_format"])} className={`${input} bg-white`}>
                                             {FORMATS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
                                         </OptionSelect>
                                     </Field>
                                     {draft.participation_format !== "individual" ? (
-                                        <Field label="Taille maximale d’une équipe *" error={errors.max_team_size} hint="De 2 à 10 membres, chef compris.">
+                                        <Field label="Taille maximale d’une équipe *" error={errors.max_team_size} locked={locked("max_team_size")} hint="De 2 à 10 membres, chef compris.">
                                             <input type="number" min={2} max={10} value={draft.max_team_size} onChange={(e) => set("max_team_size", e.target.value)} aria-invalid={Boolean(errors.max_team_size)} className={input} />
                                         </Field>
                                     ) : <div className="hidden sm:block" />}
-                                    <Field label="Nombre maximal de participants" error={errors.max_participants} hint="Vide : sans limite.">
+                                    <Field label="Nombre maximal de participants" error={errors.max_participants} hint={answered ? "Peut augmenter, plus diminuer." : "Vide : sans limite."}>
                                         <input type="number" min={2} value={draft.max_participants} onChange={(e) => set("max_participants", e.target.value)} aria-invalid={Boolean(errors.max_participants)} className={input} />
                                     </Field>
                                 </>
@@ -435,23 +451,23 @@ function MissionWizard({ mission, organizations }: { mission?: Mission; organiza
                             <Field label="Problème à résoudre" error={errors.problem} wide>
                                 <textarea rows={3} value={draft.problem} onChange={(e) => set("problem", e.target.value)} maxLength={3000} className={input} />
                             </Field>
-                            <Field label="Cahier des charges" error={errors.specifications} wide>
+                            <Field label="Cahier des charges" error={errors.specifications} locked={locked("specifications")} wide>
                                 <textarea rows={5} value={draft.specifications} onChange={(e) => set("specifications", e.target.value)} maxLength={5000} className={input} />
                             </Field>
-                            <Field label="Livrables attendus" error={errors.deliverables} hint="Un par ligne.">
+                            <Field label="Livrables attendus" error={errors.deliverables} locked={locked("deliverables")} hint="Un par ligne.">
                                 <textarea rows={4} value={draft.deliverables} onChange={(e) => set("deliverables", e.target.value)} placeholder={"Code source documenté\nGuide de déploiement"} className={input} />
                             </Field>
-                            <Field label="Critères d’acceptation" error={errors.acceptance_criteria} hint="Un par ligne.">
+                            <Field label="Critères d’acceptation" error={errors.acceptance_criteria} locked={locked("acceptance_criteria")} hint="Un par ligne.">
                                 <textarea rows={4} value={draft.acceptance_criteria} onChange={(e) => set("acceptance_criteria", e.target.value)} placeholder={"Tests automatisés au vert\nDémonstration validée"} className={input} />
                             </Field>
-                            <Field label="Conditions de participation" error={errors.conditions} wide hint="Propriété du code, confidentialité, disponibilité attendue…">
+                            <Field label="Conditions de participation" error={errors.conditions} locked={locked("conditions")} wide hint="Propriété du code, confidentialité, disponibilité attendue…">
                                 <textarea rows={3} value={draft.conditions} onChange={(e) => set("conditions", e.target.value)} maxLength={2000} className={input} />
                             </Field>
                         </div>
                     )}
 
                     {step === 3 && (
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <fieldset disabled={locked("amount")} className="grid min-w-0 grid-cols-1 gap-4 disabled:opacity-60 sm:grid-cols-2">
                             <h2 className="font-display text-base font-bold text-slate-900 sm:col-span-2">4. Rémunération</h2>
                             <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600 sm:col-span-2">
                                 Information affichée sur la mission : Lakisaye ne traite aucun paiement, il se règle directement avec le prestataire.
@@ -544,7 +560,7 @@ function MissionWizard({ mission, organizations }: { mission?: Mission; organiza
                                     )}
                                 </div>
                             )}
-                        </div>
+                        </fieldset>
                     )}
 
                     {step === 4 && (

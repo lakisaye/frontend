@@ -122,7 +122,7 @@ function MissionView({ mission }: { mission: Mission }) {
     const manageCount = competition
         ? `${mission.participants_count} participant${mission.participants_count > 1 ? "s" : ""}`
         : `${mission.proposals_count} proposition${mission.proposals_count > 1 ? "s" : ""}`;
-    const deletable = mission.proposals_count === 0 && mission.participants_count === 0;
+    const deletable = mission.can_delete;
 
     const participate = async (join: boolean) => {
         if (requireLogin()) return;
@@ -135,10 +135,11 @@ function MissionView({ mission }: { mission: Mission }) {
         setBusy(true);
         setError(null);
         try {
-            await (join ? joinCompetition(mission.id) : leaveCompetition(mission.id));
+            await (join ? joinCompetition(mission.id, mission.updated_at) : leaveCompetition(mission.id));
             await queryClient.invalidateQueries({ queryKey: missionKeys.all });
         } catch (err) {
             setError(firstError(err));
+            void queryClient.invalidateQueries({ queryKey: missionKeys.detail(mission.id) });
         } finally {
             setBusy(false);
         }
@@ -393,6 +394,7 @@ function MissionView({ mission }: { mission: Mission }) {
                                 {mission.delivery_deadline && <Row label={competition ? "Remise des travaux" : "Livraison attendue"}>{formatDate(mission.delivery_deadline)}</Row>}
                                 {mission.estimated_duration && <Row label="Durée estimée">{mission.estimated_duration}</Row>}
                                 {mission.published_at && <Row label="Publiée le">{formatDate(mission.published_at)}</Row>}
+                                {mission.edited_at && <Row label="Modifiée le">{formatDate(mission.edited_at)}</Row>}
                             </dl>
                         </section>
 

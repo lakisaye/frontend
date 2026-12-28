@@ -6598,6 +6598,13 @@ export interface components {
             /** @default  */
             message: string;
         };
+        JoinWriteRequest: {
+            /**
+             * Format: date-time
+             * @description `updated_at` de la mission lue : l'inscription est refusée si elle a changé depuis.
+             */
+            version?: string | null;
+        };
         KeySkill: {
             /** Format: uuid */
             readonly id: string;
@@ -7088,10 +7095,20 @@ export interface components {
             cancelled_at?: string | null;
             /** Motif d'annulation */
             cancel_reason?: string;
+            /**
+             * Modifiée le
+             * Format: date-time
+             * @description Dernier changement du contenu depuis la publication.
+             */
+            readonly edited_at: string | null;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
             readonly updated_at: string;
+            /** @description Champs qui ne changent plus depuis la première réponse (publieur seulement). */
+            readonly locked_fields: string[];
+            /** @description Personne n'a encore répondu (publieur seulement). */
+            readonly can_delete: boolean;
         };
         MissionAnswerWriteRequest: {
             answer: string;
@@ -7114,13 +7131,17 @@ export interface components {
             /** Type */
             kind: components["schemas"]["MissionEventKindEnum"];
             kind_label: string;
+            /** @description Vide si le compte n'existe plus, ou si l'organisation a publié ou modifié (gestionnaires seulement). */
             readonly actor_name: string;
             message?: string;
+            /** @description Champs modifiés, en toutes lettres. */
+            readonly changes: string[];
             /** Format: date-time */
             readonly created_at: string;
         };
         /**
          * @description * `published` - Mission publiée
+         *     * `updated` - Mission modifiée
          *     * `assigned` - Mission attribuée
          *     * `started` - Collaboration lancée
          *     * `closed` - Participations closes
@@ -7131,7 +7152,7 @@ export interface components {
          *     * `cancelled` - Mission annulée
          * @enum {string}
          */
-        MissionEventKindEnum: "published" | "assigned" | "started" | "closed" | "results" | "delivered" | "changes" | "completed" | "cancelled";
+        MissionEventKindEnum: "published" | "updated" | "assigned" | "started" | "closed" | "results" | "delivered" | "changes" | "completed" | "cancelled";
         /** @description Qui publie : une organisation, ou un membre en son nom. */
         MissionPublisher: {
             kind: components["schemas"]["ApiPublisherKindEnum"];
@@ -7382,6 +7403,11 @@ export interface components {
              *     * `open` - open
              */
             status?: components["schemas"]["MissionWriteStatusEnum"];
+            /**
+             * Format: date-time
+             * @description `updated_at` de la mission affichée : la modification est refusée si elle a changé depuis.
+             */
+            version?: string;
         };
         /**
          * @description * `draft` - draft
@@ -8771,6 +8797,11 @@ export interface components {
              *     * `open` - open
              */
             status?: components["schemas"]["MissionWriteStatusEnum"];
+            /**
+             * Format: date-time
+             * @description `updated_at` de la mission affichée : la modification est refusée si elle a changé depuis.
+             */
+            version?: string;
         };
         PatchedNotificationReadRequest: {
             is_read?: boolean;
@@ -9568,6 +9599,11 @@ export interface components {
             delay: string;
             message: string;
             methodology?: string;
+            /**
+             * Format: date-time
+             * @description `updated_at` de la mission lue : l'envoi est refusé si elle a changé depuis.
+             */
+            version?: string;
         };
         ProposalsSummary: {
             pending: number;
@@ -13719,7 +13755,13 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["JoinWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["JoinWriteRequest"];
+                "multipart/form-data": components["schemas"]["JoinWriteRequest"];
+            };
+        };
         responses: {
             200: {
                 headers: {

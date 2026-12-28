@@ -76,7 +76,7 @@ export const deleteQuestion = (pk: string) => http.delete(`${BASE}/questions/${p
 export const startCollaboration = (id: string) => http.post<Mission>(`${one(id)}/start/`, {});
 
 // --- Compétitions : inscription, équipes, invitations ---
-export const joinCompetition = (id: string) => http.post<Mission>(`${one(id)}/participation/`, {});
+export const joinCompetition = (id: string, version: string) => http.post<Mission>(`${one(id)}/participation/`, { version });
 export const leaveCompetition = (id: string) => http.delete<Mission>(`${one(id)}/participation/`);
 export const listParticipants = (id: string, signal?: AbortSignal) =>
     http.get<Participant[]>(`${one(id)}/participants/`, { signal });

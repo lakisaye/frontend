@@ -7,7 +7,7 @@ import { Modal } from "@/features/opportunities/components/Modal";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 
 import { currencySymbol, formatCompensation } from "../constants";
-import { missionKeys } from "../queries";
+import { missionKeys, missionQuery } from "../queries";
 import { sendProposal } from "../services/missions-service";
 import type { Mission } from "../types";
 
@@ -25,6 +25,8 @@ export function ProposalDialog({ mission, onClose }: {
     const [methodology, setMethodology] = useState("");
     const [errors, setErrors] = useState<Errors>({});
     const [busy, setBusy] = useState(false);
+    // La mission telle qu'elle a été lue : modifiée depuis, elle se relit avant de répondre.
+    const [version, setVersion] = useState(mission.updated_at);
     const volunteer = mission.compensation_model === "volunteer";
 
     const submit = async (e: FormEvent) => {
@@ -41,7 +43,7 @@ export function ProposalDialog({ mission, onClose }: {
             methodology: methodology.trim(),
         };
         try {
-            await sendProposal(mission.id, data);
+            await sendProposal(mission.id, { ...data, version });
             void queryClient.invalidateQueries({ queryKey: missionKeys.all });
             onClose();
         } catch (err) {
@@ -49,9 +51,13 @@ export function ProposalDialog({ mission, onClose }: {
             const first = (key: string) => (Array.isArray(body?.[key]) ? (body?.[key] as string[])[0] : undefined);
             setErrors({
                 amount: first("amount"), delay: first("delay"), message: first("message"),
-                form: first("non_field_errors") ?? (Array.isArray(body) ? body[0] : undefined) ??
+                form: first("detail") ?? first("non_field_errors") ?? (Array.isArray(body) ? body[0] : undefined) ??
                     (first("amount") || first("delay") || first("message") ? undefined : getErrorMessage(err)),
             });
+            if (first("detail")) {
+                const fresh = await queryClient.fetchQuery({ ...missionQuery(mission.id), staleTime: 0 }).catch(() => null);
+                if (fresh) setVersion(fresh.updated_at);
+            }
             setBusy(false);
         }
     };
