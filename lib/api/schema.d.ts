@@ -1591,6 +1591,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/missions/{id}/proposals/rows/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Propositions reçues, page par page */
+        get: operations["missions_proposals_rows_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/proposals/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Nombre de propositions par réponse */
+        get: operations["missions_proposals_summary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/missions/{id}/questions/": {
         parameters: {
             query?: never;
@@ -1808,6 +1842,40 @@ export interface paths {
         };
         /** Invitations reçues et envoyées */
         get: operations["missions_invitations_mine_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/managed/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Missions que je publie, page par page */
+        get: operations["missions_managed_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/managed/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ce qui attend une réponse sur mes missions */
+        get: operations["missions_managed_summary_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6522,6 +6590,36 @@ export interface components {
          * @enum {string}
          */
         LookingForEnum: "freelance" | "job" | "open_source" | "mentoring" | "cofounder";
+        /** @description Une mission que je publie, et ce qui y attend une réponse. */
+        ManagedMission: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            readonly publisher: components["schemas"]["MissionPublisher"];
+            mode: components["schemas"]["ParticipationModeEnum"];
+            mode_label: string;
+            status: components["schemas"]["MissionStatusEnum"];
+            status_label: string;
+            proposals_count: number;
+            submissions_count: number;
+            /** @description Propositions sans réponse. */
+            to_decide: number;
+            /** @description Livraisons à évaluer. */
+            to_review: number;
+            /** @description Questions sans réponse. */
+            to_answer: number;
+            /** Format: date-time */
+            created_at: string;
+        };
+        ManagedSummary: {
+            missions: number;
+            /** @description Propositions sans réponse. */
+            proposals: number;
+            /** @description Livraisons à évaluer. */
+            deliveries: number;
+            /** @description Questions sans réponse. */
+            questions: number;
+        };
         /**
          * @description Compte de l'utilisateur connecté.
          *
@@ -6866,6 +6964,8 @@ export interface components {
             readonly contributors: components["schemas"]["Candidate"][];
             /** @description Compétition : mon inscription, ou null. */
             readonly my_participation: components["schemas"]["MyParticipation"] | null;
+            /** @description Je choisis le prestataire et j'évalue son travail : publieur qui n'a pas lui-même répondu. */
+            readonly can_decide: boolean;
             /** @description Compétition terminée : les gagnants, publics. */
             readonly results: components["schemas"]["Result"][];
             /**
@@ -6892,6 +6992,8 @@ export interface components {
         };
         MissionAnswerWriteRequest: {
             answer: string;
+            /** @description La réponse que l'écran montrait (vide : aucune). Refus si elle a changé. */
+            previous?: string | null;
         };
         /**
          * @description * `challenge` - Défi technique
@@ -6951,6 +7053,11 @@ export interface components {
              * Format: date-time
              */
             answered_at?: string | null;
+            /**
+             * Réponse modifiée le
+             * Format: date-time
+             */
+            answer_edited_at?: string | null;
             /** Format: date-time */
             readonly created_at: string;
             readonly can_delete: boolean;
@@ -7836,6 +7943,19 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["JobSummary"][];
         };
+        PaginatedManagedMissionList: {
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cD00ODY%3D"
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+             */
+            previous?: string | null;
+            results: components["schemas"]["ManagedMission"][];
+        };
         PaginatedMemberList: {
             /** @example 123 */
             count: number;
@@ -7979,6 +8099,19 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["ProjectSummary"][];
+        };
+        PaginatedProposalRowList: {
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cD00ODY%3D"
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+             */
+            previous?: string | null;
+            results: components["schemas"]["ProposalRow"][];
         };
         PaginatedQuestionSummaryList: {
             /** @example 123 */
@@ -9247,6 +9380,8 @@ export interface components {
             decided_at?: string | null;
             /** Message du publieur */
             decision_message?: string;
+            /** @description Qui a répondu : montré au publieur seulement. */
+            readonly decided_by_name: string | null;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -9264,6 +9399,18 @@ export interface components {
             /** Format: date */
             proposal_deadline: string | null;
         };
+        /** @description Une ligne de la liste du publieur ; la proposition entière se lit à part. */
+        ProposalRow: {
+            /** Format: uuid */
+            id: string;
+            author: components["schemas"]["Applicant"];
+            amount: number | null;
+            delay: string;
+            status: components["schemas"]["ProposalStatusEnum"];
+            status_label: string;
+            /** Format: date-time */
+            created_at: string;
+        };
         /**
          * @description * `pending` - En attente
          *     * `accepted` - Retenue
@@ -9276,6 +9423,11 @@ export interface components {
             delay: string;
             message: string;
             methodology?: string;
+        };
+        ProposalsSummary: {
+            pending: number;
+            accepted: number;
+            declined: number;
         };
         Provider: {
             kind: components["schemas"]["ApiPublisherKindEnum"];
@@ -13457,6 +13609,62 @@ export interface operations {
             };
         };
     };
+    missions_proposals_rows_list: {
+        parameters: {
+            query?: {
+                /** @description La valeur du curseur de pagination. */
+                cursor?: string;
+                /**
+                 * @description * `recent` - Plus récentes
+                 *     * `price` - Prix croissant
+                 */
+                sort?: "recent" | "price";
+                /**
+                 * @description * `pending` - En attente
+                 *     * `accepted` - Retenue
+                 *     * `declined` - Non retenue
+                 */
+                status?: "pending" | "accepted" | "declined" | "";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedProposalRowList"];
+                };
+            };
+        };
+    };
+    missions_proposals_summary_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalsSummary"];
+                };
+            };
+        };
+    };
     missions_questions_list: {
         parameters: {
             query?: never;
@@ -13834,6 +14042,49 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyInvitations"];
+                };
+            };
+        };
+    };
+    missions_managed_list: {
+        parameters: {
+            query?: {
+                /** @description Terminées et annulées. */
+                closed?: boolean;
+                /** @description La valeur du curseur de pagination. */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedManagedMissionList"];
+                };
+            };
+        };
+    };
+    missions_managed_summary_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedSummary"];
                 };
             };
         };

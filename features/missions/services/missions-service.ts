@@ -68,8 +68,8 @@ export const reviewDelivery = (pk: string, decision: DeliveryDecision, comment =
 export const listQuestions = (id: string, signal?: AbortSignal) =>
     http.get<MissionQuestion[]>(`${one(id)}/questions/`, { signal });
 export const askQuestion = (id: string, body: string) => http.post<MissionQuestion>(`${one(id)}/questions/`, { body });
-export const answerQuestion = (pk: string, answer: string) =>
-    http.put<MissionQuestion>(`${BASE}/questions/${pk}/answer/`, { answer });
+export const answerQuestion = (pk: string, answer: string, previous: string) =>
+    http.put<MissionQuestion>(`${BASE}/questions/${pk}/answer/`, { answer, previous });
 export const deleteQuestion = (pk: string) => http.delete(`${BASE}/questions/${pk}/`);
 
 // --- Collaboration ---

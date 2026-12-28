@@ -130,7 +130,7 @@ function Workspace({ mission }: { mission: Mission }) {
                                     <Pencil className="size-3.5" aria-hidden="true" /> Modifier
                                 </Link>
                             )}
-                            {["open", "in_progress", "in_review"].includes(mission.status) && (
+                            {(["open", "in_progress"].includes(mission.status) || (competition && mission.status === "in_review")) && (
                                 <button type="button" onClick={() => setCancelling(true)} className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50">
                                     <Ban className="size-3.5" aria-hidden="true" /> Annuler la mission
                                 </button>
@@ -150,7 +150,17 @@ function Workspace({ mission }: { mission: Mission }) {
                             Brouillon : publiez la mission (Modifier → Publier) pour {competition ? "ouvrir les inscriptions" : "recevoir des propositions"}.
                         </p>
                     )}
-                    {collaboration && mission.status === "open" && (
+                    {!mission.can_decide && !competition && (
+                        <p className="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-600">
+                            Vous avez répondu à cette mission : un autre gestionnaire choisit le prestataire et évalue le travail.
+                        </p>
+                    )}
+                    {mission.status === "in_review" && !competition && mission.can_decide && (
+                        <p className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-xs text-amber-900">
+                            Une livraison attend votre réponse. La mission pourra être annulée ensuite.
+                        </p>
+                    )}
+                    {collaboration && mission.can_decide && mission.status === "open" && (
                         <div className="mt-4 flex flex-col gap-3 rounded-xl bg-blue-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                             <p className="text-xs text-slate-700">
                                 Retenez jusqu’à {mission.max_participants} contributeurs, puis lancez la collaboration : la mission passe « En cours »
@@ -199,7 +209,7 @@ function Workspace({ mission }: { mission: Mission }) {
                             </p>
                         ) : deliveries.map((d) => (
                             <DeliveryItem key={d.id} delivery={d}
-                                actions={d.status === "submitted" && mission.status === "in_review" ? <ReviewForm delivery={d} onChanged={refresh} /> : null} />
+                                actions={d.status === "submitted" && mission.status === "in_review" && mission.can_decide ? <ReviewForm delivery={d} onChanged={refresh} /> : null} />
                         ))}
                     </section>
                 )}
@@ -224,7 +234,7 @@ function ProposalCard({ proposal, mission, highlighted, onChanged }: {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const author = proposal.author;
-    const canDecide = proposal.status === "pending" && mission.status === "open";
+    const canDecide = proposal.status === "pending" && mission.status === "open" && mission.can_decide;
 
     const decide = async () => {
         setBusy(true);
@@ -274,8 +284,8 @@ function ProposalCard({ proposal, mission, highlighted, onChanged }: {
                     {author.skills.slice(0, 8).map((s) => <span key={s} className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] text-slate-700">{s}</span>)}
                 </div>
             )}
-            {proposal.decision_message && (
-                <p className="mt-3 text-xs text-slate-500">Votre message{proposal.decided_at ? ` (${formatDateTime(proposal.decided_at)})` : ""} : {proposal.decision_message}</p>
+            {proposal.decided_at && (proposal.decided_by_name || proposal.decision_message) && (
+                <p className="mt-3 text-xs text-slate-500">Réponse{proposal.decided_by_name ? ` de ${proposal.decided_by_name}` : ""} ({formatDateTime(proposal.decided_at)}){proposal.decision_message ? ` : ${proposal.decision_message}` : ""}</p>
             )}
 
             {canDecide && (mode ? (
@@ -287,7 +297,7 @@ function ProposalCard({ proposal, mission, highlighted, onChanged }: {
                             ? `Retenir ${author.display_name} : la mission passe « En cours » et les autres propositions en attente sont déclinées.`
                             : `Décliner la proposition de ${author.display_name}.`}
                     </p>
-                    <textarea rows={2} value={message} onChange={(e) => setMessage(e.target.value)} maxLength={1000} aria-label="Message au proposant"
+                    <textarea rows={2} value={message} onChange={(e) => setMessage(e.target.value)} maxLength={500} aria-label="Message au proposant"
                         placeholder={mode === "accept" ? "Message au prestataire (prochaines étapes, contact…)" : "Message facultatif"}
                         className="w-full rounded-xl border border-slate-200 p-2.5 text-sm focus:border-blue-600 focus:outline-none" />
                     {error && <p role="alert" className="flex items-center gap-1.5 text-xs text-red-600"><AlertCircle className="size-3.5" /> {error}</p>}
@@ -328,7 +338,7 @@ function ReviewForm({ delivery, onChanged }: { delivery: Delivery; onChanged: ()
             await reviewDelivery(delivery.id, decision, comment.trim());
             await onChanged();
         } catch (err) {
-            setError(getErrorMessage(err));
+            setError(firstError(err));
             setBusy(null);
         }
     };
@@ -366,7 +376,7 @@ function CancelDialog({ mission, onClose, onDone }: { mission: Mission; onClose:
             await onDone();
             onClose();
         } catch (err) {
-            setError(getErrorMessage(err));
+            setError(firstError(err));
             setBusy(false);
         }
     };
@@ -378,7 +388,7 @@ function CancelDialog({ mission, onClose, onDone }: { mission: Mission; onClose:
                     Les propositions en attente seront déclinées{mission.assignee ? ` et ${mission.assignee.display_name} sera prévenu·e` : ""}.
                     La raison est affichée sur la fiche. Cette action est définitive.
                 </p>
-                <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={1000} aria-label="Raison de l’annulation"
+                <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} aria-label="Raison de l’annulation"
                     placeholder="Ex : Le besoin a été couvert en interne."
                     className="w-full rounded-xl border border-slate-200 p-2.5 text-sm focus:border-blue-600 focus:outline-none" />
                 {error && <p role="alert" className="text-xs text-red-600">{error}</p>}

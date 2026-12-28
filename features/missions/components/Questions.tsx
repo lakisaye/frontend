@@ -13,6 +13,7 @@ import { getErrorMessage } from "@/lib/api/errors";
 import { missionKeys, questionsQuery } from "../queries";
 import { answerQuestion, askQuestion, deleteQuestion } from "../services/missions-service";
 import type { Mission, MissionQuestion } from "../types";
+import { firstError } from "./Competition";
 
 /** Questions publiques sur une mission ; le publieur y répond. */
 export function Questions({ mission }: { mission: Mission }) {
@@ -84,6 +85,9 @@ function QuestionItem({ question, canAnswer, onChanged }: {
     const confirm = useConfirm();
     const [answer, setAnswer] = useState(question.answer ?? "");
     const [editing, setEditing] = useState(false);
+    // La réponse affichée quand j'ai commencé : un autre gestionnaire a pu la changer depuis.
+    const current = question.answer ?? "";
+    const [seen, setSeen] = useState(current);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -95,7 +99,8 @@ function QuestionItem({ question, canAnswer, onChanged }: {
             setEditing(false);
             await onChanged();
         } catch (err) {
-            setError(getErrorMessage(err));
+            setError(firstError(err));
+            await onChanged();
         } finally {
             setBusy(false);
         }
@@ -119,23 +124,30 @@ function QuestionItem({ question, canAnswer, onChanged }: {
                     <p className="mt-1 whitespace-pre-line text-sm text-slate-800">{question.body}</p>
                     {question.answer && !editing && (
                         <div className="mt-2 rounded-xl border-l-2 border-blue-600 bg-blue-50/60 px-3.5 py-2.5">
-                            <p className="text-[11px] font-semibold text-blue-800">Réponse du publieur · {formatDate(question.answered_at)}</p>
+                            <p className="text-[11px] font-semibold text-blue-800">Réponse du publieur · {formatDate(question.answered_at)}
+                                {question.answer_edited_at && ` · modifiée le ${formatDate(question.answer_edited_at)}`}</p>
                             <p className="mt-0.5 whitespace-pre-line text-sm text-slate-800">{question.answer}</p>
                         </div>
                     )}
+                    {error && !(canAnswer && editing) && <p role="alert" className="mt-1.5 text-xs text-red-600">{error}</p>}
                     {canAnswer && (editing || !question.answer ? (
                         <div className="mt-2 space-y-1.5">
-                            <textarea rows={2} value={answer} onChange={(e) => setAnswer(e.target.value)} maxLength={2000}
+                            {editing && current !== seen && (
+                                <p className="whitespace-pre-line rounded-xl bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+                                    Entre-temps, cette réponse a été publiée : {current}
+                                </p>
+                            )}
+                            <textarea rows={2} value={answer} onChange={(e) => { setAnswer(e.target.value); setEditing(true); }} maxLength={2000}
                                 aria-label="Votre réponse" placeholder="Votre réponse, visible par tous"
                                 className="w-full rounded-xl border border-slate-200 p-2.5 text-sm focus:border-blue-600 focus:outline-none" />
                             {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
-                            <button type="button" disabled={busy || !answer.trim()} onClick={() => run(() => answerQuestion(question.id, answer.trim()))}
+                            <button type="button" disabled={busy || !answer.trim()} onClick={() => run(() => answerQuestion(question.id, answer.trim(), current))}
                                 className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50">
                                 {busy ? "Envoi…" : "Répondre"}
                             </button>
                         </div>
                     ) : (
-                        <button type="button" onClick={() => setEditing(true)} className="mt-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900">
+                        <button type="button" onClick={() => { setAnswer(current); setSeen(current); setError(null); setEditing(true); }} className="mt-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900">
                             Modifier la réponse
                         </button>
                     ))}
