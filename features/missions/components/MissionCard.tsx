@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Bookmark, Calendar, MapPin, Send, Trophy } from "lucide-react";
 
@@ -17,10 +18,12 @@ export function PublisherAvatar({ publisher, size = "sm" }: { publisher: Mission
         : <ProfileAvatar name={publisher.name} src={publisher.logo} size={size} />;
 }
 
-/** Carte d'une mission (liste, missions similaires, Découvrir, Mes activités). */
-export function MissionCard({ mission, onToggleSave }: {
+/** Carte d'une mission (liste, missions similaires, Découvrir, Mes activités, fil d'accueil). */
+export function MissionCard({ mission, onToggleSave, menu }: {
     mission: MissionSummary;
     onToggleSave?: (mission: MissionSummary) => void;
+    /** Options propres au fil d'accueil. */
+    menu?: ReactNode;
 }) {
     const href = `/opportunites/missions/${mission.id}`;
     const skills = missionSkills(mission);
@@ -36,15 +39,18 @@ export function MissionCard({ mission, onToggleSave }: {
                         <span className={mission.mode === "competition" ? "font-semibold text-amber-700" : mission.mode === "collaboration" ? "font-semibold text-indigo-700" : ""}>{mission.mode_label}</span>
                         <span aria-hidden="true"> · </span>{mission.work_mode_label}
                     </p>
-                    {onToggleSave && (
-                        <button type="button" onClick={() => onToggleSave(mission)} aria-pressed={mission.is_saved}
-                            aria-label={mission.is_saved ? `Retirer « ${mission.title} » des missions enregistrées` : `Enregistrer « ${mission.title} »`}
-                            className={`inline-flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${mission.is_saved
-                                ? "border-blue-200 bg-blue-50 text-blue-700"
-                                : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-900"}`}>
-                            <Bookmark className="size-4" fill={mission.is_saved ? "currentColor" : "none"} aria-hidden="true" />
-                        </button>
-                    )}
+                    <div className="flex shrink-0 items-center gap-1">
+                        {onToggleSave && (
+                            <button type="button" onClick={() => onToggleSave(mission)} aria-pressed={mission.is_saved}
+                                aria-label={mission.is_saved ? `Retirer « ${mission.title} » des missions enregistrées` : `Enregistrer « ${mission.title} »`}
+                                className={`inline-flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${mission.is_saved
+                                    ? "border-blue-200 bg-blue-50 text-blue-700"
+                                    : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-900"}`}>
+                                <Bookmark className="size-4" fill={mission.is_saved ? "currentColor" : "none"} aria-hidden="true" />
+                            </button>
+                        )}
+                        {menu}
+                    </div>
                 </div>
 
                 <h3 className="mt-2 font-display text-base font-bold leading-snug text-slate-900">

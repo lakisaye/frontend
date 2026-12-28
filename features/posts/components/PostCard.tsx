@@ -24,7 +24,7 @@ import { useRouter } from "next/navigation";
 import { POST_KINDS, PROJECT_ENTRY_STYLES, timeAgo } from "../constants";
 import { deletePost, setLike, setSaved } from "../services/posts-service";
 import type { Post } from "../types";
-import { EntryCard, entryOf } from "./EntryCard";
+import { EntryCard, isEntry } from "./EntryCard";
 import { PostBody } from "./PostBody";
 import { LinkCard, postLink } from "./LinkCard";
 import { PostComments } from "./PostComments";
@@ -44,14 +44,13 @@ const KIND_COLOR: Record<string, string> = {
 
 /**
  * Carte d'une publication du fil (design de la maquette, branché au backend).
- * Une question, une offre ou une mission a sa propre carte (EntryCard).
+ * Une question, une offre ou une mission garde la carte de sa propre page (EntryCard).
  * Une entrée de journal de projet affiche en plus son projet, son type et son titre ;
  * `inProject` masque le lien vers le projet (déjà affiché), `actions` ajoute des boutons
  * fournis par la page (ex. « Marquer résolu »).
  */
 export function PostCard(props: PostCardProps) {
-    const entry = entryOf(props.post);
-    return entry ? <EntryCard post={props.post} entry={entry} onChange={props.onChange} /> : <PostArticle {...props} />;
+    return isEntry(props.post) ? <EntryCard post={props.post} onChange={props.onChange} /> : <PostArticle {...props} />;
 }
 
 interface PostCardProps {

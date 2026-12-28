@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Bookmark, Briefcase, MapPin } from "lucide-react";
 
@@ -8,8 +9,13 @@ import { OrganizationLogo } from "@/features/organizations/components/Organizati
 import { JOB_STATUS_LABELS, STAGE_BADGE, formatDate, formatSalary, skillsOf } from "../constants";
 import type { JobSummary } from "../types";
 
-/** Carte d'une offre d'emploi (liste, offres similaires, Découvrir). */
-export function JobCard({ job, onToggleSave }: { job: JobSummary; onToggleSave?: (job: JobSummary) => void }) {
+/** Carte d'une offre d'emploi (liste, offres similaires, Découvrir, fil d'accueil). */
+export function JobCard({ job, onToggleSave, menu }: {
+    job: JobSummary;
+    onToggleSave?: (job: JobSummary) => void;
+    /** Options propres au fil d'accueil. */
+    menu?: ReactNode;
+}) {
     const skills = skillsOf(job);
     const href = `/opportunites/emplois/${job.id}`;
 
@@ -26,15 +32,18 @@ export function JobCard({ job, onToggleSave }: { job: JobSummary; onToggleSave?:
                             </p>
                         </div>
                     </div>
-                    {onToggleSave && (
-                        <button type="button" onClick={() => onToggleSave(job)} aria-pressed={job.is_saved}
-                            aria-label={job.is_saved ? `Retirer « ${job.title} » des offres enregistrées` : `Enregistrer « ${job.title} »`}
-                            className={`inline-flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${job.is_saved
-                                ? "border-blue-200 bg-blue-50 text-blue-700"
-                                : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-900"}`}>
-                            <Bookmark className="size-4" fill={job.is_saved ? "currentColor" : "none"} aria-hidden="true" />
-                        </button>
-                    )}
+                    <div className="flex shrink-0 items-center gap-1">
+                        {onToggleSave && (
+                            <button type="button" onClick={() => onToggleSave(job)} aria-pressed={job.is_saved}
+                                aria-label={job.is_saved ? `Retirer « ${job.title} » des offres enregistrées` : `Enregistrer « ${job.title} »`}
+                                className={`inline-flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${job.is_saved
+                                    ? "border-blue-200 bg-blue-50 text-blue-700"
+                                    : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-900"}`}>
+                                <Bookmark className="size-4" fill={job.is_saved ? "currentColor" : "none"} aria-hidden="true" />
+                            </button>
+                        )}
+                        {menu}
+                    </div>
                 </div>
 
                 <h3 className="mt-3 font-display text-base font-bold leading-snug text-slate-900">

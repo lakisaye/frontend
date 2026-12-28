@@ -1,10 +1,11 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { CheckCircle2, Eye, MessageSquare, Sparkles, Users } from "lucide-react";
 
 import { CodeSnippet } from "@/components/shared/CodeSnippet";
-import { timeAgo } from "@/features/posts";
+import { timeAgo } from "@/features/posts/constants";
 import { ProfileAvatar } from "@/features/profiles";
 
 import { plural, QUESTION_KINDS, questionHref } from "../constants";
@@ -15,11 +16,13 @@ import { ReputationBadge } from "./Reputation";
 import { VoteControl } from "./VoteControl";
 
 /** Carte d'une question (maquette Q&R) : vote à gauche, statut, extrait, code, technologies. */
-export function QuestionCard({ question, canVote, onChange, onTechnology }: {
+export function QuestionCard({ question, canVote, onChange, onTechnology, menu }: {
     question: QuestionSummary;
     canVote: boolean;
     onChange: (question: QuestionSummary) => void;
     onTechnology?: (slug: string) => void;
+    /** Options propres au fil d'accueil. */
+    menu?: ReactNode;
 }) {
     const kind = QUESTION_KINDS[question.kind ?? "question"];
     const href = questionHref(question.id);
@@ -75,9 +78,9 @@ export function QuestionCard({ question, canVote, onChange, onTechnology }: {
 
                 {question.technologies.length > 0 && (
                     <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium text-slate-500">
-                        {question.technologies.map((t) => (
-                            <button key={t.id} type="button" onClick={() => onTechnology?.(t.slug)} className="hover:text-blue-700">#{t.name}</button>
-                        ))}
+                        {question.technologies.map((t) => onTechnology
+                            ? <button key={t.id} type="button" onClick={() => onTechnology(t.slug)} className="hover:text-blue-700">#{t.name}</button>
+                            : <span key={t.id}>#{t.name}</span>)}
                     </div>
                 )}
 
@@ -97,6 +100,7 @@ export function QuestionCard({ question, canVote, onChange, onTechnology }: {
                         <span className="inline-flex items-center gap-1 text-slate-400" title="Vues">
                             <Eye className="size-3.5" aria-hidden="true" /> {question.views_count ?? 0}
                         </span>
+                        {menu}
                     </div>
                     <Link href={href} className="font-semibold whitespace-nowrap text-blue-700 hover:underline">
                         Ouvrir l&apos;écosystème Q&amp;R →
