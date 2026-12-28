@@ -1555,6 +1555,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/missions/{id}/participants/rows/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Participants, page par page (publieur) */
+        get: operations["missions_participants_rows_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/missions/{id}/participation/": {
         parameters: {
             query?: never;
@@ -1724,6 +1741,40 @@ export interface paths {
         put?: never;
         /** Soumettre mon travail (ou celui de mon équipe) */
         post: operations["missions_submissions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/submissions/rows/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Travaux remis, page par page (publieur) */
+        get: operations["missions_submissions_rows_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/submissions/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Travaux à évaluer et évalués (publieur) */
+        get: operations["missions_submissions_summary_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5961,6 +6012,11 @@ export interface components {
             score?: number | null;
             /** @default  */
             comment: string;
+            /**
+             * Format: date-time
+             * @description `evaluated_at` affiché à l'écran : refusé s'il a changé.
+             */
+            seen_at?: string | null;
         };
         Experience: {
             /** Format: uuid */
@@ -6606,6 +6662,8 @@ export interface components {
             to_decide: number;
             /** @description Livraisons à évaluer. */
             to_review: number;
+            /** @description Travaux de compétition à évaluer. */
+            to_evaluate: number;
             /** @description Questions sans réponse. */
             to_answer: number;
             /** Format: date-time */
@@ -6617,6 +6675,8 @@ export interface components {
             proposals: number;
             /** @description Livraisons à évaluer. */
             deliveries: number;
+            /** @description Travaux de compétition à évaluer. */
+            submissions: number;
             /** @description Questions sans réponse. */
             questions: number;
         };
@@ -8057,6 +8117,19 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["OrganizationSummary"][];
         };
+        PaginatedParticipantList: {
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cD00ODY%3D"
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+             */
+            previous?: string | null;
+            results: components["schemas"]["Participant"][];
+        };
         PaginatedPlaygroundCallList: {
             /** @example 123 */
             count: number;
@@ -8157,6 +8230,19 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Review"][];
+        };
+        PaginatedSubmissionRowList: {
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cD00ODY%3D"
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+             */
+            previous?: string | null;
+            results: components["schemas"]["SubmissionRow"][];
         };
         PaginatedTechnologyList: {
             /** @example 123 */
@@ -9979,6 +10065,8 @@ export interface components {
              * Format: date-time
              */
             evaluated_at?: string | null;
+            /** @description Qui a évalué, pour les gestionnaires seulement. */
+            readonly evaluated_by_name: string;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -9999,6 +10087,19 @@ export interface components {
             size: number;
             readonly url: string;
         };
+        /** @description Une ligne de l'évaluation ; le travail entier se lit à part. */
+        SubmissionRow: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            author: components["schemas"]["Applicant"];
+            readonly team_name: string;
+            status: components["schemas"]["SubmissionStatusEnum"];
+            score: number | null;
+            rank: number | null;
+            /** Format: date-time */
+            created_at: string;
+        };
         /**
          * @description * `submitted` - Soumise
          *     * `evaluated` - Évaluée
@@ -10015,6 +10116,12 @@ export interface components {
             files?: string[];
             /** @description Modification : fichiers à retirer. */
             remove_files?: string[];
+        };
+        SubmissionsSummary: {
+            /** @description Travaux à évaluer. */
+            todo: number;
+            /** @description Travaux évalués. */
+            done: number;
         };
         Team: {
             /** Format: uuid */
@@ -13520,6 +13627,30 @@ export interface operations {
             };
         };
     };
+    missions_participants_rows_list: {
+        parameters: {
+            query?: {
+                /** @description La valeur du curseur de pagination. */
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedParticipantList"];
+                };
+            };
+        };
+    };
     missions_participation_create: {
         parameters: {
             query?: never;
@@ -13865,6 +13996,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Submission"];
+                };
+            };
+        };
+    };
+    missions_submissions_rows_list: {
+        parameters: {
+            query?: {
+                /** @description La valeur du curseur de pagination. */
+                cursor?: string;
+                /**
+                 * @description * `arrival` - Ordre d'arrivée
+                 *     * `score` - Meilleures notes
+                 */
+                sort?: "arrival" | "score";
+                /**
+                 * @description * `todo` - À évaluer
+                 *     * `done` - Évalués
+                 */
+                state?: "todo" | "done" | "";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedSubmissionRowList"];
+                };
+            };
+        };
+    };
+    missions_submissions_summary_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionsSummary"];
                 };
             };
         };

@@ -113,8 +113,9 @@ export const sendSubmission = (id: string, input: SubmissionInput) =>
 export const updateSubmission = (pk: string, input: Partial<SubmissionInput>) =>
     http.patch<Submission>(`${BASE}/submissions/${pk}/`, submissionForm(input));
 export const withdrawSubmission = (pk: string) => http.delete(`${BASE}/submissions/${pk}/`);
-export const evaluateSubmission = (pk: string, score: number | null, comment = "") =>
-    http.put<Submission>(`${BASE}/submissions/${pk}/evaluation/`, { score, comment });
+/** `seenAt` : date de l'évaluation affichée ; le serveur refuse si quelqu'un d'autre a évalué entre-temps. */
+export const evaluateSubmission = (pk: string, score: number | null, comment: string, seenAt: string | null) =>
+    http.put<Submission>(`${BASE}/submissions/${pk}/evaluation/`, { score, comment, seen_at: seenAt });
 export const closeCompetition = (id: string) => http.post<Mission>(`${one(id)}/close/`, {});
 export const publishResults = (id: string, ranking: { submission: string; rank: number }[]) =>
     http.post<Mission>(`${one(id)}/results/`, { ranking });

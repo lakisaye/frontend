@@ -16,7 +16,7 @@ import { ProfileAvatar } from "@/features/profiles/components/ProfileAvatar";
 import { refreshNotificationCounts } from "@/features/notifications";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 
-import { MISSION_STATUS, PROPOSAL_BADGE, formatAmount, formatCompensation } from "../constants";
+import { MISSION_STATUS, PROPOSAL_BADGE, awaitsResults, formatAmount, formatCompensation } from "../constants";
 import { deliveriesQuery, missionKeys, missionProposalsQuery, missionQuery } from "../queries";
 import {
     acceptProposal, cancelMission, declineProposal, reviewDelivery, startCollaboration,
@@ -130,7 +130,7 @@ function Workspace({ mission }: { mission: Mission }) {
                                     <Pencil className="size-3.5" aria-hidden="true" /> Modifier
                                 </Link>
                             )}
-                            {(["open", "in_progress"].includes(mission.status) || (competition && mission.status === "in_review")) && (
+                            {["open", "in_progress"].includes(mission.status) && !awaitsResults(mission) && (
                                 <button type="button" onClick={() => setCancelling(true)} className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50">
                                     <Ban className="size-3.5" aria-hidden="true" /> Annuler la mission
                                 </button>
@@ -150,9 +150,11 @@ function Workspace({ mission }: { mission: Mission }) {
                             Brouillon : publiez la mission (Modifier → Publier) pour {competition ? "ouvrir les inscriptions" : "recevoir des propositions"}.
                         </p>
                     )}
-                    {!mission.can_decide && !competition && (
+                    {!mission.can_decide && (
                         <p className="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-600">
-                            Vous avez répondu à cette mission : un autre gestionnaire choisit le prestataire et évalue le travail.
+                            {competition
+                                ? "Vous participez à cette compétition : un autre gestionnaire la clôture et évalue les travaux. Vous ne voyez que le vôtre."
+                                : "Vous avez répondu à cette mission : un autre gestionnaire choisit le prestataire et évalue le travail."}
                         </p>
                     )}
                     {mission.status === "in_review" && !competition && mission.can_decide && (

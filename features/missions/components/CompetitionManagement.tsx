@@ -12,7 +12,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDate } from "@/features/opportunities/constants";
 import { ProfileAvatar } from "@/features/profiles/components/ProfileAvatar";
 
-import { formatAmount } from "../constants";
+import { formatAmount, submissionsRunning } from "../constants";
 import { participantsQuery, submissionsQuery, teamsQuery } from "../queries";
 import { closeCompetition, evaluateSubmission, publishResults } from "../services/missions-service";
 import type { Mission, Submission } from "../types";
@@ -34,7 +34,9 @@ export function CompetitionManagement({ mission, onChanged }: { mission: Mission
     const [ranks, setRanks] = useState<Record<string, string>>({});
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const reviewing = mission.status === "in_review";
+    const reviewing = mission.status === "in_review" && mission.can_decide;
+    const running = submissionsRunning(mission);
+    const unevaluated = submissions.filter((s) => s.status === "submitted").length;
     const winners = Math.min(MAX_WINNERS, submissions.length);
 
     const run = async (action: () => Promise<unknown>) => {
@@ -52,10 +54,8 @@ export function CompetitionManagement({ mission, onChanged }: { mission: Mission
 
     const close = async () => {
         const ok = await confirm({
-            title: submissions.length ? "Clôturer la compétition ?" : "Clôturer sans soumission ?",
-            description: submissions.length
-                ? `Les ${submissions.length} soumission(s) passent en évaluation et plus personne ne peut soumettre.`
-                : "Aucune soumission n’a été déposée.",
+            title: "Clôturer la compétition ?",
+            description: `Les ${submissions.length} soumission(s) passent en évaluation. Plus personne ne pourra soumettre ni modifier un travail, et la compétition ne pourra plus être annulée. Les participants seront prévenus.`,
             confirmLabel: "Clôturer",
         });
         if (ok) void run(() => closeCompetition(mission.id));
@@ -66,12 +66,12 @@ export function CompetitionManagement({ mission, onChanged }: { mission: Mission
             .sort((a, b) => a.rank - b.rank);
         if (!ranking.length) { setError("Classez au moins une soumission."); return; }
         if (ranking.some((entry, i) => entry.rank !== i + 1)) { setError("Les rangs doivent se suivre à partir de 1, sans doublon."); return; }
-        if (!(await confirm({ title: `Publier le classement de ${ranking.length} gagnant(s) ?`, description: "La compétition sera terminée et tous les participants prévenus.", confirmLabel: "Publier" }))) return;
+        if (!(await confirm({ title: `Publier le classement de ${ranking.length} gagnant(s) ?`, description: `${unevaluated ? `${unevaluated} soumission(s) sans évaluation resteront marquées « Non évalué ». ` : ""}La publication est définitive : la compétition se termine et tous les participants sont prévenus.`, confirmLabel: "Publier" }))) return;
         void run(() => publishResults(mission.id, ranking));
     };
 
     const tabs: { id: Tab; label: string }[] = [
-        { id: "submissions", label: `Soumissions (${submissions.length})` },
+        { id: "submissions", label: mission.can_decide ? `Soumissions (${submissions.length})` : "Ma soumission" },
         { id: "participants", label: `Participants (${participants.length})` },
         ...(teamsAllowed ? [{ id: "teams" as const, label: `Équipes (${teams.length})` }] : []),
         { id: "history", label: "Historique" },
@@ -79,13 +79,14 @@ export function CompetitionManagement({ mission, onChanged }: { mission: Mission
 
     return (
         <>
-            {mission.status === "open" && (
+            {mission.status === "open" && mission.can_decide && (
                 <section className="surface flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-sm text-slate-700">
-                        Les participants soumettent jusqu’à la clôture{mission.delivery_deadline ? ` (date prévue : ${formatDate(mission.delivery_deadline)})` : ""}.
-                        Clôturez pour passer à l’évaluation.
+                        {running
+                            ? <>Les participants ont jusqu’au {formatDate(mission.delivery_deadline!)} inclus pour soumettre. Vous pourrez clôturer après cette date.</>
+                            : submissions.length ? "Clôturez pour passer à l’évaluation : plus personne ne pourra soumettre." : "Vous pourrez clôturer dès qu’une soumission aura été déposée."}
                     </p>
-                    <button type="button" disabled={busy} onClick={close}
+                    <button type="button" disabled={busy || running || !submissions.length} onClick={close}
                         className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-60">
                         <Lock className="size-3.5" aria-hidden="true" /> Clôturer et évaluer
                     </button>
@@ -182,18 +183,23 @@ function Evaluation({ submission, rank, winners, onRank, onChanged }: {
     const [comment, setComment] = useState(submission.comment ?? "");
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
+    const [seen, setSeen] = useState(submission.evaluated_at);
+    const changed = !busy && submission.evaluated_at !== seen;
 
     const save = async () => {
         const value = score.trim() ? Number(score) : null;
         if (value !== null && (!Number.isInteger(value) || value < 0 || value > 100)) { setMessage("Une note entière entre 0 et 100."); return; }
+        if (value === null && !comment.trim()) { setMessage("Donnez une note ou un commentaire."); return; }
         setBusy(true);
         setMessage(null);
         try {
-            await evaluateSubmission(submission.id, value, comment.trim());
+            const saved = await evaluateSubmission(submission.id, value, comment.trim(), submission.evaluated_at ?? null);
             await onChanged();
+            setSeen(saved.evaluated_at);
             setMessage("Évaluation enregistrée.");
         } catch (err) {
             setMessage(firstError(err));
+            await onChanged();
         } finally {
             setBusy(false);
         }
@@ -220,7 +226,16 @@ function Evaluation({ submission, rank, winners, onRank, onChanged }: {
                 className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60">
                 {busy ? "…" : "Enregistrer la note"}
             </button>
-            {message && <p className="text-xs text-slate-600 sm:col-span-4">{message}</p>}
+            {message && <p role="status" className="text-xs text-slate-600 sm:col-span-4">{message}</p>}
+            {changed && (
+                <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 sm:col-span-4">
+                    Entre-temps, {submission.evaluated_by_name || "un autre gestionnaire"} a évalué ce travail
+                    {submission.score != null && ` : ${submission.score}/100`}{submission.comment && ` · ${submission.comment}`}. Votre saisie la remplacera.
+                </p>
+            )}
+            {!changed && submission.evaluated_by_name && (
+                <p className="text-[11px] text-slate-500 sm:col-span-4">Évalué par {submission.evaluated_by_name}</p>
+            )}
         </div>
     );
 }

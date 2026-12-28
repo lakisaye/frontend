@@ -1,7 +1,7 @@
 import { CURRENCIES } from "@/features/opportunities/constants";
 
 import type {
-    CompensationModel, MissionCategory, MissionStatus, MissionSummary, ParticipationFormat, ParticipationMode, ProposalStatus,
+    CompensationModel, Mission, MissionCategory, MissionStatus, MissionSummary, ParticipationFormat, ParticipationMode, ProposalStatus,
     SubmissionStatus,
 } from "./types";
 
@@ -135,3 +135,13 @@ export function deadlineLabel(deadline: string | null | undefined, today = new D
     if (days === 0) return `Dernier jour pour ${verb}`;
     return `Plus que ${days} jour${days > 1 ? "s" : ""} pour ${verb}`;
 }
+
+const today = () => new Date().toLocaleDateString("en-CA");
+
+/** Compétition dont la date de remise annoncée court encore : elle ne se clôture qu'ensuite. */
+export const submissionsRunning = (mission: Mission) =>
+    mission.status === "open" && Boolean(mission.delivery_deadline) && mission.delivery_deadline! >= today();
+
+/** Travaux remis, résultats attendus : l'annulation n'est plus possible. */
+export const awaitsResults = (mission: Mission) => mission.mode === "competition" && (mission.status === "in_review"
+    || (mission.status === "open" && Boolean(mission.delivery_deadline) && !submissionsRunning(mission) && mission.submissions_count > 0));
