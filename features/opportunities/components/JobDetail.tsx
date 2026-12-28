@@ -112,12 +112,13 @@ export function JobDetail({ id }: { id: string }) {
         setBusy(true);
         setError(null);
         try {
-            const updated = await updateJob(job.id, { status });
+            const updated = await updateJob(job.id, { status, version: job.updated_at });
             queryClient.setQueryData<Job>(jobKeys.detail(job.id), updated);
             void queryClient.invalidateQueries({ queryKey: jobKeys.lists() });
         } catch (err) {
             const deadline = isApiError(err) ? (err.data as { deadline?: string[] } | null)?.deadline?.[0] : undefined;
             setError(deadline ?? getErrorMessage(err));
+            void queryClient.invalidateQueries({ queryKey: jobKeys.detail(job.id) });
         } finally {
             setBusy(false);
         }
@@ -184,7 +185,7 @@ export function JobDetail({ id }: { id: string }) {
                                     <RotateCcw className="size-3.5" aria-hidden="true" /> Republier
                                 </button>
                             )}
-                            {!job.applications_count && (
+                            {job.can_delete && (
                                 <button type="button" disabled={busy} onClick={remove} className={`${button} border border-red-200 bg-white text-red-700 hover:bg-red-50`}>
                                     <Trash2 className="size-3.5" aria-hidden="true" /> Supprimer
                                 </button>
@@ -304,6 +305,21 @@ export function JobDetail({ id }: { id: string }) {
                     </section>
 
                     <aside className="space-y-5 lg:col-span-4">
+                        {job.events.length > 0 && (
+                            <section className="surface p-5">
+                                <h2 className="font-display text-sm font-bold text-slate-900">Historique</h2>
+                                <p className="mt-0.5 text-[11px] text-slate-500">Visible des gestionnaires seulement.</p>
+                                <ol className="mt-3 max-h-64 space-y-2.5 overflow-y-auto text-xs">
+                                    {[...job.events].reverse().map((event) => (
+                                        <li key={event.id}>
+                                            <p className="font-medium text-slate-900">{event.kind_label}</p>
+                                            {event.changes.length > 0 && <p className="text-slate-600">{event.changes.join(", ")}</p>}
+                                            <p className="text-slate-500">{joinParts(event.actor_name || "Compte supprimé", formatDate(event.created_at))}</p>
+                                        </li>
+                                    ))}
+                                </ol>
+                            </section>
+                        )}
                         <section className="surface p-5">
                             <h2 className="font-display text-sm font-bold text-slate-900">Informations clés</h2>
                             <dl className="mt-3 space-y-2.5 text-xs">
@@ -315,6 +331,7 @@ export function JobDetail({ id }: { id: string }) {
                                 <Row label="Prise de fonction"><span className="inline-flex items-center gap-1"><Calendar className="size-3 text-slate-400" aria-hidden="true" />{job.start_date ? formatDate(job.start_date) : "Dès que possible"}</span></Row>
                                 <Row label="Date limite"><span className="font-semibold text-amber-700">{job.deadline ? formatDate(job.deadline) : "Aucune"}</span></Row>
                                 {job.published_at && <Row label="Publiée le">{formatDate(job.published_at)}</Row>}
+                                {job.edited_at && <Row label="Modifiée le">{formatDate(job.edited_at)}</Row>}
                             </dl>
                             {documents.length > 0 && (
                                 <div className="mt-4 border-t border-slate-100 pt-3">

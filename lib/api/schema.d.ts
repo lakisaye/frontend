@@ -4873,6 +4873,11 @@ export interface components {
             answers?: string[];
             /** @description Documents complémentaires (PDF, 3 au maximum). */
             attachments?: string[];
+            /**
+             * Format: date-time
+             * @description `updated_at` de l'offre lue : l'envoi est refusé si elle a changé depuis.
+             */
+            version?: string;
         };
         Attachment: {
             /** Format: uuid */
@@ -6345,10 +6350,22 @@ export interface components {
              * Format: date-time
              */
             closed_at?: string | null;
+            /**
+             * Modifiée le
+             * Format: date-time
+             * @description Dernier changement du contenu depuis la publication.
+             */
+            readonly edited_at: string | null;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
             readonly updated_at: string;
+            /** @description Champs qui ne changent plus depuis la première candidature (gestionnaires seulement). */
+            readonly locked_fields: string[];
+            /** @description Personne n'a encore postulé (gestionnaires seulement). */
+            readonly can_delete: boolean;
+            /** @description Historique (gestionnaires seulement, sinon vide). */
+            readonly events: components["schemas"]["JobEvent"][];
         };
         /**
          * @description * `software` - Ingénierie logicielle
@@ -6366,6 +6383,27 @@ export interface components {
          * @enum {string}
          */
         JobDomainEnum: "software" | "data" | "product" | "cloud" | "security" | "marketing" | "sales" | "finance" | "hr" | "operations" | "legal" | "other";
+        JobEvent: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Type */
+            kind: components["schemas"]["JobEventKindEnum"];
+            kind_label: string;
+            /** @description Champs modifiés, en toutes lettres. */
+            readonly changes: string[];
+            /** @description Vide si le compte n'existe plus. */
+            readonly actor_name: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `published` - Offre publiée
+         *     * `updated` - Offre modifiée
+         *     * `closed` - Offre clôturée
+         *     * `reopened` - Offre republiée
+         * @enum {string}
+         */
+        JobEventKindEnum: "published" | "updated" | "closed" | "reopened";
         /**
          * @description * `any` - Tous niveaux
          *     * `junior` - Junior (0–1 an)
@@ -6539,6 +6577,11 @@ export interface components {
             deadline?: string | null;
             /** Statut */
             status?: components["schemas"]["JobStatusEnum"];
+            /**
+             * Format: date-time
+             * @description `updated_at` de l'offre affichée : la modification est refusée si elle a changé depuis.
+             */
+            version?: string;
         };
         JoinCollaboratorRequest: {
             /** @default  */
@@ -8607,6 +8650,11 @@ export interface components {
             deadline?: string | null;
             /** Statut */
             status?: components["schemas"]["JobStatusEnum"];
+            /**
+             * Format: date-time
+             * @description `updated_at` de l'offre affichée : la modification est refusée si elle a changé depuis.
+             */
+            version?: string;
         };
         PatchedKeySkillRequest: {
             /** Compétence clé */

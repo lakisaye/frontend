@@ -10,7 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 
 import { MAX_ATTACHMENTS, formatSize, pdfProblem } from "../constants";
-import { applicationKeys, cvsQuery, jobKeys } from "../queries";
+import { applicationKeys, cvsQuery, jobKeys, jobQuery } from "../queries";
 import { applyToJob } from "../services/applications-service";
 import type { Job } from "../types";
 import { Modal } from "./Modal";
@@ -58,13 +58,16 @@ export function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void })
         return Object.keys(found).length === 0;
     };
 
+    // L'offre telle que lue à l'ouverture : on ne répond pas à des conditions changées entre-temps.
+    const [version, setVersion] = useState(job.updated_at);
+
     const send = async () => {
         setSending(true);
         try {
             await applyToJob(job.id, {
                 cvId: cvMode === "saved" ? selectedCv?.id : undefined,
                 cvFile: cvMode === "upload" ? cvFile : null,
-                saveCv, coverLetter, portfolioUrl, answers, attachments,
+                saveCv, coverLetter, portfolioUrl, answers, attachments, version,
             });
             setStep("sent");
             void queryClient.invalidateQueries({ queryKey: jobKeys.detail(job.id) });
@@ -76,6 +79,13 @@ export function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void })
             for (const [key, value] of Object.entries(body ?? {})) found[key === "cv_id" ? "cv" : key] = Array.isArray(value) ? value[0] : String(value);
             setErrors(Object.keys(found).length ? found : { detail: getErrorMessage(err) });
             setStep("form");
+            // Offre modifiée : elle se relit derrière le message, et l'envoi suivant porte sur cette version.
+            const fresh = await queryClient.fetchQuery({ ...jobQuery(job.id), staleTime: 0 }).catch(() => null);
+            if (fresh && fresh.updated_at !== version) {
+                setVersion(fresh.updated_at);
+                // Une réponse ne passe jamais sous une autre question.
+                setAnswers(fresh.questions.map((question) => answers[job.questions.indexOf(question)] ?? ""));
+            }
         } finally {
             setSending(false);
         }

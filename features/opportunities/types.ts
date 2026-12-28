@@ -58,4 +58,6 @@ export interface ApplyInput {
     portfolioUrl: string;
     answers: string[];
     attachments: File[];
+    /** `updated_at` de l'offre lue. */
+    version: string;
 }

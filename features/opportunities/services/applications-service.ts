@@ -30,6 +30,7 @@ export function applyToJob(jobId: string, input: ApplyInput) {
     }
     body.append("cover_letter", input.coverLetter.trim());
     if (input.portfolioUrl.trim()) body.append("portfolio_url", input.portfolioUrl.trim());
+    body.append("version", input.version);
     input.answers.forEach((answer) => body.append("answers", answer.trim()));
     input.attachments.forEach((file) => body.append("attachments", file));
     return http.post<MyApplication>(`${BASE}/jobs/${jobId}/apply/`, body);

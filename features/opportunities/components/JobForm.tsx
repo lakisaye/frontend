@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, ArrowLeft, ArrowRight, Building2, CheckCircle2, Eye, Plus, Save, Trash2 } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, Building2, CheckCircle2, Eye, Lock, Plus, Save, Trash2 } from "lucide-react";
 
 import { OpportunitiesShell } from "@/components/opportunities/OpportunitiesShell";
 import { OptionSelect } from "@/components/shared/OptionSelect";
@@ -73,8 +73,8 @@ function draftOf(job: Job): Draft {
     };
 }
 
-/** Données envoyées au serveur (`status` : brouillon ou publication). */
-function toInput(draft: Draft, technologies: SelectedTechnology[], status: JobStatus, editing: boolean): Partial<JobInput> {
+/** Données envoyées au serveur (`status` : brouillon ou publication ; absent, il ne change pas). */
+function toInput(draft: Draft, technologies: SelectedTechnology[], status: JobStatus | undefined, editing: boolean): Partial<JobInput> {
     const { lists, skills, salary_min, salary_max, positions_count, organization, ...rest } = draft;
     const number = (value: string) => (value.trim() ? Number(value.replace(/\s/g, "")) : null);
     return {
@@ -118,14 +118,16 @@ function checkStep(step: number, draft: Draft): Record<string, string> {
 
 const input = "mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-600 focus:outline-none aria-invalid:border-red-400";
 
-function Field({ label, error, hint, children, wide = false }: { label: string; error?: string; hint?: string; children: ReactNode; wide?: boolean }) {
+function Field({ label, error, hint, children, wide = false, locked = false }: { label: string; error?: string; hint?: string; children: ReactNode; wide?: boolean; locked?: boolean }) {
     return (
-        <label className={`block text-xs font-semibold text-slate-700 ${wide ? "sm:col-span-2" : ""}`}>
-            {label}
-            {children}
-            {error ? <span className="mt-1 block text-xs font-normal text-red-600">{error}</span>
-                : hint ? <span className="mt-1 block text-[11px] font-normal text-slate-500">{hint}</span> : null}
-        </label>
+        <fieldset disabled={locked} className={`min-w-0 disabled:opacity-60 ${wide ? "sm:col-span-2" : ""}`}>
+            <label className="block text-xs font-semibold text-slate-700">
+                {label}
+                {children}
+                {error ? <span className="mt-1 block text-xs font-normal text-red-600">{error}</span>
+                    : hint ? <span className="mt-1 block text-[11px] font-normal text-slate-500">{hint}</span> : null}
+            </label>
+        </fieldset>
     );
 }
 
@@ -186,6 +188,11 @@ function JobWizard({ job, organizations }: { job?: Job; organizations: { name: s
     const [question, setQuestion] = useState("");
     const [saving, setSaving] = useState<JobStatus | null>(null);
 
+    // Conditions auxquelles des candidats ont déjà répondu (le serveur les refuse aussi).
+    const locked = (field: string) => job?.locked_fields.includes(field) ?? false;
+    // Date de l'offre affichée : une modification croisée est refusée, jamais écrasée.
+    const version = job?.updated_at;
+
     const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }));
     const setList = (key: keyof Draft["lists"], value: string) => setDraft((d) => ({ ...d, lists: { ...d.lists, [key]: value } }));
     const setSkills = (key: keyof Draft["skills"], value: string) => setDraft((d) => ({ ...d, skills: { ...d.skills, [key]: value } }));
@@ -206,8 +213,8 @@ function JobWizard({ job, organizations }: { job?: Job; organizations: { name: s
         setSaving(status);
         setFormError(null);
         try {
-            const data = toInput(draft, technologies, status, editing);
-            const saved = job ? await updateJob(job.id, data) : await createJob(data as JobInput);
+            const data = toInput(draft, technologies, job && job.status !== "draft" ? undefined : status, editing);
+            const saved = job ? await updateJob(job.id, { ...data, version }) : await createJob(data as JobInput);
             queryClient.setQueryData(jobKeys.detail(saved.id), saved);
             void queryClient.invalidateQueries({ queryKey: jobKeys.lists() });
             router.push(`/opportunites/emplois/${saved.id}`);
@@ -279,6 +286,14 @@ function JobWizard({ job, organizations }: { job?: Job; organizations: { name: s
                         </div>
                     )}
 
+                    {job && job.locked_fields.length > 0 && (step === 0 || step === 1 || step === 4) && (
+                        <p className="mb-4 flex items-start gap-2 rounded-xl bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+                            <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                            Des candidats ont répondu à ces conditions : les champs grisés ne changent plus. Pour les changer, clôturez
+                            l’offre et publiez-en une nouvelle.
+                        </p>
+                    )}
+
                     {step === 0 && (
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <h2 className="font-display text-base font-bold text-slate-900 sm:col-span-2">1. Informations générales</h2>
@@ -292,7 +307,7 @@ function JobWizard({ job, organizations }: { job?: Job; organizations: { name: s
                                     ))}
                                 </OptionSelect>
                             </Field>
-                            <Field label="Intitulé du poste *" error={errors.title} wide>
+                            <Field label="Intitulé du poste *" error={errors.title} locked={locked("title")} wide>
                                 <input value={draft.title} onChange={(e) => set("title", e.target.value)} maxLength={120}
                                     placeholder="Ex : Développeuse backend Django" aria-invalid={Boolean(errors.title)} className={input} />
                             </Field>
@@ -305,7 +320,7 @@ function JobWizard({ job, organizations }: { job?: Job; organizations: { name: s
                                     {DOMAINS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
                                 </OptionSelect>
                             </Field>
-                            <Field label="Lieu *" error={errors.location} hint="Ville et pays, ou « Télétravail ».">
+                            <Field label="Lieu *" error={errors.location} locked={locked("location")} hint="Ville et pays, ou « Télétravail ».">
                                 <input value={draft.location} onChange={(e) => set("location", e.target.value)} maxLength={100}
                                     placeholder="Ex : Kinshasa, RDC" aria-invalid={Boolean(errors.location)} className={input} />
                             </Field>
@@ -318,22 +333,22 @@ function JobWizard({ job, organizations }: { job?: Job; organizations: { name: s
                     {step === 1 && (
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <h2 className="font-display text-base font-bold text-slate-900 sm:col-span-2">2. Conditions contractuelles</h2>
-                            <Field label="Type de contrat *" error={errors.contract_type}>
+                            <Field label="Type de contrat *" error={errors.contract_type} locked={locked("contract_type")}>
                                 <OptionSelect value={draft.contract_type} onValueChange={(v) => set("contract_type", v as Draft["contract_type"])} className={`${input} bg-white`}>
                                     {CONTRACT_TYPES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
                                 </OptionSelect>
                             </Field>
-                            <Field label="Mode de travail *" error={errors.work_mode}>
+                            <Field label="Mode de travail *" error={errors.work_mode} locked={locked("work_mode")}>
                                 <OptionSelect value={draft.work_mode} onValueChange={(v) => set("work_mode", v as Draft["work_mode"])} className={`${input} bg-white`}>
                                     {WORK_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
                                 </OptionSelect>
                             </Field>
-                            <Field label="Temps de travail" error={errors.working_time}>
+                            <Field label="Temps de travail" error={errors.working_time} locked={locked("working_time")}>
                                 <OptionSelect value={draft.working_time} onValueChange={(v) => set("working_time", v as Draft["working_time"])} className={`${input} bg-white`}>
                                     {WORKING_TIMES.map((w) => <option key={w.value} value={w.value}>{w.label}</option>)}
                                 </OptionSelect>
                             </Field>
-                            <Field label="Durée du contrat" error={errors.contract_duration} hint="Pour un CDD, un stage ou une mission.">
+                            <Field label="Durée du contrat" error={errors.contract_duration} locked={locked("contract_duration")} hint="Pour un CDD, un stage ou une mission.">
                                 <input value={draft.contract_duration} onChange={(e) => set("contract_duration", e.target.value)} maxLength={60} placeholder="Ex : 6 mois" className={input} />
                             </Field>
                             <Field label="Prise de fonction" error={errors.start_date} hint="Vide : dès que possible.">
@@ -344,29 +359,29 @@ function JobWizard({ job, organizations }: { job?: Job; organizations: { name: s
                                     aria-invalid={Boolean(errors.deadline)} className={input} />
                             </Field>
                             <div className="grid grid-cols-2 gap-3 sm:col-span-2 sm:grid-cols-4">
-                                <Field label="Salaire minimum" error={errors.salary_min}>
+                                <Field label="Salaire minimum" error={errors.salary_min} locked={locked("salary_min")}>
                                     <input inputMode="numeric" value={draft.salary_min} onChange={(e) => set("salary_min", e.target.value.replace(/[^\d]/g, ""))} placeholder="Facultatif" className={input} />
                                 </Field>
-                                <Field label="Salaire maximum" error={errors.salary_max}>
+                                <Field label="Salaire maximum" error={errors.salary_max} locked={locked("salary_max")}>
                                     <input inputMode="numeric" value={draft.salary_max} onChange={(e) => set("salary_max", e.target.value.replace(/[^\d]/g, ""))}
                                         placeholder="Facultatif" aria-invalid={Boolean(errors.salary_max)} className={input} />
                                 </Field>
-                                <Field label="Devise" error={errors.currency}>
+                                <Field label="Devise" error={errors.currency} locked={locked("currency")}>
                                     <OptionSelect value={draft.currency} onValueChange={(v) => set("currency", v as Draft["currency"])} className={`${input} bg-white`}>
                                         {CURRENCIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
                                     </OptionSelect>
                                 </Field>
-                                <Field label="Période" error={errors.salary_period}>
+                                <Field label="Période" error={errors.salary_period} locked={locked("salary_period")}>
                                     <OptionSelect value={draft.salary_period} onValueChange={(v) => set("salary_period", v as Draft["salary_period"])} className={`${input} bg-white`}>
                                         {SALARY_PERIODS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
                                     </OptionSelect>
                                 </Field>
                             </div>
                             <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-800 sm:col-span-2">
-                                <Checkbox checked={draft.salary_negotiable} onCheckedChange={(checked) => set("salary_negotiable", checked)} />
+                                <Checkbox disabled={locked("salary_negotiable")} checked={draft.salary_negotiable} onCheckedChange={(checked) => set("salary_negotiable", checked)} />
                                 Rémunération à négocier
                             </label>
-                            <Field label="Avantages" error={errors.benefits} hint="Un avantage par ligne (10 au maximum)." wide>
+                            <Field label="Avantages" error={errors.benefits} locked={locked("benefits")} hint="Un avantage par ligne (10 au maximum)." wide>
                                 <textarea rows={3} value={draft.lists.benefits} onChange={(e) => setList("benefits", e.target.value)}
                                     placeholder={"Assurance santé\nFormation continue"} className={input} />
                             </Field>
@@ -434,16 +449,16 @@ function JobWizard({ job, organizations }: { job?: Job; organizations: { name: s
                     {step === 4 && (
                         <div className="space-y-4">
                             <h2 className="font-display text-base font-bold text-slate-900">5. Candidature</h2>
-                            <p className="text-xs text-slate-600">Ce que les candidats devront fournir (les candidatures en ligne arrivent avec la prochaine version).</p>
+                            <p className="text-xs text-slate-600">Ce que les candidats devront fournir.</p>
                             <div className="flex flex-wrap gap-4">
                                 {([["require_cv", "CV"], ["require_cover_letter", "Lettre de motivation"], ["require_portfolio", "Portfolio"]] as const).map(([key, text]) => (
                                     <label key={key} className="inline-flex items-center gap-2 text-xs font-medium text-slate-800">
-                                        <Checkbox checked={Boolean(draft[key])} onCheckedChange={(checked) => set(key, checked)} />
+                                        <Checkbox disabled={locked(key)} checked={Boolean(draft[key])} onCheckedChange={(checked) => set(key, checked)} />
                                         {text}
                                     </label>
                                 ))}
                             </div>
-                            <Field label="Autres documents" error={errors.other_documents} hint="Un par ligne (5 au maximum).">
+                            <Field label="Autres documents" error={errors.other_documents} locked={locked("other_documents")} hint="Un par ligne (5 au maximum).">
                                 <textarea rows={2} value={draft.lists.other_documents} onChange={(e) => setList("other_documents", e.target.value)} className={input} />
                             </Field>
                             <div>
@@ -453,12 +468,14 @@ function JobWizard({ job, organizations }: { job?: Job; organizations: { name: s
                                     {(draft.questions ?? []).map((q, i) => (
                                         <li key={`${q}-${i}`} className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-800">
                                             <span>{i + 1}. {q}</span>
-                                            <button type="button" aria-label={`Supprimer la question ${i + 1}`} onClick={() => set("questions", (draft.questions ?? []).filter((_, j) => j !== i))}
-                                                className="text-slate-400 hover:text-red-600"><Trash2 className="size-3.5" /></button>
+                                            {!locked("questions") && (
+                                                <button type="button" aria-label={`Supprimer la question ${i + 1}`} onClick={() => set("questions", (draft.questions ?? []).filter((_, j) => j !== i))}
+                                                    className="text-slate-400 hover:text-red-600"><Trash2 className="size-3.5" /></button>
+                                            )}
                                         </li>
                                     ))}
                                 </ul>
-                                {(draft.questions ?? []).length < LIST_LIMITS.questions && (
+                                {!locked("questions") && (draft.questions ?? []).length < LIST_LIMITS.questions && (
                                     <div className="mt-2 flex gap-2">
                                         <input value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={300}
                                             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); (e.currentTarget.nextElementSibling as HTMLButtonElement | null)?.click(); } }}
