@@ -9023,12 +9023,12 @@ export interface components {
         Post: {
             /** Format: uuid */
             readonly id: string;
+            /** @description Membre qui publie. Au nom d'une organisation : elle (`username` vide), jamais le membre. */
             readonly author: components["schemas"]["Author"];
             /** Type */
             kind?: components["schemas"]["PostKindEnum"];
             readonly kind_label: string;
-            /** Texte */
-            content: string;
+            readonly content: string;
             /** Contenu riche */
             content_json?: unknown;
             /** Fichier */
@@ -9059,6 +9059,10 @@ export interface components {
             readonly is_author: boolean;
             readonly project: components["schemas"]["PostProject"] | null;
             readonly api: components["schemas"]["PostApi"] | null;
+            readonly organization: components["schemas"]["PostOrganization"] | null;
+            readonly question: components["schemas"]["PostQuestion"] | null;
+            readonly job: components["schemas"]["PostJob"] | null;
+            readonly mission: components["schemas"]["PostMission"] | null;
             /** Format: date-time */
             readonly created_at: string;
             /**
@@ -9110,15 +9114,101 @@ export interface components {
             /** Texte alternatif */
             alt?: string;
         };
+        PostJob: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Intitulé */
+            title: string;
+            /** Résumé */
+            summary: string;
+            contract_label: string;
+            /** Lieu */
+            location: string;
+            work_mode_label: string;
+            /**
+             * Salaire minimum
+             * Format: int64
+             */
+            salary_min?: number | null;
+            /**
+             * Salaire maximum
+             * Format: int64
+             */
+            salary_max?: number | null;
+            /** Devise */
+            currency?: components["schemas"]["CurrencyEnum"];
+            /** Période */
+            salary_period?: components["schemas"]["SalaryPeriodEnum"];
+            /** À négocier */
+            salary_negotiable?: boolean;
+            /**
+             * Date limite
+             * Format: date
+             */
+            deadline?: string | null;
+            technologies: components["schemas"]["TechnologySummary"][];
+        };
         /**
          * @description * `classic` - Publication
          *     * `code` - Extrait de code
          *     * `question` - Question technique
          *     * `project` - Projet
          *     * `api` - API
+         *     * `job` - Offre d'emploi
+         *     * `mission` - Mission
          * @enum {string}
          */
-        PostKindEnum: "classic" | "code" | "question" | "project" | "api";
+        PostKindEnum: "classic" | "code" | "question" | "project" | "api" | "job" | "mission";
+        PostMission: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Titre */
+            title: string;
+            /** Résumé */
+            summary: string;
+            /** Mode de participation */
+            mode?: components["schemas"]["ParticipationModeEnum"];
+            mode_label: string;
+            /** Rémunération */
+            compensation_model?: components["schemas"]["CompensationModelEnum"];
+            compensation_label: string;
+            /**
+             * Montant
+             * Format: int64
+             * @description Prix, budget minimum, tarif unitaire ou total des étapes.
+             */
+            amount?: number | null;
+            /**
+             * Budget maximum
+             * Format: int64
+             */
+            amount_max?: number | null;
+            /** Devise */
+            currency?: components["schemas"]["CurrencyEnum"];
+            /**
+             * Heures ou jours estimés
+             * Format: int64
+             */
+            estimated_units?: number | null;
+            /** Précisions */
+            compensation_terms?: string;
+            /**
+             * Date limite des propositions
+             * Format: date
+             */
+            proposal_deadline?: string | null;
+            /**
+             * Date limite de livraison
+             * Format: date
+             */
+            delivery_deadline?: string | null;
+            technologies: components["schemas"]["TechnologySummary"][];
+        };
+        /** @description Organisation qui publie l'offre ou la mission. */
+        PostOrganization: {
+            slug: string;
+            name: string;
+        };
         /**
          * @description Projet et entrée de journal d'une publication de type « Projet ».
          *     Lus par la relation inverse `post.project_entry` posée par l'app `projects`.
@@ -9136,6 +9226,19 @@ export interface components {
             version_tag: string;
             test_url: string;
             resolved: boolean;
+        };
+        /** @description Question publique présentée dans le fil ; on y répond sur sa page. */
+        PostQuestion: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Titre */
+            title: string;
+            readonly excerpt: string;
+            kind: string;
+            kind_label: string;
+            technologies: components["schemas"]["TechnologySummary"][];
+            answers_count: number;
+            is_resolved: boolean;
         };
         /** @description Texte : `content_json` (éditeur editorcn, le texte en est dérivé) ou `content` en texte brut. */
         PostWriteRequest: {
@@ -16371,8 +16474,10 @@ export interface operations {
                  *     * `question` - Question technique
                  *     * `project` - Projet
                  *     * `api` - API
+                 *     * `job` - Offre d'emploi
+                 *     * `mission` - Mission
                  */
-                kind?: "classic" | "code" | "question" | "project" | "api" | "";
+                kind?: "classic" | "code" | "question" | "project" | "api" | "job" | "mission" | "";
                 saved?: boolean;
                 search?: string;
                 tag?: string;

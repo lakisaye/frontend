@@ -11,6 +11,7 @@ export const PROJECT_ENTRY_STYLES: Record<string, { color: string; Icon: LucideI
     testers_call: { color: "text-orange-600", Icon: Users },
 };
 
+/** « question » : seulement les anciennes questions du fil ; une nouvelle a sa page (décision 43). */
 export const POST_KINDS: { id: PostKind; label: string; badge: string; placeholder: string }[] = [
     {
         id: "classic",
@@ -28,9 +29,12 @@ export const POST_KINDS: { id: PostKind; label: string; badge: string; placehold
         id: "question",
         label: "Question",
         badge: "Question technique",
-        placeholder: "Posez une question technique précise (stack, sécurité, schéma OpenAPI, déploiement)…",
+        placeholder: "",
     },
 ];
+
+/** Types écrits directement dans le fil. */
+export const COMPOSER_KINDS = POST_KINDS.filter((kind) => kind.id !== "question");
 
 export const CODE_LANGUAGES = [
     "Python", "TypeScript", "JavaScript", "Go", "Rust", "Java", "Kotlin", "PHP", "C#", "SQL", "Bash", "Autre",

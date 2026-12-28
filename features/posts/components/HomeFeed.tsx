@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 
@@ -9,6 +9,7 @@ import { profileQuery } from "@/features/profiles";
 import { SuggestionsCard } from "@/features/social";
 
 import { useFeed } from "../hooks/use-feed";
+import { postKeys } from "../queries";
 import { DiscoverCard } from "./DiscoverCard";
 import { MyProfileCard } from "./HomeSidebars";
 import { PostCard } from "./PostCard";
@@ -24,6 +25,7 @@ import { useTwoWaySticky } from "@/lib/hooks/use-two-way-sticky";
  */
 export function HomeFeed({ composerExtraKinds }: { composerExtraKinds?: ComposerExtraKind[] } = {}) {
     const router = useRouter();
+    const queryClient = useQueryClient();
     const params = useSearchParams();
     // Colonne de gauche plus haute que l'écran : collée par le bas en descendant, par le haut en remontant.
     const sidebarRef = useTwoWaySticky<HTMLDivElement>();
@@ -58,7 +60,7 @@ export function HomeFeed({ composerExtraKinds }: { composerExtraKinds?: Composer
                 <div className="relative max-w-xl">
                     <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
                     <input type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)}
-                        placeholder="Rechercher dans les publications, le code ou un #hashtag…" aria-label="Rechercher dans les publications"
+                        placeholder="Rechercher une publication, une question, une offre ou un #hashtag…" aria-label="Rechercher dans les publications"
                         className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pr-8 pl-9 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none" />
                 </div>
             </div>
@@ -74,8 +76,9 @@ export function HomeFeed({ composerExtraKinds }: { composerExtraKinds?: Composer
                 <div className="space-y-5 lg:col-span-6">
                     <PostComposer me={{ name: profile?.user.display_name ?? "", avatar: profile?.avatar }} extraKinds={composerExtraKinds}
                         onPublished={(post) => {
-                            if (!filtered) feed.prepend(post);
-                            else resetSearch();
+                            if (!post) void queryClient.invalidateQueries({ queryKey: postKeys.feeds() });
+                            else if (!filtered) feed.prepend(post);
+                            if (filtered) resetSearch();
                         }} />
 
                     {feed.error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{feed.error}</p>}

@@ -21,7 +21,8 @@ export function QuestionComposer({ collective, question, initialBody = "", publi
     /** Remplace l'envoi habituel ; `onDone` n'est alors pas appelé. */
     publish?: (data: QuestionInput) => Promise<void>;
     onDone?: (question: Question) => void;
-    onCancel: () => void;
+    /** Absent : rien à fermer (zone de rédaction de l'accueil). */
+    onCancel?: () => void;
 }) {
     const [kind, setKind] = useState<QuestionKind>(question?.kind ?? "question");
     const [title, setTitle] = useState(question?.title ?? "");
@@ -105,7 +106,7 @@ export function QuestionComposer({ collective, question, initialBody = "", publi
             </div>
             {errors.detail && <p role="alert" className="text-sm text-red-600">{errors.detail}</p>}
             <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
-                <button type="button" onClick={onCancel} className="rounded-lg px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100">Annuler</button>
+                {onCancel && <button type="button" onClick={onCancel} className="rounded-lg px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100">Annuler</button>}
                 <button type="submit" disabled={pending} className="rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-50">
                     {pending ? "Publication…" : question ? "Enregistrer" : "Publier la question"}
                 </button>

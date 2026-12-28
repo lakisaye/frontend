@@ -8,7 +8,7 @@ import { OptionSelect } from "@/components/shared/OptionSelect";
 import { ProfileAvatar } from "@/features/profiles";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
-import { CODE_LANGUAGES, MAX_IMAGE_BYTES, MAX_IMAGES, POST_KINDS } from "../constants";
+import { CODE_LANGUAGES, MAX_IMAGE_BYTES, MAX_IMAGES, COMPOSER_KINDS } from "../constants";
 import { createPost } from "../services/posts-service";
 import type { Post, PostKind } from "../types";
 import { HashtagPicker } from "./HashtagPicker";
@@ -20,17 +20,17 @@ const ACCEPT = ["image/jpeg", "image/png", "image/webp"];
 
 interface Draft { file: File; preview: string }
 
-/** Type de publication fourni par un autre module (ex. « Projet ») avec son propre formulaire. */
+/** Type fourni par un autre module (« Question », « Projet ») avec son propre formulaire ; sans `post`, le fil se relit. */
 export interface ComposerExtraKind {
     id: string;
     label: string;
-    render: (onPublished: (post: Post) => void) => ReactNode;
+    render: (onPublished: (post?: Post) => void) => ReactNode;
 }
 
-/** Zone de rédaction (publication libre, extrait de code, question), avec images. */
+/** Zone de rédaction (publication libre, extrait de code, types fournis), avec images. */
 export function PostComposer({ me, onPublished, extraKinds = [] }: {
     me: { name: string; avatar?: string | null };
-    onPublished: (post: Post) => void;
+    onPublished: (post?: Post) => void;
     extraKinds?: ComposerExtraKind[];
 }) {
     const [kind, setKind] = useState<PostKind>("classic");
@@ -52,7 +52,7 @@ export function PostComposer({ me, onPublished, extraKinds = [] }: {
     const [error, setError] = useState<string | null>(null);
     const [published, setPublished] = useState(false);
     const fileRef = useRef<HTMLInputElement>(null);
-    const config = POST_KINDS.find((k) => k.id === kind) ?? POST_KINDS[0];
+    const config = COMPOSER_KINDS.find((k) => k.id === kind) ?? COMPOSER_KINDS[0];
 
     // Aperçus locaux (blob:) : libérés au retrait d'une image, après publication et en quittant la page.
     const imagesRef = useRef<Draft[]>([]);
@@ -119,7 +119,7 @@ export function PostComposer({ me, onPublished, extraKinds = [] }: {
                     setKind(v as PostKind);
                 }}>
                 <TabsList variant="soft" aria-label="Type de publication" className="overflow-x-auto border-b border-slate-100 pb-3 text-xs">
-                    {POST_KINDS.map((item) => (
+                    {COMPOSER_KINDS.map((item) => (
                         <TabsTrigger key={item.id} value={item.id} className="rounded-md">{item.label}</TabsTrigger>
                     ))}
                     {extraKinds.map((item) => (
