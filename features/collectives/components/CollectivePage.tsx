@@ -23,6 +23,7 @@ import { AboutTab } from "./AboutTab";
 import { DiscussionsTab, LockedContent } from "./DiscussionsTab";
 import { MembersTab } from "./MembersTab";
 import { ResourcesTab } from "./ResourcesTab";
+import { TransferBanner } from "./TransferBanner";
 import { CollectiveBadge, FacePile, JoinButton } from "./shared";
 
 type Tab = "discussions" | "qa" | "resources" | "members" | "about";
@@ -77,6 +78,7 @@ export function CollectivePage({ slug }: { slug: string }) {
                 <span className="text-xs text-slate-500">{CATEGORIES[collective.category ?? "other"]}</span>
             </div> */}
 
+            <TransferBanner collective={collective} onChanged={refresh} />
             {collective.is_archived && (
                 <p className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm text-slate-700">
                     <Archive className="size-4" aria-hidden="true" /> Ce collectif est archivé : il reste consultable mais n&apos;accepte plus de nouvelles contributions.
@@ -153,7 +155,7 @@ export function CollectivePage({ slug }: { slug: string }) {
                     ) : tab === "members" ? (
                         <MembersTab collective={collective} onChange={refresh} />
                     ) : (
-                        <AboutTab collective={collective} onChange={setCollective} />
+                        <AboutTab collective={collective} onChange={(next) => { setCollective(next); refresh(); }} />
                     )}
                 </div>
 

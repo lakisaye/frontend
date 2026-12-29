@@ -16,6 +16,7 @@ import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
 
 import { CATEGORIES, COVER_TONES, JOIN_MODES } from "../constants";
+import { changesOf } from "../history";
 import type { Collective, CollectiveCategory, CollectiveInput, CoverTone, JoinMode } from "../types";
 
 const DESCRIPTION_MAX = 3000;
@@ -99,13 +100,14 @@ export function CollectiveForm({ collective, onSubmit, onCancel, submitLabel }: 
         };
         if (tooLong.description || tooLong.rules) return setRichErrors(tooLong);
         try {
-            await onSubmit({
+            const data = {
                 ...values,
                 // Champ non touché : rien n'est envoyé, le contenu enregistré reste.
                 ...(description.json ? { description_json: description.json } : {}),
                 ...(rules.json ? { rules_json: rules.json } : {}),
                 technologies: technologies.map((t) => t.id),
-            } as CollectiveInput);
+            } as CollectiveInput;
+            await onSubmit((collective ? changesOf(collective, data) : data) as CollectiveInput);
         } catch (err) {
             const fields = getFieldErrors(err);
             setRichErrors({ description: fields.description_json, rules: fields.rules_json });
@@ -178,16 +180,27 @@ export function CollectiveForm({ collective, onSubmit, onCancel, submitLabel }: 
                         {(Object.entries(JOIN_MODES) as [JoinMode, (typeof JOIN_MODES)[JoinMode]][]).map(([value, mode]) => {
                             const Icon = JOIN_ICONS[value];
                             const selected = joinMode === value;
+                            const barred = value === "open" && collective !== undefined && !collective.can_open;
                             return (
-                                <label key={value} className={cn("cursor-pointer rounded-xl border p-3 text-xs transition-colors",
+                                <label key={value} className={cn("rounded-xl border p-3 text-xs transition-colors",
+                                    barred ? "cursor-not-allowed opacity-50" : "cursor-pointer",
                                     selected ? "border-blue-600 bg-blue-50/60 ring-1 ring-blue-600" : "border-slate-200 hover:border-slate-300")}>
-                                    <input type="radio" value={value} className="sr-only" {...register("join_mode")} />
+                                    <input type="radio" value={value} className="sr-only" disabled={barred} {...register("join_mode")} />
                                     <span className="flex items-center gap-1.5 font-semibold text-slate-900"><Icon className="size-3.5" aria-hidden="true" />{mode.label}</span>
                                     <span className="mt-1 block leading-snug text-slate-500">{mode.description}</span>
                                 </label>
                             );
                         })}
                     </div>
+                    {errors.join_mode && <FieldError>{errors.join_mode.message}</FieldError>}
+                    {collective && !collective.can_open && (
+                        <FieldDescription>
+                            D&apos;autres membres ont écrit ici en sachant que seuls les membres les liraient : ce collectif ne peut plus devenir ouvert.
+                        </FieldDescription>
+                    )}
+                    {collective?.join_mode === "invite" && joinMode !== "invite" && (
+                        <FieldDescription>Le collectif et la liste de ses membres deviendront visibles de tous.</FieldDescription>
+                    )}
                 </FieldSet>
 
                 <FieldSeparator />

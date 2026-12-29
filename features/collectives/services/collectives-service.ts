@@ -5,6 +5,7 @@ import type {
     Collective,
     CollectiveComment,
     CollectiveContributor,
+    CollectiveEvent,
     CollectiveInput,
     CollectiveMember,
     CollectivePost,
@@ -51,6 +52,30 @@ export function updateCollective(slug: string, data: Partial<CollectiveInput>) {
 
 export function deleteCollective(slug: string) {
     return api.delete(`${one(slug)}/`);
+}
+
+/** Lecture seule, sans rien effacer ; réversible. */
+export function setCollectiveArchived(slug: string, on: boolean) {
+    const path = `${one(slug)}/archive/`;
+    return on ? api.post<Collective>(path) : api.delete<Collective>(path);
+}
+
+/** Proposer le collectif à un membre : rien ne change avant sa réponse. */
+export function offerTransfer(slug: string, memberId: string) {
+    return api.post<Collective>(`${one(slug)}/transfer/`, { member_id: memberId });
+}
+
+/** Retirer sa proposition, ou la refuser. */
+export function endTransfer(slug: string) {
+    return api.delete<Collective>(`${one(slug)}/transfer/`);
+}
+
+export function acceptTransfer(slug: string) {
+    return api.post<Collective>(`${one(slug)}/transfer/accept/`);
+}
+
+export function listCollectiveHistory(slug: string, page: number, signal?: AbortSignal) {
+    return api.get<Paginated<CollectiveEvent>>(withQuery(`${one(slug)}/history/`, { page }), { signal });
 }
 
 export function joinCollective(slug: string, message = "") {

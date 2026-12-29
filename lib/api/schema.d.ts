@@ -701,6 +701,24 @@ export interface paths {
         patch: operations["collectives_partial_update"];
         trace?: never;
     };
+    "/api/v1/collectives/{slug}/archive/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Archiver (POST) ou rouvrir (DELETE) : créateur seulement, rien n'est effacé. */
+        post: operations["collectives_archive_create"];
+        /** @description Archiver (POST) ou rouvrir (DELETE) : créateur seulement, rien n'est effacé. */
+        delete: operations["collectives_archive_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/collectives/{slug}/comments/{comment_id}/": {
         parameters: {
             query?: never;
@@ -744,6 +762,23 @@ export interface paths {
         };
         /** @description Charge le collectif visible et ma participation (pour les droits affichés). */
         get: operations["collectives_contributors_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collectives/{slug}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Historique du collectif, du plus récent au plus ancien (administrateurs seulement). */
+        get: operations["collectives_history_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -958,6 +993,40 @@ export interface paths {
         post?: never;
         /** @description Charge le collectif visible et ma participation (pour les droits affichés). */
         delete: operations["collectives_resources_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collectives/{slug}/transfer/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Proposer le collectif à un membre (POST) ; retirer ou refuser la proposition (DELETE). */
+        post: operations["collectives_transfer_create"];
+        /** @description Proposer le collectif à un membre (POST) ; retirer ou refuser la proposition (DELETE). */
+        delete: operations["collectives_transfer_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collectives/{slug}/transfer/accept/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["collectives_transfer_accept_create"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -5431,6 +5500,12 @@ export interface components {
             readonly created_by: components["schemas"]["CollectiveUser"] | null;
             /** Format: date-time */
             readonly created_at: string;
+            /** @description Membre à qui le collectif est proposé (vu de ses administrateurs et de cette personne). */
+            readonly transfer_to: components["schemas"]["CollectiveUser"] | null;
+            /** @description Créateur, tant que personne d'autre n'y a rien écrit. */
+            readonly can_delete: boolean;
+            /** @description Administrateurs : le collectif est ouvert, ou peut le devenir (personne d'autre n'y a écrit). */
+            readonly can_open: boolean;
         };
         /**
          * @description * `languages` - Langages
@@ -5500,6 +5575,47 @@ export interface components {
             readonly joined_at: string;
             readonly activity: number;
         };
+        CollectiveEvent: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Type */
+            kind: components["schemas"]["CollectiveEventKindEnum"];
+            readonly kind_label: string;
+            /** @description Vide si le compte n'existe plus. */
+            readonly actor_name: string;
+            /** @description Membre concerné ; vide si le compte n'existe plus. */
+            readonly member_name: string;
+            /** @description Champs modifiés, en toutes lettres. */
+            readonly changes: string[];
+            /**
+             * Avant
+             * @description Ancien nom, rôle ou mode d'adhésion.
+             */
+            before?: string;
+            /**
+             * Après
+             * @description Nouveau nom, rôle ou mode d'adhésion.
+             */
+            after?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `updated` - Fiche modifiée
+         *     * `access` - Adhésion modifiée
+         *     * `joined` - Arrivée
+         *     * `removed` - Membre retiré
+         *     * `left` - Départ
+         *     * `role` - Rôle modifié
+         *     * `offered` - Transmission proposée
+         *     * `withdrawn` - Transmission annulée
+         *     * `declined` - Transmission refusée
+         *     * `transferred` - Collectif transmis
+         *     * `archived` - Collectif archivé
+         *     * `reopened` - Collectif rouvert
+         * @enum {string}
+         */
+        CollectiveEventKindEnum: "updated" | "access" | "joined" | "removed" | "left" | "role" | "offered" | "withdrawn" | "declined" | "transferred" | "archived" | "reopened";
         CollectiveInviteRequest: {
             username: string;
             /** @default  */
@@ -5663,6 +5779,13 @@ export interface components {
             readonly faces: components["schemas"]["CollectiveUser"][];
             readonly viewer: components["schemas"]["CollectiveViewer"];
         };
+        CollectiveTransferRequest: {
+            /**
+             * Format: uuid
+             * @description Place de la personne parmi les membres.
+             */
+            member_id: string;
+        };
         /** @description Membre affiché (photo et titre lus sur son profil). */
         CollectiveUser: {
             /** Format: uuid */
@@ -5702,11 +5825,6 @@ export interface components {
             /** Couleur */
             cover_tone?: components["schemas"]["BannerToneEnum"];
             rules_json?: unknown;
-            /**
-             * Archivé
-             * @description Lecture seule : plus de publication.
-             */
-            is_archived?: boolean;
         };
         /** @description Commentaire racine et ses réponses (un seul niveau). */
         Comment: {
@@ -7783,6 +7901,7 @@ export interface components {
          *     * `collective_invitation` - Invitation à un collectif
          *     * `collective_request` - Demande d'adhésion à un collectif
          *     * `collective_accepted` - Adhésion à un collectif acceptée
+         *     * `collective_transfer` - Transmission d'un collectif
          *     * `collective_like` - J'aime sur une discussion
          *     * `collective_comment` - Commentaire d'une discussion
          *     * `org_invitation` - Invitation à une organisation
@@ -7826,7 +7945,7 @@ export interface components {
          *     * `collective_announcement` - Annonce d'un collectif
          * @enum {string}
          */
-        NotificationKindEnum: "follow" | "post_like" | "post_comment" | "mention" | "comment_reply" | "comment_reaction" | "collective_invitation" | "collective_request" | "collective_accepted" | "collective_like" | "collective_comment" | "org_invitation" | "org_request" | "org_accepted" | "qa_answer" | "qa_accepted" | "qa_collaborator_invite" | "qa_collaborator_joined" | "qa_ecosystem" | "project_invitation" | "project_joined" | "project_transfer" | "project_entry" | "project_star" | "project_tester" | "api_review" | "api_discussion" | "api_reply" | "api_version" | "api_published" | "job_application" | "job_stage" | "job_interview" | "mission_proposal" | "mission_decision" | "mission_delivery" | "mission_review" | "mission_question" | "mission_answer" | "mission_team_invitation" | "mission_team" | "mission_submission" | "mission_results" | "mission_deadline" | "job_published" | "report_decision" | "moderation_decision" | "moderation_appeal" | "group_added" | "collective_announcement";
+        NotificationKindEnum: "follow" | "post_like" | "post_comment" | "mention" | "comment_reply" | "comment_reaction" | "collective_invitation" | "collective_request" | "collective_accepted" | "collective_transfer" | "collective_like" | "collective_comment" | "org_invitation" | "org_request" | "org_accepted" | "qa_answer" | "qa_accepted" | "qa_collaborator_invite" | "qa_collaborator_joined" | "qa_ecosystem" | "project_invitation" | "project_joined" | "project_transfer" | "project_entry" | "project_star" | "project_tester" | "api_review" | "api_discussion" | "api_reply" | "api_version" | "api_published" | "job_application" | "job_stage" | "job_interview" | "mission_proposal" | "mission_decision" | "mission_delivery" | "mission_review" | "mission_question" | "mission_answer" | "mission_team_invitation" | "mission_team" | "mission_submission" | "mission_results" | "mission_deadline" | "job_published" | "report_decision" | "moderation_decision" | "moderation_appeal" | "group_added" | "collective_announcement";
         NotificationReadAllRequest: {
             category?: (components["schemas"]["NotificationCategoryEnum"] | components["schemas"]["NullEnum"]) | null;
         };
@@ -8095,6 +8214,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Case"][];
+        };
+        PaginatedCollectiveEventList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["CollectiveEvent"][];
         };
         PaginatedCollectiveMemberList: {
             /** @example 123 */
@@ -8678,11 +8812,6 @@ export interface components {
             /** Couleur */
             cover_tone?: components["schemas"]["BannerToneEnum"];
             rules_json?: unknown;
-            /**
-             * Archivé
-             * @description Lecture seule : plus de publication.
-             */
-            is_archived?: boolean;
         };
         /**
          * @description Contenu d'un commentaire : `content_json` (Tiptap, envoyé par Comment Box) ou, à défaut,
@@ -12221,6 +12350,47 @@ export interface operations {
             };
         };
     };
+    collectives_archive_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Collective"];
+                };
+            };
+        };
+    };
+    collectives_archive_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     collectives_comments_destroy: {
         parameters: {
             query?: never;
@@ -12287,6 +12457,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CollectiveContributor"][];
+                };
+            };
+        };
+    };
+    collectives_history_list: {
+        parameters: {
+            query?: {
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCollectiveEventList"];
                 };
             };
         };
@@ -12810,6 +13006,74 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    collectives_transfer_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectiveTransferRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CollectiveTransferRequest"];
+                "multipart/form-data": components["schemas"]["CollectiveTransferRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Collective"];
+                };
+            };
+        };
+    };
+    collectives_transfer_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    collectives_transfer_accept_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Collective"];
+                };
             };
         };
     };

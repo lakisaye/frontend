@@ -36,6 +36,7 @@ export const KIND_META: Record<NotificationKind, { Icon: LucideIcon; color: stri
     collective_invitation: { Icon: Users, color: "bg-amber-500" },
     collective_request: { Icon: Users, color: "bg-amber-500" },
     collective_accepted: { Icon: UserCheck, color: "bg-emerald-500" },
+    collective_transfer: { Icon: Handshake, color: "bg-amber-500" },
     collective_like: { Icon: Heart, color: "bg-rose-500" },
     collective_comment: { Icon: MessageCircle, color: "bg-blue-600" },
     org_invitation: { Icon: Building2, color: "bg-amber-500" },

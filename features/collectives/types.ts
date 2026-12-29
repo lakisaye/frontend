@@ -9,6 +9,7 @@ export type CollectiveRole = Schemas["CollectiveRoleEnum"];
 export type CollectiveUser = Schemas["CollectiveUser"];
 export type CollectiveMember = Schemas["CollectiveMember"];
 export type CollectiveContributor = Schemas["CollectiveContributor"];
+export type CollectiveEvent = Schemas["CollectiveEvent"];
 export type CollectiveRequest = Schemas["CollectiveRequest"];
 export type CollectivePost = Schemas["CollectivePost"];
 export type CollectivePostInput = Schemas["CollectivePostWriteRequest"];

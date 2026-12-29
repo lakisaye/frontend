@@ -1,42 +1,32 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { Archive, ArchiveRestore, Pencil, Trash2 } from "lucide-react";
+import { Pencil } from "lucide-react";
 
-import { ConfirmButton } from "@/components/forms/ConfirmButton";
-import { getErrorMessage } from "@/lib/api/errors";
 import { PostBody } from "@/features/posts/components/PostBody";
 
 import { canAdmin, CATEGORIES, JOIN_MODES } from "../constants";
-import { deleteCollective, updateCollective } from "../services/collectives-service";
+import { updateCollective } from "../services/collectives-service";
 import type { Collective } from "../types";
 import dynamic from "next/dynamic";
 
 // Chargés à la demande : ni le code ni ses bibliothèques ne pèsent sur l'affichage de la page.
 const CollectiveDrawer = dynamic(() => import("./CollectiveForm").then((m) => m.CollectiveDrawer), { ssr: false });
+const CollectiveHistory = dynamic(() => import("./CollectiveHistory").then((m) => m.CollectiveHistory), { ssr: false });
+const CollectiveDangerZone = dynamic(() => import("./CollectiveDangerZone").then((m) => m.CollectiveDangerZone), { ssr: false });
 
 /** Onglet « Présentation & administration ». */
 export function AboutTab({ collective, onChange }: { collective: Collective; onChange: (c: Collective) => void }) {
-    const router = useRouter();
     const role = collective.viewer.role ?? null;
     const [editing, setEditing] = useState(false);
-    const [pending, setPending] = useState(false);
-    const [error, setError] = useState<string | null>(null);
     const mode = JOIN_MODES[collective.join_mode ?? "open"];
-
-    const act = async (fn: () => Promise<void>) => {
-        setPending(true);
-        setError(null);
-        try { await fn(); } catch (err) { setError(getErrorMessage(err)); } finally { setPending(false); }
-    };
 
     return (
         <div className="space-y-5">
             <section className="surface p-5">
                 <div className="flex items-start justify-between gap-3">
                     <h3 className="font-display text-sm font-semibold text-slate-900">Présentation</h3>
-                    {canAdmin(role) && (
+                    {canAdmin(role) && !collective.is_archived && (
                         <button type="button" onClick={() => setEditing(true)}
                             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
                             <Pencil className="size-3.5" aria-hidden="true" /> Modifier le collectif
@@ -63,28 +53,8 @@ export function AboutTab({ collective, onChange }: { collective: Collective; onC
                 )}
             </section>
 
-            {role === "creator" && (
-                <section aria-label="Zone du créateur" className="rounded-xl border border-red-200 bg-white shadow-card p-5">
-                    <h3 className="font-display text-sm font-semibold text-slate-900">Zone du créateur</h3>
-                    <p className="mt-1 text-xs text-slate-500">
-                        Archiver met le collectif en lecture seule (plus de discussion ni d&apos;adhésion). La suppression efface tout le contenu.
-                    </p>
-                    {error && <p role="alert" className="mt-2 text-xs text-red-600">{error}</p>}
-                    <div className="mt-4 flex flex-wrap gap-2">
-                        <button type="button" disabled={pending}
-                            onClick={() => void act(async () => onChange(await updateCollective(collective.slug, { is_archived: !collective.is_archived })))}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
-                            {collective.is_archived ? <ArchiveRestore className="size-3.5" /> : <Archive className="size-3.5" />}
-                            {collective.is_archived ? "Réactiver le collectif" : "Archiver le collectif"}
-                        </button>
-                        <ConfirmButton pending={pending} confirmLabel="Confirmer : supprimer définitivement"
-                            onConfirm={() => void act(async () => { await deleteCollective(collective.slug); router.replace("/community"); })}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50">
-                            <Trash2 className="size-3.5" /> Supprimer le collectif
-                        </ConfirmButton>
-                    </div>
-                </section>
-            )}
+            {canAdmin(role) && <CollectiveHistory slug={collective.slug} />}
+            {role === "creator" && <CollectiveDangerZone collective={collective} onChange={onChange} />}
 
             <CollectiveDrawer open={editing} collective={collective} onClose={() => setEditing(false)}
                 onSubmit={async (data) => { onChange(await updateCollective(collective.slug, data)); setEditing(false); }} />

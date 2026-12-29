@@ -14,7 +14,7 @@ import { flattenPages } from "@/lib/api/query-pages";
 
 import { canAdmin, ROLE_RANK, ROLES } from "../constants";
 import {
-    answerRequest, inviteMember, removeMember, setMemberRole,
+    answerRequest, inviteMember, offerTransfer, removeMember, setMemberRole,
 } from "../services/collectives-service";
 import { collectiveMembersQuery, collectiveRequestsQuery } from "../queries";
 import type { Collective, CollectiveMember, CollectiveRole } from "../types";
@@ -23,7 +23,7 @@ import type { Collective, CollectiveMember, CollectiveRole } from "../types";
 export function MembersTab({ collective, onChange }: { collective: Collective; onChange: () => void }) {
     const { user } = useSession();
     const myRole = collective.viewer.role ?? null;
-    const admin = canAdmin(myRole);
+    const admin = canAdmin(myRole) && !collective.is_archived;
     const queryClient = useQueryClient();
     const options = collectiveMembersQuery(collective.slug);
     const list = useInfiniteQuery(options);
@@ -38,10 +38,10 @@ export function MembersTab({ collective, onChange }: { collective: Collective; o
         try { await fn(); refresh(); } catch (err) { setError(getErrorMessage(err)); }
     };
 
-    // Rôles que je peux attribuer : le créateur tout (dont transmission), un admin modérateur / membre.
+    // Rôles que je peux attribuer : le créateur tout (il propose sa place), un admin modérateur / membre.
     const assignable = (target: CollectiveMember): CollectiveRole[] => {
         if (!admin || target.role === "creator" || target.user.username === user?.username) return [];
-        if (myRole === "creator") return ["admin", "moderator", "member", "creator"];
+        if (myRole === "creator") return ["admin", "moderator", "member", ...(collective.transfer_to ? [] : ["creator" as const])];
         return target.role === "admin" ? [] : ["moderator", "member"];
     };
     const removable = (target: CollectiveMember) =>
@@ -49,7 +49,7 @@ export function MembersTab({ collective, onChange }: { collective: Collective; o
 
     return (
         <div className="space-y-5">
-            {admin && !collective.is_archived && <AdminPanel slug={collective.slug} onChange={refresh} />}
+            {admin && <AdminPanel slug={collective.slug} onChange={refresh} />}
             {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
             <section className="surface">
                 <h3 className="border-b border-slate-100 px-5 py-3 font-display text-sm font-semibold text-slate-900">
@@ -71,11 +71,13 @@ export function MembersTab({ collective, onChange }: { collective: Collective; o
                                 <span className="flex items-center gap-2">
                                     {roles.length > 0 ? (
                                         <OptionSelect value={member.role} aria-label={`Rôle de ${member.user.display_name}`}
-                                            onValueChange={(v) => void act(() => setMemberRole(collective.slug, member.id, v as CollectiveRole))}
+                                            onValueChange={(v) => void act(() => v === "creator"
+                                                ? offerTransfer(collective.slug, member.id)
+                                                : setMemberRole(collective.slug, member.id, v as CollectiveRole))}
                                             className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs">
                                             <option value={member.role}>{role.label}</option>
                                             {roles.filter((r) => r !== member.role).map((r) => (
-                                                <option key={r} value={r}>{r === "creator" ? "Transmettre le rôle de créateur" : ROLES[r].label}</option>
+                                                <option key={r} value={r}>{r === "creator" ? "Proposer le collectif…" : ROLES[r].label}</option>
                                             ))}
                                         </OptionSelect>
                                     ) : (

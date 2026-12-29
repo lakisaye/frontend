@@ -3,7 +3,7 @@ import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { nextPageNumber } from "@/lib/api/query-pages";
 
 import {
-    getCollective, listCollectives, listContributors, listMembers, listPendingRequests, listPosts, listResources,
+    getCollective, listCollectiveHistory, listCollectives, listContributors, listMembers, listPendingRequests, listPosts, listResources,
     myCollectivesFeed, myInvitations,
 } from "./services/collectives-service";
 import type { CollectivePostKind, CollectiveScope, ResourceKind } from "./types";
@@ -21,6 +21,7 @@ export const collectiveKeys = {
     scope: (slug: string) => [...collectiveKeys.all, "of", slug] as const,
     posts: (slug: string, kind: string) => [...collectiveKeys.scope(slug), "posts", kind] as const,
     members: (slug: string) => [...collectiveKeys.scope(slug), "members"] as const,
+    history: (slug: string) => [...collectiveKeys.scope(slug), "history"] as const,
     requests: (slug: string) => [...collectiveKeys.scope(slug), "requests"] as const,
     resources: (slug: string, kind: string) => [...collectiveKeys.scope(slug), "resources", kind] as const,
     contributors: (slug: string) => [...collectiveKeys.scope(slug), "contributors"] as const,
@@ -71,6 +72,15 @@ export function collectiveMembersQuery(slug: string) {
     return infiniteQueryOptions({
         queryKey: collectiveKeys.members(slug),
         queryFn: ({ pageParam, signal }) => listMembers(slug, pageParam, signal),
+        initialPageParam: 1,
+        getNextPageParam: nextPageNumber,
+    });
+}
+
+export function collectiveHistoryQuery(slug: string) {
+    return infiniteQueryOptions({
+        queryKey: collectiveKeys.history(slug),
+        queryFn: ({ pageParam, signal }) => listCollectiveHistory(slug, pageParam, signal),
         initialPageParam: 1,
         getNextPageParam: nextPageNumber,
     });
