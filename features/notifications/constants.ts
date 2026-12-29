@@ -48,6 +48,7 @@ export const KIND_META: Record<NotificationKind, { Icon: LucideIcon; color: stri
     qa_ecosystem: { Icon: Bug, color: "bg-orange-500" },
     project_invitation: { Icon: FolderGit2, color: "bg-amber-500" },
     project_joined: { Icon: UserCheck, color: "bg-violet-600" },
+    project_transfer: { Icon: Handshake, color: "bg-amber-500" },
     project_entry: { Icon: Rocket, color: "bg-violet-600" },
     project_star: { Icon: Star, color: "bg-amber-500" },
     project_tester: { Icon: FlaskConical, color: "bg-teal-600" },

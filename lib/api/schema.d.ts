@@ -3735,6 +3735,24 @@ export interface paths {
         patch: operations["projects_partial_update"];
         trace?: never;
     };
+    "/api/v1/projects/{slug}/archive/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Archiver (POST) ou rouvrir (DELETE) : auteur seulement, rien n'est effacé. */
+        post: operations["projects_archive_create"];
+        /** @description Archiver (POST) ou rouvrir (DELETE) : auteur seulement, rien n'est effacé. */
+        delete: operations["projects_archive_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{slug}/follow/": {
         parameters: {
             query?: never;
@@ -3748,6 +3766,23 @@ export interface paths {
         post?: never;
         /** @description PUT = activer, DELETE = retirer (idempotent). */
         delete: operations["projects_follow_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{slug}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Historique du projet, du plus récent au plus ancien (équipe seulement). */
+        get: operations["projects_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3847,6 +3882,41 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["projects_testers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{slug}/transfer/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Proposer le projet à un co-équipier (POST) ; retirer ou refuser la proposition (DELETE). */
+        post: operations["projects_transfer_create"];
+        /** @description Proposer le projet à un co-équipier (POST) ; retirer ou refuser la proposition (DELETE). */
+        delete: operations["projects_transfer_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{slug}/transfer/accept/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Décision sur le projet entier ; répond par sa fiche à jour. */
+        post: operations["projects_transfer_accept_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7725,6 +7795,7 @@ export interface components {
          *     * `qa_ecosystem` - Amélioration ou bug
          *     * `project_invitation` - Invitation à une équipe de projet
          *     * `project_joined` - Nouveau co-équipier
+         *     * `project_transfer` - Transmission d'un projet
          *     * `project_entry` - Nouvelle entrée de journal
          *     * `project_star` - Étoile sur un projet
          *     * `project_tester` - Nouveau testeur
@@ -7755,7 +7826,7 @@ export interface components {
          *     * `collective_announcement` - Annonce d'un collectif
          * @enum {string}
          */
-        NotificationKindEnum: "follow" | "post_like" | "post_comment" | "mention" | "comment_reply" | "comment_reaction" | "collective_invitation" | "collective_request" | "collective_accepted" | "collective_like" | "collective_comment" | "org_invitation" | "org_request" | "org_accepted" | "qa_answer" | "qa_accepted" | "qa_collaborator_invite" | "qa_collaborator_joined" | "qa_ecosystem" | "project_invitation" | "project_joined" | "project_entry" | "project_star" | "project_tester" | "api_review" | "api_discussion" | "api_reply" | "api_version" | "api_published" | "job_application" | "job_stage" | "job_interview" | "mission_proposal" | "mission_decision" | "mission_delivery" | "mission_review" | "mission_question" | "mission_answer" | "mission_team_invitation" | "mission_team" | "mission_submission" | "mission_results" | "mission_deadline" | "job_published" | "report_decision" | "moderation_decision" | "moderation_appeal" | "group_added" | "collective_announcement";
+        NotificationKindEnum: "follow" | "post_like" | "post_comment" | "mention" | "comment_reply" | "comment_reaction" | "collective_invitation" | "collective_request" | "collective_accepted" | "collective_like" | "collective_comment" | "org_invitation" | "org_request" | "org_accepted" | "qa_answer" | "qa_accepted" | "qa_collaborator_invite" | "qa_collaborator_joined" | "qa_ecosystem" | "project_invitation" | "project_joined" | "project_transfer" | "project_entry" | "project_star" | "project_tester" | "api_review" | "api_discussion" | "api_reply" | "api_version" | "api_published" | "job_application" | "job_stage" | "job_interview" | "mission_proposal" | "mission_decision" | "mission_delivery" | "mission_review" | "mission_question" | "mission_answer" | "mission_team_invitation" | "mission_team" | "mission_submission" | "mission_results" | "mission_deadline" | "job_published" | "report_decision" | "moderation_decision" | "moderation_appeal" | "group_added" | "collective_announcement";
         NotificationReadAllRequest: {
             category?: (components["schemas"]["NotificationCategoryEnum"] | components["schemas"]["NullEnum"]) | null;
         };
@@ -8314,6 +8385,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Post"][];
+        };
+        PaginatedProjectEventList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["ProjectEvent"][];
         };
         PaginatedProjectSummaryList: {
             /** @example 123 */
@@ -9459,13 +9545,14 @@ export interface components {
             readonly latest_entry: components["schemas"]["LatestEntry"] | null;
             /** Format: date-time */
             last_activity: string;
+            readonly is_archived: boolean;
             /** Format: date-time */
             readonly created_at: string;
             team: components["schemas"]["ProjectMember"][];
             readonly invited: components["schemas"]["ProjectMember"][];
             readonly my_invitation: components["schemas"]["ProjectMember"] | null;
-            test_links: components["schemas"]["TestLink"][];
-            screenshots: components["schemas"]["Screenshot"][];
+            readonly test_links: components["schemas"]["TestLink"][];
+            readonly screenshots: components["schemas"]["Screenshot"][];
             readonly testers: components["schemas"]["Tester"][];
             readonly is_tester: boolean;
             readonly journal_counts: {
@@ -9473,8 +9560,19 @@ export interface components {
             };
             screenshots_count: number;
             testers_count: number;
+            /** @description Équipe, tant que le projet n'est pas archivé. */
             readonly can_edit: boolean;
             readonly is_owner: boolean;
+            /**
+             * Archivé le
+             * Format: date-time
+             * @description Hors du catalogue ; rien ne change, tout reste lisible.
+             */
+            archived_at?: string | null;
+            /** @description Auteur, tant que personne d'autre n'a participé. */
+            readonly can_delete: boolean;
+            /** @description Co-équipier à qui le projet est proposé (vu de l'équipe). */
+            readonly transfer_to: components["schemas"]["CollectiveUser"] | null;
         };
         ProjectApi: {
             /** Format: uuid */
@@ -9512,6 +9610,49 @@ export interface components {
          * @enum {string}
          */
         ProjectEntryKindEnum: "evolution" | "problem" | "test_link" | "decision" | "testers_call";
+        ProjectEvent: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Type */
+            kind: components["schemas"]["ProjectEventKindEnum"];
+            readonly kind_label: string;
+            /** @description Vide si le compte n'existe plus. */
+            readonly actor_name: string;
+            /** @description Membre concerné ; vide si le compte n'existe plus. */
+            readonly member_name: string;
+            /** @description Champs modifiés, en toutes lettres. */
+            readonly changes: string[];
+            /**
+             * Avant
+             * @description Ancien nom du projet.
+             */
+            before?: string;
+            /**
+             * Après
+             * @description Nouveau nom du projet, ou titre du lien ou de l'aperçu.
+             */
+            after?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `updated` - Fiche modifiée
+         *     * `joined` - Arrivée
+         *     * `removed` - Co-équipier retiré
+         *     * `left` - Départ
+         *     * `link_added` - Lien de test ajouté
+         *     * `link_removed` - Lien de test retiré
+         *     * `shot_added` - Aperçu ajouté
+         *     * `shot_removed` - Aperçu retiré
+         *     * `offered` - Transmission proposée
+         *     * `withdrawn` - Transmission annulée
+         *     * `declined` - Transmission refusée
+         *     * `transferred` - Projet transmis
+         *     * `archived` - Projet archivé
+         *     * `reopened` - Projet rouvert
+         * @enum {string}
+         */
+        ProjectEventKindEnum: "updated" | "joined" | "removed" | "left" | "link_added" | "link_removed" | "shot_added" | "shot_removed" | "offered" | "withdrawn" | "declined" | "transferred" | "archived" | "reopened";
         ProjectMember: {
             /** Format: uuid */
             readonly id: string;
@@ -9580,6 +9721,7 @@ export interface components {
             readonly latest_entry: components["schemas"]["LatestEntry"] | null;
             /** Format: date-time */
             last_activity: string;
+            readonly is_archived: boolean;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -10504,6 +10646,13 @@ export interface components {
             starred?: boolean;
             following?: boolean;
             stars_count?: number;
+        };
+        TransferRequest: {
+            /**
+             * Format: uuid
+             * @description Place du co-équipier dans l'équipe.
+             */
+            member_id: string;
         };
         Unread: {
             conversations: number;
@@ -18158,6 +18307,47 @@ export interface operations {
             };
         };
     };
+    projects_archive_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+        };
+    };
+    projects_archive_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     projects_follow_update: {
         parameters: {
             query?: never;
@@ -18196,6 +18386,32 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    projects_history_list: {
+        parameters: {
+            query?: {
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedProjectEventList"];
+                };
             };
         };
     };
@@ -18400,6 +18616,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Tester"];
+                };
+            };
+        };
+    };
+    projects_transfer_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TransferRequest"];
+                "multipart/form-data": components["schemas"]["TransferRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+        };
+    };
+    projects_transfer_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    projects_transfer_accept_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
                 };
             };
         };

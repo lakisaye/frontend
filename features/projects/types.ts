@@ -3,6 +3,7 @@ import type { Schemas } from "@/lib/api/types";
 export type Project = Schemas["Project"];
 export type ProjectSummary = Schemas["ProjectSummary"];
 export type ProjectMember = Schemas["ProjectMember"];
+export type ProjectEvent = Schemas["ProjectEvent"];
 export type ProjectStatus = Schemas["ProjectStatusEnum"];
 export type ProjectVisibility = Schemas["ProjectVisibilityEnum"];
 export type CoverTone = Schemas["ProjectCoverToneEnum"];

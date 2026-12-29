@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Code2, FolderGit2, Globe, Lock, MonitorPlay } from "lucide-react";
 
-import { ConfirmButton } from "@/components/forms/ConfirmButton";
 import { Drawer } from "@/components/forms/Drawer";
 import { ErrorBanner, FormActions } from "@/components/forms/fields";
 import { OptionSelect } from "@/components/shared/OptionSelect";
@@ -20,7 +19,8 @@ import { SECTORS, type Sector } from "@/lib/sectors";
 import { cn } from "@/lib/utils";
 
 import { COVER_THEMES, MAX_TECHNOLOGIES, PROJECT_STATUSES } from "../constants";
-import { createProject, deleteProject, updateProject } from "../services/projects-service";
+import { changesOf } from "../history";
+import { createProject, updateProject } from "../services/projects-service";
 import type { CoverTone, Project, ProjectStatus, ProjectVisibility } from "../types";
 
 const DESCRIPTION_MAX = 3000;
@@ -29,27 +29,25 @@ const DESCRIPTION_MAX = 3000;
  * Tiroir « Présenter une réalisation technique » (création) ou « Modifier le projet » (équipe),
  * sur le `Sheet` de shadcn (en-tête et pied natifs, côté gauche) et ses champs `Field`.
  */
-export function ProjectDrawer({ open, project, onClose, onDone, onDeleted }: {
+export function ProjectDrawer({ open, project, onClose, onDone }: {
     open: boolean;
     project?: Project;
     onClose: () => void;
     onDone: (project: Project) => void;
-    onDeleted?: () => void;
 }) {
     return (
         <Drawer open={open} onClose={onClose} side="left" size="lg" icon={FolderGit2}
             title={project ? "Modifier le projet" : "Présenter une réalisation technique"}
             description={project ? undefined : "Ajoutez votre projet, puis publiez ses évolutions, ses problèmes rencontrés et ses liens de test."}>
-            {open && <ProjectForm project={project} onCancel={onClose} onDone={onDone} onDeleted={onDeleted} />}
+            {open && <ProjectForm project={project} onCancel={onClose} onDone={onDone} />}
         </Drawer>
     );
 }
 
-export function ProjectForm({ project, onDone, onCancel, onDeleted }: {
+export function ProjectForm({ project, onDone, onCancel }: {
     project?: Project;
     onDone: (project: Project) => void;
     onCancel: () => void;
-    onDeleted?: () => void;
 }) {
     const [name, setName] = useState(project?.name ?? "");
     const [sector, setSector] = useState<Sector | "">(project?.sector ?? "");
@@ -79,23 +77,11 @@ export function ProjectForm({ project, onDone, onCancel, onDeleted }: {
             ...(canChangeVisibility ? { visibility } : {}),
         };
         try {
-            const saved = project ? await updateProject(project.slug, data) : await createProject(data);
+            const saved = project ? await updateProject(project.slug, changesOf(project, data)) : await createProject(data);
             onDone(saved);
         } catch (err) {
             const fields = getFieldErrors(err);
             setErrors(Object.keys(fields).length ? fields : { detail: getErrorMessage(err) });
-            setPending(false);
-        }
-    };
-
-    const remove = async () => {
-        if (!project) return;
-        setPending(true);
-        try {
-            await deleteProject(project.slug);
-            onDeleted?.();
-        } catch (err) {
-            setErrors({ detail: getErrorMessage(err) });
             setPending(false);
         }
     };
@@ -223,13 +209,7 @@ export function ProjectForm({ project, onDone, onCancel, onDeleted }: {
                 </FieldSet>
             </FieldGroup>
 
-            <FormActions pending={pending} onCancel={onCancel} submitLabel={project ? "Enregistrer" : "Publier le projet"}
-                extra={project?.is_owner && (
-                    <ConfirmButton onConfirm={() => void remove()} pending={pending} confirmLabel="Confirmer la suppression"
-                        className="rounded-lg px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50">
-                        Supprimer le projet
-                    </ConfirmButton>
-                )} />
+            <FormActions pending={pending} onCancel={onCancel} submitLabel={project ? "Enregistrer" : "Publier le projet"} />
         </form>
     );
 }

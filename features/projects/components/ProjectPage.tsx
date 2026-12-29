@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Code2, ExternalLink, FlaskConical, FolderGit2, Image as ImageIcon, Layers, Lock, Pencil, Users } from "lucide-react";
+import { Archive, Code2, ExternalLink, FlaskConical, FolderGit2, Image as ImageIcon, Layers, Lock, Pencil, Users } from "lucide-react";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { OptionSelect } from "@/components/shared/OptionSelect";
@@ -20,16 +20,18 @@ import { excerpt } from "@/lib/seo/text";
 import { LOGIN_ROUTE } from "@/lib/auth/redirect";
 
 import { COVER_THEMES, PROJECT_STATUSES, plural, projectHref } from "../constants";
-import { projectQuery } from "../queries";
+import { projectKeys, projectQuery } from "../queries";
 import { updateProject } from "../services/projects-service";
 import type { Project, ProjectStatus } from "../types";
 import { JournalTab } from "./JournalTab";
 import { FollowProjectButton, StarButton } from "./StarButton";
-import { InvitationBanner, TeamPanel } from "./TeamPanel";
+import { InvitationBanner, TeamPanel, TransferBanner } from "./TeamPanel";
 import dynamic from "next/dynamic";
 
 // Chargés à la demande : ni le code ni ses bibliothèques ne pèsent sur l'affichage de la page.
 const ProjectDrawer = dynamic(() => import("./ProjectForm").then((m) => m.ProjectDrawer), { ssr: false });
+const ProjectHistory = dynamic(() => import("./ProjectHistory").then((m) => m.ProjectHistory), { ssr: false });
+const ProjectDangerZone = dynamic(() => import("./ProjectDangerZone").then((m) => m.ProjectDangerZone), { ssr: false });
 const ScreenshotsTab = dynamic(() => import("./ProjectTabs").then((m) => m.ScreenshotsTab), { loading: () => <Skeleton className="h-64 rounded-xl" /> });
 const TestersTab = dynamic(() => import("./ProjectTabs").then((m) => m.TestersTab), { loading: () => <Skeleton className="h-64 rounded-xl" /> });
 const TestLinksTab = dynamic(() => import("./ProjectTabs").then((m) => m.TestLinksTab), { loading: () => <Skeleton className="h-64 rounded-xl" /> });
@@ -64,7 +66,10 @@ export function ProjectPage({ slug }: { slug: string }) {
     }, []);
 
     // Après une modification (journal, équipe, liens…), relecture en arrière-plan.
-    const reload = () => void queryClient.invalidateQueries({ queryKey: projectQuery(slug).queryKey });
+    const reload = () => {
+        void queryClient.invalidateQueries({ queryKey: projectQuery(slug).queryKey });
+        void queryClient.invalidateQueries({ queryKey: projectKeys.history(slug) });
+    };
     const requireLogin = () => {
         if (session === "authenticated") return false;
         router.push(`${LOGIN_ROUTE}?next=${encodeURIComponent(projectHref(slug))}`);
@@ -86,6 +91,8 @@ export function ProjectPage({ slug }: { slug: string }) {
         );
     }
 
+    // Projet privé, invitation sans réponse : la présentation et l'équipe, pas encore le travail.
+    const sealed = project.visibility === "private" && !project.my_role && project.my_invitation !== null;
     const theme = COVER_THEMES[project.cover_tone ?? "blue"];
     const changeStatus = async (next: ProjectStatus) => {
         const previous = project.status ?? "in_progress";
@@ -110,6 +117,13 @@ export function ProjectPage({ slug }: { slug: string }) {
     return (
         <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
             <InvitationBanner project={project} onChanged={reload} />
+            <TransferBanner project={project} onChanged={reload} />
+            {project.is_archived && (
+                <p role="status" className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+                    <Archive className="size-4 shrink-0" aria-hidden="true" />
+                    Ce projet est archivé : il n&apos;évolue plus, mais son journal reste lisible.
+                </p>
+            )}
 
             <section className="overflow-hidden surface">
                 <div className={`flex flex-col justify-between gap-4 bg-gradient-to-br ${theme.bg} p-6 text-white sm:flex-row sm:items-end`}>
@@ -209,17 +223,25 @@ export function ProjectPage({ slug }: { slug: string }) {
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <div className="lg:col-span-8">
+                    {sealed ? (
+                        <div className="surface p-8 text-center">
+                            <p className="font-display text-sm font-semibold text-slate-900">Réservé à l&apos;équipe</p>
+                            <p className="mt-1 text-xs text-slate-500">Le journal, le code, les liens de test et les aperçus s&apos;ouvriront dès que vous aurez accepté l&apos;invitation.</p>
+                        </div>
+                    ) : (<>
                     {tab === "journal" && <JournalTab project={project} onChanged={reload} />}
                     {tab === "links" && <TestLinksTab project={project} onChanged={reload} />}
                     {tab === "screenshots" && <ScreenshotsTab project={project} onChanged={reload} />}
                     {tab === "testers" && <TestersTab project={project} onChanged={reload} requireLogin={requireLogin} />}
                     {tab === "apis" && <ProjectApisTab project={project} />}
+                    </>)}
                 </div>
 
                 <aside className="space-y-5 lg:col-span-4">
                     <TeamPanel project={project} onChanged={reload} />
+                    {project.my_role && <ProjectHistory slug={project.slug} />}
 
-                    <section aria-label="Liens de test rapides" className="surface p-5">
+                    {!sealed && <section aria-label="Liens de test rapides" className="surface p-5">
                         <div className="flex items-center justify-between">
                             <h2 className="font-display text-sm font-semibold text-slate-900">Liens de test rapides</h2>
                             <button type="button" onClick={() => openTab("links")} className="text-xs font-medium text-blue-700 hover:underline">
@@ -243,7 +265,7 @@ export function ProjectPage({ slug }: { slug: string }) {
                                 ))}
                             </ul>
                         )}
-                    </section>
+                    </section>}
 
                     {project.testers.length > 0 && (
                         <section aria-label="Ils testent ce projet" className="surface p-5">
@@ -260,12 +282,12 @@ export function ProjectPage({ slug }: { slug: string }) {
                             </button>
                         </section>
                     )}
+                    {project.is_owner && <ProjectDangerZone project={project} onChanged={reload} />}
                 </aside>
             </div>
 
             <ProjectDrawer open={editing} project={project} onClose={() => setEditing(false)}
-                onDone={(saved) => { setEditing(false); setProject(saved); }}
-                onDeleted={() => { setEditing(false); router.push("/projects"); }} />
+                onDone={(saved) => { setEditing(false); setProject(saved); reload(); }} />
         </div>
     );
 }

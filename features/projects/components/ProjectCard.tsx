@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ExternalLink, FolderGit2, Lock, Users } from "lucide-react";
+import { Archive, ExternalLink, FolderGit2, Lock, Users } from "lucide-react";
 
 import { timeAgo } from "@/features/posts";
 import { ProfileAvatar } from "@/features/profiles";
@@ -32,6 +32,11 @@ export function ProjectCard({ project, onChange }: {
                     <div className="flex items-center justify-between text-xs">
                         <span className="inline-flex items-center gap-1.5 font-medium text-white/80">
                             {project.sector_label}
+                            {project.is_archived && (
+                                <span className="inline-flex items-center gap-1 rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                                    <Archive className="size-3" aria-hidden="true" /> Archivé
+                                </span>
+                            )}
                             {project.visibility === "private" && (
                                 <span className="inline-flex items-center gap-1 rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white">
                                     <Lock className="size-3" aria-hidden="true" /> Privé

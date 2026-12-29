@@ -5,7 +5,7 @@ import type { Paginated } from "@/features/collectives/types";
 import type { CursorPage, Post } from "@/features/posts/types";
 
 import type {
-    EntryInput, EntryKind, Project, ProjectFilters, ProjectInput, ProjectMember, ProjectSummary, ProjectTechnology,
+    EntryInput, EntryKind, Project, ProjectEvent, ProjectFilters, ProjectInput, ProjectMember, ProjectSummary, ProjectTechnology,
     Screenshot, TestLink, TestLinkInput, Tester, TesterInput, ToggleResult,
 } from "../types";
 
@@ -38,6 +38,29 @@ export function createProject(data: ProjectInput) {
 
 export function updateProject(slug: string, data: Partial<ProjectInput>) {
     return api.patch<Project>(`${project(slug)}/`, data);
+}
+
+/** Archiver ou rouvrir (auteur) : rien n'est effacé. */
+export function setProjectArchived(slug: string, archived: boolean) {
+    return archived ? api.post<Project>(`${project(slug)}/archive/`) : api.delete<Project>(`${project(slug)}/archive/`);
+}
+
+/** Proposer le projet à un co-équipier (auteur). */
+export function offerTransfer(slug: string, memberId: string) {
+    return api.post<Project>(`${project(slug)}/transfer/`, { member_id: memberId });
+}
+
+export function acceptTransfer(slug: string) {
+    return api.post<Project>(`${project(slug)}/transfer/accept/`);
+}
+
+/** Retirer sa proposition (auteur) ou la refuser (co-équipier). */
+export function endTransfer(slug: string) {
+    return api.delete<Project>(`${project(slug)}/transfer/`);
+}
+
+export function listProjectHistory(slug: string, page: number, signal?: AbortSignal) {
+    return api.get<Paginated<ProjectEvent>>(withQuery(`${project(slug)}/history/`, { page }), { signal });
 }
 
 export function deleteProject(slug: string) {

@@ -319,7 +319,7 @@ export function TestersTab({ project, onChanged, requireLogin }: {
                 )}
             </section>
 
-            <form onSubmit={(e) => void submit(e)} aria-label="Participer aux tests" className={`${card} space-y-3`}>
+            {!project.is_archived && <form onSubmit={(e) => void submit(e)} aria-label="Participer aux tests" className={`${card} space-y-3`}>
                 <h3 className="font-display text-sm font-semibold text-slate-900">
                     {project.is_tester ? "Mettre à jour ma participation" : "Participer aux tests du projet"}
                 </h3>
@@ -338,7 +338,7 @@ export function TestersTab({ project, onChanged, requireLogin }: {
                         {project.is_tester ? "Mettre à jour" : "Rejoindre la liste des testeurs"}
                     </button>
                 </div>
-            </form>
+            </form>}
         </div>
     );
 }
