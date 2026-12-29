@@ -7,9 +7,9 @@ export type LayoutItem =
 
 export interface Section { id: string | null; name: string; channels: Channel[] }
 
-/** Salons sans catégorie d'abord, puis chaque catégorie avec les siens. */
+/** Salons ouverts : sans catégorie d'abord, puis chaque catégorie avec les siens. Les salons archivés sont montrés à part. */
 export function sectionsOf({ categories, channels }: Pick<CollectiveChannels, "categories" | "channels">): Section[] {
-    return [{ id: null, name: "Salons" }, ...categories].map(({ id, name }) => ({ id, name, channels: channels.filter((channel) => channel.category === id) }));
+    return [{ id: null, name: "Salons" }, ...categories].map(({ id, name }) => ({ id, name, channels: channels.filter((channel) => !channel.is_archived && channel.category === id) }));
 }
 
 export function toItems(entry: Pick<CollectiveChannels, "categories" | "channels">): LayoutItem[] {

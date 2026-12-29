@@ -91,7 +91,13 @@ export function updateChannel(id: string, input: ChannelInput) {
     return api.put<ConversationDetail>(`${BASE}/channels/${id}/`, input);
 }
 
-/** Supprime le salon et tous ses messages. */
+/** Archivé, un salon reste lisible, sans nouveau message. */
+export function setChannelArchived(id: string, archived: boolean) {
+    const url = `${BASE}/channels/${id}/archive/`;
+    return archived ? api.post<ConversationDetail>(url) : api.delete<ConversationDetail>(url);
+}
+
+/** Supprime un salon où personne d'autre n'a écrit. */
 export function deleteChannel(id: string) {
     return api.delete(`${BASE}/channels/${id}/`);
 }

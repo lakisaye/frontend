@@ -11,7 +11,7 @@ import { toast } from "@/components/ui/toast";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 
 import { collectiveChannelsQuery, conversationQuery, messagingKeys } from "../queries";
-import { deleteChannel, hideConversation, pinConversation } from "../services/messaging-service";
+import { deleteChannel, hideConversation, pinConversation, setChannelArchived } from "../services/messaging-service";
 import type { CollectiveChannels, Conversation, ConversationDetail } from "../types";
 import { ChannelDrawer } from "./ChannelDrawer";
 import { ChannelList } from "./ChannelList";
@@ -73,7 +73,7 @@ export function MessagingWorkspace() {
     };
     const removeChannel = async (channel: ConversationDetail) => {
         const ok = await confirm({
-            title: `Supprimer le salon « ${channel.name} » ?`, description: "Tous ses messages et fichiers seront effacés pour tous les membres. Cette action est définitive.",
+            title: `Supprimer le salon « ${channel.name} » ?`, description: "Personne d'autre n'y a écrit. Le salon et vos messages seront effacés. Cette action est définitive.",
             confirmLabel: "Supprimer", destructive: true,
         });
         if (!ok || !await run(() => deleteChannel(channel.id))) return;
@@ -81,6 +81,15 @@ export function MessagingWorkspace() {
         setMenu(null);
         go(slug ? `?k=${slug}` : "");
         await queryClient.invalidateQueries({ queryKey: messagingKeys.lists() });
+    };
+
+    const archiveChannel = async (channel: ConversationDetail) => {
+        const archived = !channel.channel?.is_archived;
+        const ok = !archived || await confirm({
+            title: `Archiver le salon « ${channel.name} » ?`, description: "Plus personne n'y écrira. Ses messages restent lisibles par les membres, et vous pourrez le rouvrir.", confirmLabel: "Archiver",
+        });
+        if (!ok || !await run(async () => queryClient.setQueryData(messagingKeys.detail(channel.id), await setChannelArchived(channel.id, archived)))) return;
+        toast.add({ title: archived ? "Salon archivé" : "Salon rouvert", type: "success" });
     };
 
     const run = async (action: () => Promise<unknown>) => {
@@ -143,7 +152,7 @@ export function MessagingWorkspace() {
                 ) : detail.data && !gone ? (
                     <Thread key={activeId} conversation={detail.data} draft={drafts[activeId] ?? ""}
                         onDraft={(text) => setDrafts((all) => ({ ...all, [activeId]: text }))}
-                        onMenu={openMenu} onLeave={() => open(null)} onEditChannel={() => setCreating("channel-edit")} onDeleteChannel={() => void removeChannel(detail.data)} onPin={(c) => void pin(c)} onHide={(c) => void hide(c)} />
+                        onMenu={openMenu} onLeave={() => open(null)} onEditChannel={() => setCreating("channel-edit")} onArchiveChannel={() => void archiveChannel(detail.data)} onDeleteChannel={() => void removeChannel(detail.data)} onPin={(c) => void pin(c)} onHide={(c) => void hide(c)} />
                 ) : (
                     <section className="flex min-w-0 flex-1 flex-col">
                         <ThreadHeader onMenu={openMenu} />

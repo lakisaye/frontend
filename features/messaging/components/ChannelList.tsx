@@ -23,9 +23,10 @@ export function ChannelList({ entry, activeId, onSelect, onNew, onOrganize }: {
 }) {
     const { collective, can_manage: manages } = entry;
     const { folded, toggle } = useFolded();
+    const archived = entry.channels.filter((channel) => channel.is_archived);
     const row = (channel: Channel) => {
         const active = channel.id === activeId;
-        const unread = channel.unread_count;
+        const unread = channel.is_archived ? 0 : channel.unread_count;
         return (
             <li key={channel.id}>
                 <button type="button" onClick={() => onSelect(channel.id)} aria-current={active ? "true" : undefined} title={channel.topic || undefined}
@@ -91,6 +92,12 @@ export function ChannelList({ entry, activeId, onSelect, onNew, onOrganize }: {
                             </section>
                         );
                     })}
+                    {archived.length > 0 && (
+                        <details open={archived.some((channel) => channel.id === activeId) || undefined}>
+                            <summary className="cursor-pointer rounded px-2 py-1 text-[11px] font-semibold tracking-wide text-slate-500 uppercase hover:text-slate-900 pointer-coarse:py-2.5">Salons archivés ({archived.length})</summary>
+                            <ul className="mt-1 space-y-0.5">{archived.map(row)}</ul>
+                        </details>
+                    )}
                 </div>
             </div>
         </aside>

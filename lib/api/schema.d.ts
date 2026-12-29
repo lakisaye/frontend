@@ -1140,8 +1140,26 @@ export interface paths {
         get?: never;
         put: operations["messaging_channels_update"];
         post?: never;
-        /** Supprime le salon et ses messages */
+        /** Supprime un salon où personne d'autre n'a écrit */
         delete: operations["messaging_channels_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/channels/{id}/archive/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive le salon : il reste lisible, plus personne n'y écrit */
+        post: operations["messaging_channels_archive_create"];
+        /** Rouvre le salon */
+        delete: operations["messaging_channels_archive_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5319,6 +5337,8 @@ export interface components {
             topic: string;
             is_announcement: boolean;
             is_default: boolean;
+            /** @description À montrer à part, après les autres. */
+            is_archived: boolean;
             /** Format: uuid */
             category: string | null;
             unread_count: number;
@@ -5352,10 +5372,12 @@ export interface components {
             topic: string;
             is_announcement: boolean;
             is_default: boolean;
+            /** @description Lisible par les membres ; plus personne n'y écrit. */
+            is_archived: boolean;
             /** Format: uuid */
             category: string | null;
         };
-        /** @description Toute l'organisation d'un collectif : chaque salon y figure une fois. */
+        /** @description Toute l'organisation d'un collectif : chaque salon ouvert y figure une fois, sans les salons archivés. */
         ChannelLayoutRequest: {
             /** @description Salons sans catégorie, en haut. */
             channels: string[];
@@ -5589,12 +5611,12 @@ export interface components {
             readonly changes: string[];
             /**
              * Avant
-             * @description Ancien nom, rôle ou mode d'adhésion.
+             * @description Ancien nom (du collectif ou d'un salon), rôle ou mode d'adhésion.
              */
             before?: string;
             /**
              * Après
-             * @description Nouveau nom, rôle ou mode d'adhésion.
+             * @description Nouveau nom (du collectif ou d'un salon), rôle ou mode d'adhésion.
              */
             after?: string;
             /** Format: date-time */
@@ -5613,9 +5635,15 @@ export interface components {
          *     * `transferred` - Collectif transmis
          *     * `archived` - Collectif archivé
          *     * `reopened` - Collectif rouvert
+         *     * `ch_created` - Salon créé
+         *     * `ch_updated` - Salon modifié
+         *     * `ch_archived` - Salon archivé
+         *     * `ch_reopened` - Salon rouvert
+         *     * `ch_deleted` - Salon supprimé
+         *     * `ch_arranged` - Salons rangés
          * @enum {string}
          */
-        CollectiveEventKindEnum: "updated" | "access" | "joined" | "removed" | "left" | "role" | "offered" | "withdrawn" | "declined" | "transferred" | "archived" | "reopened";
+        CollectiveEventKindEnum: "updated" | "access" | "joined" | "removed" | "left" | "role" | "offered" | "withdrawn" | "declined" | "transferred" | "archived" | "reopened" | "ch_created" | "ch_updated" | "ch_archived" | "ch_reopened" | "ch_deleted" | "ch_arranged";
         CollectiveInviteRequest: {
             username: string;
             /** @default  */
@@ -5942,6 +5970,8 @@ export interface components {
             can_moderate: boolean;
             /** @description Créer, modifier et supprimer les salons du collectif. */
             can_manage: boolean;
+            /** @description Supprimer ce salon : personne d'autre que moi n'y a écrit. */
+            readonly can_delete: boolean;
             readonly channel: components["schemas"]["ChannelInfo"] | null;
             is_admin: boolean;
             readonly members: components["schemas"]["GroupMember"][];
@@ -13229,6 +13259,47 @@ export interface operations {
         };
     };
     messaging_channels_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    messaging_channels_archive_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetail"];
+                };
+            };
+        };
+    };
+    messaging_channels_archive_destroy: {
         parameters: {
             query?: never;
             header?: never;

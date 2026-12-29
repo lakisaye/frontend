@@ -15,6 +15,11 @@ describe("organisation des salons", () => {
         expect(toLayout([{ id: "x", kind: "category", name: " Neuve ", isNew: true }]).categories).toEqual([{ id: null, name: "Neuve", channels: [] }]);
     });
 
+    it("laisse de côté les salons archivés", () => {
+        const old = { ...channel("vieux", "A"), is_archived: true };
+        expect(toItems({ ...entry, channels: [...entry.channels, old] })).toEqual(items);
+    });
+
     it("un salon passe d'une catégorie à l'autre, sans sortir de la liste", () => {
         expect(ids(moveItem(items, "quatre", -1))).toBe("un A deux trois quatre B");
         expect(ids(moveItem(items, "deux", -1))).toBe("un deux A trois B quatre");

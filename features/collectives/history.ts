@@ -44,6 +44,22 @@ export function eventText({ kind, actor_name, member_name, changes, before, afte
             return `${actor} a archivé le collectif`;
         case "reopened":
             return `${actor} a rouvert le collectif`;
+        case "ch_created":
+            return `${actor} a créé le salon ${quote(after)}`;
+        case "ch_updated": {
+            const others = changes.filter((change) => change !== "nom");
+            const renamed = before !== after ? `a renommé le salon ${quote(before)} en ${quote(after)}` : "";
+            const edited = others.length > 0 ? `a modifié ${renamed ? "" : `le salon ${quote(after)} `}: ${others.join(", ")}` : "";
+            return `${actor} ${[renamed, edited].filter(Boolean).join(" et ")}`;
+        }
+        case "ch_archived":
+            return `${actor} a archivé le salon ${quote(after)}`;
+        case "ch_reopened":
+            return `${actor} a rouvert le salon ${quote(after)}`;
+        case "ch_deleted":
+            return `${actor} a supprimé le salon ${quote(before)}`;
+        case "ch_arranged":
+            return `${actor} a rangé les salons`;
         default:
             return "Autre changement";
     }

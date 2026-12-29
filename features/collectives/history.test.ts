@@ -18,6 +18,13 @@ describe("eventText (collectifs)", () => {
         expect(eventText(event({ kind: "joined", member_name: "Bob" }))).toBe("Ada a accepté Bob");
     });
 
+    it("raconte la vie des salons", () => {
+        expect(eventText(event({ kind: "ch_updated", changes: ["nom", "sujet"], before: "Aide", after: "Entraide" })))
+            .toBe("Ada a renommé le salon « Aide » en « Entraide » et a modifié : sujet");
+        expect(eventText(event({ kind: "ch_updated", changes: ["sujet"], before: "Aide", after: "Aide" }))).toBe("Ada a modifié le salon « Aide » : sujet");
+        expect(eventText(event({ kind: "ch_deleted", before: "Aide" }))).toBe("Ada a supprimé le salon « Aide »");
+    });
+
     it("reste lisible quand un compte n'existe plus", () => {
         expect(eventText(event({ kind: "transferred", actor_name: "", member_name: "Bob" }))).toContain("est supprimé");
         expect(eventText(event({ kind: "joined", actor_name: "", member_name: "" }))).toBe("Un compte supprimé a rejoint le collectif");

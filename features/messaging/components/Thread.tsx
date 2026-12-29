@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowDown, Ban, Edit2, ExternalLink, EyeOff, Flag, Loader2, Menu, MoreVertical, Pin, PinOff, Trash2, UserRound, Users } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowDown, Ban, Edit2, ExternalLink, EyeOff, Flag, Loader2, Menu, MoreVertical, Pin, PinOff, Trash2, UserRound, Users } from "lucide-react";
 
 import { Skeleton } from "@/components/shared/skeletons";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -26,7 +26,7 @@ import { PinnedMessages } from "./PinnedMessages";
 const NEAR_BOTTOM = 80;
 
 /** Conversation ouverte : en-tête, fil et zone de rédaction. */
-export function Thread({ conversation, draft, onDraft, onMenu, onLeave, onPin, onHide, onEditChannel, onDeleteChannel }: ConversationActions & {
+export function Thread({ conversation, draft, onDraft, onMenu, onLeave, onPin, onHide, onEditChannel, onArchiveChannel, onDeleteChannel }: ConversationActions & {
     conversation: ConversationDetail;
     draft: string;
     onDraft: (text: string) => void;
@@ -35,6 +35,7 @@ export function Thread({ conversation, draft, onDraft, onMenu, onLeave, onPin, o
     /** La conversation n'est plus à lire : bloquée ou quittée. */
     onLeave: () => void;
     onEditChannel: () => void;
+    onArchiveChannel: () => void;
     onDeleteChannel: () => void;
 }) {
     const { other, channel, linked, writing_block: blocked, is_pinned: pinned } = conversation;
@@ -77,7 +78,7 @@ export function Thread({ conversation, draft, onDraft, onMenu, onLeave, onPin, o
 
     const ordered = [...messages].reverse();
 
-    const readOnly = channel?.collective.is_archived ?? false;
+    const readOnly = Boolean(channel?.is_archived || channel?.collective.is_archived);
     const members = `${conversation.members_count} ${channel ? "membre" : "personne"}${conversation.members_count > 1 ? "s" : ""}`;
     const [heading, readers] = channel
         ? [`Bienvenue dans « ${name} »`, `Tous les membres de ${channel.collective.name} peuvent lire ce salon.`]
@@ -99,7 +100,7 @@ export function Thread({ conversation, draft, onDraft, onMenu, onLeave, onPin, o
                             {about && `${about.label} · `}{members}
                         </button>
                     )}
-                    {channel && <p className="truncate text-xs text-slate-500">{channel.topic || channel.collective.name}</p>}
+                    {channel && <p className="truncate text-xs text-slate-500">{channel.is_archived && "Archivé · "}{channel.topic || channel.collective.name}</p>}
                     {other && <p className="truncate text-xs text-slate-500">{other.headline || `@${other.username}`}</p>}
                 </div>
                 <button type="button" onClick={() => setPanel(panel === "pins" ? null : "pins")} aria-expanded={panel === "pins"} title="Messages épinglés" aria-label="Messages épinglés"
@@ -125,8 +126,9 @@ export function Thread({ conversation, draft, onDraft, onMenu, onLeave, onPin, o
                         {channel && (
                             <>
                                 <DropdownMenuItem render={<Link href={`/community/${channel.collective.slug}`} />}><ExternalLink /> Page du collectif</DropdownMenuItem>
-                                {conversation.can_manage && <DropdownMenuItem onClick={onEditChannel}><Edit2 /> Modifier le salon</DropdownMenuItem>}
-                                {conversation.can_manage && !channel.is_default && <DropdownMenuItem variant="destructive" onClick={onDeleteChannel}><Trash2 /> Supprimer le salon</DropdownMenuItem>}
+                                {conversation.can_manage && !channel.is_archived && <DropdownMenuItem onClick={onEditChannel}><Edit2 /> Modifier le salon</DropdownMenuItem>}
+                                {conversation.can_manage && !channel.is_default && <DropdownMenuItem onClick={onArchiveChannel}>{channel.is_archived ? <ArchiveRestore /> : <Archive />} {channel.is_archived ? "Rouvrir" : "Archiver"} le salon</DropdownMenuItem>}
+                                {conversation.can_delete && <DropdownMenuItem variant="destructive" onClick={onDeleteChannel}><Trash2 /> Supprimer le salon</DropdownMenuItem>}
                             </>
                         )}
                         {!channel && <DropdownMenuItem onClick={() => onPin(conversation)}>{pinned ? <PinOff /> : <Pin />} {pinned ? "Désépingler" : "Épingler"} la conversation</DropdownMenuItem>}
