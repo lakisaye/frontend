@@ -9,6 +9,7 @@ import type {
     MembershipRequest,
     MyMembership,
     Organization,
+    OrganizationEvent,
     OrganizationFilters,
     OrganizationInput,
     OrganizationSummary,
@@ -35,6 +36,15 @@ export function updateOrganization(slug: string, data: Partial<OrganizationInput
 
 export function deleteOrganization(slug: string) {
     return api.delete<null>(`${org(slug)}/`);
+}
+
+/** Fermer (rien n'est effacé) ou rouvrir. */
+export function setOrganizationClosed(slug: string, closed: boolean) {
+    return closed ? api.post<Organization>(`${org(slug)}/closure/`, {}) : api.delete<Organization>(`${org(slug)}/closure/`);
+}
+
+export function listHistory(slug: string, page: number, signal?: AbortSignal) {
+    return api.get<Paginated<OrganizationEvent>>(withQuery(`${org(slug)}/history/`, { page }), { signal });
 }
 
 export function uploadLogo(slug: string, file: File) {

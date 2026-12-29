@@ -97,7 +97,7 @@ export function MyOrganizationsPanel() {
                                             {m.organization.name}
                                             {m.organization.visibility === "private" && <Lock className="size-3 text-slate-400" aria-label="Privée" />}
                                         </span>
-                                        <span className="block text-[11px] text-slate-500">{ROLE_LABELS[m.role ?? "member"]}</span>
+                                        <span className="block text-[11px] text-slate-500">{ROLE_LABELS[m.role ?? "member"]}{m.organization.is_closed && " · Fermée"}</span>
                                     </span>
                                 </Link>
                             </li>

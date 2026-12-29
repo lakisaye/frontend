@@ -31,7 +31,7 @@ export function ViewerActions({ organization, onChanged, onEdit }: {
     const [error, setError] = useState<string | null>(null);
     const [joinOpen, setJoinOpen] = useState(false);
     const [message, setMessage] = useState("");
-    const canRequest = organization.visibility !== "private" && organization.accepts_requests;
+    const canRequest = !organization.is_closed && organization.visibility !== "private" && organization.accepts_requests;
 
     const run = async (action: () => Promise<unknown>) => {
         setPending(true);
@@ -59,7 +59,7 @@ export function ViewerActions({ organization, onChanged, onEdit }: {
                 <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
                     <Check className="size-3.5" aria-hidden="true" /> {ROLE_LABELS[viewer.role]}
                 </span>
-                {viewer.can_manage && (
+                {viewer.can_manage && !organization.is_closed && (
                     <button type="button" onClick={onEdit} className={primary}>
                         <Pencil className="size-3.5" aria-hidden="true" /> Modifier
                     </button>
@@ -101,13 +101,13 @@ export function ViewerActions({ organization, onChanged, onEdit }: {
             </button>
         );
     } else {
-        content = <span className="text-xs text-slate-500">Sur invitation uniquement</span>;
+        content = <span className="text-xs text-slate-500">{organization.is_closed ? "Cette organisation est fermée" : "Sur invitation uniquement"}</span>;
     }
 
     return (
         <div className="flex flex-col items-start gap-2 sm:items-end">
             <div className="flex flex-wrap items-center gap-2">
-                {!viewer.role && <FollowButton organization={organization} />}
+                {!viewer.role && (!organization.is_closed || organization.is_followed) && <FollowButton organization={organization} />}
                 {content}
             </div>
             {organization.open_jobs_count > 0 && (

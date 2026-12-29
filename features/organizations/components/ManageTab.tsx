@@ -2,11 +2,9 @@
 
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Check, Mail, UserPlus, X } from "lucide-react";
 
-import { ConfirmButton } from "@/components/forms/ConfirmButton";
 import { ErrorBanner, Input, Select } from "@/components/forms/fields";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProfileAvatar } from "@/features/profiles";
@@ -16,17 +14,17 @@ import {
     acceptRequest,
     cancelRequest,
     declineRequest,
-    deleteOrganization,
     inviteMember,
 } from "../services/organizations-service";
 import { organizationRequestsQuery } from "../queries";
 import type { MembershipRequest, Organization } from "../types";
+import { DangerZone } from "./DangerZone";
+import { OrganizationHistory } from "./OrganizationHistory";
 
 const card = "surface p-5";
 
-/** Onglet « Gestion » : inviter, traiter les demandes, zone sensible (gestionnaires uniquement). */
+/** Onglet « Gestion » : inviter, traiter les demandes, historique, zone sensible (gestionnaires uniquement). */
 export function ManageTab({ organization, onChanged }: { organization: Organization; onChanged: () => void }) {
-    const router = useRouter();
     const isOwner = organization.viewer.role === "owner";
     const queryClient = useQueryClient();
     const requestsQuery = useQuery(organizationRequestsQuery(organization.slug));
@@ -57,95 +55,82 @@ export function ManageTab({ organization, onChanged }: { organization: Organizat
         <div className="space-y-5">
             {shownError && <ErrorBanner>{shownError}</ErrorBanner>}
 
-            <InviteForm organization={organization} isOwner={isOwner} onInvited={reloadRequests} />
+            {!organization.is_closed && (
+                <>
+                    <InviteForm organization={organization} isOwner={isOwner} onInvited={reloadRequests} />
 
-            <section aria-labelledby="requests-title" className={card}>
-                <h2 id="requests-title" className="font-display text-base font-semibold text-slate-900">
-                    Demandes d&apos;adhésion <span className="font-mono text-xs font-normal text-slate-400">{requests.length}</span>
-                </h2>
-                {pending === null ? (
-                    <Skeleton className="mt-3 h-12" />
-                ) : requests.length === 0 ? (
-                    <p className="mt-2 text-xs text-slate-500">
-                        {organization.visibility === "private"
-                            ? "Organisation privée : on la rejoint uniquement sur invitation."
-                            : organization.accepts_requests ? "Aucune demande en attente." : "Les demandes sont désactivées : on rejoint sur invitation."}
-                    </p>
-                ) : (
-                    <ul className="mt-3 divide-y divide-slate-100">
-                        {requests.map((r) => (
-                            <li key={r.id} className="flex flex-wrap items-center gap-3 py-3">
-                                <ProfileAvatar name={r.user.display_name} src={r.user.avatar} size="md" />
-                                <div className="min-w-0 flex-1 text-sm">
-                                    <Link href={`/profile/${r.user.username}`} className="font-semibold text-slate-900 hover:underline">{r.user.display_name}</Link>
-                                    <span className="ml-2 font-mono text-xs text-slate-400">@{r.user.username}</span>
-                                    {r.message && <p className="mt-0.5 text-xs text-slate-600">« {r.message} »</p>}
-                                </div>
-                                <div className="flex gap-2">
-                                    <button type="button" disabled={busy} onClick={() => void run(() => declineRequest(r.id))}
-                                        aria-label={`Refuser la demande de ${r.user.display_name}`}
-                                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
-                                        <X className="size-3.5" /> Refuser
-                                    </button>
-                                    <button type="button" disabled={busy} onClick={() => void run(() => acceptRequest(r.id), true)}
-                                        aria-label={`Accepter la demande de ${r.user.display_name}`}
-                                        className="inline-flex items-center gap-1 rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-50">
-                                        <Check className="size-3.5" /> Accepter
-                                    </button>
-                                </div>
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </section>
+                    <section aria-labelledby="requests-title" className={card}>
+                        <h2 id="requests-title" className="font-display text-base font-semibold text-slate-900">
+                            Demandes d&apos;adhésion <span className="font-mono text-xs font-normal text-slate-400">{requests.length}</span>
+                        </h2>
+                        {pending === null ? (
+                            <Skeleton className="mt-3 h-12" />
+                        ) : requests.length === 0 ? (
+                            <p className="mt-2 text-xs text-slate-500">
+                                {organization.visibility === "private"
+                                    ? "Organisation privée : on la rejoint uniquement sur invitation."
+                                    : organization.accepts_requests ? "Aucune demande en attente." : "Les demandes sont désactivées : on rejoint sur invitation."}
+                            </p>
+                        ) : (
+                            <ul className="mt-3 divide-y divide-slate-100">
+                                {requests.map((r) => (
+                                    <li key={r.id} className="flex flex-wrap items-center gap-3 py-3">
+                                        <ProfileAvatar name={r.user.display_name} src={r.user.avatar} size="md" />
+                                        <div className="min-w-0 flex-1 text-sm">
+                                            <Link href={`/profile/${r.user.username}`} className="font-semibold text-slate-900 hover:underline">{r.user.display_name}</Link>
+                                            <span className="ml-2 font-mono text-xs text-slate-400">@{r.user.username}</span>
+                                            {r.message && <p className="mt-0.5 text-xs text-slate-600">« {r.message} »</p>}
+                                        </div>
+                                        <div className="flex gap-2">
+                                            <button type="button" disabled={busy} onClick={() => void run(() => declineRequest(r.id))}
+                                                aria-label={`Refuser la demande de ${r.user.display_name}`}
+                                                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+                                                <X className="size-3.5" /> Refuser
+                                            </button>
+                                            <button type="button" disabled={busy} onClick={() => void run(() => acceptRequest(r.id), true)}
+                                                aria-label={`Accepter la demande de ${r.user.display_name}`}
+                                                className="inline-flex items-center gap-1 rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-50">
+                                                <Check className="size-3.5" /> Accepter
+                                            </button>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
 
-            <section aria-labelledby="invitations-title" className={card}>
-                <h2 id="invitations-title" className="font-display text-base font-semibold text-slate-900">
-                    Invitations envoyées <span className="font-mono text-xs font-normal text-slate-400">{invitations.length}</span>
-                </h2>
-                {invitations.length === 0 ? (
-                    <p className="mt-2 text-xs text-slate-500">Aucune invitation en attente de réponse.</p>
-                ) : (
-                    <ul className="mt-3 divide-y divide-slate-100">
-                        {invitations.map((inv) => (
-                            <li key={inv.id} className="flex items-center gap-3 py-3">
-                                <Mail className="size-4 text-slate-400" aria-hidden="true" />
-                                <div className="min-w-0 flex-1 text-sm">
-                                    <span className="font-semibold text-slate-900">{inv.user.display_name}</span>
-                                    <span className="ml-2 font-mono text-xs text-slate-400">@{inv.user.username}</span>
-                                    <span className="ml-2 text-xs text-slate-500">· {inv.role_label}</span>
-                                </div>
-                                <button type="button" disabled={busy} onClick={() => void run(() => cancelRequest(inv.id))}
-                                    aria-label={`Annuler l'invitation de ${inv.user.display_name}`}
-                                    className="text-xs font-medium text-slate-500 hover:text-red-600 disabled:opacity-50">
-                                    Annuler
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </section>
-
-            {isOwner && (
-                <section aria-labelledby="danger-title" className="rounded-xl border border-red-200 bg-white p-5 shadow-card">
-                    <h2 id="danger-title" className="font-display text-base font-semibold text-red-700">Zone sensible</h2>
-                    <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <p className="text-xs text-slate-600">
-                            Supprimer l&apos;organisation retire sa page, ses membres et ses invitations. Action définitive.
-                        </p>
-                        <ConfirmButton pending={busy} confirmLabel="Confirmer la suppression définitive"
-                            onConfirm={() => {
-                                setBusy(true);
-                                deleteOrganization(organization.slug)
-                                    .then(() => router.replace("/organizations"))
-                                    .catch((err: unknown) => { setError(getErrorMessage(err)); setBusy(false); });
-                            }}
-                            className="shrink-0 rounded-lg border border-red-200 px-4 py-2 text-xs font-semibold text-red-700 hover:bg-red-50">
-                            Supprimer l&apos;organisation
-                        </ConfirmButton>
-                    </div>
-                </section>
+                    <section aria-labelledby="invitations-title" className={card}>
+                        <h2 id="invitations-title" className="font-display text-base font-semibold text-slate-900">
+                            Invitations envoyées <span className="font-mono text-xs font-normal text-slate-400">{invitations.length}</span>
+                        </h2>
+                        {invitations.length === 0 ? (
+                            <p className="mt-2 text-xs text-slate-500">Aucune invitation en attente de réponse.</p>
+                        ) : (
+                            <ul className="mt-3 divide-y divide-slate-100">
+                                {invitations.map((inv) => (
+                                    <li key={inv.id} className="flex items-center gap-3 py-3">
+                                        <Mail className="size-4 text-slate-400" aria-hidden="true" />
+                                        <div className="min-w-0 flex-1 text-sm">
+                                            <span className="font-semibold text-slate-900">{inv.user.display_name}</span>
+                                            <span className="ml-2 font-mono text-xs text-slate-400">@{inv.user.username}</span>
+                                            <span className="ml-2 text-xs text-slate-500">· {inv.role_label}</span>
+                                        </div>
+                                        <button type="button" disabled={busy} onClick={() => void run(() => cancelRequest(inv.id))}
+                                            aria-label={`Annuler l'invitation de ${inv.user.display_name}`}
+                                            className="text-xs font-medium text-slate-500 hover:text-red-600 disabled:opacity-50">
+                                            Annuler
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
+                </>
             )}
+
+            <OrganizationHistory slug={organization.slug} />
+
+            {isOwner && <DangerZone organization={organization} onChanged={onChanged} />}
         </div>
     );
 }

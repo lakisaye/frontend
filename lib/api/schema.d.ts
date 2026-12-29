@@ -2789,6 +2789,24 @@ export interface paths {
         patch: operations["organizations_partial_update"];
         trace?: never;
     };
+    "/api/v1/organizations/{slug}/closure/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Fermer (POST) ou rouvrir (DELETE) une organisation : propriétaires seulement, rien n'est effacé. */
+        post: operations["organizations_closure_create"];
+        /** @description Fermer (POST) ou rouvrir (DELETE) une organisation : propriétaires seulement, rien n'est effacé. */
+        delete: operations["organizations_closure_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{slug}/follow/": {
         parameters: {
             query?: never;
@@ -2802,6 +2820,23 @@ export interface paths {
         post: operations["organizations_follow_create"];
         /** @description Suivre (POST) ou ne plus suivre (DELETE) une organisation. */
         delete: operations["organizations_follow_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{slug}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Historique de l'organisation, du plus récent au plus ancien (gestionnaires seulement). */
+        get: operations["organizations_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -7801,6 +7836,7 @@ export interface components {
             readonly open_jobs_count: number;
             /** @default false */
             readonly is_followed: boolean;
+            readonly is_closed: boolean;
             description?: string;
             /** Site web */
             website?: string;
@@ -7820,8 +7856,44 @@ export interface components {
             accepts_requests?: boolean;
             /** Format: date-time */
             readonly created_at: string;
+            /**
+             * Fermée le
+             * Format: date-time
+             * @description Hors de l'annuaire, sans nouvelle publication ni nouveau membre ; son passé reste consultable.
+             */
+            readonly closed_at: string | null;
             readonly viewer: components["schemas"]["Viewer"];
         };
+        OrganizationEvent: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Type */
+            kind: components["schemas"]["OrganizationEventKindEnum"];
+            readonly kind_label: string;
+            /** @description Vide si le compte n'existe plus. */
+            readonly actor_name: string;
+            /** @description Membre concerné ; vide si le compte n'existe plus. */
+            readonly member_name: string;
+            /** @description Champs modifiés, en toutes lettres. */
+            readonly changes: string[];
+            /** @description Ancien nom, ou ancien rôle. */
+            readonly before: string;
+            /** @description Nouveau nom, ou nouveau rôle. */
+            readonly after: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `updated` - Fiche modifiée
+         *     * `joined` - Arrivée
+         *     * `role` - Rôle changé
+         *     * `removed` - Membre retiré
+         *     * `left` - Départ
+         *     * `closed` - Organisation fermée
+         *     * `reopened` - Organisation rouverte
+         * @enum {string}
+         */
+        OrganizationEventKindEnum: "updated" | "joined" | "role" | "removed" | "left" | "closed" | "reopened";
         /**
          * @description * `company` - Entreprise
          *     * `startup` - Startup
@@ -7874,6 +7946,7 @@ export interface components {
             readonly open_jobs_count: number;
             /** @default false */
             readonly is_followed: boolean;
+            readonly is_closed: boolean;
         };
         OrganizationWriteRequest: {
             /** Nom */
@@ -8170,6 +8243,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Notification"][];
+        };
+        PaginatedOrganizationEventList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["OrganizationEvent"][];
         };
         PaginatedOrganizationSummaryList: {
             /** @example 123 */
@@ -10473,6 +10561,8 @@ export interface components {
         Viewer: {
             role: (components["schemas"]["MemberRoleEnum"] | components["schemas"]["NullEnum"]) | null;
             can_manage: boolean;
+            /** @description Propriétaire, et personne n'a répondu à ses offres ou missions. Sinon, l'organisation se ferme. */
+            can_delete: boolean;
             /** Format: uuid */
             pending_request_id: string | null;
             pending_kind: string | null;
@@ -16067,6 +16157,47 @@ export interface operations {
             };
         };
     };
+    organizations_closure_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+        };
+    };
+    organizations_closure_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     organizations_follow_create: {
         parameters: {
             query?: never;
@@ -16105,6 +16236,32 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    organizations_history_list: {
+        parameters: {
+            query?: {
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedOrganizationEventList"];
+                };
             };
         };
     };

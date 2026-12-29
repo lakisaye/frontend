@@ -5,6 +5,7 @@ import { nextPageNumber } from "@/lib/api/query-pages";
 import {
     getOrganization,
     listMembers,
+    listHistory,
     listMyInvitations,
     listMyMemberships,
     listPendingRequests,
@@ -19,6 +20,7 @@ export const organizationKeys = {
     detail: (slug: string) => [...organizationKeys.all, "detail", slug] as const,
     members: (slug: string) => [...organizationKeys.all, "members", slug] as const,
     mine: () => [...organizationKeys.all, "mine"] as const,
+    history: (slug: string) => [...organizationKeys.all, "history", slug] as const,
     requests: (slug: string) => [...organizationKeys.all, "requests", slug] as const,
 };
 
@@ -70,5 +72,15 @@ export function organizationRequestsQuery(slug: string) {
     return queryOptions({
         queryKey: organizationKeys.requests(slug),
         queryFn: ({ signal }) => listPendingRequests(slug, signal),
+    });
+}
+
+/** Historique signé de l'organisation (gestionnaires), du plus récent au plus ancien. */
+export function organizationHistoryQuery(slug: string) {
+    return infiniteQueryOptions({
+        queryKey: organizationKeys.history(slug),
+        queryFn: ({ pageParam, signal }) => listHistory(slug, pageParam, signal),
+        initialPageParam: 1,
+        getNextPageParam: nextPageNumber,
     });
 }

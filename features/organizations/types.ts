@@ -11,6 +11,7 @@ export type MyMembership = Schemas["MyMembership"];
 export type MemberRole = Schemas["MemberRoleEnum"];
 export type MemberUser = Schemas["MemberUser"];
 export type MembershipRequest = Schemas["MembershipRequest"];
+export type OrganizationEvent = Schemas["OrganizationEvent"];
 export type InviteInput = Schemas["InviteRequest"];
 
 export interface OrganizationFilters {

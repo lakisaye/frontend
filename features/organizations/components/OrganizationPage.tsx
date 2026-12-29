@@ -14,6 +14,7 @@ import { ProfileAvatar } from "@/features/profiles";
 import { ORGANIZATION_KINDS, prettyWebsite } from "../constants";
 import { useOrganization } from "../hooks/use-organization";
 import type { Membership, Organization } from "../types";
+import { ClosedBadge } from "./ClosedBadge";
 import { ManageTab } from "./ManageTab";
 import { MembersTab } from "./MembersTab";
 import { OrganizationLogo } from "./OrganizationLogo";
@@ -74,6 +75,7 @@ function OrganizationContent({ organization, members, onSaved, reload }: {
                                 <h1 className="font-display text-xl font-bold text-slate-900">{organization.name}</h1>
                                 <span className="font-mono text-xs text-slate-500">@{organization.slug}</span>
                                 {organization.visibility === "private" && <PrivateBadge />}
+                                {organization.is_closed && <ClosedBadge />}
                             </div>
                             {organization.tagline && <p className="mt-1 text-sm font-medium text-slate-700">{organization.tagline}</p>}
                             <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-500 tabular-nums">
@@ -125,7 +127,7 @@ function OrganizationContent({ organization, members, onSaved, reload }: {
                                 <h2 id="about-title" className="font-display text-base font-semibold text-slate-900">À propos</h2>
                                 {organization.description ? (
                                     <p className="mt-2.5 text-sm leading-relaxed whitespace-pre-line text-slate-700">{organization.description}</p>
-                                ) : canManage ? (
+                                ) : canManage && !organization.is_closed ? (
                                     <button type="button" onClick={() => setEditing(true)}
                                         className="mt-3 w-full rounded-lg border border-dashed border-slate-200 px-4 py-4 text-xs text-slate-500 hover:border-blue-300 hover:bg-blue-50/40 hover:text-blue-700">
                                         Décrivez votre organisation : mission, produits, culture technique.
@@ -134,7 +136,7 @@ function OrganizationContent({ organization, members, onSaved, reload }: {
                                     <p className="mt-2.5 text-sm text-slate-500">Aucune description pour le moment.</p>
                                 )}
                             </section>
-                            <OrganizationApis organization={organization} canManage={canManage} />
+                            <OrganizationApis organization={organization} canManage={canManage && !organization.is_closed} />
                         </TabsContent>
 
                         <TabsContent value="members">

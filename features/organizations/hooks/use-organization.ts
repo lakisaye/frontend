@@ -11,7 +11,7 @@ import type { Membership, Organization } from "../types";
 
 /**
  * Charge une organisation et ses membres (en parallèle, depuis le cache) ;
- * `reload` relit les deux en arrière-plan (ex. après une adhésion), sans repasser par le squelette.
+ * `reload` relit tout ce qui en dépend en arrière-plan (ex. après une adhésion), sans repasser par le squelette.
  */
 export function useOrganization(slug: string) {
     const queryClient = useQueryClient();
@@ -29,6 +29,9 @@ export function useOrganization(slug: string) {
     const reload = useCallback(() => {
         void queryClient.invalidateQueries({ queryKey: organizationKeys.detail(slug) });
         void queryClient.invalidateQueries({ queryKey: organizationKeys.members(slug) });
+        void queryClient.invalidateQueries({ queryKey: organizationKeys.history(slug) });
+        void queryClient.invalidateQueries({ queryKey: organizationKeys.lists() });
+        void queryClient.invalidateQueries({ queryKey: organizationKeys.mine() });
     }, [queryClient, slug]);
 
     // La page attend l'organisation et ses membres ; une erreur de l'un ou l'autre s'affiche.
