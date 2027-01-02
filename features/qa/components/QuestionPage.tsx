@@ -40,7 +40,7 @@ const QuestionComposer = dynamic(() => import("./QuestionComposer").then((m) => 
 
 type Tab = "answers" | "collaborators" | "ecosystem";
 
-const HASH_TABS: Record<string, Tab> = { "#collaborateurs": "collaborators", "#ameliorations": "ecosystem" };
+const HASH_TABS: Record<string, Tab> = { "#collaborateurs": "collaborators", "#ameliorations": "ecosystem", "#ecosysteme": "ecosystem" };
 const tabFromHash = (): Tab => HASH_TABS[window.location.hash] ?? "answers";
 
 /** Écosystème d'une question (/community/questions/[id]) : question, réponses votées, collaborateurs. */

@@ -38,8 +38,9 @@ type Tab = "overview" | "docs" | "pricing" | "reviews" | "discussions" | "change
 const HASHES: Record<Tab, string> = {
     overview: "#apercu", docs: "#documentation", pricing: "#tarifs", reviews: "#avis", discussions: "#discussions", changelog: "#versions",
 };
+/** `#changelog` : lien des notifications envoyées avant le 2 janvier 2027. */
 const tabFromHash = (): Tab =>
-    (Object.entries(HASHES).find(([, hash]) => hash === window.location.hash)?.[0] as Tab | undefined) ?? "overview";
+    window.location.hash === "#changelog" ? "changelog" : (Object.entries(HASHES).find(([, hash]) => hash === window.location.hash)?.[0] as Tab | undefined) ?? "overview";
 
 /** Fiche d'une API (/apis/[slug]) : en-tête, aperçu, documentation, tarifs, avis, discussions, versions. */
 export function ApiPage({ slug }: { slug: string }) {

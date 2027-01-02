@@ -8012,6 +8012,8 @@ export interface components {
         NotificationCategoryEnum: "social" | "mention" | "invitation" | "qa" | "project" | "api" | "job" | "mission" | "moderation";
         NotificationCount: {
             unread: number;
+            /** @description Non lues arrivées après `since` (toutes, sans `since`). */
+            recent: number;
             by_category: components["schemas"]["UnreadByCategory"];
         };
         /**
@@ -8071,6 +8073,11 @@ export interface components {
         NotificationKindEnum: "follow" | "post_like" | "post_comment" | "mention" | "comment_reply" | "comment_reaction" | "collective_invitation" | "collective_request" | "collective_accepted" | "collective_transfer" | "collective_like" | "collective_comment" | "org_invitation" | "org_request" | "org_accepted" | "qa_answer" | "qa_accepted" | "qa_collaborator_invite" | "qa_collaborator_joined" | "qa_ecosystem" | "project_invitation" | "project_joined" | "project_transfer" | "project_entry" | "project_star" | "project_tester" | "api_review" | "api_discussion" | "api_reply" | "api_version" | "api_published" | "job_application" | "job_stage" | "job_interview" | "mission_proposal" | "mission_decision" | "mission_delivery" | "mission_review" | "mission_question" | "mission_answer" | "mission_team_invitation" | "mission_team" | "mission_submission" | "mission_results" | "mission_deadline" | "job_published" | "report_decision" | "moderation_decision" | "moderation_appeal" | "group_added" | "collective_announcement";
         NotificationReadAllRequest: {
             category?: (components["schemas"]["NotificationCategoryEnum"] | components["schemas"]["NullEnum"]) | null;
+            /**
+             * Format: date-time
+             * @description Date de la dernière notification affichée : les suivantes restent non lues.
+             */
+            until?: string;
         };
         /** @enum {unknown} */
         NullEnum: null;
@@ -15997,7 +16004,10 @@ export interface operations {
     };
     notifications_count_retrieve: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Dernière visite du centre de notifications. */
+                since?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
