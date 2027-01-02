@@ -540,7 +540,7 @@ export interface paths {
         delete: operations["apis_plans_destroy"];
         options?: never;
         head?: never;
-        patch?: never;
+        patch: operations["apis_plans_partial_update"];
         trace?: never;
     };
     "/api/v1/apis/playground/history/": {
@@ -4872,12 +4872,12 @@ export interface components {
             readonly changes: string[];
             /**
              * Avant
-             * @description Ancien nom de l'API.
+             * @description Ancien nom de l'API, de l'endpoint ou de l'offre.
              */
             before?: string;
             /**
              * Après
-             * @description Nouveau nom de l'API.
+             * @description Nouveau nom, ou ce qui est ajouté.
              */
             after?: string;
             /** Format: date-time */
@@ -4888,9 +4888,16 @@ export interface components {
          *     * `updated` - Fiche modifiée
          *     * `archived` - API archivée
          *     * `reopened` - API rouverte
+         *     * `doc_added` - Endpoint ajouté
+         *     * `doc_updated` - Endpoint modifié
+         *     * `doc_removed` - Endpoint retiré
+         *     * `plan_added` - Offre ajoutée
+         *     * `plan_updated` - Offre modifiée
+         *     * `plan_removed` - Offre retirée
+         *     * `version` - Version annoncée
          * @enum {string}
          */
-        ApiEventKindEnum: "published" | "updated" | "archived" | "reopened";
+        ApiEventKindEnum: "published" | "updated" | "archived" | "reopened" | "doc_added" | "doc_updated" | "doc_removed" | "plan_added" | "plan_updated" | "plan_removed" | "version";
         /**
          * @description * `free` - Gratuite
          *     * `freemium` - Freemium
@@ -9274,6 +9281,23 @@ export interface components {
              */
             accepts_requests?: boolean;
         };
+        PatchedPlanRequest: {
+            /** Nom */
+            name?: string;
+            /**
+             * Prix
+             * @description Ex. « Gratuit », « 25 $ / mois ».
+             */
+            price?: string;
+            quota?: string;
+            /** Limite de débit */
+            rate_limit?: string;
+            features?: string[];
+            /** Mise en avant */
+            highlighted?: boolean;
+            /** Format: int64 */
+            position?: number;
+        };
         /** @description Texte : `content_json` (éditeur editorcn, le texte en est dérivé) ou `content` en texte brut. */
         PatchedPostWriteRequest: {
             /** Type */
@@ -9889,7 +9913,7 @@ export interface components {
             before?: string;
             /**
              * Après
-             * @description Nouveau nom du projet, ou titre du lien ou de l'aperçu.
+             * @description Nouveau nom du projet, titre du lien ou de l'aperçu, ou nom de l'API.
              */
             after?: string;
             /** Format: date-time */
@@ -9904,6 +9928,8 @@ export interface components {
          *     * `link_removed` - Lien de test retiré
          *     * `shot_added` - Aperçu ajouté
          *     * `shot_removed` - Aperçu retiré
+         *     * `api_linked` - API associée
+         *     * `api_unlinked` - API retirée
          *     * `offered` - Transmission proposée
          *     * `withdrawn` - Transmission annulée
          *     * `declined` - Transmission refusée
@@ -9912,7 +9938,7 @@ export interface components {
          *     * `reopened` - Projet rouvert
          * @enum {string}
          */
-        ProjectEventKindEnum: "updated" | "joined" | "removed" | "left" | "link_added" | "link_removed" | "shot_added" | "shot_removed" | "offered" | "withdrawn" | "declined" | "transferred" | "archived" | "reopened";
+        ProjectEventKindEnum: "updated" | "joined" | "removed" | "left" | "link_added" | "link_removed" | "shot_added" | "shot_removed" | "api_linked" | "api_unlinked" | "offered" | "withdrawn" | "declined" | "transferred" | "archived" | "reopened";
         ProjectMember: {
             /** Format: uuid */
             readonly id: string;
@@ -10951,7 +10977,7 @@ export interface components {
              * Date
              * Format: date
              */
-            released_on?: string;
+            readonly released_on: string;
         };
         VersionRequest: {
             version: string;
@@ -10960,11 +10986,6 @@ export interface components {
             features?: string[];
             fixes?: string[];
             breaking?: string[];
-            /**
-             * Date
-             * Format: date
-             */
-            released_on?: string;
         };
         /** @description Situation du visiteur vis-à-vis de l'organisation. */
         Viewer: {
@@ -12128,6 +12149,33 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    apis_plans_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPlanRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPlanRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPlanRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plan"];
+                };
             };
         };
     };

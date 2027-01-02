@@ -36,6 +36,10 @@ export function eventText({ kind, actor_name, member_name, changes, before, afte
             return `${actor} a ajouté l'aperçu ${quote(after)}`;
         case "shot_removed":
             return `${actor} a retiré l'aperçu ${quote(after)}`;
+        case "api_linked":
+            return `${actor} a associé ${after ? `l'API ${quote(after)}` : "une API privée"}`;
+        case "api_unlinked":
+            return `${actor} a retiré ${after ? `l'API ${quote(after)}` : "une API privée"}`;
         case "offered":
             return `${actor} a proposé le projet à ${member}`;
         case "withdrawn":

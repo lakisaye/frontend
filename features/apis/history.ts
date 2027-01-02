@@ -27,6 +27,21 @@ export function eventText({ kind, actor_name, changes, before, after }: ApiEvent
             return `${actor} a archivé l'API`;
         case "reopened":
             return `${actor} a rouvert l'API`;
+        case "doc_added":
+            return `${actor} a documenté ${after}`;
+        case "doc_updated":
+        case "plan_updated": {
+            const what = before === after ? `a modifié ${quote(after)}` : `a changé ${quote(before)} en ${quote(after)}`;
+            return `${actor} ${what} : ${changes.join(", ")}`;
+        }
+        case "doc_removed":
+            return `${actor} a retiré ${before} de la documentation`;
+        case "plan_added":
+            return `${actor} a ajouté l'offre ${quote(after)}`;
+        case "plan_removed":
+            return `${actor} a retiré l'offre ${quote(before)}`;
+        case "version":
+            return `${actor} a annoncé la version ${after}`;
         default:
             return "Autre changement";
     }

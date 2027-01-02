@@ -65,7 +65,10 @@ export function ApiPage({ slug }: { slug: string }) {
     }, []);
 
     // Après une modification (endpoint, avis, version…), relecture en arrière-plan.
-    const reload = () => void queryClient.invalidateQueries({ queryKey: apiKeys.detail(slug) });
+    const reload = () => {
+        void queryClient.invalidateQueries({ queryKey: apiKeys.detail(slug) });
+        void queryClient.invalidateQueries({ queryKey: apiKeys.history(slug) });
+    };
     const openTab = (next: Tab) => { setTab(next); window.history.replaceState(null, "", HASHES[next]); };
     const copy = (text: string, key: "url") => {
         void navigator.clipboard?.writeText(text).then(() => { setCopied(key); setTimeout(() => setCopied(null), 1500); });

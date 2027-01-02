@@ -14,6 +14,8 @@ describe("eventText (projets)", () => {
             .toBe("Ada a renommé « Mbote » en « Mbote Pay » et a modifié : statut");
         expect(eventText(event({ kind: "link_removed", after: "Démo" }))).toBe("Ada a retiré le lien de test « Démo »");
         expect(eventText(event({ kind: "transferred", member_name: "Bob" }))).toBe("Ada a transmis le projet à Bob");
+        expect(eventText(event({ kind: "api_linked", after: "Kongo Pay" }))).toBe("Ada a associé l'API « Kongo Pay »");
+        expect(eventText(event({ kind: "api_unlinked" }))).toBe("Ada a retiré une API privée");
     });
 
     it("reste lisible quand un compte n'existe plus", () => {

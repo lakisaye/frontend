@@ -100,12 +100,13 @@ function ApiLinker({ exclude, onLink, onCancel }: {
     useEffect(() => {
         const controller = new AbortController();
         const timer = setTimeout(() => {
-            listApis({ search, sort: "popular" }, controller.signal)
+            // Un projet n'expose qu'une API que l'on gère soi-même.
+            listApis({ search, sort: "popular", ...(relation === "exposes" && { mine: true, status: "active" }) }, controller.signal)
                 .then((d) => setResults(d.results.filter((a) => !exclude.includes(a.slug)).slice(0, 6)))
                 .catch(() => undefined);
         }, 250);
         return () => { clearTimeout(timer); controller.abort(); };
-    }, [search, exclude]);
+    }, [search, exclude, relation]);
 
     const link = async (slug: string) => {
         setPending(slug);
@@ -130,7 +131,7 @@ function ApiLinker({ exclude, onLink, onCancel }: {
             </div>
             {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
             <ul className="divide-y divide-slate-100" aria-label="API trouvées">
-                {results.length === 0 ? <li className="py-3 text-xs text-slate-500">Aucune API trouvée.</li> : results.map((api) => (
+                {results.length === 0 ? <li className="py-3 text-xs text-slate-500">{relation === "exposes" ? "Aucune API trouvée parmi celles que vous gérez." : "Aucune API trouvée."}</li> : results.map((api) => (
                     <li key={api.id} className="flex items-center gap-3 py-2">
                         <ApiMonogram name={api.name} tone={api.tone} size="sm" />
                         <div className="min-w-0 flex-1">

@@ -338,7 +338,8 @@ export function ChangelogTab({ api, onChanged }: { api: Api; onChanged: () => vo
                                 <ChangeList title="Nouveautés" items={v.features} tone="text-emerald-700" />
                                 <ChangeList title="Corrections" items={v.fixes} tone="text-blue-700" />
                                 <ChangeList title="Changements incompatibles" items={v.breaking} tone="text-rose-700" />
-                                {canEdit(api) && (
+                                {/* D'autres s'appuient sur ce qui a été annoncé : seul un brouillon se corrige. */}
+                                {canEdit(api) && !api.published_at && (
                                     <ConfirmButton onConfirm={() => void deleteVersion(v.id).then(onChanged)} confirmLabel="Confirmer"
                                         className="mt-3 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-rose-700 hover:bg-rose-50">
                                         <Trash2 className="size-3.5" aria-hidden="true" /> Retirer
@@ -396,7 +397,11 @@ function VersionForm({ api, onCancel, onDone }: { api: Api; onCancel: () => void
                 <Textarea id="v-fixes" label="Corrections" value={form.fixes} onChange={(e) => set({ fixes: e.target.value })} />
                 <Textarea id="v-breaking" label="Changements incompatibles" value={form.breaking} onChange={(e) => set({ breaking: e.target.value })} />
             </div>
-            <p className="text-xs text-slate-500">La version devient la version courante ; l&apos;annonce paraît dans le fil et les membres qui ont l&apos;API en favori sont notifiés.</p>
+            <p className="text-xs text-slate-500">
+                {api.published_at
+                    ? "Elle devient la version courante. Les membres qui ont l'API en favori sont prévenus, et l'annonce paraît dans le fil si l'API est publique. Une version annoncée ne se modifie plus et ne se retire plus."
+                    : "Elle devient la version courante. Tant que l'API est en brouillon, vous pouvez encore la retirer."}
+            </p>
             <FormActions pending={pending} onCancel={onCancel} submitLabel="Publier la version" />
         </form>
     );

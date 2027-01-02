@@ -211,7 +211,8 @@ export function PublishApi() {
                             <Input id="api-sandbox-url" label="URL du bac à sable (facultatif)" type="url" value={form.sandbox_url} onChange={(e) => set({ sandbox_url: e.target.value })} error={errors.sandbox_url} placeholder="https://sandbox.exemple.cd/v1"
                                 hint="Données de test : le Playground l'appelle par défaut. Il n'appelle que des adresses HTTPS." />
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                <Input id="api-version" label="Version courante" value={form.version} onChange={(e) => set({ version: e.target.value })} error={errors.version} placeholder="v1.0.0" />
+                                <Input id="api-version" label="Version courante" value={form.version} onChange={(e) => set({ version: e.target.value })} error={errors.version} placeholder="v1.0.0"
+                                    disabled={Boolean(existing?.versions.length)} hint={existing?.versions.length ? "Elle suit la dernière version annoncée dans l'onglet Versions." : undefined} />
                                 <Input id="api-openapi" label="Spécification OpenAPI (facultatif)" type="url" value={form.openapi_url} onChange={(e) => set({ openapi_url: e.target.value })} error={errors.openapi_url} placeholder="https://…/openapi.json" />
                             </div>
                         </>
