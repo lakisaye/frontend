@@ -18,6 +18,7 @@ import { Switch } from "@/components/ui/switch";
 import { getErrorMessage } from "@/lib/api/errors";
 
 import { METHOD_BADGE } from "../constants";
+import { addressMoved } from "../history";
 import {
     METHODS, MASK, WITH_BODY, defaultAuth, draftFromCall, draftFromEndpoint, emptyDraft, fillPath, formatBytes, isJson,
     kv, loadAuth, pathTokens, prettyJson, resolvedUrl, saveAuth, statusTone, toRequest, unsupportedAuth,
@@ -261,6 +262,7 @@ function Workbench({ api, endpointId }: { api: Api; endpointId: string }) {
         onSettled: () => void queryClient.invalidateQueries({ queryKey: apiKeys.playgroundHistory() }),
     });
 
+    const moved = addressMoved(api);
     const base = draft.target === "sandbox" && api.sandbox_url ? api.sandbox_url : api.base_url;
     const tokens = pathTokens(draft.path);
     const missing = tokens.filter((name) => !draft.pathParams[name]?.trim());
@@ -292,6 +294,11 @@ function Workbench({ api, endpointId }: { api: Api; endpointId: string }) {
                 </div>
             </Card>
 
+            {moved && (
+                <p role="status" className="rounded-lg bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
+                    L&apos;adresse de cette API a changé le {moved}. Vérifiez-la avant d&apos;envoyer votre clé.
+                </p>
+            )}
             {draft.target === "base" && (api.sandbox_url || WITH_BODY.has(draft.method)) && (
                 <p role="status" className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
                     <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />

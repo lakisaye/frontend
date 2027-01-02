@@ -1,7 +1,9 @@
-import { keepPreviousData, queryOptions } from "@tanstack/react-query";
+import { infiniteQueryOptions, keepPreviousData, queryOptions } from "@tanstack/react-query";
+
+import { nextPageNumber } from "@/lib/api/query-pages";
 
 import {
-    getApi, getCollection, getMyApiStats, getPlaygroundStats, listApiCategories, listApis, listCollections,
+    getApi, getCollection, getMyApiStats, getPlaygroundStats, listApiCategories, listApiHistory, listApis, listCollections,
     listPlaygroundHistory, listProjectApis, listProviders,
 } from "./services/apis-service";
 import type { ApiFilters } from "./types";
@@ -12,6 +14,7 @@ export const apiKeys = {
     list: (filters: ApiFilters) => [...apiKeys.lists(), filters] as const,
     categories: () => [...apiKeys.all, "categories"] as const,
     detail: (slug: string) => [...apiKeys.all, "detail", slug] as const,
+    history: (slug: string) => [...apiKeys.all, "history", slug] as const,
     providerLists: () => [...apiKeys.all, "providers"] as const,
     providers: (search: string) => [...apiKeys.providerLists(), search] as const,
     collections: () => [...apiKeys.all, "collections"] as const,
@@ -45,6 +48,16 @@ export function apiQuery(slug: string) {
     return queryOptions({
         queryKey: apiKeys.detail(slug),
         queryFn: ({ signal }) => getApi(slug, signal),
+    });
+}
+
+/** Qui a changé quoi (gestionnaires de l'API). */
+export function apiHistoryQuery(slug: string) {
+    return infiniteQueryOptions({
+        queryKey: apiKeys.history(slug),
+        queryFn: ({ pageParam, signal }) => listApiHistory(slug, pageParam, signal),
+        initialPageParam: 1,
+        getNextPageParam: nextPageNumber,
     });
 }
 

@@ -81,6 +81,8 @@ export const TONES: { id: ApiTone; label: string; className: string; swatch: str
 
 export const toneClass = (tone: ApiTone | string) => TONES.find((t) => t.id === tone)?.className ?? TONES[0].className;
 export const pricingClass = (pricing: ApiPricing | string) => PRICINGS.find((p) => p.id === pricing)?.className ?? "";
+/** Une API archivée se lit, mais ses gestionnaires ne la modifient plus. */
+export const canEdit = ({ can_manage, status }: { can_manage: boolean; status: ApiStatus }) => can_manage && status !== "archived";
 export const statusMeta = (status: ApiStatus | string) => API_STATUSES.find((s) => s.id === status) ?? API_STATUSES[0];
 
 export const MAX_TECHNOLOGIES = 8;

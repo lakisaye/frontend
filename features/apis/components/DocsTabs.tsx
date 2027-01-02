@@ -11,7 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { getErrorMessage, getFieldErrors } from "@/lib/api/errors";
 
-import { curlExample, HTTP_METHODS, linesOf, METHOD_BADGE } from "../constants";
+import { canEdit, curlExample, HTTP_METHODS, linesOf, METHOD_BADGE } from "../constants";
 import { addEndpoint, addPlan, addVersion, deleteEndpoint, deletePlan, deleteVersion } from "../services/apis-service";
 import type { Api, Endpoint, HttpMethod } from "../types";
 import { PlaygroundStats } from "./PlaygroundStats";
@@ -39,7 +39,7 @@ export function DocsTab({ api, onChanged }: { api: Api; onChanged: () => void })
                         </a>
                     )}
                 </div>
-                {api.can_manage && !adding && (
+                {canEdit(api) && !adding && (
                     <button type="button" onClick={() => setAdding(true)}
                         className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3 py-1.5 font-semibold text-white hover:bg-blue-800">
                         <Plus className="size-3.5" aria-hidden="true" /> Documenter un endpoint
@@ -53,7 +53,7 @@ export function DocsTab({ api, onChanged }: { api: Api; onChanged: () => void })
 
             {api.endpoints.length === 0 && !adding ? (
                 <EmptyState icon={<GitBranch className="size-6" />} title="Aucun endpoint documenté">
-                    {api.can_manage ? "Documentez vos endpoints pour aider la communauté à intégrer votre API." : "Le fournisseur n'a pas encore documenté d'endpoint."}
+                    {canEdit(api) ? "Documentez vos endpoints pour aider la communauté à intégrer votre API." : "Le fournisseur n'a pas encore documenté d'endpoint."}
                 </EmptyState>
             ) : (
                 <ul className="space-y-2.5" aria-label="Endpoints">
@@ -130,7 +130,7 @@ function EndpointRow({ api, endpoint, open, onToggle, onChanged }: {
                             ))}
                         </ul>
                     )}
-                    {api.can_manage && (
+                    {canEdit(api) && (
                         <div className="flex justify-end">
                             <ConfirmButton onConfirm={() => void remove()} pending={pending} confirmLabel="Confirmer la suppression"
                                 className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50">
@@ -226,7 +226,7 @@ export function PricingTab({ api, onChanged }: { api: Api; onChanged: () => void
             </p>
             {api.plans.length === 0 && !adding ? (
                 <EmptyState icon={<Sparkles className="size-6" />} title="Aucun plan publié">
-                    {api.can_manage ? "Présentez vos offres (gratuite, pro…) pour guider les développeurs." : `Tarification : ${api.pricing_label}.`}
+                    {canEdit(api) ? "Présentez vos offres (gratuite, pro…) pour guider les développeurs." : `Tarification : ${api.pricing_label}.`}
                 </EmptyState>
             ) : (
                 <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4" aria-label="Plans">
@@ -244,7 +244,7 @@ export function PricingTab({ api, onChanged }: { api: Api; onChanged: () => void
                                     <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden="true" />{f}</li>
                                 ))}
                             </ul>
-                            {api.can_manage && (
+                            {canEdit(api) && (
                                 <ConfirmButton onConfirm={() => void deletePlan(plan.id).then(onChanged)} confirmLabel="Confirmer"
                                     className="mt-4 inline-flex items-center gap-1.5 self-start rounded-lg px-2 py-1 text-xs text-rose-700 hover:bg-rose-50">
                                     <Trash2 className="size-3.5" aria-hidden="true" /> Retirer le plan
@@ -254,7 +254,7 @@ export function PricingTab({ api, onChanged }: { api: Api; onChanged: () => void
                     ))}
                 </ul>
             )}
-            {api.can_manage && (adding ? (
+            {canEdit(api) && (adding ? (
                 <PlanForm api={api} onCancel={() => setAdding(false)} onDone={() => { setAdding(false); onChanged(); }} />
             ) : api.plans.length < 4 && (
                 <button type="button" onClick={() => setAdding(true)}
@@ -309,7 +309,7 @@ export function ChangelogTab({ api, onChanged }: { api: Api; onChanged: () => vo
     const [adding, setAdding] = useState(false);
     return (
         <div className="space-y-5">
-            {api.can_manage && (adding ? (
+            {canEdit(api) && (adding ? (
                 <VersionForm api={api} onCancel={() => setAdding(false)} onDone={() => { setAdding(false); onChanged(); }} />
             ) : (
                 <button type="button" onClick={() => setAdding(true)}
@@ -338,7 +338,7 @@ export function ChangelogTab({ api, onChanged }: { api: Api; onChanged: () => vo
                                 <ChangeList title="Nouveautés" items={v.features} tone="text-emerald-700" />
                                 <ChangeList title="Corrections" items={v.fixes} tone="text-blue-700" />
                                 <ChangeList title="Changements incompatibles" items={v.breaking} tone="text-rose-700" />
-                                {api.can_manage && (
+                                {canEdit(api) && (
                                     <ConfirmButton onConfirm={() => void deleteVersion(v.id).then(onChanged)} confirmLabel="Confirmer"
                                         className="mt-3 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-rose-700 hover:bg-rose-50">
                                         <Trash2 className="size-3.5" aria-hidden="true" /> Retirer

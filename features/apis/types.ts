@@ -3,6 +3,7 @@ import type { Schemas } from "@/lib/api/types";
 export type Api = Schemas["Api"];
 export type ApiSummary = Schemas["ApiSummary"];
 export type ApiInput = Schemas["ApiWriteRequest"];
+export type ApiEvent = Schemas["ApiEvent"];
 export type ApiCategory = Schemas["ApiCategoryEnum"];
 export type ApiCategoryCount = Schemas["ApiCategory"];
 export type ApiProtocol = Schemas["ApiProtocolEnum"];

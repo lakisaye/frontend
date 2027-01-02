@@ -13,7 +13,7 @@ import { useShare } from "@/lib/hooks/use-share";
 import { excerpt } from "@/lib/seo/text";
 import { loadStatus } from "@/lib/api/query-status";
 
-import { formatRating, plural, pricingClass, statusMeta } from "../constants";
+import { canEdit, formatRating, plural, pricingClass, statusMeta } from "../constants";
 import { apiKeys, apiQuery } from "../queries";
 import type { Api } from "../types";
 import { SafetyMenu } from "@/features/moderation";
@@ -26,6 +26,8 @@ import { ApiMonogram, ApisShell, EmptyState, useLoginGuard } from "./shared";
 import dynamic from "next/dynamic";
 
 // Chargés à la demande : ni le code ni ses bibliothèques ne pèsent sur l'affichage de la page.
+const ApiHistory = dynamic(() => import("./ApiHistory").then((m) => m.ApiHistory), { ssr: false });
+const ApiDangerZone = dynamic(() => import("./ApiDangerZone").then((m) => m.ApiDangerZone), { ssr: false });
 const DiscussionsTab = dynamic(() => import("./CommunityTabs").then((m) => m.DiscussionsTab), { loading: () => <Skeleton className="h-64 rounded-xl" /> });
 const ReviewsTab = dynamic(() => import("./CommunityTabs").then((m) => m.ReviewsTab), { loading: () => <Skeleton className="h-64 rounded-xl" /> });
 const ChangelogTab = dynamic(() => import("./DocsTabs").then((m) => m.ChangelogTab), { loading: () => <Skeleton className="h-64 rounded-xl" /> });
@@ -114,7 +116,7 @@ export function ApiPage({ slug }: { slug: string }) {
 
             {api.status !== "active" && (
                 <p role="status" className={`mb-4 rounded-lg px-4 py-3 text-sm ${st.className}`}>
-                    {api.status === "draft" ? "Brouillon : seuls les gestionnaires voient cette API. Publiez-la pour l'annoncer à la communauté." : "API archivée : elle n'est plus maintenue."}
+                    {api.status === "draft" ? "Brouillon : seuls les gestionnaires voient cette API. Publiez-la pour l'annoncer à la communauté." : "API archivée : elle n'évolue plus. Sa documentation, ses avis et ses discussions restent lisibles."}
                 </p>
             )}
 
@@ -173,7 +175,7 @@ export function ApiPage({ slug }: { slug: string }) {
                             </Link>
                         )}
                         {!api.can_manage && <SafetyMenu target={{ type: "api", id: api.id }} className="touch-target rounded-lg border border-slate-200 bg-white p-2 text-slate-600" />}
-                        {api.can_manage && (
+                        {canEdit(api) && (
                             <Link href={`/explore/publish?edit=${api.slug}`}
                                 className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">
                                 <Pencil className="size-3.5" aria-hidden="true" /> Modifier
@@ -191,6 +193,9 @@ export function ApiPage({ slug }: { slug: string }) {
                             {copied === "url" ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
                         </button>
                     </div>
+                    {api.address_changed_at && (
+                        <p className="-mt-2 text-xs text-slate-500">Adresse changée le {new Date(api.address_changed_at).toLocaleDateString("fr-FR", { dateStyle: "long" })}.</p>
+                    )}
                     <Tabs value={tab} onValueChange={(v) => openTab(v as Tab)} className="min-w-0">
                         <TabsList variant="primary" aria-label="Sections de l'API" className="overflow-x-auto text-sm">
                             {tabs.map(({ id, label, count, Icon }) => (
@@ -209,6 +214,12 @@ export function ApiPage({ slug }: { slug: string }) {
 
             <div className="mt-6" role="tabpanel" aria-label={tabs.find((t) => t.id === tab)?.label}>
                 {tab === "overview" && <CommunityPreview api={api} openTab={openTab} />}
+                {tab === "overview" && api.can_manage && (
+                    <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+                        <ApiHistory slug={api.slug} />
+                        <ApiDangerZone api={api} onChanged={() => void queryClient.invalidateQueries({ queryKey: apiKeys.all })} />
+                    </div>
+                )}
                 {tab === "docs" && <DocsTab api={api} onChanged={reload} />}
                 {tab === "pricing" && <PricingTab api={api} onChanged={reload} />}
                 {tab === "reviews" && <ReviewsTab api={api} onChanged={reload} />}

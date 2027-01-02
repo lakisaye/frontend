@@ -4,7 +4,7 @@ import { withQuery } from "@/lib/api/query";
 import type { Paginated } from "@/features/collectives/types";
 
 import type {
-    Api, ApiCategoryCount, ApiFilters, ApiInput, ApiSummary, Collection, CollectionDetail, CollectionInput,
+    Api, ApiCategoryCount, ApiEvent, ApiFilters, ApiInput, ApiSummary, Collection, CollectionDetail, CollectionInput,
     Discussion, DiscussionInput, Endpoint, EndpointInput, FavoriteResult, MyApiStats, Plan, PlanInput, ProjectApi,
     ProjectApiList, ApiRelation, PlaygroundCall, PlaygroundInput, PlaygroundResult, PlaygroundStats, Provider, ProviderFollowResult, Reply, Review, ReviewInput, Version, VersionInput,
 } from "../types";
@@ -30,6 +30,10 @@ export const getApi = (slug: string, signal?: AbortSignal) => http.get<Api>(`${o
 export const createApi = (data: ApiInput) => http.post<Api>(`${BASE}/`, data);
 export const updateApi = (slug: string, data: Partial<ApiInput>) => http.patch<Api>(`${one(slug)}/`, data);
 export const deleteApi = (slug: string) => http.delete(`${one(slug)}/`);
+export const setApiArchived = (slug: string, archived: boolean) =>
+    archived ? http.post<Api>(`${one(slug)}/archive/`) : http.delete<Api>(`${one(slug)}/archive/`);
+export const listApiHistory = (slug: string, page = 1, signal?: AbortSignal) =>
+    http.get<Paginated<ApiEvent>>(withQuery(`${one(slug)}/history/`, { page }), { signal });
 
 export function setApiFavorite(slug: string, on: boolean) {
     return on ? http.put<FavoriteResult>(`${one(slug)}/favorite/`) : http.delete<FavoriteResult>(`${one(slug)}/favorite/`);

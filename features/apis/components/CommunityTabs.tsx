@@ -97,7 +97,9 @@ export function ReviewsTab({ api, onChanged }: { api: Api; onChanged: () => void
                         })}
                     </ul>
                 </div>
-                {api.can_manage ? (
+                {api.status === "archived" ? (
+                    <p className="rounded-lg bg-slate-100 px-4 py-3 text-xs text-slate-600">API archivée : elle ne reçoit plus d&apos;avis.</p>
+                ) : api.can_manage ? (
                     <p className="rounded-lg bg-slate-100 px-4 py-3 text-xs text-slate-600">Vous gérez cette API : les avis sont réservés aux autres membres.</p>
                 ) : (
                     <ReviewForm api={api} mine={items.find((r) => r.id === api.my_review) ?? null} onDone={refresh} />
@@ -195,7 +197,9 @@ export function DiscussionsTab({ api, onChanged }: { api: Api; onChanged: () => 
 
     return (
         <div className="space-y-4">
-            <DiscussionForm api={api} onDone={refresh} />
+            {api.status === "archived"
+                ? <p className="rounded-lg bg-slate-100 px-4 py-3 text-xs text-slate-600">API archivée : les discussions se lisent, mais ne reçoivent plus de réponse.</p>
+                : <DiscussionForm api={api} onDone={refresh} />}
             {error && <ErrorBanner>{error}</ErrorBanner>}
             {items.length === 0 && !loading ? (
                 <EmptyState icon={<MessageSquare className="size-6" />} title="Aucune discussion">
@@ -203,7 +207,7 @@ export function DiscussionsTab({ api, onChanged }: { api: Api; onChanged: () => 
                 </EmptyState>
             ) : (
                 <ul className="space-y-3" aria-label="Discussions">
-                    {items.map((d) => <DiscussionItem key={d.id} discussion={d} isTeam={api.can_manage} onChanged={refresh} />)}
+                    {items.map((d) => <DiscussionItem key={d.id} discussion={d} isTeam={api.can_manage} closed={api.status === "archived"} onChanged={refresh} />)}
                 </ul>
             )}
             {next && <button type="button" onClick={more} className="w-full rounded-lg border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Plus de discussions</button>}
@@ -260,7 +264,7 @@ function DiscussionForm({ api, onDone }: { api: Api; onDone: () => void }) {
     );
 }
 
-function DiscussionItem({ discussion, isTeam, onChanged }: { discussion: Discussion; isTeam: boolean; onChanged: () => void }) {
+function DiscussionItem({ discussion, isTeam, closed, onChanged }: { discussion: Discussion; isTeam: boolean; closed: boolean; onChanged: () => void }) {
     const author = useCommentAuthor();
     const { report } = useSafety();
     // Mes nouvelles réponses portent tout de suite le badge « Équipe » si je gère l'API.
@@ -306,13 +310,13 @@ function DiscussionItem({ discussion, isTeam, onChanged }: { discussion: Discuss
                 className="mt-4 max-h-[36rem] rounded-xl border-slate-200 shadow-none"
                 title="Réponses"
                 currentUser={me ?? { id: "", name: "Visiteur" }}
-                readOnly={!me}
-                footer={
+                readOnly={!me || closed}
+                footer={closed ? <p className="text-xs text-slate-500">Cette API est archivée.</p> : (
                     <p className="text-xs text-slate-500">
                         <Link href={`${LOGIN_ROUTE}?next=${encodeURIComponent(pathname)}`} className="font-semibold text-blue-700 hover:underline">Connectez-vous</Link>
                         {" "}pour répondre et réagir.
                     </p>
-                }
+                )}
                 initialComments={initial}
                 users={people}
                 placeholder={`Répondre à « ${discussion.title} »…`}

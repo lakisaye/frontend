@@ -196,6 +196,30 @@ export interface paths {
         patch: operations["apis_partial_update"];
         trace?: never;
     };
+    "/api/v1/apis/{slug}/archive/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archiver une API
+         * @description Archiver (POST) ou rouvrir (DELETE) : gestionnaires seulement, rien n'est effacé.
+         */
+        post: operations["apis_archive_create"];
+        /**
+         * Rouvrir une API archivée
+         * @description Archiver (POST) ou rouvrir (DELETE) : gestionnaires seulement, rien n'est effacé.
+         */
+        delete: operations["apis_archive_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/apis/{slug}/discussions/": {
         parameters: {
             query?: never;
@@ -241,6 +265,26 @@ export interface paths {
         post?: never;
         /** Retirer des favoris */
         delete: operations["apis_favorite_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apis/{slug}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Historique d'une API
+         * @description Du plus récent au plus ancien (gestionnaires seulement).
+         */
+        get: operations["apis_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -4765,6 +4809,16 @@ export interface components {
             readonly used_by: components["schemas"]["ProjectUsage"][];
             /** Format: uuid */
             readonly my_review: string | null;
+            /** @description Gestionnaires, tant que personne d'autre n'y a participé. */
+            readonly can_delete: boolean;
+            /** @description Gestionnaires : l'API est publique, ou peut le devenir (personne d'autre n'y a écrit). */
+            readonly can_open: boolean;
+            /**
+             * Adresse changée le
+             * Format: date-time
+             * @description Dernier changement de l'URL de base ou du bac à sable depuis la publication.
+             */
+            readonly address_changed_at: string | null;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -4806,6 +4860,37 @@ export interface components {
          * @enum {string}
          */
         ApiDataFormatEnum: "json" | "xml" | "graphql";
+        ApiEvent: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Type */
+            kind: components["schemas"]["ApiEventKindEnum"];
+            readonly kind_label: string;
+            /** @description Vide si le compte n'existe plus. */
+            readonly actor_name: string;
+            /** @description Champs modifiés, en toutes lettres. */
+            readonly changes: string[];
+            /**
+             * Avant
+             * @description Ancien nom de l'API.
+             */
+            before?: string;
+            /**
+             * Après
+             * @description Nouveau nom de l'API.
+             */
+            after?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `published` - API publiée
+         *     * `updated` - Fiche modifiée
+         *     * `archived` - API archivée
+         *     * `reopened` - API rouverte
+         * @enum {string}
+         */
+        ApiEventKindEnum: "published" | "updated" | "archived" | "reopened";
         /**
          * @description * `free` - Gratuite
          *     * `freemium` - Freemium
@@ -7726,6 +7811,7 @@ export interface components {
             total: number;
             active: number;
             drafts: number;
+            archived: number;
             private: number;
             favorites: number;
             reviews: number;
@@ -8201,6 +8287,21 @@ export interface components {
              * @description Sinon, on ne rejoint l'organisation que sur invitation.
              */
             accepts_requests?: boolean;
+        };
+        PaginatedApiEventList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["ApiEvent"][];
         };
         PaginatedApiSummaryList: {
             /** @example 123 */
@@ -11369,6 +11470,47 @@ export interface operations {
             };
         };
     };
+    apis_archive_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Api"];
+                };
+            };
+        };
+    };
+    apis_archive_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     apis_discussions_list: {
         parameters: {
             query?: {
@@ -11487,6 +11629,32 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    apis_history_list: {
+        parameters: {
+            query?: {
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedApiEventList"];
+                };
             };
         };
     };

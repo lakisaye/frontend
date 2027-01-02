@@ -7,7 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { getErrorMessage } from "@/lib/api/errors";
 
-import { API_STATUSES, formatRating } from "../constants";
+import { API_STATUSES, canEdit, formatRating } from "../constants";
 import { apiKeys, apisQuery, myApiStatsQuery } from "../queries";
 import { updateCachedLists } from "@/lib/api/query-cache";
 import type { NumberedPage } from "@/lib/api/query-pages";
@@ -95,7 +95,7 @@ export function MyApis() {
                             {data?.results.map((api) => (
                                 <div key={api.id} className="relative">
                                     <ApiCard api={api} onChange={replace} showStatus />
-                                    {view === "mine" && api.can_manage && (
+                                    {view === "mine" && canEdit(api) && (
                                         <Link href={`/explore/publish?edit=${api.slug}`} aria-label={`Modifier ${api.name}`}
                                             className="absolute bottom-[3.6rem] right-5 inline-flex items-center gap-1 rounded-md bg-slate-900 px-2 py-1 text-[11px] font-semibold text-white hover:bg-slate-700">
                                             <Pencil className="size-3" aria-hidden="true" /> Modifier

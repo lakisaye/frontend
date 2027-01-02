@@ -1,12 +1,11 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Building2, Check, Globe, Lock, Rocket, Save, Trash2, User } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, Check, Globe, Lock, Rocket, Save, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { ConfirmButton } from "@/components/forms/ConfirmButton";
 import { ErrorBanner, Input, Select, Textarea } from "@/components/forms/fields";
 import { useSession } from "@/features/auth/components/SessionProvider";
 import { myOrganizationsQuery } from "@/features/organizations/queries";
@@ -17,9 +16,10 @@ import { isAbortError } from "@/lib/api/query";
 import {
     API_CATEGORIES, apiHref, AUTH_METHODS, DATA_FORMATS, linesOf, MAX_TECHNOLOGIES, PRICINGS, PROTOCOLS, TONES,
 } from "../constants";
-import { apiQuery } from "../queries";
-import { createApi, deleteApi, updateApi } from "../services/apis-service";
-import type { Api, ApiInput, ApiStatus } from "../types";
+import { apiKeys, apiQuery } from "../queries";
+import { changesOf } from "../history";
+import { createApi, updateApi } from "../services/apis-service";
+import type { Api, ApiInput } from "../types";
 import { ApiMonogram, ApisShell, EmptyState } from "./shared";
 import { PageHeaderCard } from "@/components/shared/Card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -62,7 +62,7 @@ export function PublishApi() {
     const editSlug = useSearchParams().get("edit");
     const { user } = useSession();
     const [existing, setExisting] = useState<Api | null>(null);
-    const [loadState, setLoadState] = useState<"idle" | "loading" | "forbidden" | "error">(editSlug ? "loading" : "idle");
+    const [loadState, setLoadState] = useState<"idle" | "loading" | "forbidden" | "archived" | "error">(editSlug ? "loading" : "idle");
     const [form, setForm] = useState<Form>(BLANK);
     const [technologies, setTechnologies] = useState<SelectedTechnology[]>([]);
     const queryClient = useQueryClient();
@@ -81,6 +81,7 @@ export function PublishApi() {
             .then((api) => {
                 if (!active) return;
                 if (!api.can_manage) { setLoadState("forbidden"); return; }
+                if (api.status === "archived") { setLoadState("archived"); return; }
                 setExisting(api);
                 setForm(fromApi(api));
                 setTechnologies(api.technologies);
@@ -93,7 +94,7 @@ export function PublishApi() {
     const set = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }));
     const stepOf = (field: string) => STEPS.find((s) => (s.fields as readonly string[]).includes(field))?.id;
 
-    const submit = async (status: ApiStatus) => {
+    const submit = async (status: "draft" | "active") => {
         setPending(true);
         setErrors({});
         const data: ApiInput = {
@@ -106,7 +107,8 @@ export function PublishApi() {
             ...(existing ? {} : form.organization ? { organization: form.organization } : {}),
         };
         try {
-            const saved = existing ? await updateApi(existing.slug, data) : await createApi(data);
+            const saved = existing ? await updateApi(existing.slug, changesOf(existing, data)) : await createApi(data);
+            void queryClient.invalidateQueries({ queryKey: apiKeys.all });
             router.push(apiHref(saved.slug));
         } catch (err) {
             const fields = getFieldErrors(err);
@@ -117,23 +119,11 @@ export function PublishApi() {
         }
     };
 
-    const remove = async () => {
-        if (!existing) return;
-        setPending(true);
-        try {
-            await deleteApi(existing.slug);
-            router.push("/activites/api");
-        } catch (err) {
-            setErrors({ detail: getErrorMessage(err) });
-            setPending(false);
-        }
-    };
-
     if (loadState !== "idle") {
         return (
             <ApisShell active="publish">
                 {loadState === "loading" ? <Skeleton className="h-48 rounded-xl" /> : (
-                    <EmptyState icon={<Lock className="size-6" />} title={loadState === "forbidden" ? "Modification réservée aux gestionnaires" : "API introuvable"}>
+                    <EmptyState icon={<Lock className="size-6" />} title={loadState === "forbidden" ? "Modification réservée aux gestionnaires" : loadState === "archived" ? "API archivée : rouvrez-la d'abord depuis sa fiche" : "API introuvable"}>
                         <Link href="/activites/api" className="font-semibold text-blue-700 hover:underline">Retour à mes API</Link>
                     </EmptyState>
                 )}
@@ -216,7 +206,8 @@ export function PublishApi() {
                                     {DATA_FORMATS.map((d) => <option key={d.id} value={d.id}>{d.label}</option>)}
                                 </Select>
                             </div>
-                            <Input id="api-base-url" label="URL de base" type="url" value={form.base_url} onChange={(e) => set({ base_url: e.target.value })} error={errors.base_url} required placeholder="https://api.exemple.cd/v1" />
+                            <Input id="api-base-url" label="URL de base" type="url" value={form.base_url} onChange={(e) => set({ base_url: e.target.value })} error={errors.base_url} required placeholder="https://api.exemple.cd/v1"
+                                hint={existing?.published_at ? "Un changement d'adresse est daté sur la fiche et signalé avant un essai." : undefined} />
                             <Input id="api-sandbox-url" label="URL du bac à sable (facultatif)" type="url" value={form.sandbox_url} onChange={(e) => set({ sandbox_url: e.target.value })} error={errors.sandbox_url} placeholder="https://sandbox.exemple.cd/v1"
                                 hint="Données de test : le Playground l'appelle par défaut. Il n'appelle que des adresses HTTPS." />
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -253,8 +244,8 @@ export function PublishApi() {
                             <fieldset>
                                 <legend className="mb-2 text-sm font-medium text-slate-800">Visibilité</legend>
                                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                    <PublisherChoice on={form.visibility === "public"} onClick={() => set({ visibility: "public" })} icon={<Globe className="size-4" />}
-                                        title="Publique" hint="Visible de tous, annoncée dans le fil" />
+                                    <PublisherChoice on={form.visibility === "public"} disabled={existing?.can_open === false} onClick={() => set({ visibility: "public" })} icon={<Globe className="size-4" />}
+                                        title="Publique" hint={existing?.can_open === false ? "Impossible : des membres y ont écrit en privé" : "Visible de tous, annoncée dans le fil"} />
                                     <PublisherChoice on={form.visibility === "private"} onClick={() => set({ visibility: "private" })} icon={<Lock className="size-4" />}
                                         title="Privée" hint={form.organization ? "Réservée aux membres de l'organisation" : "Visible de vous seul"} />
                                 </div>
@@ -281,14 +272,6 @@ export function PublishApi() {
                                 <Checklist ok={linesOf(form.features).length > 0} label="Au moins une fonctionnalité (recommandé)" />
                                 <Checklist ok={Boolean(form.getting_started.trim())} label="Démarrage rapide (recommandé)" />
                             </ul>
-                            {existing && (
-                                <div className="border-t border-slate-100 pt-4">
-                                    <ConfirmButton onConfirm={() => void remove()} pending={pending} confirmLabel="Supprimer définitivement ?"
-                                        className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">
-                                        <Trash2 className="size-3.5" aria-hidden="true" /> Supprimer l&apos;API
-                                    </ConfirmButton>
-                                </div>
-                            )}
                         </div>
                     )}
 
@@ -305,15 +288,9 @@ export function PublishApi() {
                         ) : (
                             <div className="flex gap-2">
                                 {existing?.status !== "active" && (
-                                    <button type="button" onClick={() => void submit(existing?.status === "archived" ? "archived" : "draft")} disabled={pending}
+                                    <button type="button" onClick={() => void submit("draft")} disabled={pending}
                                         className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
                                         <Save className="size-4" aria-hidden="true" /> Enregistrer le brouillon
-                                    </button>
-                                )}
-                                {existing?.status === "active" && (
-                                    <button type="button" onClick={() => void submit("archived")} disabled={pending}
-                                        className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
-                                        Archiver
                                     </button>
                                 )}
                                 <button type="button" onClick={() => void submit("active")} disabled={pending}
@@ -350,9 +327,9 @@ export function PublishApi() {
     );
 }
 
-function PublisherChoice({ on, onClick, icon, title, hint }: { on: boolean; onClick: () => void; icon: React.ReactNode; title: string; hint: string }) {
+function PublisherChoice({ on, disabled, onClick, icon, title, hint }: { on: boolean; disabled?: boolean; onClick: () => void; icon: React.ReactNode; title: string; hint: string }) {
     return (
-        <button type="button" onClick={onClick} aria-pressed={on}
+        <button type="button" onClick={onClick} aria-pressed={on} disabled={disabled}
             className={`flex items-start gap-3 rounded-xl border p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${on ? "border-blue-600 bg-blue-50" : "border-slate-200 hover:bg-slate-50"}`}>
             <span className={`mt-0.5 ${on ? "text-blue-700" : "text-slate-400"}`}>{icon}</span>
             <span>
