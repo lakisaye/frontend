@@ -2513,7 +2513,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Une notification (ouverte depuis le téléphone) */
+        get: operations["notifications_retrieve"];
         put?: never;
         post?: never;
         /** Supprimer une notification */
@@ -2536,6 +2537,30 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/devices/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Recevoir les notifications sur ce téléphone
+         * @description Le téléphone de la session en cours : une session n'agit jamais sur celui d'une autre.
+         */
+        post: operations["notifications_devices_create"];
+        /**
+         * Ne plus en recevoir sur ce téléphone
+         * @description Le téléphone de la session en cours : une session n'agit jamais sur celui d'une autre.
+         */
+        delete: operations["notifications_devices_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -10163,6 +10188,10 @@ export interface components {
             avatar: string | null;
             url: string;
         };
+        PushDeviceRequest: {
+            /** @description Adresse du téléphone donnée par Expo. */
+            token: string;
+        };
         QaStats: {
             total: number;
             resolved: number;
@@ -15955,6 +15984,27 @@ export interface operations {
             };
         };
     };
+    notifications_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Notification"];
+                };
+            };
+        };
+    };
     notifications_destroy: {
         parameters: {
             query?: never;
@@ -16021,6 +16071,48 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["NotificationCount"];
                 };
+            };
+        };
+    };
+    notifications_devices_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushDeviceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PushDeviceRequest"];
+                "multipart/form-data": components["schemas"]["PushDeviceRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    notifications_devices_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
